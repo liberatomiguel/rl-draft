@@ -27,6 +27,20 @@ export type ContentPageCopy = {
   guidesLabel?: string;
   /** The career landing only (v2.1.2, #313): its doors, figures, org cards, comparison and steps. */
   landing?: CareerLandingCopy;
+  /** The Player Career landing only (v2.4, #451). */
+  playerLanding?: PlayerLandingCopy;
+};
+
+/** The Player Career landing's own blocks (pages.{en,pt,fr}.json, player.playerLanding). */
+export type PlayerLandingCopy = {
+  start: string;
+  manager: string;
+  /** The eight chapters of a career, in order. */
+  chapters: { title: string; body: string }[];
+  compare: { caption: string; head: string[]; rows: string[][] };
+  final: string;
+  faqTitle: string;
+  shots: Record<string, string>;
 };
 
 /** The career landing's own blocks (pages.{en,pt}.json, manager.landing). */
@@ -40,6 +54,8 @@ export type CareerLandingCopy = {
   steps: string[];
   final: { title: string; body: string };
   faqTitle: string;
+  /** v2.4 (#451): the way to the Player Career, under the doors and in its section. */
+  player: { title: string; body: string; link: string };
   shots: Record<string, string>;
 };
 

@@ -131,11 +131,13 @@ export const HOME = {
 export const HOME_SEO = {
   heading: "A free RLCS draft game and Rocket League career mode",
   intro:
-    "Rocket Draft is a free, fan-made game built from Rocket League esports history, with two ways to play. In the RLCS draft, you build a team from real RLCS lineups from 2016 to today and play an RLCS-style bracket to the title. In Road to Worlds, the career mode, you run a club season after season.",
+    "Rocket Draft is a free, fan-made game built from Rocket League esports history, with three ways to play. In the RLCS draft, you build a team from real RLCS lineups from 2016 to today and play an RLCS-style bracket to the title. In Road to Worlds, the career mode, you run a club season after season. In Player Career you are one player, climbing from ranked to the World Championship.",
   /** A phone's button that opens the text below. */
   more: "About the game",
   /** v2.2.11: the in-text link under the Road to Worlds section (to the career landing). */
   careerLink: "Play Road to Worlds, the free Rocket League career mode",
+  /** v2.4 (#451): the same, under the Player Career section. */
+  playerLink: "How the Rocket League player career works",
   sections: [
     {
       id: "how-it-works",
@@ -168,6 +170,12 @@ export const HOME_SEO = {
       title: "Road to Worlds: a Rocket League career mode",
       body: "Road to Worlds is a Rocket League career mode and manager game. Take over a real RLCS organization or found your own club, sign and develop real RLCS players, manage wages, sponsors and transfers, and play the RLCS calendar season after season (regional events, Majors and the World Championship) in a world that is simulated around you.",
     },
+    // v2.4 (#451): shown only by a build that ships the Player Career.
+    {
+      id: "player",
+      title: "Player Career: a pro career from ranked to Worlds",
+      body: "Player Career is a Rocket League career simulator about one player. Start at 13, unknown and in Diamond, climb ranked in 1v1, 2v2 and 3v3, learn mechanics, form a trio and sign for a club. Then play the RLCS season after season, with matches you can watch in 3D, until you retire.",
+    },
   ],
   /** Descriptive internal links (no \"click here\"). Hrefs live in the component. */
   links: {
@@ -185,6 +193,8 @@ export const HOME_SEO = {
     fantasy: "RLCS fantasy draft",
     manager: "Road to Worlds, the Rocket League career mode and manager game",
     careerGuide: "Rocket League career mode guide",
+    playerCareer: "Player Career, the Rocket League career simulator",
+    playerGuide: "Player Career guide: from ranked to the RLCS",
     database: "RLCS rosters, teams and player ratings",
   },
 };

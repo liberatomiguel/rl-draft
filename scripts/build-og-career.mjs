@@ -3,13 +3,14 @@
  * v2.0.33 — the career landing's share image (Open Graph and the X card), EN and PT
  * (v2.2, #318: and FR, for the French landing).
  *
- *   node scripts/build-og-career.mjs [en|pt|fr ...]   (no argument: every card)
+ *   node scripts/build-og-career.mjs [en|pt|fr|player ...]   (no argument: every card)
  *
  * Renders a 1200×630 card with Chrome's own headless screenshot (CHROME_PATH, or
  * the usual install paths; no Playwright needed) using the site's font
  * (Industry, src/app/fonts/industry-*.woff2; Rajdhani before v2.1.2), a match viewer capture (public/landing; the HQ one before v2.2.7) and
  * the icon, converts it to JPEG with sharp and writes
- * public/landing/career-share-{en,pt,fr}.jpg (`careerShareSrc` in lib/assets).
+ * public/landing/career-share-{en,pt,fr}.jpg (`careerShareSrc` in lib/assets) and, v2.4 (#451),
+ * player-share-{en,pt,fr}.jpg (`playerShareSrc`).
  * The landing routes pass it to their metadata with the H1 as its alt text.
  * Not the opengraph-image file convention: Turbopack drops its .alt.txt in a
  * nested route. Re-run it after a new viewer capture or a copy change, and commit
@@ -69,6 +70,34 @@ const CARDS = [
     size: 76,
     points: ["Reprenez une structure RLCS", "Gratuit dans le navigateur", "Sans téléchargement ni mod"],
   },
+  // v2.4 (#451): the Player Career landings, over the game's own home.
+  {
+    out: "public/landing/player-share-en.jpg",
+    lang: "en",
+    kicker: "Rocket League",
+    shot: "public/landing/career-player-home.webp",
+    title: ["Player", "Career"],
+    size: 92,
+    points: ["Start at 13, unknown", "Climb ranked, sign for a club", "Free, no download"],
+  },
+  {
+    out: "public/landing/player-share-pt.jpg",
+    lang: "pt-BR",
+    kicker: "Rocket League",
+    shot: "public/landing/career-player-home.webp",
+    title: ["Carreira", "de Jogador"],
+    size: 84,
+    points: ["Comece aos 13, desconhecido", "Da ranked a um clube da RLCS", "Grátis, sem download"],
+  },
+  {
+    out: "public/landing/player-share-fr.jpg",
+    lang: "fr",
+    kicker: "Rocket League",
+    shot: "public/landing/career-player-home.webp",
+    title: ["Carrière", "de joueur"],
+    size: 84,
+    points: ["Débutez à 13 ans, inconnu", "Grimpez, signez dans un club", "Gratuit, sans téléchargement"],
+  },
 ];
 
 // The page marks <html data-overflow> once the fonts are in, so a title too
@@ -93,10 +122,10 @@ li::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;backgro
 .brand span{color:#94a3b8;font-weight:600;font-size:26px;letter-spacing:.06em;text-transform:none}
 </style></head><body>
 <div class="glow"></div>
-<img class="shot" src="${SHOT}" alt="">
+<img class="shot" src="${card.shot ? dataUrl(card.shot, "image/webp") : SHOT}" alt="">
 <div class="fade"></div>
 <div class="copy">
-<p class="kicker">Road to Worlds</p>
+<p class="kicker">${card.kicker ?? "Road to Worlds"}</p>
 <h1 style="font-size:${card.size}px">${card.title.join("<br>")}</h1>
 <ul>${card.points.map((p) => `<li>${p}</li>`).join("")}</ul>
 </div>
@@ -129,7 +158,7 @@ const chrome = (args) =>
 try {
   // Only the languages named on the command line, when any are (v2.2).
   const only = process.argv.slice(2);
-  for (const card of CARDS.filter((c) => !only.length || only.includes(c.lang.split("-")[0]))) {
+  for (const card of CARDS.filter((c) => !only.length || only.includes(c.lang.split("-")[0]) || (only.includes("player") && c.shot))) {
     const page = join(work, `${card.lang}.html`);
     writeFileSync(page, html(card));
     const url = pathToFileURL(page).href;

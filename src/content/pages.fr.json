@@ -22,9 +22,15 @@
         "body": "Vous préférez partir de zéro ? Fondez votre propre structure : donnez-lui un nom, dessinez le blason, choisissez les couleurs, la région où vous voulez jouer et une difficulté qui fixe le budget de départ. Le club démarre en RLCS Season X avec trois inconnus et gravit les échelons depuis la scène amateur, en recrutant de vrais joueurs RLCS à mesure que les résultats et l'argent arrivent."
       },
       {
+        "id": "player",
+        "heading": "Jouer en tant que joueur pro",
+        "body": "Rocket Draft propose une deuxième carrière, et vous y êtes le joueur. Elle débute à 13 ans, au rang Diamant et sans équipe : vous grimpez en classé, apprenez des mécaniques, formez un trio, signez dans un club RLCS et visez les Worlds comme un nom du roster. À la retraite, le club peut vous confier le poste de manager, et la carrière continue ici.",
+        "requires": "player"
+      },
+      {
         "id": "answer",
         "heading": "Rocket League a-t-il un mode carrière ?",
-        "body": "Pas dans le jeu lui-même, et c'est ce manque que comble Road to Worlds : un mode carrière Rocket League gratuit dans votre navigateur, où vous menez une vraie structure RLCS ou votre propre club jusqu'aux Worlds. Les projets de carrière faits par des fans sont de deux sortes. Les mods de carrière tournent dans Rocket League sur PC, où vous jouez vous-même les matchs contre des bots. Les simulateurs de carrière tournent dans le navigateur, sur une page web, avec des matchs simulés. Road to Worlds est un simulateur de carrière de manager, dans le navigateur : vous dirigez une structure au lieu d'incarner un seul joueur, sur ordinateur ou sur mobile, avec la vraie histoire des RLCS."
+        "body": "Pas dans le jeu lui-même, et c'est ce manque que comble Road to Worlds : un mode carrière Rocket League gratuit dans votre navigateur, où vous menez une vraie structure RLCS ou votre propre club jusqu'aux Worlds. Les projets de carrière faits par des fans sont de deux sortes. Les mods de carrière tournent dans Rocket League sur PC, où vous jouez vous-même les matchs contre des bots. Les simulateurs de carrière tournent dans le navigateur, sur une page web, avec des matchs simulés. Road to Worlds est un simulateur de carrière de manager, dans le navigateur : vous dirigez une structure, sur ordinateur ou sur mobile, avec la vraie histoire des RLCS."
       },
       {
         "id": "mod",
@@ -94,7 +100,8 @@
       },
       {
         "q": "Est-ce que j'incarne un joueur ou le manager ?",
-        "a": "Le manager. Vous reprenez ou fondez la structure, recrutez le roster, engagez le coach et le staff, fixez le plan de chaque série et tenez les comptes, pendant que les matchs sont simulés. Vous pouvez les regarder dans une arène en 3D, en temps forts ou en entier."
+        "a": "Au choix. Dans Road to Worlds, vous êtes le manager : vous reprenez ou fondez la structure, recrutez le roster, fixez le plan de chaque série et tenez les comptes. Dans la carrière de joueur, elle aussi gratuite et sur le même site, vous êtes un joueur qui grimpe du classé jusqu'aux RLCS. Les matchs sont simulés dans les deux, et vous pouvez les regarder en 3D.",
+        "requires": "player"
       },
       {
         "q": "Le simulateur de carrière Rocket League est-il gratuit ?",
@@ -172,8 +179,14 @@
         "title": "Lancez votre carrière",
         "body": "Gratuit, dans votre navigateur, sur tout appareil. La sauvegarde reste sur votre appareil, avec une copie dans votre compte si vous vous connectez."
       },
+      "player": {
+        "title": "Incarner un joueur pro",
+        "body": "Débutez à 13 ans en classé, signez dans un club et montez jusqu'aux Worlds.",
+        "link": "Carrière de joueur Rocket League : comment fonctionne le mode"
+      },
       "faqTitle": "Questions",
       "shots": {
+        "player-home": "Accueil de la carrière de joueur : la prochaine étape de la semaine, la carte du joueur et les objectifs du chapitre",
         "viewer-goal": "Un but dans le visualiseur 3D de Road to Worlds : Team Vitality marque, avec le tableau de score de la retransmission et le boost de chaque joueur",
         "viewer-play": "Le kickoff dans le visualiseur 3D : l'arène, les six joueurs et le tableau de score façon RLCS",
         "viewer-replay": "Le ralenti du but dans le visualiseur 3D de Road to Worlds",
@@ -186,6 +199,196 @@
         "market": "Le mercato de Road to Worlds",
         "finances": "L'écran Finances de Road to Worlds",
         "hq": "Le QG d'une structure reprise dans Road to Worlds : la journée, la semaine, les rumeurs du mercato et l'effectif"
+      }
+    }
+  },
+  "player": {
+    "metaTitle": "Mode carrière joueur Rocket League : jeu gratuit",
+    "metaDescription": "Vivez la carrière d'un pro de Rocket League, gratuitement dans le navigateur : débutez à 13 ans, grimpez jusqu'à SSL, signez dans un club RLCS et gagnez les Worlds.",
+    "kicker": "Carrière de joueur",
+    "title": "Mode carrière joueur Rocket League : du classé aux Worlds",
+    "intro": "La carrière de joueur est un simulateur de carrière Rocket League gratuit où vous vivez la carrière d'un pro. Vous avez 13 ans, c'est la RLCS Season X, vous êtes Diamant en classé et personne ne connaît votre pseudo. Entraînez-vous, grimpez dans le classement, formez un trio, signez dans un club et tentez de gagner les Worlds. Le jeu tourne dans tout navigateur, sur ordinateur ou mobile, sans mod et sans rien à télécharger.",
+    "sections": [
+      {
+        "id": "answer",
+        "heading": "Rocket League a-t-il un mode carrière de joueur ?",
+        "body": "Le jeu lui-même n'en a pas : il propose du classé, des tournois et des matchs en ligne, sans carrière construite autour d'un joueur. La carrière de joueur est une réponse créée par un fan, sur une page web. Vous décidez comment votre joueur passe chaque semaine, avec qui il joue, quel contrat il signe et comment il aborde un match. Les matchs sont simulés à partir de ses attributs, de son équipe et de son plan, et les plus importants se regardent dans une arène en 3D."
+      },
+      {
+        "id": "chapters",
+        "heading": "D'inconnu à champion du monde en huit chapitres",
+        "body": "Une carrière se raconte en chapitres, et chacun se termine sur une étape franchie, comme un premier trio, un premier contrat ou un premier Major. Le jeu s'ouvre au fil du chemin : la première heure est simple, et une longue carrière donne beaucoup à gérer."
+      },
+      {
+        "id": "ranked",
+        "heading": "Grimpez en classé en 1v1, 2v2 et 3v3",
+        "body": "Chaque file a son MMR, son rang et ses divisions, de Diamant à Supersonic Legend. Elles demandent des attributs différents : le 1v1 réclame de la technique et du sang-froid, le 3v3 de la défense, de la régularité et de la lecture du jeu. Choisissez une ou plusieurs files pour la soirée, suivez le score ou passez directement au résultat, et gardez un œil sur le top 100, où figurent les vrais pros de la saison."
+      },
+      {
+        "id": "training",
+        "heading": "Travaillez vos attributs et apprenez des mécaniques",
+        "body": "Dix programmes d'entraînement font progresser six attributs : attaque, défense, technique, régularité, expérience et sang-froid. Chacun a son mini-jeu d'adresse, à jouer ou à passer. Seize mécaniques s'apprennent peu à peu, du wavedash et du premier aerial à l'air dribble, au musty flick et au double flip reset, et les matchs en 3D montrent votre joueur s'en servir. Il n'y a pas de potentiel caché : chaque attribut peut atteindre 99."
+      },
+      {
+        "id": "clubs",
+        "heading": "D'un trio d'amis à un contrat en RLCS",
+        "body": "Atteignez Champion et quelqu'un voudra jouer avec vous. Votre trio dispute les coupes du week-end, les résultats apportent de la réputation, puis des équipes plus fortes et des clubs vous appellent, avec un salaire, un rôle et une durée de contrat. Vous pouvez demander un essai, négocier le salaire, attendre le club de vos rêves ou refuser tout le monde. Une fois signé, le coach fixe ses demandes et votre place de titulaire se défend."
+      },
+      {
+        "id": "match",
+        "heading": "Regardez vos matchs en 3D",
+        "body": "Les matchs de coupe et les matchs officiels se jouent sur une scène en 3D. Choisissez votre façon de jouer (pression, équilibre ou contre, avec démolitions, passes ou actions individuelles), puis regardez depuis votre voiture ou avec les caméras de retransmission, en temps forts ou en entier, ou passez au résultat. Chaque adversaire a aussi son style, et vous pouvez changer de plan entre deux matchs pour y répondre."
+      },
+      {
+        "id": "rlcs",
+        "heading": "Le calendrier RLCS, saison après saison",
+        "body": "Les RLCS s'ouvrent à vous à 15 ans. Chaque saison compte trois splits, avec des qualifications ouvertes, des régionaux et un Major dans chacun, puis les Worlds pour finir. Le monde démarre avec les vrais rosters de RLCS X et suit les vraies saisons jusqu'à RLCS 2027, dans les sept régions. Ensuite, il avance seul, avec des transferts, de nouveaux talents et des départs à la retraite. Chaque tournoi a sa course au MVP, et la saison se termine par des récompenses."
+      },
+      {
+        "id": "life",
+        "heading": "De l'argent, un logement et votre voiture",
+        "body": "Les salaires, les gains et les sponsors paient une meilleure manette, un meilleur écran et un meilleur PC, un staff avec un coach de mécaniques ou un analyste, et un logement en 3D qui se remplit au fil du temps, de la chambre partagée à la maison au bord de la mer. Le garage est ouvert dès le premier jour : modèle, peinture, décalcomanies et finitions, et la voiture que vous créez est celle que vous conduisez dans vos matchs."
+      },
+      {
+        "id": "legacy",
+        "heading": "Prenez votre retraite, puis dirigez le club",
+        "body": "Les joueurs sont au sommet vers 25 ans, puis déclinent : les dernières saisons consistent à choisir la bonne équipe et le bon moment. Vos titres, vos records et vos récompenses forment votre héritage. À la retraite, le club que vous quittez peut vous proposer le poste de manager, et la carrière continue sur le banc, dans le même monde et sous votre nom."
+      },
+      {
+        "id": "compare",
+        "heading": "Carrière de joueur ou de manager ?",
+        "body": "Rocket Draft propose les deux, gratuitement et sur le même site. Dans la carrière de joueur, vous suivez une personne du classé jusqu'au sommet. Dans Road to Worlds, vous dirigez une structure : l'effectif, les transferts et l'argent. Vous pouvez commencer par la première et continuer avec la seconde."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Existe-t-il un mode carrière Rocket League où l'on incarne un joueur ?",
+        "a": "Oui, un mode créé par un fan. La carrière de joueur de Rocket Draft est un jeu gratuit dans le navigateur où vous menez un joueur du rang Diamant, à 13 ans, jusqu'aux RLCS et aux Worlds. Rocket League n'a pas de mode carrière officiel."
+      },
+      {
+        "q": "Ce simulateur de carrière Rocket League est-il gratuit ?",
+        "a": "Oui. La carrière de joueur est gratuite, comme le reste de Rocket Draft. Il n'y a rien à télécharger, et vous n'avez pas besoin de compte pour commencer. Les écrans du mode sont en anglais et en portugais pour le moment."
+      },
+      {
+        "q": "Est-ce que je conduis la voiture pendant les matchs ?",
+        "a": "Non. Les matchs sont simulés à partir des attributs de votre joueur, de son équipe et du plan que vous choisissez, et vous les regardez en 3D. Ce que vous jouez vous-même, c'est la carrière : entraînements, soirées de classé, contrats et plans de match, avec de petits jeux d'adresse à l'entraînement."
+      },
+      {
+        "q": "Peut-on y jouer sur PS5, Xbox, Switch ou mobile ?",
+        "a": "Il ne s'installe pas sur console, mais il tourne dans n'importe quel navigateur. Les joueurs PlayStation, Xbox et Switch peuvent mener leur carrière sur mobile, tablette ou ordinateur."
+      },
+      {
+        "q": "Est-ce un mod ?",
+        "a": "Non. C'est un jeu à part, dans le navigateur. Rien ne s'installe, et il ne touche jamais à vos fichiers Rocket League."
+      },
+      {
+        "q": "Puis-je signer dans une vraie équipe RLCS ?",
+        "a": "Oui. Les clubs du jeu comprennent les vraies structures RLCS de chaque saison, avec leurs rosters, à côté de clubs inventés qui complètent les places restantes. Vous pouvez aussi choisir un club de rêve au départ et tenter d'y arriver."
+      },
+      {
+        "q": "Combien de temps dure une carrière ?",
+        "a": "Une saison compte 36 semaines, et une carrière va de 13 à 36 ans au plus tard. La retraite est possible à partir de 24 ans. La routine joue les semaines calmes pour vous, et vous pouvez garder trois carrières en parallèle."
+      },
+      {
+        "q": "Ma carrière est-elle sauvegardée ?",
+        "a": "Oui, dans votre navigateur, sur l'appareil où vous jouez. La carrière de joueur n'a pas encore de copie dans le compte : effacer les données du navigateur la supprime."
+      }
+    ],
+    "ctaLabel": "Lancer une carrière de joueur",
+    "badges": [
+      "Gratuit",
+      "Sans téléchargement",
+      "Sans compte",
+      "Ordinateur et mobile"
+    ],
+    "guidesLabel": "À lire ensuite",
+    "playerLanding": {
+      "start": "Débuter comme joueur",
+      "manager": "Diriger un club",
+      "chapters": [
+        {
+          "title": "Les débuts",
+          "body": "Diamant en classé, le PC de la famille et une manette usée. Grimpez jusqu'à ce que quelqu'un veuille jouer avec vous."
+        },
+        {
+          "title": "Les outsiders",
+          "body": "Le premier trio et les coupes du week-end, dont les gains paient un vrai setup."
+        },
+        {
+          "title": "Un talent qui monte",
+          "body": "Une équipe plus forte, des clubs qui vous observent et, dès 15 ans, les qualifications ouvertes."
+        },
+        {
+          "title": "Passer pro",
+          "body": "Un contrat, un salaire et un coach. Les régionaux comptent désormais."
+        },
+        {
+          "title": "Se faire un nom",
+          "body": "La région se prépare à vous affronter. Les meilleurs de chaque split vont au Major."
+        },
+        {
+          "title": "La scène mondiale",
+          "body": "Des Majors en LAN, les meilleures équipes du monde et un titre mondial à gagner."
+        },
+        {
+          "title": "Bâtir un héritage",
+          "body": "D'autres titres, des records et une place parmi les légendes."
+        },
+        {
+          "title": "Le chapitre suivant",
+          "body": "Le dernier match et, peut-être, le poste de manager."
+        }
+      ],
+      "compare": {
+        "caption": "Les deux carrières de Rocket Draft",
+        "head": [
+          "",
+          "Carrière de joueur",
+          "Road to Worlds"
+        ],
+        "rows": [
+          [
+            "Vous êtes",
+            "Un joueur",
+            "Le manager d'une structure"
+          ],
+          [
+            "Vous débutez",
+            "À 13 ans, Diamant en classé, sans équipe",
+            "Dans une vraie structure RLCS ou un club que vous fondez"
+          ],
+          [
+            "Vous décidez",
+            "Entraînement, classé, contrats, votre plan de match",
+            "Effectif, transferts, finances, plan de l'équipe"
+          ],
+          [
+            "Vous gagnez",
+            "Des titres, des MVP et votre propre héritage",
+            "Des titres pour le club"
+          ],
+          [
+            "Elle se termine",
+            "À la retraite, avec une offre de manager",
+            "Quand vous voulez : les saisons continuent"
+          ],
+          [
+            "Prix",
+            "Gratuit",
+            "Gratuit"
+          ]
+        ]
+      },
+      "final": "Votre première saison commence maintenant",
+      "faqTitle": "Questions",
+      "shots": {
+        "player-home": "Accueil de la carrière de joueur : la prochaine étape de la semaine, la carte du joueur et les objectifs du chapitre",
+        "player-ranked": "Le classé dans la carrière de joueur : MMR, rang et division dans chaque file",
+        "player-training": "L'entraînement dans la carrière de joueur : les programmes et les six attributs",
+        "player-offer": "Offre de contrat d'un club dans la carrière de joueur, avec le salaire et le rôle",
+        "player-match": "Un match de la carrière de joueur sur la scène en 3D",
+        "player-house": "Le logement du joueur en 3D, avec le setup qu'il a acheté",
+        "player-legacy": "La fin d'une carrière de joueur : le club propose le poste de manager, au-dessus de la note par saison"
       }
     }
   }

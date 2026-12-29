@@ -10,6 +10,24 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.32] - 2026-12-29 - Pages for the people who search for a player career
+
+Decision #451. Content only: no rule, number or save changed.
+
+### Added
+- **The Player Career landing**, `/rocket-league-player-career`, with its Portuguese (`/pt/carreira-de-jogador-rocket-league`) and French (`/fr/carriere-joueur-rocket-league`) twins: the direct answer, the eight chapters, ranked, training, clubs, matches, the RLCS, life, retirement, a table against Road to Worlds and eight questions. Seven captures come from the game (`scripts/capture-player-shots.mjs`), and each language has its share image.
+- **A beginner's guide**, `/rocket-league-player-career-guide` and `/pt/guia-carreira-de-jogador`: nine steps from the first week to Worlds.
+- The Home (EN, PT, FR), the Road to Worlds landing, the simulator page, the FAQ and `llms.txt` link the new pages.
+
+### Changed
+- The Road to Worlds landing no longer says a career is only a manager's: it has a section for the player mode and a new answer to "Do I play as a player or as the manager?". Its title, description and H1 are the same.
+- With `NEXT_PUBLIC_PLAYER_CAREER=0` or the career off, the export drops the five pages and every link to them.
+
+### Fixed
+- The Portuguese home was wider than a 320 px screen. Root cause: its title is one word at 48 px, which needs 367 px; it is 40 px on the narrowest phones.
+
+---
+
 ## [2.4.0-rc.31] - 2026-12-29 - Menus that are easy to read on a phone (staging)
 
 Decisions #450, R483 and PC93. Menus only: no rule, number or save changed. The new icons show on every width; the rest is for phones.

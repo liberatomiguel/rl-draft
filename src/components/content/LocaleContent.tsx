@@ -8,6 +8,7 @@ import { HOME_SEO, NAV_UI } from "@/content/copy.en";
 import { PT } from "@/content/copy.pt";
 import { ContentArticle, type ContentPageCopy, type RelatedLink } from "./ContentArticle";
 import { CareerLanding, type LandingConfig } from "./CareerLanding";
+import { PlayerLanding, type PlayerLandingConfig } from "./PlayerLanding";
 import { RegionShowcase } from "@/components/database/RegionShowcase";
 import type { DbRegionShowcase } from "@/lib/database";
 import { SyncLocale } from "./SyncLocale";
@@ -36,6 +37,7 @@ export function LocaleContent({
   landingEn,
   landingPt,
   landingFr,
+  player,
   initialLocale,
   backHref,
   ctaHref,
@@ -53,6 +55,8 @@ export function LocaleContent({
   landingEn?: LandingConfig;
   landingPt?: LandingConfig;
   landingFr?: LandingConfig;
+  /** v2.4 (#451): the Player Career landing, with its links in each language. */
+  player?: Record<PageLocale, PlayerLandingConfig>;
   initialLocale: PageLocale;
   backHref: string;
   ctaHref: string;
@@ -71,7 +75,17 @@ export function LocaleContent({
   return (
     <>
       {initialLocale === "pt" || initialLocale === "fr" ? <SyncLocale locale={initialLocale} /> : null}
-      {landing ? (
+      {player ? (
+        <PlayerLanding
+          copy={copy}
+          config={player[isPt ? "pt" : isFr ? "fr" : "en"]}
+          backHref={backHref}
+          backLabel={nav.backToMenu}
+          related={related}
+          relatedLabel={nav.moreGuides}
+          moreLabel={(isPt ? PT : isFr ? t : { HOME_SEO }).HOME_SEO.more}
+        />
+      ) : landing ? (
         <CareerLanding
           copy={copy}
           config={landing}

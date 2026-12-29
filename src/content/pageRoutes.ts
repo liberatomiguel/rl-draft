@@ -24,6 +24,8 @@ export type PageSlug =
   | "career-market"
   | "career-finances"
   | "career-training"
+  | "player"
+  | "player-guide"
   | "fantasy";
 
 export const PAGE_ROUTES: Record<PageSlug, { en: string; pt: string }> = {
@@ -51,17 +53,22 @@ export const PAGE_ROUTES: Record<PageSlug, { en: string; pt: string }> = {
   "career-market": { en: "/rocket-league-manager-transfer-market", pt: "/pt/manager-rocket-league-mercado" },
   "career-finances": { en: "/rocket-league-manager-finances", pt: "/pt/manager-rocket-league-financas" },
   "career-training": { en: "/rocket-league-manager-training", pt: "/pt/manager-rocket-league-treino" },
+  // v2.4 (#451): the Player Career's landing and its guide. The landing owns the
+  // "player career" and "career simulator" searches; "career mode" stays with `manager`.
+  player: { en: "/rocket-league-player-career", pt: "/pt/carreira-de-jogador-rocket-league" },
+  "player-guide": { en: "/rocket-league-player-career-guide", pt: "/pt/guia-carreira-de-jogador" },
   fantasy: { en: "/rlcs-fantasy-draft", pt: "/pt/fantasy-rlcs" },
 };
 
 /**
- * v2.2 (DESIGN-DECISIONS #318): the French pages. Only the career landing has
- * one: French is a UI language, and this is the one page French search sends
- * players to. `localePath(slug, "fr")` returns it, and the English page for
+ * v2.2 (DESIGN-DECISIONS #318): the French pages. Only the two career landings
+ * have one (v2.4, #451: the Player Career's too): French is a UI language, and
+ * these are the pages French search sends players to. `localePath(slug, "fr")` returns it, and the English page for
  * every other slug. A French page is a career page too (CAREER_ONLY_PAGES).
  */
 export const FR_ROUTES = {
   manager: "/fr/mode-carriere-rocket-league",
+  player: "/fr/carriere-joueur-rocket-league",
 } as const satisfies Partial<Record<PageSlug, string>>;
 
 /** A page's French URL, where it has one. */
@@ -81,7 +88,15 @@ export const CAREER_ONLY_PAGES: readonly PageSlug[] = [
   "career-market",
   "career-finances",
   "career-training",
+  "player",
+  "player-guide",
 ];
+
+/**
+ * v2.4 (#451): of those, the pages about the Player Career, which also need
+ * `FEATURES.playerCareer`. Keep PLAYER_LANDING in scripts/postexport.mjs in sync.
+ */
+export const PLAYER_ONLY_PAGES: readonly PageSlug[] = ["player", "player-guide"];
 
 /** The regional pages and the dataset region each one describes. */
 export const REGION_PAGES: Partial<Record<PageSlug, string>> = {
@@ -94,6 +109,7 @@ export const REGION_PAGES: Partial<Record<PageSlug, string>> = {
 
 /** Does this build export the page? */
 export function isPageLive(slug: PageSlug): boolean {
+  if (PLAYER_ONLY_PAGES.includes(slug) && !FEATURES.playerCareer) return false;
   return FEATURES.careerMode || !CAREER_ONLY_PAGES.includes(slug);
 }
 
@@ -104,7 +120,7 @@ export const LIVE_PAGE_SLUGS: readonly PageSlug[] = (Object.keys(PAGE_ROUTES) as
  * Date of the last meaningful change to the pages' content: the sitemap's
  * `lastmod` and the articles' `dateModified`. Bump it when the copy changes.
  */
-export const CONTENT_DATE = "2026-12-01"; // v2.2.10–2.2.11: guide title, career links, home copy, database titles
+export const CONTENT_DATE = "2026-12-29"; // v2.4: the Player Career pages, and the pages that link them
 
 /** Resolve a content page's URL for the active UI language. v2.2 (#318):
  *  French links to the French page where there is one (the career landing),

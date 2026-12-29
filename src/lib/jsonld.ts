@@ -114,6 +114,9 @@ export function articleJsonLd(opts: {
  * browser manager game, part of Rocket Draft, with real screenshots.
  */
 export function careerGameJsonLd(opts: {
+  /** v2.4 (#451): the Player Career's landing names its own mode. */
+  name?: string;
+  genre?: string[];
   description: string;
   path: string;
   inLanguage: string;
@@ -123,14 +126,14 @@ export function careerGameJsonLd(opts: {
   return {
     "@context": "https://schema.org",
     "@type": "VideoGame",
-    name: "Road to Worlds",
-    alternateName: `${SITE.name}: Road to Worlds`,
+    name: opts.name ?? "Road to Worlds",
+    alternateName: `${SITE.name}: ${opts.name ?? "Road to Worlds"}`,
     description: opts.description,
     url: absoluteUrl(opts.path),
     image: absoluteUrl(opts.image),
     screenshot: opts.screenshots.map(absoluteUrl),
     inLanguage: opts.inLanguage,
-    genre: ["Sports management", "Esports", "Simulation"],
+    genre: opts.genre ?? ["Sports management", "Esports", "Simulation"],
     applicationCategory: "GameApplication",
     operatingSystem: "Web browser",
     gamePlatform: "Web browser",

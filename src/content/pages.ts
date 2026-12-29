@@ -40,10 +40,11 @@ export {
   LIVE_PAGE_SLUGS,
   REGION_PAGES,
   localePath,
+  isPageLive,
   type PageSlug,
 } from "./pageRoutes";
 
-type Gated = { requires?: "career" };
+type Gated = { requires?: "career" | "player" };
 type RawPage = Omit<ContentPageCopy, "sections" | "faqs"> & {
   sections: (ContentPageCopy["sections"][number] & Gated)[];
   faqs?: (NonNullable<ContentPageCopy["faqs"]>[number] & Gated)[];
@@ -65,7 +66,8 @@ for (const region of Object.values(REGION_PAGES)) {
 }
 const fill = (text: string): string =>
   text.replace(/\{([\w.]+)\}/g, (whole, key: string) => TOKENS[key] ?? whole);
-const live = (item: Gated): boolean => item.requires !== "career" || FEATURES.careerMode;
+const live = (item: Gated): boolean =>
+  !item.requires || (FEATURES.careerMode && (item.requires !== "player" || FEATURES.playerCareer));
 /** Every string inside a value, mapped (arrays and records keep their shape). */
 function mapStrings<T>(value: T, fn: (text: string) => string): T {
   if (typeof value === "string") return fn(value) as T;
@@ -92,6 +94,7 @@ function prepare(raw: RawPage): ContentPageCopy {
     ...(raw.badges ? { badges: raw.badges.map(fill) } : {}),
     ...(raw.guidesLabel ? { guidesLabel: fill(raw.guidesLabel) } : {}),
     ...(raw.landing ? { landing: fillDeep(raw.landing) } : {}),
+    ...(raw.playerLanding ? { playerLanding: fillDeep(raw.playerLanding) } : {}),
   };
 }
 

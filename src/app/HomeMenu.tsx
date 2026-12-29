@@ -16,7 +16,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useCopy } from "@/content/copy";
-import { localePath } from "@/content/pageRoutes";
+import { isPageLive, localePath } from "@/content/pageRoutes";
 import { useSettings } from "@/store/settingsStore";
 import { FEATURES } from "@/config/balance";
 import { SITE } from "@/config/site";
@@ -111,6 +111,12 @@ export default function HomeMenu() {
           { label: HOME_SEO.links.careerGuide, href: localePath("career-guide", active) },
         ]
       : []),
+    ...(isPageLive("player")
+      ? [
+          { label: HOME_SEO.links.playerCareer, href: localePath("player", active) },
+          { label: HOME_SEO.links.playerGuide, href: localePath("player-guide", active) },
+        ]
+      : []),
     { label: HOME_SEO.links.faq, href: localePath("faq", active) },
     { label: HOME_SEO.links.about, href: localePath("about", active) },
   ];
@@ -203,6 +209,7 @@ export default function HomeMenu() {
         content={HOME_SEO}
         links={seoLinks}
         careerHref={FEATURES.careerMode ? localePath("manager", active) : undefined}
+        playerHref={isPageLive("player") ? localePath("player", active) : undefined}
       />
 
       <Modal open={quizOpen && !playtest} title={QUIZ_UI.title} onClose={() => setQuizOpen(false)} wide>

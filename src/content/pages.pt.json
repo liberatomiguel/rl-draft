@@ -104,6 +104,11 @@
         "q": "Existe um modo carreira ou manager?",
         "a": "Sim. Road to Worlds é o modo carreira: você assume uma organização real da RLCS ou funda o seu clube, contrata e desenvolve jogadores reais da RLCS, cuida de patrocínios, salários e transferências, e joga temporada após temporada do calendário da RLCS até vencer o World Championship. É gratuito e roda no navegador, como o draft.",
         "requires": "career"
+      },
+      {
+        "q": "Posso jogar uma carreira como um único jogador?",
+        "a": "Sim. A Carreira de Jogador começa aos 13 anos, em Diamante e sem time. Você treina, sobe na ranked, assina com um clube e tenta vencer o World Championship como jogador. Quando se aposenta, pode continuar como manager.",
+        "requires": "player"
       }
     ]
   },
@@ -308,6 +313,11 @@
       {
         "q": "Ele simula a jogabilidade real do Rocket League?",
         "a": "Não. Aqui não há carros nem física. A simulação trabalha com ratings de times e jogadores, chemistry e formatos de série, como em um jogo de gerenciamento esportivo."
+      },
+      {
+        "q": "Existe um simulador de carreira de Rocket League?",
+        "a": "Sim, dois, ambos grátis no navegador. Na Carreira de Jogador você é um pro que sobe da ranked até a RLCS. No Road to Worlds você comanda uma organização, com o elenco, as transferências e as finanças.",
+        "requires": "player"
       }
     ],
     "ctaLabel": "Simular um torneio da RLCS"
@@ -335,9 +345,15 @@
         "body": "Prefere começar do zero? Funde a sua própria organização: dê o nome, desenhe o escudo e as cores, escolha a região onde quer competir e uma dificuldade que define o orçamento inicial. O clube começa na RLCS Season X com três desconhecidos e sobe a partir da cena amadora, contratando jogadores reais da RLCS conforme os resultados e o dinheiro chegam."
       },
       {
+        "id": "player",
+        "heading": "Jogue como um pro",
+        "body": "O Rocket Draft tem uma segunda carreira, e nela você é o jogador. A Carreira de Jogador começa aos 13 anos, em Diamante e sem time: você sobe na ranked, aprende mecânicas, forma um trio, assina com um clube da RLCS e busca o World Championship como um nome do elenco. Quando você se aposenta, o clube pode entregar a cadeira de manager, e a carreira continua aqui.",
+        "requires": "player"
+      },
+      {
         "id": "answer",
         "heading": "O Rocket League tem modo carreira?",
-        "body": "No jogo em si, não, e é esse espaço que o Road to Worlds preenche: um modo carreira de Rocket League grátis no navegador, em que você leva uma organização real da RLCS ou o seu próprio clube ao Worlds. Os projetos de carreira feitos por fãs são de dois tipos. Os mods de carreira rodam dentro do Rocket League no PC, e você joga as partidas contra bots. Os simuladores de carreira rodam numa página da web, com as partidas simuladas. O Road to Worlds é um simulador de carreira no navegador e uma carreira de manager: você comanda uma organização, e não um único jogador, no desktop ou no celular, com a história real da RLCS por trás."
+        "body": "No jogo em si, não, e é esse espaço que o Road to Worlds preenche: um modo carreira de Rocket League grátis no navegador, em que você leva uma organização real da RLCS ou o seu próprio clube ao Worlds. Os projetos de carreira feitos por fãs são de dois tipos. Os mods de carreira rodam dentro do Rocket League no PC, e você joga as partidas contra bots. Os simuladores de carreira rodam numa página da web, com as partidas simuladas. O Road to Worlds é um simulador de carreira no navegador e uma carreira de manager: você comanda uma organização, no desktop ou no celular, com a história real da RLCS por trás."
       },
       {
         "id": "mod",
@@ -407,7 +423,8 @@
       },
       {
         "q": "Eu jogo como jogador ou como manager?",
-        "a": "Como manager. Você assume ou funda a organização, contrata o elenco, o coach e a comissão técnica, define o plano de cada série e mantém as contas em dia, enquanto as partidas são simuladas. Dá para assisti-las numa arena 3D, nos melhores momentos ou inteiras."
+        "a": "Você escolhe. No Road to Worlds você é o manager: assume ou funda a organização, contrata o elenco, define o plano de cada série e mantém as contas em dia. Na Carreira de Jogador, também grátis e no mesmo site, você é um jogador que sobe da ranked até a RLCS. As partidas são simuladas nas duas, e dá para assisti-las em 3D.",
+        "requires": "player"
       },
       {
         "q": "O simulador de carreira de Rocket League é gratuito?",
@@ -494,8 +511,14 @@
         "title": "Comece a sua carreira",
         "body": "Grátis, no navegador, em qualquer aparelho. O save fica no seu aparelho, com uma cópia na sua conta se você entrar."
       },
+      "player": {
+        "title": "Jogue como jogador",
+        "body": "Comece aos 13 na ranked, assine com um clube e suba até o Worlds.",
+        "link": "Carreira de Jogador de Rocket League: como funciona o modo"
+      },
       "faqTitle": "Perguntas frequentes",
       "shots": {
+        "player-home": "Início da Carreira de Jogador: o próximo passo da semana, a carta do jogador e as metas do capítulo",
         "viewer-goal": "Um gol no visualizador 3D do Road to Worlds: a Team Vitality marca, com o placar de transmissão e o boost de cada jogador",
         "viewer-play": "O kickoff no visualizador 3D: a arena, os seis jogadores e o placar no estilo da RLCS",
         "viewer-replay": "O replay do gol no visualizador 3D do Road to Worlds",
@@ -886,5 +909,259 @@
       }
     ],
     "ctaLabel": "Jogar o draft OCE de Rocket League"
+  },
+  "player": {
+    "metaTitle": "Modo Carreira de Jogador de Rocket League Grátis",
+    "metaDescription": "Viva a carreira de um pro de Rocket League grátis no navegador: comece aos 13, suba na ranked até SSL, assine com um clube real da RLCS e vença o Worlds.",
+    "kicker": "Carreira de Jogador",
+    "title": "Modo Carreira de Jogador de Rocket League: da ranked ao Worlds",
+    "intro": "A Carreira de Jogador é um simulador de carreira de Rocket League grátis em que você vive a carreira de um pro. Você tem 13 anos, é a RLCS Season X, seu rank é Diamante e ninguém conhece a sua tag. Treine, suba na ranked, forme um trio, assine com um clube e tente vencer o World Championship. Roda em qualquer navegador, no computador ou no celular, sem mod e sem nada para baixar.",
+    "sections": [
+      {
+        "id": "answer",
+        "heading": "O Rocket League tem modo carreira de jogador?",
+        "body": "O jogo em si, não: ele tem ranked, torneios e partidas online, sem uma carreira em torno de um jogador. A Carreira de Jogador é uma resposta feita por fãs, e roda numa página da web. Você decide como o seu jogador passa cada semana, com quem ele joga, que contrato assina e como encara cada partida. As partidas são simuladas a partir dos atributos, do time e do plano dele, e as grandes aparecem numa arena 3D."
+      },
+      {
+        "id": "chapters",
+        "heading": "De desconhecido a campeão mundial em oito capítulos",
+        "body": "A carreira é contada em capítulos, e cada um fecha com algo que você conquistou, como o primeiro trio, o primeiro contrato ou o primeiro Major. As partes do jogo abrem pelo caminho: a primeira hora é simples, e uma carreira longa tem muita coisa para cuidar."
+      },
+      {
+        "id": "ranked",
+        "heading": "Suba na ranked no 1v1, no 2v2 e no 3v3",
+        "body": "Cada fila tem MMR, rank e divisões próprios, de Diamante a Supersonic Legend. As filas pedem atributos diferentes: o 1v1 cobra mecânica e sangue-frio, o 3v3 cobra defesa, consistência e leitura de jogo. Escolha uma ou várias para a noite, acompanhe o placar ou vá direto ao resultado, e siga o top 100, onde estão os pros reais daquela temporada."
+      },
+      {
+        "id": "training",
+        "heading": "Treine atributos e aprenda mecânicas",
+        "body": "Dez programas de treino trabalham seis atributos: ataque, defesa, mecânica, consistência, experiência e clutch. Cada um vem com um minijogo curto que você pode jogar ou pular. São dezesseis mecânicas para aprender aos poucos, do wavedash e do primeiro aéreo ao air dribble, ao musty flick e ao double reset, e as partidas em 3D mostram o seu jogador usando o que sabe. Não existe potencial escondido: todo atributo pode chegar a 99."
+      },
+      {
+        "id": "clubs",
+        "heading": "De um trio de amigos a um contrato na RLCS",
+        "body": "Chegue a Champion e alguém vai querer jogar com você. O seu trio entra nas copas de fim de semana, os resultados trazem reputação, e lineups mais fortes e clubes começam a chamar, com salário, função e tempo de contrato na mesa. Você pode pedir um teste, pedir mais dinheiro, esperar o clube dos sonhos ou recusar todo mundo. Depois de assinar, o coach faz os pedidos dele e a vaga no time precisa ser mantida."
+      },
+      {
+        "id": "match",
+        "heading": "Assista às suas partidas em 3D",
+        "body": "As partidas de copa e as oficiais acontecem num palco 3D. Escolha como quer jogar (pressão, equilibrado ou contra-ataque, com demolições, passes ou jogadas individuais) e assista do seu próprio carro ou pelas câmeras de transmissão, nos melhores momentos ou na íntegra, ou pule para o resultado. Todo adversário também tem um estilo, e entre um jogo e outro você pode mudar o plano para responder."
+      },
+      {
+        "id": "rlcs",
+        "heading": "O calendário da RLCS, temporada por temporada",
+        "body": "A RLCS abre para você aos 15 anos. Cada temporada tem três splits, com Qualificatórias Abertas, Regionais e um Major em cada um, e o World Championship no fim. O mundo começa com os elencos reais da RLCS X e segue as temporadas reais até a RLCS 2027, nas sete regiões. Depois disso ele anda sozinho, com transferências, novos talentos e aposentadorias. Todo evento tem a sua disputa de MVP, e a temporada termina com premiações."
+      },
+      {
+        "id": "life",
+        "heading": "Dinheiro, uma casa e o seu carro",
+        "body": "Salários, prêmios e patrocínios pagam um controle, um monitor e um PC melhores, uma equipe com coach de mecânicas ou analista, e uma casa em 3D que vai se enchendo, do quarto dividido à casa na praia. A garagem está aberta desde o primeiro dia: modelo, pintura, decals e acabamentos, e o carro que você monta é o que você dirige nas partidas."
+      },
+      {
+        "id": "legacy",
+        "heading": "Aposente-se e vire o manager",
+        "body": "Os jogadores chegam ao auge por volta dos 25 anos e depois caem, então as últimas temporadas são sobre escolher o time certo e a hora certa. Títulos, recordes e prêmios somam o seu legado. Quando você se aposenta, o clube que você deixa pode oferecer o cargo de manager, e a carreira continua no banco, no mesmo mundo e com o seu nome."
+      },
+      {
+        "id": "compare",
+        "heading": "Carreira de jogador ou de manager?",
+        "body": "O Rocket Draft tem as duas, grátis e no mesmo site. Na Carreira de Jogador você acompanha uma pessoa da ranked até o topo. No Road to Worlds você comanda uma organização: o elenco, as transferências e o dinheiro. Dá para começar na primeira e continuar na segunda."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Existe um modo carreira de Rocket League em que você joga como jogador?",
+        "a": "Sim, um feito por fãs. A Carreira de Jogador, no Rocket Draft, é um jogo de navegador grátis em que você leva um jogador do Diamante, aos 13 anos, até a RLCS e o World Championship. O Rocket League não tem um modo carreira oficial."
+      },
+      {
+        "q": "Este simulador de carreira de Rocket League é grátis?",
+        "a": "Sim. A Carreira de Jogador é gratuita, como o resto do Rocket Draft. Não há download, e você não precisa de conta para começar."
+      },
+      {
+        "q": "Eu dirijo o carro nas partidas?",
+        "a": "Não. As partidas são simuladas a partir dos atributos do seu jogador, do time dele e do plano que você escolhe, e você assiste em 3D. O que você faz com as próprias mãos é a carreira: treinos, noites de ranked, contratos e planos de jogo, além dos minijogos de treino."
+      },
+      {
+        "q": "Dá para jogar no PS5, no Xbox, no Switch ou no celular?",
+        "a": "Ele não instala no console, mas roda em qualquer navegador. Quem joga no PlayStation, no Xbox ou no Switch pode levar a carreira no celular, no tablet ou no computador."
+      },
+      {
+        "q": "É um mod?",
+        "a": "Não. É um jogo de navegador à parte. Nada é instalado, e ele nunca mexe nos arquivos do seu Rocket League."
+      },
+      {
+        "q": "Posso assinar com um time real da RLCS?",
+        "a": "Sim. Os clubes do mundo incluem as organizações reais da RLCS em cada temporada, com os seus elencos, ao lado de clubes inventados que completam as vagas menores. Você também pode escolher um clube dos sonhos no começo e tentar chegar lá."
+      },
+      {
+        "q": "Quanto tempo dura uma carreira?",
+        "a": "Uma temporada tem 36 semanas, e a carreira vai dos 13 aos 36 anos, no máximo. Você pode se aposentar a partir dos 24. A rotina joga as semanas tranquilas por você, e dá para ter três carreiras ao mesmo tempo."
+      },
+      {
+        "q": "A minha carreira fica salva?",
+        "a": "Sim, no navegador, no aparelho em que você joga. A carreira de jogador ainda não tem cópia na conta, então limpar os dados do navegador apaga a carreira."
+      }
+    ],
+    "ctaLabel": "Começar uma carreira de jogador",
+    "badges": [
+      "Grátis",
+      "Sem download",
+      "Sem conta",
+      "Desktop e celular"
+    ],
+    "guidesLabel": "Leia também",
+    "playerLanding": {
+      "start": "Começar como jogador",
+      "manager": "Comandar um clube",
+      "chapters": [
+        {
+          "title": "O Começo",
+          "body": "Diamante na ranked, o PC da família e um controle gasto. Suba até alguém querer jogar com você."
+        },
+        {
+          "title": "Os Azarões",
+          "body": "O primeiro trio e as copas de fim de semana, cujos prêmios pagam um setup de verdade."
+        },
+        {
+          "title": "Talento em Ascensão",
+          "body": "Um lineup mais forte, clubes de olho e, a partir dos 15, as Qualificatórias Abertas."
+        },
+        {
+          "title": "Virando Pro",
+          "body": "Contrato, salário e um coach. Agora os Regionais contam."
+        },
+        {
+          "title": "Fazendo Nome",
+          "body": "A região se prepara para enfrentar você. Os melhores de cada split vão ao Major."
+        },
+        {
+          "title": "O Palco Mundial",
+          "body": "Majors presenciais, os melhores times que existem e um título mundial para vencer."
+        },
+        {
+          "title": "Construindo um Legado",
+          "body": "Mais títulos, recordes e um lugar entre as lendas."
+        },
+        {
+          "title": "O Próximo Capítulo",
+          "body": "O último jogo e, talvez, a cadeira de manager."
+        }
+      ],
+      "compare": {
+        "caption": "As duas carreiras do Rocket Draft",
+        "head": [
+          "",
+          "Carreira de Jogador",
+          "Road to Worlds"
+        ],
+        "rows": [
+          [
+            "Você é",
+            "Um jogador",
+            "O manager de uma organização"
+          ],
+          [
+            "Você começa",
+            "Aos 13 anos, Diamante na ranked, sem time",
+            "Numa organização real da RLCS ou num clube que você funda"
+          ],
+          [
+            "Você decide",
+            "Treino, ranked, contratos, o seu plano de jogo",
+            "O elenco, as transferências, as finanças, o plano do time"
+          ],
+          [
+            "Você vence",
+            "Títulos, MVPs e um legado seu",
+            "Títulos para o clube"
+          ],
+          [
+            "Termina",
+            "Quando você se aposenta, com um convite para ser manager",
+            "Quando você quiser: as temporadas continuam"
+          ],
+          [
+            "Preço",
+            "Grátis",
+            "Grátis"
+          ]
+        ]
+      },
+      "final": "A sua primeira temporada começa agora",
+      "faqTitle": "Perguntas frequentes",
+      "shots": {
+        "player-home": "Início da Carreira de Jogador: o próximo passo da semana, a carta do jogador e as metas do capítulo",
+        "player-ranked": "Ranked na Carreira de Jogador: MMR, rank e divisão em cada fila",
+        "player-training": "Treino na Carreira de Jogador: os programas e os seis atributos",
+        "player-offer": "Proposta de contrato de um clube na Carreira de Jogador, com salário e função",
+        "player-match": "Uma partida da Carreira de Jogador no palco 3D",
+        "player-house": "A casa do jogador em 3D, com o setup que ele comprou",
+        "player-legacy": "O fim de uma carreira de jogador: o clube oferece o cargo de manager, acima do overall por temporada"
+      }
+    }
+  },
+  "player-guide": {
+    "metaTitle": "Guia da Carreira de Jogador de Rocket League",
+    "metaDescription": "Como ir do Diamante à RLCS na Carreira de Jogador do Rocket Draft: as primeiras semanas, ranked, mecânicas, o primeiro clube, planos de jogo e o Worlds.",
+    "kicker": "Guia da Carreira de Jogador",
+    "title": "Guia da Carreira de Jogador: como ir da ranked à RLCS",
+    "intro": "Um guia para iniciantes da Carreira de Jogador, o simulador de carreira de Rocket League grátis do Rocket Draft. Ele segue a carreira na ordem: a criação do jogador, as primeiras semanas de ranked, o primeiro trio, o primeiro contrato e o caminho até o World Championship.",
+    "sections": [
+      {
+        "heading": "Crie um jogador com um plano",
+        "body": "O jeito de jogar define os dois atributos que crescem mais rápido: um jogador mecânico aprende Mecânica e Ataque antes, um âncora aprende Defesa e Consistência, um armador aprende Experiência e Ataque. O completo não tem ponto fraco nem atalho. A sua origem dá uma pequena vantagem no começo, como mais Mecânica ou progresso mais rápido na ranked. A região decide quem você enfrenta: na primeira carreira, escolha uma cujos times você conhece e deixe a dificuldade no nível competitivo."
+      },
+      {
+        "heading": "Aproveite bem as primeiras semanas",
+        "body": "A semana tem três blocos e um fim de semana. O treino é o que mais evolui, a ranked dá um pouco de tudo e o seu rank, e o descanso devolve energia. Cuide da energia: quando ela está baixa, cada bloco ensina menos, e jogar esgotado pode custar uma semana parado. Um ritmo simples funciona por muito tempo: treinar, jogar ranked e depois descansar ou treinar de novo, conforme o que sobrou."
+      },
+      {
+        "heading": "Chegue a Champion para achar um time",
+        "body": "Você começa em Diamante nas três filas. Chegue a Champion em qualquer uma e alguém vai propor montar um time com você. Jogar várias filas espalha o que você aprende, e ficar numa só faz subir antes. O MMR se acomoda no nível que os seus atributos sustentam, então, quando a subida parar, volte ao treino: Grand Champion e Supersonic Legend vêm com um jogador melhor, mais do que com mais partidas."
+      },
+      {
+        "heading": "Aprenda as mecânicas na ordem",
+        "body": "As mecânicas formam uma árvore. As de chão e o primeiro aéreo vêm cedo e levam a air dribbles, redirects, flicks e flip resets. Cada uma tem níveis, e o seu jogador a usa mais nas partidas conforme o nível sobe. Escolha uma para trabalhar e siga com ela, porque mecânica aprendida pela metade quase não aparece em campo. A partir do nível Especialista, uma delas pode virar a sua marca registrada."
+      },
+      {
+        "heading": "Vença copas e seja notado",
+        "body": "Com um trio abrem as copas de fim de semana, e é delas que vem a reputação. Treine com o time antes: o entrosamento conta em toda partida. Depois de um scrim, o relatório diz se faltou ataque, defesa ou rotação, e treinar isso em seguida rende mais. Um trio de amigos tem um teto, então, quando um lineup mais forte chamar, ouça."
+      },
+      {
+        "heading": "Escolha o clube certo",
+        "body": "Os clubes olham o seu nível, a sua fase e o que você acabou de vencer. Leia a função antes do salário: o titular joga e evolui, o reserva espera a chance. Se um clube está de olho e não chama, peça um teste. Depois de assinar, o coach faz três pedidos por split e o clube tem uma meta para a temporada. Cumprir os dois protege a sua vaga, e um agente traz mais propostas."
+      },
+      {
+        "heading": "Plano de jogo: vença o estilo do outro",
+        "body": "O seu plano tem duas metades. Pressão vence equilibrado, equilibrado vence contra-ataque, e contra-ataque vence pressão. Demolições vencem passes, passes vencem jogadas individuais, e jogadas individuais vencem demolições. Uma delas também combina mais com os seus atributos. A análise de replays e um analista mostram o estilo do adversário antes do primeiro jogo. Sem eles, use o jogo um para ler e mude o plano no jogo dois."
+      },
+      {
+        "heading": "Classifique-se para os Majors e o Worlds",
+        "body": "A RLCS abre aos 15 anos, na sua terceira temporada. Três vitórias numa Qualificatória Aberta levam ao Regional, e os pontos dos Regionais mandam os melhores times do split ao Major. Os pontos da temporada inteira decidem o World Championship. Chegue aos fins de semana grandes com energia: descanse na semana de um Regional em vez de somar mais um treino."
+      },
+      {
+        "heading": "Gaste dinheiro onde ajuda",
+        "body": "Compre o setup primeiro. O PC ajuda em todo treino, o controle ajuda nas mecânicas, e uma cadeira melhor economiza energia em cada bloco. Depois vêm a equipe e a casa, cujas melhorias fazem o descanso render mais. Carros, banheira e iate podem esperar uma carreira longa, com alguns títulos na conta."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Como assinar com um clube na Carreira de Jogador?",
+        "a": "Vença copas com o seu trio ou lineup, mantenha a boa fase e suba o overall. Isso traz reputação, e os clubes que estão de olho em você chamam ou aceitam um teste. O teste tem três jogos, e o clube avalia a sua nota neles."
+      },
+      {
+        "q": "Quando posso jogar a RLCS?",
+        "a": "A partir dos 15 anos. Você começa com 13 e fica um ano mais velho por temporada, então as duas primeiras são para a ranked, o trio e as copas amadoras."
+      },
+      {
+        "q": "Como chegar a Supersonic Legend?",
+        "a": "Melhorando o jogador. Cada fila sustenta o MMR que os seus atributos merecem, então um overall por volta de 85 é onde o SSL fica realista. Uma boa fase ajuda a chegar um pouco antes."
+      },
+      {
+        "q": "O meu jogador evolui enquanto estou fora?",
+        "a": "Um pouco. Com a página fechada ele joga ranked e treina por até 12 horas. O calendário nunca anda sem você, então nenhum evento, proposta ou decisão se perde."
+      }
+    ],
+    "ctaLabel": "Começar uma carreira de jogador"
   }
 }

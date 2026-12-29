@@ -1,6 +1,6 @@
 # Rocket Draft
 
-> Rocket Draft is a free, fan-made Rocket League esports game that runs in the browser, on desktop and mobile, with nothing to download. It has two main modes: an RLCS draft game (draft real RLCS lineups from 2016 to today, then play the Swiss stage and the playoffs) and Road to Worlds, a free browser-based Rocket League career mode and esports manager game (not a mod: nothing to install, works on phones): take over one of 103 real RLCS 2027 organizations under the board's mandate, or found your own club, then sign real players and coaches, run the finances and chase the World Championship.
+> Rocket Draft is a free, fan-made Rocket League esports game that runs in the browser, on desktop and mobile, with nothing to download. It has three main modes: an RLCS draft game (draft real RLCS lineups from 2016 to today, then play the Swiss stage and the playoffs); Player Career, a free browser-based Rocket League career simulator in which you are one player, from Diamond at 13 to the RLCS, a club contract, the World Championship and retirement; and Road to Worlds, a free browser-based Rocket League career mode and esports manager game (not a mod: nothing to install, works on phones): take over one of 103 real RLCS 2027 organizations under the board's mandate, or found your own club, then sign real players and coaches, run the finances and chase the World Championship.
 
 Not affiliated with Psyonix, Epic Games or the RLCS. Player overalls are Rocket Draft's own ratings. English, with a Portuguese (Brazil) version under /pt.
 
@@ -9,6 +9,8 @@ Not affiliated with Psyonix, Epic Games or the RLCS. Player overalls are Rocket 
 - [Rocket Draft](https://rocketdraft.app/): the RLCS draft game and every mode
 - [Road to Worlds — Rocket League career mode and manager game](https://rocketdraft.app/rocket-league-manager): what the career mode is, how it compares with the PC career mods, the organizations you can take over, and where to start
 - [Road to Worlds en français (mode carrière Rocket League)](https://rocketdraft.app/fr/mode-carriere-rocket-league): the same career landing page in French
+- [Player Career — Rocket League player career mode](https://rocketdraft.app/rocket-league-player-career): the career of one pro, from ranked to Worlds: the eight chapters, ranked, training, clubs, 3D matches, the RLCS calendar and retirement
+- [Player Career en français](https://rocketdraft.app/fr/carriere-joueur-rocket-league): the same landing page in French
 - [How to play](https://rocketdraft.app/how-to-play): the draft, chemistry and the bracket
 - [RLCS tournament simulator](https://rocketdraft.app/rocket-league-simulator)
 
@@ -18,6 +20,10 @@ Not affiliated with Psyonix, Epic Games or the RLCS. Player overalls are Rocket 
 - [Transfer market](https://rocketdraft.app/rocket-league-manager-transfer-market)
 - [Finances](https://rocketdraft.app/rocket-league-manager-finances)
 - [Training](https://rocketdraft.app/rocket-league-manager-training)
+
+## Player Career guides
+
+- [From ranked to the RLCS](https://rocketdraft.app/rocket-league-player-career-guide)
 
 ## Draft guides
 

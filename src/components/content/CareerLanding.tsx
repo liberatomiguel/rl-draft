@@ -1,12 +1,12 @@
 import { AppLink } from "@/components/ui/AppLink";
 import { PhoneMore } from "@/components/ui/PhoneMore";
-import { PhoneSection } from "@/components/ui/PhoneSection";
 import { buttonClass } from "@/components/ui/Button";
 import { ArrowLeftIcon, ChevronRightIcon } from "@/components/ui/icons";
 import { SectionTitle } from "@/components/ui/Panel";
-import { careerShotSize, careerShotSrc, type CareerShotId } from "@/lib/assets";
+import type { CareerShotId } from "@/lib/assets";
 import { cx } from "@/lib/util";
 import type { ContentPageCopy, RelatedLink } from "./ContentArticle";
+import { CompareTable, GuideCards, LandingFaq, RelatedPages, SectionText, Shot } from "./landingParts";
 
 /**
  * The career landing (/rocket-league-manager and /pt/manager-rocket-league),
@@ -41,28 +41,10 @@ export type LandingConfig = {
   starts: { id: string; name: string; region: string; start: "favourite" | "rebuild" | "underdog"; logo: string | null; href: string }[];
   foundHref: string;
   takeoverHref: string;
+  /** v2.4 (#451): the Player Career and its landing; undefined in a build without the mode. */
+  player?: { href: string; landing: string };
   guides: RelatedLink[];
 };
-
-function Shot({ id, alt, eager = false, sizes }: { id: CareerShotId; alt: string; eager?: boolean; sizes: string }) {
-  const { src, srcSet } = careerShotSrc(id);
-  const size = careerShotSize(id);
-  return (
-    // eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP in public/landing (static export, no optimizer)
-    <img
-      src={src}
-      srcSet={srcSet}
-      sizes={sizes}
-      alt={alt}
-      width={size.width}
-      height={size.height}
-      loading={eager ? "eager" : "lazy"}
-      fetchPriority={eager ? "high" : "auto"}
-      decoding="async"
-      className="h-auto w-full rounded-xl"
-    />
-  );
-}
 
 /** An org's mark, or its initials on the card's stock when the art is missing. */
 function OrgMark({ name, logo, size, className }: { name: string; logo: string | null; size: number; className?: string }) {
@@ -141,15 +123,6 @@ function Door({
   );
 }
 
-function SectionText({ heading, body }: { heading: string; body: string }) {
-  return (
-    <div>
-      <SectionTitle title={heading} className="!mb-2" />
-      <p className="text-[15px] leading-relaxed text-sub">{body}</p>
-    </div>
-  );
-}
-
 export function CareerLanding({
   copy,
   config,
@@ -217,6 +190,15 @@ export function CareerLanding({
         <h1 className="display text-[1.6rem] font-bold uppercase leading-[1.05] text-ink sm:text-3xl md:text-[2.5rem]">{copy.title}</h1>
         <p className="order-2 mt-4 text-[15px] leading-relaxed text-sub sm:mt-6 sm:text-base">{copy.intro}</p>
         <div className="order-1 mt-4 grid gap-3 sm:mt-5 sm:grid-cols-2 sm:gap-4">{doors}</div>
+        {config.player ? (
+          <AppLink href={config.player.href} className="panel row-link order-1 mt-3 px-4 py-3 hover:!bg-surface-strong sm:mt-4 sm:px-6 sm:py-4">
+            <span className="min-w-0">
+              <span className="display block text-xl font-bold uppercase leading-none text-ink sm:text-2xl">{L.player.title}</span>
+              <span className="mt-1.5 block text-sm leading-snug text-sub sm:text-[15px]">{L.player.body}</span>
+            </span>
+            <ChevronRightIcon className="row-chevron size-5" />
+          </AppLink>
+        ) : null}
         <section className="order-1 mt-6" aria-label={L.starts.title}>
           <h2 className="card-title">{L.starts.title}</h2>
           <ul className="mt-3 grid gap-3 sm:grid-cols-3 sm:gap-4">
@@ -306,39 +288,7 @@ export function CareerLanding({
                 <SectionTitle title={s.heading} />
                 <div className="mt-5 grid gap-6 md:grid-cols-5 md:gap-10">
                   <p className="text-[15px] leading-relaxed text-sub md:col-span-2">{s.body}</p>
-                  <div className="panel overflow-hidden md:col-span-3">
-                    <table className="w-full table-fixed border-collapse text-left text-[13px] leading-snug sm:text-[15px]">
-                      <caption className="kicker px-4 pt-4 text-left">{L.compare.caption}</caption>
-                      <thead>
-                        <tr className="border-b border-line">
-                          {L.compare.head.map((h, c) => (
-                            <th
-                              key={c}
-                              scope="col"
-                              className={cx(
-                                "px-3 py-3 font-semibold sm:px-4",
-                                c === 0 ? "w-[30%]" : "",
-                                c === 1 ? "text-ink" : "text-sub",
-                              )}
-                            >
-                              {h}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {L.compare.rows.map((row, r) => (
-                          <tr key={r} className="border-b border-line last:border-0">
-                            <th scope="row" className="px-3 py-3 align-top font-normal text-sub sm:px-4">
-                              {row[0]}
-                            </th>
-                            <td className="px-3 py-3 align-top font-semibold text-ink sm:px-4">{row[1]}</td>
-                            <td className="px-3 py-3 align-top text-sub sm:px-4">{row[2]}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                  <CompareTable data={L.compare} className="md:col-span-3" />
                 </div>
               </section>
             );
@@ -388,7 +338,16 @@ export function CareerLanding({
             <section key={i}>
               <SectionTitle title={s.heading} />
               <div className="mt-5 grid items-center gap-6 md:grid-cols-5 md:gap-10">
-                <p className={cx("text-[15px] leading-relaxed text-sub md:col-span-2", flip && "md:order-2")}>{s.body}</p>
+                <div className={cx("md:col-span-2", flip && "md:order-2")}>
+                  <p className="text-[15px] leading-relaxed text-sub">{s.body}</p>
+                  {s.id === "player" && config.player ? (
+                    <p className="mt-4">
+                      <AppLink href={config.player.landing} className="font-semibold text-ink underline underline-offset-4">
+                        {L.player.link}
+                      </AppLink>
+                    </p>
+                  ) : null}
+                </div>
                 <div className="md:col-span-3">
                   <Shot id={shot} alt={L.shots[shot] ?? s.heading} sizes="(min-width: 768px) 600px, 100vw" />
                 </div>
@@ -399,36 +358,9 @@ export function CareerLanding({
       </div>
       </PhoneMore>
 
-      {config.guides.length > 0 ? (
-        <nav aria-label={copy.guidesLabel} className="mt-12 max-sm:mt-6 md:mt-16">
-          <h2 className="section-title">{copy.guidesLabel}</h2>
-          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-            {config.guides.map((g) => (
-              <li key={g.href}>
-                <AppLink href={g.href} className="panel row-link h-full px-4 py-3 hover:!bg-surface-strong">
-                  <span className="min-w-0 text-[15px] font-semibold text-ink">{g.label}</span>
-                  <ChevronRightIcon className="row-chevron size-4" />
-                </AppLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      ) : null}
+      <GuideCards label={copy.guidesLabel} guides={config.guides} />
 
-      {copy.faqs && copy.faqs.length > 0 ? (
-        <section className="mt-12 max-sm:mt-6 md:mt-16">
-          <SectionTitle title={L.faqTitle} />
-          <div className="grid gap-x-12 gap-y-7 max-sm:gap-y-0 max-sm:divide-y max-sm:divide-line md:grid-cols-2">
-            {copy.faqs.map((f, i) => (
-              <div key={i} className="max-sm:py-1">
-                <PhoneSection as="h3" title={f.q} label={f.q} headingClassName="text-base font-semibold leading-snug text-ink">
-                  <p className="mt-1.5 text-[15px] leading-relaxed text-sub max-sm:mt-0 max-sm:pb-3">{f.a}</p>
-                </PhoneSection>
-              </div>
-            ))}
-          </div>
-        </section>
-      ) : null}
+      <LandingFaq title={L.faqTitle} faqs={copy.faqs} />
 
       {/* ---- The two ways in, again, for the reader who scrolled to the end ---- */}
       <section className="mt-12 max-sm:mt-6 md:mt-16">
@@ -443,22 +375,7 @@ export function CareerLanding({
         </div>
       </section>
 
-      {related && related.length > 0 ? (
-        <nav aria-label={relatedLabel} className="mt-12 border-t border-line pt-8 max-sm:mt-5 max-sm:py-1">
-          <PhoneSection title={relatedLabel} label={relatedLabel ?? ""} headingClassName="section-title max-sm:!text-lg">
-          <ul className="mt-3 grid grid-cols-1 gap-x-10 sm:grid-cols-2">
-            {related.map((l) => (
-              <li key={l.href} className="border-b border-line">
-                <AppLink href={l.href} className="row-link py-2">
-                  <span className="min-w-0 text-[15px] font-semibold text-ink">{l.label}</span>
-                  <ChevronRightIcon className="row-chevron size-4" />
-                </AppLink>
-              </li>
-            ))}
-          </ul>
-          </PhoneSection>
-        </nav>
-      ) : null}
+      <RelatedPages related={related} label={relatedLabel} />
     </article>
   );
 }
