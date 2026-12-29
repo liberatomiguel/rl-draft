@@ -950,7 +950,7 @@
       {
         "id": "rlcs",
         "heading": "The RLCS calendar, season by season",
-        "body": "The RLCS opens to you at 15. Each season has three splits, with Open Qualifiers, Regionals and a Major in each, and the World Championship at the end. The world starts with the real rosters of RLCS X and follows the real seasons up to RLCS 2027, in all seven regions. After that it moves on by itself, with transfers, new talents and retirements. Every event has its MVP race, and the season ends with awards."
+        "body": "This is an RLCS career simulator too, and the circuit opens to you at 15. Each season has three splits, with Open Qualifiers, Regionals and a Major in each, and the World Championship at the end. The world starts with the real rosters of RLCS X and follows the real seasons up to RLCS 2027, in all seven regions. After that it moves on by itself, with transfers, new talents and retirements. Every event has its MVP race, and the season ends with awards."
       },
       {
         "id": "life",
@@ -971,7 +971,7 @@
     "faqs": [
       {
         "q": "Is there a Rocket League career mode where you play as a player?",
-        "a": "Yes, a fan-made one. Player Career, in Rocket Draft, is a free browser game in which you take one player from Diamond at 13 to the RLCS and the World Championship. Rocket League has no official career mode."
+        "a": "Yes, a fan-made one. Player Career, in Rocket Draft, is a free browser game in which you take one player from Diamond at 13 to the RLCS and the World Championship. Think of it as a my career mode for RL, told in chapters like a story mode. Rocket League has no official one."
       },
       {
         "q": "Is this Rocket League career simulator free?",
@@ -986,8 +986,8 @@
         "a": "It does not install on a console, but it runs in any web browser. PlayStation, Xbox and Switch players can play their career on a phone, a tablet or a computer."
       },
       {
-        "q": "Is it a mod?",
-        "a": "No. It is a separate browser game. Nothing is installed, and it never touches your Rocket League files."
+        "q": "Is it a mod, like RL Career Hub?",
+        "a": "No. Player Career is not part of RL Career Hub or of any other RL career mod. It is a separate browser game: nothing is installed, and it never touches your Rocket League files."
       },
       {
         "q": "Can I sign for a real RLCS team?",
