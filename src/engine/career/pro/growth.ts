@@ -17,6 +17,7 @@ import { ageOf } from "../development";
 import { PRO_STAT_KEYS, proOverall, round2 } from "./attrs";
 import type { ProGrowthEntry, ProPlayer, ProSave, ProTrainingFocus } from "./types";
 import { withRating } from "./form";
+import { trainingBoostOf } from "./shop";
 import { withProInWorld } from "./world";
 
 export { PRO_STAT_KEYS, proOverall, round2 } from "./attrs";
@@ -73,7 +74,8 @@ export function blockGains(player: ProPlayer, focus: ProTrainingFocus, ctx: Trai
     player.talent *
     ageFactorFor(age, player.peakAge) *
     coachFactorFor(ctx.coachOverall) *
-    energyFactorFor(player.energy);
+    energyFactorFor(player.energy) *
+    trainingBoostOf(player);
   const out: Partial<Record<StatKey, number>> = {};
   if (focus === "balanced") {
     const share = (base * G.balancedShare) / PRO_STAT_KEYS.length;

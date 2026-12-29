@@ -23,6 +23,7 @@ import { Panel, SectionTitle } from "@/components/ui/Panel";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { cx } from "@/lib/util";
 import { activeProSave, useProStore } from "@/store/proStore";
+import { coachOverallOf, offersToAnswerOf } from "@/store/proFlow";
 import { ProWeekStop } from "./spine/ProWeekStop";
 import { useMounted } from "@/store/useMounted";
 import { ProGrowthLog } from "./ProGrowthLog";
@@ -52,7 +53,7 @@ export function ProWeekScreen() {
   const ctx = useMemo(
     () =>
       save
-        ? { seasonIndex: save.clock.seasonIndex, hasTeam: save.team !== null, careerSeed: save.careerSeed, stage: save.stage }
+        ? { seasonIndex: save.clock.seasonIndex, hasTeam: save.team !== null, careerSeed: save.careerSeed, stage: save.stage, coachOverall: coachOverallOf(save) ?? undefined }
         : null,
     [save],
   );
@@ -153,6 +154,7 @@ export function ProWeekScreen() {
           variant="primary"
           size="lg"
           className="max-sm:w-full"
+          disabled={offersToAnswerOf(save).length > 0}
           onClick={() => {
             playWeek(current);
             setPlan(current);

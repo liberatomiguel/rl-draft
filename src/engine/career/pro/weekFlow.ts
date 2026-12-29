@@ -45,7 +45,8 @@ export function rolloverProPlayer(save: ProSave): { save: ProSave; check: Retire
   const seasonIndex = save.clock.seasonIndex;
   const aged = applyAging(save.player, { seasonIndex, careerSeed: save.careerSeed });
   const without = save.stage === "freeAgent" ? (save.player.seasonsWithoutContract ?? 0) + 1 : 0;
-  const player = { ...aged.player, seasonsWithoutContract: without };
+  // A service is the season's: it ends here, after its last word (the physio on the decline above).
+  const player = { ...aged.player, seasonsWithoutContract: without, ...(aged.player.services ? { services: [] } : {}) };
   const growthLog = [...save.growthLog, ...aged.growth].slice(-CAREER_PRO.growthLogCap);
   let next = withProInWorld({ ...save, player, growthLog });
   const check = checkRetirement(player, { seasonIndex, careerSeed: save.careerSeed, retired: save.stage === "retired" });

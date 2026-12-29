@@ -1186,6 +1186,8 @@ export interface FieldCtx {
   userWorldsTitles?: number;
   /** rc.39 F6 (R106): Worlds titles the user won in the last CAREER_DYNASTY.windowSeasons finished seasons. */
   userRecentWorldsTitles?: number;
+  /** Pro mode: orgs stronger than his amateur side in a community cup, at most (absent = the manager's rule). */
+  cupStrongerTeams?: number;
   /** Club era: the user's org name, for the stand-in side that plays the user's club seat without the player. */
   userOrgName?: string;
 }
@@ -1222,6 +1224,8 @@ export function t3FieldRefsFor(input: {
   userRating: number;
   orgRatings: { ref: string; rating: number }[];
   seats: number;
+  /** Orgs rated above the user's side at most (default CAREER_UNOFFICIAL.t3MaxStrongerTeams; a Pro's amateur side meets none). */
+  maxStronger?: number;
 }): string[] {
   const byDiff = [...input.orgRatings]
     .map((o) => ({ ref: o.ref, diff: Math.abs(o.rating - input.userRating), stronger: o.rating > input.userRating }))
@@ -1231,7 +1235,7 @@ export function t3FieldRefsFor(input: {
   for (const c of byDiff) {
     if (picked.length >= input.seats) break;
     if (c.stronger) {
-      if (strongerTaken >= CAREER_UNOFFICIAL.t3MaxStrongerTeams) continue;
+      if (strongerTaken >= (input.maxStronger ?? CAREER_UNOFFICIAL.t3MaxStrongerTeams)) continue;
       strongerTaken += 1;
     }
     picked.push(c.ref);
@@ -1305,6 +1309,7 @@ export function t3CupRefsFor(input: {
   careerSeed: number;
   difficulty: CareerDifficulty;
   userRating: number;
+  maxStronger?: number;
   /** fieldForEvent passes its team cache; the lobby builds the teams here. */
   teamFor?: (ref: string) => TournamentTeam;
 }): string[] {
@@ -1326,6 +1331,7 @@ export function t3CupRefsFor(input: {
     userRating: input.userRating,
     orgRatings: orgs.map((o) => ({ ref: o.ref, rating: intrinsicRating(teamFor(o.ref)) })),
     seats: SINGLE_ELIM_TEAMS - 1,
+    maxStronger: input.maxStronger,
   });
 }
 
@@ -1861,6 +1867,7 @@ export function fieldForEvent(
         careerSeed: ctx.careerSeed,
         difficulty: ctx.difficulty,
         userRating: ctx.userTeam.rating.total,
+        maxStronger: ctx.cupStrongerTeams,
         teamFor,
       });
       field = [ctx.userTeam, ...refs.map((ref) => (isLocalRef(ref) ? localTeam(ref) : teamFor(ref)))];

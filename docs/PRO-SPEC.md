@@ -105,7 +105,8 @@ treino e o jogo.
   lance.
 - **Fama** (seguidores) e **dinheiro**: vêm de conteúdo, resultados e
   salário; dinheiro paga técnico particular, bootcamp e equipamento (bônus
-  pequeno e com teto).
+  pequeno e com teto) e os marcos da carreira, na **Loja** (`CAREER_PRO_SHOP`,
+  R453).
 
 ## 5. A semana
 
@@ -126,17 +127,17 @@ como no Manager.
 
 ## 6. A partida
 
-A série do time do Pro roda em passos (Matchday fatia 1). Em cada jogo,
-**um** lance do Pro (P6, a medir no playtest) sai dos momentos-chave da
-súmula e vira escolha de duas a quatro opções: "chutar de primeira", "segurar
+A série do time do Pro roda em passos (Matchday fatia 1). **Quando a série
+está em jogo** (o primeiro match point, de qualquer lado, e o jogo decisivo;
+R453), um lance do Pro sai dos momentos-chave da súmula e vira escolha de duas a quatro opções: "chutar de primeira", "segurar
 e esperar o apoio", "tentar o air dribble" (só se você tem a mecânica). A
 chance vem do atributo ligado ao lance, da confiança e da energia; a chance
 aparece insinuada ("arriscado", "você domina isso").
 
 | Fonte | Limite |
 |---|---|
-| Lance, por jogo | ±0,5 de rating do time naquele jogo |
-| Lances somados numa série | ±1,0 |
+| Lance, por jogo | ±1,5 de rating do time naquele jogo (R453) |
+| Lances somados numa série | ±2,5 (R453) |
 | Nota do Pro no jogo | ±1,5 sobre a da súmula |
 
 Sem decidir: "no instinto" escolhe pelo estilo, com valor esperado neutro.

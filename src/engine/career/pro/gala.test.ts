@@ -106,6 +106,8 @@ describe("Pro gala", () => {
   });
 });
 
+const minOf = (id: string): number => N.find((n) => n.id === id)!.min;
+
 describe("Pro nicknames", () => {
   it("about a dozen, each with an EN and a PT name and an explanation", () => {
     expect(N.length).toBeGreaterThanOrEqual(12);
@@ -129,18 +131,29 @@ describe("Pro nicknames", () => {
   it("is earned only by its verifiable milestone, and none with an empty record", () => {
     expect(earnedNicknames({})).toEqual([]);
     expect(activeNickname({})).toBeNull();
-    expect(earnedNicknames({ saves: 399 })).toEqual([]);
-    expect(earnedNicknames({ saves: 400 })).toEqual(["theWall"]);
-    expect(earnedNicknames({ lanTitles: 2, worldsTitles: 1 })).toEqual(["mrLan", "theChamp"]);
-    expect(nicknameProgress("theWall", { saves: 120 })).toEqual({ have: 120, need: 400 });
+    const min = minOf("theWall");
+    expect(earnedNicknames({ saves: min - 1 })).toEqual([]);
+    expect(earnedNicknames({ saves: min })).toEqual(["theWall"]);
+    expect(earnedNicknames({ lanTitles: minOf("mrLan"), worldsTitles: minOf("theChamp") })).toEqual(["theChamp", "mrLan"]);
+    expect(nicknameProgress("theWall", { saves: 120 })).toEqual({ have: 120, need: min });
     for (const n of N) expect(earnedNicknames({ [n.fact]: n.min })).toContain(n.id);
   });
 
   it("at most one is active: the best-ranked earned, and a worn one is kept until a better one is earned", () => {
-    expect(activeNickname({ lanTitles: 2, saves: 500 })).toBe("theWall");
-    expect(activeNickname({ lanTitles: 2, assists: 500 }, "theMaestro")).toBe("mrLan");
-    expect(activeNickname({ assists: 500, goals: 900 }, "theFinisher")).toBe("theMaestro");
-    expect(activeNickname({ assists: 500, goals: 900 }, "theMaestro")).toBe("theMaestro");
-    expect(activeNickname({ assists: 500 }, "theWall")).toBe("theMaestro");
+    const lan = { lanTitles: minOf("mrLan") };
+    // A rarer kind of milestone outranks any counter; a worn one of the same kind stays.
+    expect(activeNickname({ ...lan, saves: 5 * minOf("theWall") })).toBe("mrLan");
+    expect(activeNickname({ ...lan, assists: minOf("theMaestro") }, "theMaestro")).toBe("mrLan");
+    const both = { assists: minOf("theMaestro"), goals: 2 * minOf("theFinisher") };
+    expect(activeNickname(both)).toBe("theFinisher");
+    expect(activeNickname(both, "theMaestro")).toBe("theMaestro");
+    expect(activeNickname({ assists: minOf("theMaestro") }, "theWall")).toBe("theMaestro");
+  });
+
+  it("the same record reads by who he is: his best attribute decides between counters", () => {
+    const facts = { saves: minOf("theWall"), goals: minOf("theFinisher") };
+    const flat = { offense: 80, defense: 80, mechanics: 80, consistency: 80, clutch: 80, experience: 80 };
+    expect(activeNickname(facts, null, { ...flat, offense: 92 })).toBe("theFinisher");
+    expect(activeNickname(facts, null, { ...flat, defense: 92 })).toBe("theWall");
   });
 });

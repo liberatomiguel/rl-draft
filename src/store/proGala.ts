@@ -8,16 +8,16 @@
  * average rating, game MVPs). No deciding-moment count exists yet, so the
  * "most decisive" award reads 0 for everyone and is not given (gala.ts gives
  * nothing the data does not support). Nickname facts are career totals the
- * spine counts from his own game lines and his titles; the facts it has no
- * record of (demos, deciding wins, clutch games, comebacks) stay at 0.
+ * spine counts from his own series lines and his titles.
  */
 
+import { CAREER_PRO_NICKNAME_LEAN } from "@/config/balance";
 import { ageOf, playerViewById, seasonYear } from "@/engine/career/development";
 import { awardKey } from "@/engine/career/pro/card";
 import { galaForSeason, honorsOf, type GalaAward, type GalaCandidate } from "@/engine/career/pro/gala";
 import { activeNickname, type NicknameFacts } from "@/engine/career/pro/nickname";
 import { proOverall } from "@/engine/career/pro/attrs";
-import type { ProSeasonReview } from "@/engine/career/pro/spineTypes";
+import type { ProSeasonReview, ProSeriesLine } from "@/engine/career/pro/spineTypes";
 import type { ProHonor, ProSave } from "@/engine/career/pro/types";
 import { PRO_SELF_ID } from "@/engine/career/pro/world";
 
@@ -98,19 +98,31 @@ export function awardLinesOf(honors: readonly ProHonor[]): string[] {
   return honors.map((h) => awardKey(h, seasonYear(h.seasonIndex))).filter((x): x is string => x !== null);
 }
 
-/** Career totals the nicknames read, after one series line of his. */
-export function factsAfterGames(facts: NicknameFacts | undefined, games: readonly { pro: { goals: number; assists: number; saves: number } | null }[]): NicknameFacts {
+/** Career totals the nicknames read, after one series line of his: every one counted from the games as played. */
+export function factsAfterGames(facts: NicknameFacts | undefined, line: Pick<ProSeriesLine, "won" | "score" | "games">): NicknameFacts {
   const f = { ...(facts ?? {}) };
-  for (const g of games) {
+  const winsToTake = Math.max(...line.score);
+  let us = 0;
+  let them = 0;
+  let trailed = false;
+  for (const g of line.games) {
+    const decider = us === winsToTake - 1 && them === winsToTake - 1;
+    if (g.us > g.them) us += 1;
+    else them += 1;
+    if (them > us) trailed = true;
     if (!g.pro) continue;
+    f.demos = (f.demos ?? 0) + (g.pro.demos ?? 0);
+    if ((decider || g.overtime) && g.pro.rating >= CAREER_PRO_NICKNAME_LEAN.clutchRating) f.clutchGames = (f.clutchGames ?? 0) + 1;
     f.goals = (f.goals ?? 0) + g.pro.goals;
     f.assists = (f.assists ?? 0) + g.pro.assists;
     f.saves = (f.saves ?? 0) + g.pro.saves;
   }
+  if (line.won && trailed) f.comebackWins = (f.comebackWins ?? 0) + 1;
+  if (line.won && line.games.length > 1 && line.score[0] - line.score[1] === 1) f.decidingWins = (f.decidingWins ?? 0) + 1;
   return f;
 }
 
 /** The nickname he wears after the facts moved (never taken once earned). */
 export function nicknameAfter(save: ProSave): string | undefined {
-  return activeNickname(save.careerFacts ?? {}, save.player.nickname ?? null) ?? save.player.nickname;
+  return activeNickname(save.careerFacts ?? {}, save.player.nickname ?? null, save.player.attrs) ?? save.player.nickname;
 }

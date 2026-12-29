@@ -46,6 +46,7 @@ import {
   CAREER_LOAN,
   CAREER_NEGOTIATION,
   CAREER_PAYROLL,
+  CAREER_PRO_TEAM,
   CAREER_QUALIFIER,
   CAREER_REP,
   CAREER_SALARY,
@@ -3926,12 +3927,18 @@ function recentWorldsTitlesOf(save: CareerSave): number {
   return save.history.filter((h) => h.seasonIndex >= from && h.userWorldsPlacement === "champion").length;
 }
 
+/** Pro mode only: an amateur side (the host enters cups by itself only for one) plays the local scene, with no pro org over it. */
+function proCupRuleOf(save: CareerSave): { cupStrongerTeams?: number } {
+  return save.proHost && save.prefs.autoEnterUnofficials ? { cupStrongerTeams: CAREER_PRO_TEAM.cupStrongerTeams } : {};
+}
+
 export function eventFieldFor(save: CareerSave, def: CareerEventDef): ReturnType<typeof fieldForEvent> {
   return fieldForEvent(def, {
     world: save.world, competition: save.competition, userTeam: userTeamForEvent(save, def).team,
     userRegion: save.identity.region, careerSeed: save.careerSeed, difficulty: save.difficulty, userPrestige: repTierOf(save.reputation),
     userWorldsTitles: save.stats.titlesWorlds,
     userRecentWorldsTitles: recentWorldsTitlesOf(save),
+    ...proCupRuleOf(save),
   });
 }
 
@@ -3975,6 +3982,7 @@ export function startEvent(input: CareerSave, watch: boolean): CareerSave {
 
   const { team, fieldedIds } = userTeamForEvent(save, def);
   const { field, fieldQuality } = fieldForEvent(def, {
+    ...proCupRuleOf(save),
     world: save.world,
     competition: save.competition,
     userTeam: team,

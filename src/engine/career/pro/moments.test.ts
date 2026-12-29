@@ -138,7 +138,7 @@ describe("Pro decision: building", () => {
 });
 
 describe("Pro decision: bounds (Monte-Carlo)", () => {
-  it("one decision stays inside ±0.5 team and ±1.5 own rating, for every call, style and level", () => {
+  it("one decision stays inside ±1.5 team and ±1.5 own rating, for every call, style and level", () => {
     let worstTeam = 0;
     let worstRating = 0;
     for (let seed = 0; seed < 2500; seed++) {
@@ -159,7 +159,7 @@ describe("Pro decision: bounds (Monte-Carlo)", () => {
     expect(worstRating).toBeGreaterThan(0.5);
   });
 
-  it("a series of decisions stays inside ±1.0 on the team, whatever he chooses", () => {
+  it("a series of decisions stays inside ±2.5 on the team, whatever he chooses", () => {
     for (let seed = 0; seed < 600; seed++) {
       const p = fresh({ attrs: withAll(seed % 2 ? 95 : 45), mechanics: MECHANIC_IDS.slice(0, 5), confidence: seed % 2 ? 2 : -2 });
       let ledger: DecisionLedger = EMPTY_LEDGER;

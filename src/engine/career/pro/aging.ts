@@ -15,6 +15,7 @@ import type { StatKey, Stats } from "../../types";
 import { derivedFloat } from "../seeds";
 import { PRO_STAT_KEYS, proOverall, round2 } from "./attrs";
 import { proAgeOf, diffGrowth } from "./growth";
+import { declineReliefOf } from "./shop";
 import type { ProGrowthEntry, ProPlayer } from "./types";
 
 export type ProPhase = "rising" | "peak" | "declining";
@@ -52,7 +53,7 @@ export function withPeak(player: ProPlayer): ProPlayer {
  */
 export function applyAging(player: ProPlayer, ctx: { seasonIndex: number; careerSeed: number }): { player: ProPlayer; growth: ProGrowthEntry[] } {
   const peaked = withPeak(player);
-  const d = seasonDecline(peaked, ctx.seasonIndex, ctx.careerSeed);
+  const d = round2(seasonDecline(peaked, ctx.seasonIndex, ctx.careerSeed) * (1 - declineReliefOf(player)));
   if (d <= 0) return { player: peaked, growth: [] };
   const years = declineYears(peaked, ctx.seasonIndex);
   const weight = (k: StatKey) => ((years - (A.holdYears[k] ?? 0)) > 0 ? (A.weights[k] ?? 1) : 0);

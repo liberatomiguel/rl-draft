@@ -113,8 +113,13 @@ export interface ProPlayer {
   burnout?: { warned: boolean; outWeeks: number };
   /** Mechanics training blocks done (slice 5 unlocks signature mechanics from it). */
   mechanicsBlocks?: number;
-  /** 0-100, from scrims with a team (slices 3-4 read it). */
+  /** 0-100, from scrims and bootcamps with his team: lifts the team in his games, fades by the week, starts over at a new team. */
   chemistry?: number;
+  /** Shop (shop.ts): gear levels, this season's services, the career's milestones, the split of the last bootcamp. */
+  gear?: Partial<Record<string, number>>;
+  services?: string[];
+  milestones?: string[];
+  bootcampKey?: string;
   /** The scene nickname he wears (a NicknameId, nickname.ts), or none. */
   nickname?: string;
   /** The highest overall he has reached (the card's "peak overall"). */
@@ -135,7 +140,7 @@ export interface ProGrowthEntry {
   seasonIndex: number;
   day: number;
   /** Why it moved: a training block, a match, age (slices 2–6 add theirs). */
-  source: "training" | "match" | "age" | "ranked" | "scrim";
+  source: "training" | "match" | "age" | "ranked" | "scrim" | "bootcamp";
   stat: StatKey;
   delta: number;
   /** Slice 6: a copy key that says why ("reflexes", "reads"...) for an age entry. */

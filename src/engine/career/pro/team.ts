@@ -13,7 +13,7 @@ import { CAREER_PRO, CAREER_PRO_RANKED, CAREER_PRO_TEAM } from "@/config/balance
 import { clamp } from "@/lib/util";
 import type { StatKey } from "../../types";
 import { ageOf, seasonYear } from "../development";
-import { localPlayerNames, localRef, localTeamName } from "../localScene";
+import { localPlayerNames, localRef, localSceneRefs, localTeamName } from "../localScene";
 import { derivedFloat } from "../seeds";
 import type { ArchetypeId, SquadPlayer } from "../types";
 import { PRO_STAT_KEYS, proOverall, round2 } from "./attrs";
@@ -132,16 +132,21 @@ export function amateurInviteFor(
   // QA round: a side he declined (or let lapse) this season does not call again; the next slot of the pool does.
   const turnedDown = new Set(save.offers.filter((o) => o.kind === "amateur" && o.madeSeason === seasonIndex && o.status !== "open").map((o) => o.ref));
   const k0 = Math.floor(derivedFloat(save.careerSeed, `pro:team:side:${seasonIndex}:${ctx.week}`) * 8) % 8;
-  let ref = localRef(save.player.region, SIDE_SEASON_OFFSET + seasonIndex, k0);
-  for (let i = 1; i < 8 && (turnedDown.has(ref) || ref === ctx.currentRef); i++) ref = localRef(save.player.region, SIDE_SEASON_OFFSET + seasonIndex, (k0 + i) % 8);
-  if (turnedDown.has(ref) || ref === ctx.currentRef) return null;
-  const level = round2(overall + CAREER_PRO_TEAM.teammateOffset);
+  const nameOf = (r: string) => localTeamName(r, save.careerSeed, save.world.nameBankVersion);
+  // His side shares its name bank with the sides it meets: one that no opponent of this season (and, if it can, the next) carries.
+  const sceneNames = (season: number) => localSceneRefs(save.player.region, season).map(nameOf);
+  const now = new Set(sceneNames(seasonIndex));
+  const next = new Set(sceneNames(seasonIndex + 1));
+  const free = Array.from({ length: 8 }, (_, i) => localRef(save.player.region, SIDE_SEASON_OFFSET + seasonIndex, (k0 + i) % 8)).filter((r) => !turnedDown.has(r) && r !== ctx.currentRef);
+  const ref = free.find((r) => !now.has(nameOf(r)) && !next.has(nameOf(r))) ?? free.find((r) => !now.has(nameOf(r))) ?? free[0];
+  if (!ref) return null;
+  const level = round2(overall + (seasonIndex === 0 ? CAREER_PRO_TEAM.teammateOffsetFirst : CAREER_PRO_TEAM.teammateOffset));
   const age = ageOf(save.player.birthYear, seasonIndex);
   return {
     id: `am:${seasonIndex}:${day}:${ctx.seq}`,
     kind: "amateur",
     ref,
-    name: localTeamName(ref, save.careerSeed, save.world.nameBankVersion),
+    name: nameOf(ref),
     level,
     salaryPerSplit: 0,
     lengthSeasons: 1,

@@ -15,7 +15,7 @@ import type { BuffLevel, Difficulty, EventLayout, HistoricalStrength, Placement,
  * function) exported here adds 1. `balanceVersion.test.ts` holds a fingerprint
  * of every export except FEATURES, STAGING_BUILD and RELEASE_BUILD and fails until the bump is made.
  */
-export const BALANCE_VERSION = 82; // v2.3.14: OCE Legacy rivals back to the worldwide title rate (#406). 81: v2.3.7: Friends League rerolls 5 by default, the teams facing each other before game 1 (introMs 8 s, skippable), the chat's burst (LEAGUE.chat.burst, burstWindowMs). 80 (unreleased): back to the round after a screen's own series (LEAGUE.show.backToRoundMs) and the live scores' replay guess (replayGuessMs). 79: v2.3.6: Friends League boards of the same level per seat (LEAGUE.matchedBoards) and the room chat (LEAGUE.chat). 78: v2.3.5: Friends League 5 s between games (LEAGUE.show.nextGameMs) and the skip votes (skipGoMs). 77: v2.3.2: Hall of Fame tiers rarer (0.3 % / 0.5 %), Legacy Orgs at the rare rate and from Silver, every rank's special chance ×0.8. 76: v2.3.0 (main): the Friends League and the v8 special cards. 76: v2.3 Friends League round 5 (the three-minute draft, LEAGUE.draftMs) on top of 75. 75: v2.3 Friends League round 4 (LEAGUE.draftMs, draftGraceMs; LEAGUE.show goMs, loadCapMs, defaultHighlights, gameCapMs 7 min; no start countdown) on top of 74: v2.2.16 Hall of Fame + Legacy Org tiers (#379-#380) on top of the v2.3 Friends League LEAGUE blocks (73); main's 72 was v2.2.11: post-Kick-Off 2027 ratings and tournament MVP specials. 71: R451: org-mode calibration (the club board goals and their calibration, the grant on the running bill, the owners' share, the notice, retained league seats, the pyramid prize lift, the favourite pressure). 70: v2.2.4: the broadcast HUD per season and the action icons' time (MATCH_VIEWER.hudThemes, leagueColoursFrom, k27UiBlue, actionShowMs), presentation only. 69: v2.3.0-rc.14: highlights open at 1x (MATCH_VIEWER.highlightsSpeed). 68: v2.3.0-rc.11: the skip plays its days (CAREER_PLAYBACK.skipDayMs, skipNoticeGraceMs) and the plan board (CAREER_MATCHDAY.planBoard). 67: v2.3.0-rc.6: the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
+export const BALANCE_VERSION = 83; // v2.3.17: Pro mode calibration (the opening, the coach's plan, ranked pace, calls at match point, chemistry, nicknames, CAREER_PRO_SHOP; R453). 82: v2.3.14: OCE Legacy rivals back to the worldwide title rate (#406). 81: v2.3.7: Friends League rerolls 5 by default, the teams facing each other before game 1 (introMs 8 s, skippable), the chat's burst (LEAGUE.chat.burst, burstWindowMs). 80 (unreleased): back to the round after a screen's own series (LEAGUE.show.backToRoundMs) and the live scores' replay guess (replayGuessMs). 79: v2.3.6: Friends League boards of the same level per seat (LEAGUE.matchedBoards) and the room chat (LEAGUE.chat). 78: v2.3.5: Friends League 5 s between games (LEAGUE.show.nextGameMs) and the skip votes (skipGoMs). 77: v2.3.2: Hall of Fame tiers rarer (0.3 % / 0.5 %), Legacy Orgs at the rare rate and from Silver, every rank's special chance ×0.8. 76: v2.3.0 (main): the Friends League and the v8 special cards. 76: v2.3 Friends League round 5 (the three-minute draft, LEAGUE.draftMs) on top of 75. 75: v2.3 Friends League round 4 (LEAGUE.draftMs, draftGraceMs; LEAGUE.show goMs, loadCapMs, defaultHighlights, gameCapMs 7 min; no start countdown) on top of 74: v2.2.16 Hall of Fame + Legacy Org tiers (#379-#380) on top of the v2.3 Friends League LEAGUE blocks (73); main's 72 was v2.2.11: post-Kick-Off 2027 ratings and tournament MVP specials. 71: R451: org-mode calibration (the club board goals and their calibration, the grant on the running bill, the owners' share, the notice, retained league seats, the pyramid prize lift, the favourite pressure). 70: v2.2.4: the broadcast HUD per season and the action icons' time (MATCH_VIEWER.hudThemes, leagueColoursFrom, k27UiBlue, actionShowMs), presentation only. 69: v2.3.0-rc.14: highlights open at 1x (MATCH_VIEWER.highlightsSpeed). 68: v2.3.0-rc.11: the skip plays its days (CAREER_PLAYBACK.skipDayMs, skipNoticeGraceMs) and the plan board (CAREER_MATCHDAY.planBoard). 67: v2.3.0-rc.6: the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
 
 // ---------------------------------------------------------------------------
 // Card rarity (visual only — does not affect simulation)
@@ -2268,16 +2268,16 @@ export const CAREER_PRO = {
      * Attribute points one focused training block adds at gap factor 1, age
      * ≤ 17, talent 1, no coach, full energy. A week has three blocks.
      */
-    perBlock: 0.5,
+    perBlock: 0.4, // 0.5 → 0.4: the coach's plan now trains twice a week and the shop adds to it
     /** "Balanced" spreads a block over the six attributes at this total. */
     balancedShare: 0.9,
     /** Age multiplier: the first band whose maxAge ≥ age; past the bands, `beforePeak` until the peak age, `afterPeak` after it. */
     ageBands: [
       { maxAge: 17, mult: 1 },
-      { maxAge: 19, mult: 0.3 },
-      { maxAge: 21, mult: 0.1 },
+      { maxAge: 19, mult: 0.36 },
+      { maxAge: 21, mult: 0.18 },
     ],
-    beforePeak: 0.05,
+    beforePeak: 0.08,
     // PROSPINE battery (real flow): 0.03 → 0.01. Seventy series a season at the top tiers kept a high talent growing to 27-28; now the decline wins after the seed's peak.
     afterPeak: 0.01,
     /** Distance to the ceiling: ((attrMax − attr) / gapRef) ^ gapExponent, never under gapFloor (99 stays reachable). */
@@ -2313,25 +2313,31 @@ export const CAREER_PRO_TEAM = {
    * cups (Grand Champion, CAREER_PRO_RANKED.cupsRankId) or, for one who skips
    * ranked, once his overall reaches this.
    */
-  inviteOverall: 50.8, // QA (rc.2 hand play): 54 → 50.8, the first invite in weeks 6-10 of season 1 for a Pro who trains
+  inviteOverall: 50, // 54 → 50.8 → 50: the first call lands in week 2-3 (it was week 6: nothing happened before it)
   /**
    * Battery (R-PROSPINE-10): a Pro still without a side after this many weeks of
    * career hears from one anyway (a local team short of a player). Without
    * it a careless Pro (no training, no rest) never reached a team at all.
    */
-  inviteAfterWeeks: 20, // inside season 1 for a careless Pro too
+  inviteAfterWeeks: 3, // 20 → 3: every start gets its first call by week 3
   /**
    * QA (rc.2): the local scene a Pro's region meets is centred on its own
    * level. The manager's localSceneBand is [-1, +4] around the frozen anchor
    * (a new org meets a slightly stronger garage scene: a side won ~33% of its
    * first-season cups); the Pro's world lowers its anchor by this once a
-   * season (target 35-50%). Manager careers are untouched.
+   * season (target 35-50%). Manager careers are untouched. After his first
+   * season the scene starts over him instead (negative): he grows past it
+   * during the year, so the cups are won late in the season and not every week.
    */
-  localAnchorEdge: 1.5,
+  localAnchorEdge: { first: 0, after: -4 },
   /** No amateur invite before this week of the first season (the ranked prologue). */
-  firstInviteWeek: 6, // QA: 3 → 6 (a few weeks of ranked first)
+  firstInviteWeek: 2, // QA: 3 → 6 → 2
+  /** Orgs stronger than his amateur side in a community cup (a manager's cup takes up to t3MaxStrongerTeams): the local scene is his first stage. */
+  cupStrongerTeams: 0,
   /** The teammates' level when a side calls: the Pro's overall plus this (slightly under him: he is the side's best). */
   teammateOffset: -1,
+  /** In his first season the mates are older and better than him by this: the first cups can be won (36% of the season's series were at -1; local sides never go under 55). */
+  teammateOffsetFirst: 0,
   /** ± seeded spread of each teammate around that level. */
   teammateSpread: 1.5,
   /** Teammates' headroom (their potential = level + this); their growth is the host squad's training. */
@@ -2355,6 +2361,14 @@ export const CAREER_PRO_TEAM = {
   matchXpFullSeries: 25,
   /** ... times talent to this power above 1 (1.2 → ×1.44; below 1 it is linear, 0.82 → ×0.82): without it a busy season flattened the talent profiles to 2 points apart (3 put the low talent at 82). */
   matchXpTalentExp: 2,
+  /** The big stage: each Major or Worlds he has played before lifts his team there by this, up to the cap (a career goal past 18, when attributes slow down). */
+  bigStagePerEvent: 0.12,
+  bigStageMax: 1.4,
+  /** The first series of his career: a lift that fades to nothing, so the first cup is one he can win. */
+  debutEdge: 5,
+  debutSeries: 12,
+  /** What the difficulty adds to his team in the games he plays. */
+  difficultyEdge: { easy: 0, normal: -0.3, hard: -1.2 } as Record<string, number>,
   /** Series kept in the match log (offers and the lineup read the recent ones). */
   matchLogCap: 30,
   /** The "recent form" window (series). */
@@ -2487,22 +2501,30 @@ export const CAREER_PRO_WEEK = {
   rankedXpShare: 0.25,
   scrimXpShare: 0.5,
   /** Scrim chemistry with the team, per scrim (0-chemistryMax). Slices 3-4 feed it to the lineup. */
-  scrimChemistry: 6,
+  scrimChemistry: 12,
   chemistryMax: 100,
+  /** Chemistry lost each week (a scrim every other week holds it), and the team rating full chemistry is worth in his games. */
+  chemistryFade: 3,
+  chemistryTeam: 1.2,
   /**
    * Content (live, video): money and fame per block. Fame grows the next
    * block's take by famePerFame (a bigger audience pays more), and the
    * fameCap keeps the loop from running away.
    */
-  content: { money: 150, moneyPerFame: 0.02, fame: 60, famePerFame: 0.04, fameCap: 250_000 },
+  content: { money: 200, moneyPerFame: 0.004, fame: 60, famePerFame: 0.04, fameCap: 250_000 },
   /** Confidence: the mean of the last `window` match ratings, centred on `center`, one point per `perPoint` rating points, ±2. */
   confidence: { window: 5, center: 6, perPoint: 1, max: 2 },
   /** Confidence adds this much to the Pro's own match rating, per point (±0.3 at the extremes). */
   ratingBonusPerConfidence: 0.15,
   /** Ranked skill lost per energy point under lowEnergy (a tired player queues worse). */
   tiredFormPerPoint: 0.1,
-  /** The coach's plan: rests first when the week starts under this, and rests the block before a LAN. */
-  coachRestBelow: 45,
+  /** The coach's plan keeps the block before a LAN this close free (lanRestDays). */
+  /** The coach's week closes at or above coachEndAbove (over warnBelow: his plan never brings the warning) and starts no working block under coachStartAbove. */
+  coachEndAbove: 50,
+  coachStartAbove: 30,
+  /** He schedules ranked while the MMR is this far under what the overall deserves, and scrims while chemistry is under coachChemistry. */
+  coachRankedGap: 150,
+  coachChemistry: 60,
   lanRestDays: 7,
   /**
    * Match XP (growth.applyMatchXp): points per game = base × tier × rating ×
@@ -2536,7 +2558,7 @@ export const CAREER_PRO_RANKED = {
   /** Games in one ranked block. */
   gamesPerSession: 6,
   /** MMR per game won or lost (no streak bonus: the table below is the pace). */
-  step: 10,
+  step: 25, // 10 → 25: a Pro on the coach's plan ended at Gold with a 90 overall
   /** Logistic scale of a game: 200 MMR below the skill MMR = ~73% to win. Smaller = a steeper, more deterministic ladder. */
   spread: 200,
   /** The MMR a given overall deserves: linear between rows, flat beyond. A Pro starts at ~50 overall = ~1000 MMR (Silver). */
@@ -2594,7 +2616,9 @@ export const CAREER_PRO_MOMENTS = {
     { id: "flipReset", mechanics: 90, blocks: 70 },
   ] as readonly { id: string; mechanics: number; blocks: number }[],
   /** The spec's limits: a decision moves the team's rating in that game by at most teamPerGame, all of a series' decisions by at most teamPerSeries, and the Pro's own rating by at most ratingPerGame. */
-  bounds: { teamPerGame: 0.5, teamPerSeries: 1.0, ratingPerGame: 1.5 },
+  bounds: { teamPerGame: 1.5, teamPerSeries: 2.5, ratingPerGame: 1.5 },
+  /** Calls in one series at most: the first game at match point, and the decider. */
+  callsPerSeries: 2,
   /**
    * The chance a call comes off: base of the option + (attribute − attrCenter)
    * × perAttr + confidence × perConfidence − tiredness, kept in floor..ceil.
@@ -2609,9 +2633,9 @@ export const CAREER_PRO_MOMENTS = {
    * and its base rises with how advanced the mechanic is (`perTier` per step).
    */
   options: {
-    safe: { base: 0.62, up: { team: 0.12, rating: 0.4 }, down: { team: 0.18, rating: 0.5 } },
-    bold: { base: 0.42, up: { team: 0.5, rating: 1.3 }, down: { team: 0.25, rating: 0.9 } },
-    mechanic: { base: 0.34, perTier: 0.02, up: { team: 0.5, rating: 1.5 }, down: { team: 0.2, rating: 0.8 } },
+    safe: { base: 0.62, up: { team: 0.35, rating: 0.4 }, down: { team: 0.5, rating: 0.5 } },
+    bold: { base: 0.42, up: { team: 1.4, rating: 1.3 }, down: { team: 0.75, rating: 0.9 } },
+    mechanic: { base: 0.34, perTier: 0.02, up: { team: 1.5, rating: 1.5 }, down: { team: 0.7, rating: 0.8 } },
   },
   /** Hint words from the chance: under risky = "risky", under uncertain = "uncertain", under likely = "likely", else "mastered". */
   hints: { risky: 0.35, uncertain: 0.55, likely: 0.75 },
@@ -2688,23 +2712,67 @@ export const CAREER_PRO_GALA = {
 
 /**
  * Nickname milestones (verifiable totals the save keeps). At most one is
- * active; the first earned in this order is chosen, and an earned one is kept
- * until a better-ranked one is earned.
+ * active. `tier`: a rarer feat (lower) replaces the one he wears; inside a
+ * tier the strongest claim wins (have / min, leaning to `attr`), and it stays.
  */
 export const CAREER_PRO_NICKNAMES = [
-  { id: "theWall", fact: "saves", min: 400 },
-  { id: "mrLan", fact: "lanTitles", min: 2 },
-  { id: "theCloser", fact: "decidingWins", min: 5 },
-  { id: "iceCold", fact: "clutchGames", min: 15 },
-  { id: "theChamp", fact: "worldsTitles", min: 1 },
-  { id: "oneClub", fact: "seasonsAtOrg", min: 5 },
-  { id: "theMaestro", fact: "assists", min: 300 },
-  { id: "theFinisher", fact: "goals", min: 400 },
-  { id: "theBulldozer", fact: "demos", min: 250 },
-  { id: "comebackKid", fact: "comebackWins", min: 4 },
-  { id: "mrSteady", fact: "steadySeasons", min: 3 },
-  { id: "theProdigy", fact: "prodigy", min: 1 },
+  { id: "theChamp", fact: "worldsTitles", min: 4, tier: 0 },
+  { id: "mrLan", fact: "lanTitles", min: 5, tier: 1 },
+  { id: "oneClub", fact: "seasonsAtOrg", min: 6, tier: 2 },
+  { id: "theWall", fact: "saves", min: 1_150, tier: 3, attr: "defense" },
+  { id: "theCloser", fact: "decidingWins", min: 10, tier: 3, attr: "clutch" },
+  { id: "iceCold", fact: "clutchGames", min: 22, tier: 3, attr: "clutch" },
+  { id: "theMaestro", fact: "assists", min: 560, tier: 3, attr: "experience" },
+  { id: "theFinisher", fact: "goals", min: 850, tier: 3, attr: "offense" },
+  { id: "theBulldozer", fact: "demos", min: 950, tier: 3, attr: "mechanics" },
+  { id: "comebackKid", fact: "comebackWins", min: 15, tier: 3, attr: "consistency" },
+  { id: "mrSteady", fact: "steadySeasons", min: 3, tier: 3, attr: "consistency" },
+  { id: "theProdigy", fact: "prodigy", min: 1, tier: 4 },
 ] as const;
+
+/** How much a nickname's own attribute (against his overall) moves its claim: share per point, and its limit. */
+export const CAREER_PRO_NICKNAME_LEAN = { attrLean: 0.03, attrLeanMax: 0.3, /** A rating this good in a decider or in overtime is a clutch game. */ clutchRating: 8 } as const;
+
+/**
+ * The Pro's shop (PRO-SPEC §4.3: money buys small, capped help). Calibrated on
+ * whole careers: a Normal career earns enough for every permanent purchase by
+ * its end, and not for every service every season, so there is a choice.
+ */
+export const CAREER_PRO_SHOP = {
+  priceByDifficulty: { easy: 0.8, normal: 1, hard: 1.25 } as Record<string, number>,
+  /** Kept for good, one level at a time; the numbers are the level's total, not a step. */
+  gear: {
+    /** Training yield. */
+    setup: { levels: [{ price: 400, training: 0.03 }, { price: 9_000, training: 0.06 }, { price: 40_000, training: 0.1 }] },
+    /** Ranked skill (overall points) and the chance of every call. */
+    controller: { levels: [{ price: 300, ranked: 0.4, call: 0.01 }, { price: 7_000, ranked: 0.8, call: 0.02 }, { price: 32_000, ranked: 1.2, call: 0.04 }] },
+    /** Energy of a rest block. */
+    recovery: { levels: [{ price: 400, rest: 3 }, { price: 8_000, rest: 6 }, { price: 35_000, rest: 10 }] },
+    /** Content's money and fans. */
+    studio: { levels: [{ price: 600, content: 0.25 }, { price: 10_000, content: 0.6 }, { price: 45_000, content: 1.2 }] },
+  },
+  /** A season of help; bought late, it costs the share of the season left (never under minServiceShare). */
+  services: {
+    privateCoach: { price: 9_000, effect: { training: 0.15 } },
+    psychologist: { price: 12_000, effect: { call: 0.05 } },
+    physio: { price: 15_000, effect: { rest: 5, decline: 0.35 } },
+  },
+  minServiceShare: 0.25,
+  /** Once a split, with a team: `blocks` balanced training blocks, chemistry, and the energy they take. */
+  bootcamp: { price: 6_000, blocks: 4, chemistry: 35, energy: 25 },
+  /** What a career builds: fans once, nothing on the court. */
+  milestones: {
+    car: { price: 35_000, fame: 1_500 },
+    home: { price: 110_000, fame: 3_000 },
+    foundation: { price: 70_000, fame: 5_000 },
+    academy: { price: 180_000, fame: 10_000 },
+  },
+  /** The most all purchases together may add. */
+  caps: { training: 0.25, rest: 15, ranked: 1.2, call: 0.09, content: 1.2, decline: 0.35 },
+  /** His cut of an event his team wins. */
+  titleBonus: { t3: 300, t2: 400, qualifier: 500, regional: 4_000, major: 20_000, worlds: 60_000 } as Record<string, number>,
+  titleBonusDefault: 1_000,
+} as const;
 
 /** Player derivation (ages are RL-realistic: debut 13-15; careers end 24-29, DEV-02 R48). */
 export const CAREER_DEV = {
@@ -6582,7 +6650,7 @@ export const CAREER_ENDLESS = {
 } as const;
 
 /** v2.2 PROQA polish: the Pro's Continue plans the week by itself after his first confirmed plan, and stops at least this often with a digest. */
-export const CAREER_PRO_PLAN = { digestWeeks: 4 } as const;
+export const CAREER_PRO_PLAN = { digestWeeks: 4, /** The first season stops more often: every step is new. */ digestWeeksFirst: 2 } as const;
 
 // v2.3 FEED: the fan feed tunables (CAREER_FEED), in their own file.
 export * from "./balance.fanFeed"; // v2.3 FEED

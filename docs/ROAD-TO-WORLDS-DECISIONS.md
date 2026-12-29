@@ -3681,3 +3681,21 @@ Miguel (15/12), depois da revisão `docs/ORG-MODE-REVIEW-2026-12-15.md`: "corrij
 **Decisão:** o plano e o fim de cada série ganham "Simular até o fim" (`simRestOfEventFlow`). A série em andamento guarda os jogos já feitos e o técnico termina o dia. Num evento de dois dias ele para no fim do sábado, e o domingo pergunta de novo. Vindo do primeiro plano, o resultado é o mesmo do "Resultado instantâneo". O evento passa a contar como não assistido (`watched: false`).
 
 **Também:** a etapa da Regional Series mostra o prêmio que já pagava (dizia $0).
+
+## R453 · Modo Pro: o começo, a loja, os lances e as propostas depois de 2027 (v2.3.17, 29/12)
+
+**Pedido:** teste completo do modo Pro (72 carreiras de bot e as primeiras semanas no navegador), depois "corrija tudo o que precisa". O Pro continua desligado em produção.
+
+**O que o teste achou:** orgs reais sumiam das propostas a partir de 2027; o primeiro convite só na semana 6 e 36 % de vitórias na primeira temporada; umas 3.100 decisões por carreira que quase não mudavam o resultado; o plano do técnico causava uns 7 avisos de burnout por ano; cerca de $830 mil sem uso no fim; ranqueado parado no Gold; todos com o apelido "A Muralha".
+
+**Decisões:**
+- **Propostas:** o fim do registro de uma org no dataset só vale dentro das temporadas do dataset (`datasetEndsOrgBy`). As janelas do Pro seguem o modelo da temporada (`modelOf`).
+- **Começo:** convite na semana 2 ou 3. A proposta para o Continuar até ele responder ou escolher "Decidir depois" (`deferredOffers`). As primeiras 12 séries têm um bônus de estreia que some (`debutEdge`). As copas de um time amador não têm org acima dele (`cupStrongerTeams`, só com `proHost`).
+- **Lances:** só no primeiro match point e no jogo decisivo (`stakesOf`), com ±1,5 por jogo e ±2,5 por série (eram ±0,5 e ±1,0).
+- **Loja** (`CAREER_PRO_SHOP`, `pro/shop.ts`): efeitos pequenos e com teto; os marcos não dão vantagem em quadra. Numa carreira Normal, o dinheiro paga tudo o que é permanente.
+- **Depois dos 18:** loja, química e experiência de palco (`bigStagePerEvent`) dão o que buscar enquanto o overall cresce devagar (cerca de 0,6 por ano).
+- **Dificuldade:** `difficultyEdge` no nível do time dele, além dos preços da loja.
+
+**Medido na calibragem final (8 carreiras, 5 no Normal):** primeira temporada com 49 % de vitórias e 1 a 9 copas; pico mediano de 92,7 no Normal; todas as contratações dos 20 anos em diante por orgs reais; cerca de 50 decisões por temporada; no máximo 1 aviso de burnout por ano na mediana; no Normal, 0 a 4 Mundiais e 0 a 5 Majors por carreira, no Difícil nenhum em duas carreiras. É uma amostra pequena: serve para a direção, não para a chance exata.
+
+**Fica como está:** dos 15 aos 17 o jogador troca as copas amadoras pelos regionais e costuma passar uma ou duas temporadas sem título.

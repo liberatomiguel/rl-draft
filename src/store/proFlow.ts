@@ -24,10 +24,10 @@
  * the same object), no throw for a reachable state.
  */
 
-import { CAREER_PRO, CAREER_PRO_ORG, CAREER_PRO_PLAN, CAREER_PRO_TEAM, CAREER_PRO_WEEK } from "@/config/balance";
+import { CAREER_PRO, CAREER_PRO_ORG, CAREER_PRO_PLAN, CAREER_PRO_SHOP, CAREER_PRO_TEAM, CAREER_PRO_WEEK } from "@/config/balance";
 import { clamp } from "@/lib/util";
 import { buildSeriesBoxScore } from "@/engine/career/boxScore";
-import { dayOfWeekOf, isWindowStartWeek, weekOfDay, windowIndexOf, DAYS_PER_SEASON } from "@/engine/career/calendar";
+import { dayOfWeekOf, isWindowStartWeek, seasonModelOf, weekOfDay, windowIndexOf, DAYS_PER_SEASON, type SeasonModel } from "@/engine/career/calendar";
 import { ageOf, playerViewById as devView, seasonYear } from "@/engine/career/development";
 import { derivedFloat } from "@/engine/career/seeds";
 import { proOverall, round2 } from "@/engine/career/pro/attrs";
@@ -44,6 +44,9 @@ import {
 } from "@/engine/career/pro/offers";
 import { applyBlock, applyMatchXp, closeWeek, coachPlanFor } from "@/engine/career/pro/spineBridge";
 import { cardFromSave, encodeCard, titlesForCard, type ProCard } from "@/engine/career/pro/card";
+import { withPeak } from "@/engine/career/pro/aging";
+import { buyShopItem, MILESTONE_IDS, restBonusOf, shopRefusalOf, type ShopCtx, type ShopItemId, type ShopRefusal } from "@/engine/career/pro/shop";
+import { bootcampBlock } from "@/engine/career/pro/week";
 import { canRetireByChoice, retireProSave } from "@/engine/career/pro/retire";
 import { rolloverProPlayer } from "@/engine/career/pro/weekFlow";
 import type {
@@ -278,10 +281,10 @@ export function setProWeeklyPlanningFlow(save: ProSave, weekly: boolean): ProSav
 export const weekKeyOf = (s: { clock: { seasonIndex: number; day: number } }): string => `${s.clock.seasonIndex}:${weekOfDay(s.clock.day)}`;
 
 /** The energy a plan leaves him with at the week's close (the burnout warning reads it). */
-export function energyAfterPlan(energy: number, plan: ProWeekPlan): number {
+export function energyAfterPlan(energy: number, plan: ProWeekPlan, restBonus = 0): number {
   const W = CAREER_PRO_WEEK;
   let e = energy;
-  for (const a of plan) e = a.kind === "rest" ? Math.min(W.energyMax, e + W.restGain) : Math.max(0, e - W.cost[a.kind]);
+  for (const a of plan) e = a.kind === "rest" ? Math.min(W.energyMax, e + W.restGain + restBonus) : Math.max(0, e - W.cost[a.kind]);
   return Math.min(W.energyMax, e + W.weekEndRecovery);
 }
 
@@ -294,7 +297,7 @@ export function autoPlanOf(save: ProSave, prefer: "own" | "repeat" | "coach" = s
   const coach = proCoachPlanOf(save);
   const wanted = prefer === "own" ? save.weekPlan : prefer === "repeat" ? (save.player.lastPlan ?? null) : null;
   if (!wanted || wanted.length !== 3) return { plan: coach, source: "coach" };
-  if (energyAfterPlan(save.player.energy, wanted) < CAREER_PRO_WEEK.warnBelow) return { plan: coach, source: "fallback" };
+  if (energyAfterPlan(save.player.energy, wanted, restBonusOf(save.player)) < CAREER_PRO_WEEK.warnBelow) return { plan: coach, source: "fallback" };
   return { plan: wanted, source: prefer === "own" ? "own" : "repeat" };
 }
 
@@ -334,7 +337,18 @@ export function openProOffersOf(save: ProSave): ProOffer[] {
   return save.offers.filter((o) => o.status === "open").reverse();
 }
 
-/** Does the Pro start for his org right now? (null without an org) */
+/** Offers waiting for his word: Continue asks for it before the days move (he can also leave it for later). */
+export function offersToAnswerOf(save: ProSave): ProOffer[] {
+  const later = new Set(save.deferredOffers ?? []);
+  return openProOffersOf(save).filter((o) => !later.has(o.id));
+}
+
+/** "Decide later": the open offers stop asking; they still close on their dates. */
+export function deferProOffersFlow(save: ProSave): ProSave {
+  const waiting = offersToAnswerOf(save);
+  return waiting.length === 0 ? save : { ...save, deferredOffers: [...(save.deferredOffers ?? []), ...waiting.map((o) => o.id)].slice(-40) };
+}
+
 /** His seat now: on the host seat while under contract (R-PROSPINE-6), else his world roster. */
 export function seatOfPro(save: ProSave): "starter" | "reserve" | null {
   if (save.orgShell) return proStartsOnSeat(save) ? "starter" : "reserve";
@@ -425,6 +439,7 @@ export function seriesLinesOf(t: TournamentState, teamId: string, proName: strin
                 saves: line.saves,
                 shots: line.shots,
                 rating: Math.round(clamp(line.rating + edge, 0, 10) * 10) / 10,
+                demos: line.demos,
                 mvp: g.mvp?.side === side && g.mvp.playerIdx === idx,
               }
             : null,
@@ -498,7 +513,7 @@ export function bookLines(
     }
     ss.games = (ss.games ?? 0) + line.games.filter((g) => g.pro).length;
     ss.mvps = (ss.mvps ?? 0) + line.games.filter((g) => g.pro?.mvp).length;
-    facts = factsAfterGames(facts, line.games);
+    facts = factsAfterGames(facts, line);
     const xp = applyMatchXp(player, {
       rating: line.rating,
       opponentStrength: strengthOf(line.opponent),
@@ -574,8 +589,9 @@ export function noteTitle(save: ProSave, eventName: string, teamName: string, ti
   const facts = { ...(save.careerFacts ?? {}) };
   if (tier === "major" || tier === "worlds") facts.lanTitles = (facts.lanTitles ?? 0) + 1;
   if (tier === "worlds") facts.worldsTitles = (facts.worldsTitles ?? 0) + 1;
-  const out = { ...save, seasonSeries: ss, careerFacts: facts, careerTitles: [...(save.careerTitles ?? []), line].slice(-120) };
-  return pushNews(out, "sideTitle", { side: teamName, event: eventName });
+  const cut = tier ? (CAREER_PRO_SHOP.titleBonus[tier] ?? CAREER_PRO_SHOP.titleBonusDefault) : CAREER_PRO_SHOP.titleBonusDefault;
+  const out = { ...save, player: { ...save.player, money: save.player.money + cut }, seasonSeries: ss, careerFacts: facts, careerTitles: [...(save.careerTitles ?? []), line].slice(-120) };
+  return pushNews(out, "sideTitle", { side: teamName, event: eventName, money: cut });
 }
 
 /** The screen reveals one more game (the "next game" of the series view). */
@@ -612,7 +628,7 @@ export function playProEventFlow(input: ProSave): ProSave {
 // The day
 // ---------------------------------------------------------------------------
 
-function coachOverallOf(save: ProSave): number | null {
+export function coachOverallOf(save: ProSave): number | null {
   if (save.stage !== "org" || !save.contract) return null;
   return save.world.orgs[save.contract.orgRef]?.coachOverall ?? null;
 }
@@ -685,11 +701,16 @@ function closeTheWeek(save: ProSave): ProSave {
   return { ...save, player: closed.player, lastWeekLog: last ?? save.lastWeekLog ?? null, weekLog: emptyWeekLog(save) };
 }
 
+/** The calendar his season plays (the club era has its own windows): the host carries the save's model. */
+function modelOf(save: ProSave): SeasonModel {
+  return save.host ? seasonModelOf({ clubEraFrom: save.host.clubEraFrom, clock: save.clock }) : "classic";
+}
+
 /** The last day of the window `week` belongs to. */
-function windowEndDayOf(week: number): number {
-  const idx = windowIndexOf(week);
+function windowEndDayOf(week: number, model: SeasonModel): number {
+  const idx = windowIndexOf(week, model);
   let w = week;
-  while (w < 32 && windowIndexOf(w + 1) === idx) w += 1;
+  while (w < 32 && windowIndexOf(w + 1, model) === idx) w += 1;
   return Math.min(DAYS_PER_SEASON, w * 7);
 }
 
@@ -719,6 +740,7 @@ function mondayFor(save: ProSave): ProSave {
   let out = save;
   const week = weekOfDay(save.clock.day);
   const { seasonIndex } = save.clock;
+  const model = modelOf(save);
   // Salary, weekly.
   if (out.contract) {
     out = { ...out, player: { ...out.player, money: out.player.money + Math.round(out.contract.salaryPerSplit / CAREER_PRO_ORG.weeksPerSplit) } };
@@ -744,11 +766,11 @@ function mondayFor(save: ProSave): ProSave {
     out.stage === "freeAgent" ||
     (out.stage === "org" &&
       !!out.contract &&
-      (out.contract.transferRequested || (out.contract.endSeason === seasonIndex && !out.contract.renewed && windowIndexOf(week) === 3)));
-  if (canMove && isWindowStartWeek(week) && windowIndexOf(week) !== null) {
+      (out.contract.transferRequested || (out.contract.endSeason === seasonIndex && !out.contract.renewed && windowIndexOf(week, model) === 3)));
+  if (canMove && isWindowStartWeek(week, model) && windowIndexOf(week, model) !== null) {
     const offers = orgOffersFor(out, {
       week,
-      windowEndDay: windowEndDayOf(week),
+      windowEndDay: windowEndDayOf(week, model),
       seq: (out.seq ?? 0) + 1,
       currentOrg: out.contract?.orgRef ?? null,
       guarantee: Boolean(out.guaranteeOffers),
@@ -761,9 +783,10 @@ function mondayFor(save: ProSave): ProSave {
     out = renewal ? addOffers(out, [renewal], "renewalOffer") : pushNews(out, "noRenewal", { org: out.contract.orgName });
     out = { ...out, notice: { kind: "contractEnding", org: out.contract!.orgName, renewal: Boolean(renewal) } };
   }
-  // Last week's rotation start ends; the split's lineup (weeks 3 / 13 / 23); this week's rotation.
+  // Last week's rotation start ends; the split's lineup (the week after a window closes); this week's rotation.
   out = endRotation(out);
-  if (out.stage === "org" && (week === 3 || week === 13 || week === 23)) out = runLineup(out, true);
+  const closed = week > 1 ? windowIndexOf(week - 1, model) : null;
+  if (out.stage === "org" && closed !== null && closed < 3 && windowIndexOf(week, model) === null) out = runLineup(out, true);
   out = rotateIn(out, week);
   return out;
 }
@@ -834,14 +857,14 @@ function reconcileMembership(save: ProSave): ProSave {
 }
 
 /** Everything that happens to the Pro on the day the host just arrived at. */
-/** The season's frozen local anchor of his region, lowered once (CAREER_PRO_TEAM.localAnchorEdge): the scene of his own level. */
+/** The season's frozen local anchor of his region, lowered once (CAREER_PRO_TEAM.localAnchorEdge[save.clock.seasonIndex === 0 ? "first" : "after"]): the scene of his own level. */
 function centreLocalScene(save: ProSave): ProSave {
   const a = save.competition.localAnchor;
   const flag = `localEdge:${save.clock.seasonIndex}`;
   if (!a || a.region !== save.player.region || save.flags[flag]) return save;
   return {
     ...save,
-    competition: { ...save.competition, localAnchor: { ...a, rating: a.rating - CAREER_PRO_TEAM.localAnchorEdge } },
+    competition: { ...save.competition, localAnchor: { ...a, rating: a.rating - CAREER_PRO_TEAM.localAnchorEdge[save.clock.seasonIndex === 0 ? "first" : "after"] } },
     flags: { ...save.flags, [flag]: true },
   };
 }
@@ -925,7 +948,8 @@ export function advanceProDayFlow(input: ProSave): ProSave {
   if (stop?.kind === "seasonEnd") return continueProSeasonFlow(save);
   // A matchday: Advance plays it (the first decision opens), and a waiting decision goes on instinct.
   if (stop?.kind === "matchday" || stop?.kind === "event") return save.live ? decideProGameFlow(save, "instinct") : playProEventFlow(save);
-  if (save.report) save = { ...save, report: null };
+  // An event still running (a Saturday exit) keeps its report open: Sunday's end writes where the team finished on it.
+  if (save.report && hostOf(save)?.activeEvent?.def.id !== save.report.eventId) save = { ...save, report: null };
   const host = settleHost(hostOf(save)!);
   const orgRef = save.stage === "org" && !save.orgShell ? (save.contract?.orgRef ?? null) : null;
   const { out: next, captured } = withAiCapture(orgRef, () => {
@@ -970,7 +994,9 @@ export function advanceProToNextStopFlow(input: ProSave): ProSave {
   if (stop0) return advanceProDayFlow(save);
   const offers0 = save.offers.length;
   // Polish: with the week planned by itself Continue still stops at least every 4 weeks, with a digest.
-  const start = { overall: Math.floor(proOverall(save.player.attrs)), mmr: Math.round(save.player.mmr), weekKey: weekKeyOf(save) };
+  const digestWeeks = save.clock.seasonIndex === 0 ? CAREER_PRO_PLAN.digestWeeksFirst : CAREER_PRO_PLAN.digestWeeks;
+  const oneDecimal = (s: ProSave) => Math.floor(proOverall(s.player.attrs) * 10) / 10;
+  const start = { overall: oneDecimal(save), mmr: Math.round(save.player.mmr), weekKey: weekKeyOf(save) };
   let weeks = 0;
   let lastKey = start.weekKey;
   for (let guard = 0; guard < DAYS_PER_SEASON + 7; guard++) {
@@ -982,10 +1008,10 @@ export function advanceProToNextStopFlow(input: ProSave): ProSave {
     if (key !== lastKey) {
       lastKey = key;
       weeks += 1;
-      if (weeks >= CAREER_PRO_PLAN.digestWeeks) {
+      if (weeks >= digestWeeks) {
         save = {
           ...save,
-          notice: { kind: "digest", weeks, overallFrom: start.overall, overallTo: Math.floor(proOverall(save.player.attrs)), mmrFrom: start.mmr, mmrTo: Math.round(save.player.mmr), energy: Math.round(save.player.energy) },
+          notice: { kind: "digest", weeks, overallFrom: start.overall, overallTo: oneDecimal(save), mmrFrom: start.mmr, mmrTo: Math.round(save.player.mmr), energy: Math.round(save.player.energy) },
         };
         break;
       }
@@ -1080,7 +1106,7 @@ function seasonHonors(save: ProSave, line: ProSeasonLine): ProSave {
   out = { ...out, seasonReviews: [...(out.seasonReviews ?? []), review].slice(-12), pendingReview: seasonIndex };
   for (const h of gala.honors) out = pushNews(out, h.place === "winner" ? "galaWon" : "galaNominee", { kind: h.kind, scope: h.scope, year: seasonYear(h.seasonIndex) });
   const facts = { ...(out.careerFacts ?? {}) };
-  if (line.avgRating !== null && line.avgRating >= 7 && line.series >= 10) facts.steadySeasons = (facts.steadySeasons ?? 0) + 1;
+  if (save.contract && line.avgRating !== null && line.avgRating >= 7 && line.series >= 10) facts.steadySeasons = (facts.steadySeasons ?? 0) + 1;
   if (out.contract) facts.seasonsAtOrg = Math.max(facts.seasonsAtOrg ?? 0, out.clock.seasonIndex - out.contract.signedSeason + 1);
   out = { ...out, careerFacts: facts };
   const nick = nicknameAfter(out);
@@ -1236,7 +1262,7 @@ function joinSide(save: ProSave, offer: ProOffer): ProSave {
     identity: { ...host.identity, orgName: offer.name, abbrev: offer.name.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "AMS" },
   };
   syncSquadRoles(h);
-  const out = storeHost({ ...left, stage: "amateur", team: { kind: "amateur", ref: offer.ref }, amateur: side }, h);
+  const out = storeHost({ ...left, player: { ...left.player, chemistry: 0 }, stage: "amateur", team: { kind: "amateur", ref: offer.ref }, amateur: side }, h);
   return pushNews(out, "joinedSide", { side: offer.name });
 }
 
@@ -1250,6 +1276,7 @@ function signFor(save: ProSave, offer: ProOffer): ProSave {
   out = {
     ...out,
     world: placed.world,
+    player: { ...out.player, chemistry: 0 },
     stage: "org",
     team: { kind: "org", ref: offer.ref },
     contract: {
@@ -1257,7 +1284,7 @@ function signFor(save: ProSave, offer: ProOffer): ProSave {
       orgName: offer.name,
       salaryPerSplit: offer.salaryPerSplit,
       // A deal signed after the preseason window runs through the next season(s): "1 season" is a full one.
-      endSeason: out.clock.seasonIndex + offer.lengthSeasons - (weekOfDay(out.clock.day) <= 2 ? 1 : 0),
+      endSeason: out.clock.seasonIndex + offer.lengthSeasons - (windowIndexOf(weekOfDay(out.clock.day), modelOf(out)) === 0 ? 1 : 0),
       role: offer.role,
       signedSeason: out.clock.seasonIndex,
       signedDay: out.clock.day,
@@ -1357,6 +1384,40 @@ export function proRosterOf(save: ProSave): { id: string; name: string; overall:
   return [...org.playerIds.map((id) => row(id, true)), ...(org.reserveIds ?? []).map((id) => row(id, false))];
 }
 
+
+// ---------------------------------------------------------------------------
+// The shop
+// ---------------------------------------------------------------------------
+
+/** What the shop reads of the save: the week, the team, the split of the bootcamp. */
+export function shopCtxOf(save: ProSave): ShopCtx {
+  const week = weekOfDay(save.clock.day);
+  const model = modelOf(save);
+  // The split runs from one window to the next: its key is the last window that opened.
+  let w = week;
+  while (w > 1 && windowIndexOf(w, model) === null) w -= 1;
+  return { difficulty: save.difficulty, week, hasTeam: hasTeamOf(save), splitKey: `${save.clock.seasonIndex}:${windowIndexOf(w, model) ?? 0}` };
+}
+
+/** Why he cannot buy it now, or null. Nothing is bought in the middle of an event. */
+export function shopBlockOf(save: ProSave, id: ShopItemId): ShopRefusal | "event" | null {
+  if (save.stage === "retired" || hostOf(save)?.activeEvent) return "event";
+  return shopRefusalOf(save.player, id, shopCtxOf(save));
+}
+
+export function buyProItemFlow(input: ProSave, id: ShopItemId): ProSave {
+  const save = ensureProHost(input);
+  if (shopBlockOf(save, id)) return input;
+  const player = buyShopItem(save.player, id, shopCtxOf(save));
+  if (player === save.player) return input;
+  let out: ProSave = { ...save, player };
+  if (id === "bootcamp") {
+    const r = bootcampBlock(player, { seasonIndex: save.clock.seasonIndex, day: save.clock.day, coachOverall: coachOverallOf(save) });
+    out = { ...out, player: withPeak(r.player), growthLog: [...save.growthLog, ...r.growth].slice(-CAREER_PRO.growthLogCap) };
+  }
+  if ((MILESTONE_IDS as string[]).includes(id)) out = pushNews(out, "milestone", { id });
+  return syncPro(out);
+}
 
 // ---------------------------------------------------------------------------
 // The week as the planner plays it

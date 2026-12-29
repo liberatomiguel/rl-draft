@@ -1,9 +1,10 @@
 "use client";
 
 /**
- * v2.2 Pro spine (PROSPINE): the Pro's career hub. Four tabs, phone first:
+ * v2.2 Pro spine (PROSPINE): the Pro's career hub. Five tabs, phone first:
  * Today (the day, the next matchday, the match report, the week, Continue),
- * Team (lineup, coach trust, contract), Offers (accept / counter / decline)
+ * Team (lineup, coach trust, contract), Offers (accept / counter / decline),
+ * Shop (where his money goes)
  * and Inbox (his news and the scene's). Every button calls one proFlow step
  * through the store; a refused step writes nothing and the screen says why.
  */
@@ -12,11 +13,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useCareerCopy } from "@/content/careerCopy";
 import { weekOfDay, dayOfWeekOf } from "@/engine/career/calendar";
-import { RANKS } from "@/config/balance";
 import { proOverall } from "@/engine/career/pro/attrs";
 import { rankOf } from "@/engine/career/pro/ranked";
 import { retirementOutlookOf } from "@/engine/career/pro/retire";
-import { firstCallOf } from "@/engine/career/pro/team";
 import { isBurnedOut } from "@/engine/career/pro/week";
 import type { ProSave } from "@/engine/career/pro/types";
 import { AppLink } from "@/components/ui/AppLink";
@@ -31,6 +30,8 @@ import {
   continueProSeasonFlow,
   dismissProSeasonReviewFlow,
   markProNewsReadFlow,
+  deferProOffersFlow,
+  offersToAnswerOf,
   openProOffersOf,
   playProEventFlow,
   proNextEventOf,
@@ -48,9 +49,10 @@ import { ProSeasonReviewPanel } from "./ProSeasonReview";
 import { ProLastWeek, ProWeekGate } from "./ProWeekGate";
 import { ProOffers } from "./ProOffers";
 import { ProReport } from "./ProReport";
+import { ProShop } from "./ProShop";
 import { ProTeam } from "./ProTeam";
 
-type Tab = "today" | "team" | "offers" | "inbox";
+type Tab = "today" | "team" | "offers" | "shop" | "inbox";
 
 export function ProCareerScreen() {
   const C = useCareerCopy();
@@ -73,6 +75,7 @@ export function ProCareerScreen() {
     { id: "today", badge: 0 },
     { id: "team", badge: 0 },
     { id: "offers", badge: offers },
+    { id: "shop", badge: 0 },
     { id: "inbox", badge: unread },
   ];
 
@@ -111,6 +114,7 @@ export function ProCareerScreen() {
         {tab === "today" ? <Today save={save} onTab={setTab} /> : null}
         {tab === "team" ? <ProTeam save={save} /> : null}
         {tab === "offers" ? <ProOffers save={save} /> : null}
+        {tab === "shop" ? <ProShop save={save} /> : null}
         {tab === "inbox" ? <ProInbox save={save} /> : null}
       </div>
     </div>
@@ -129,16 +133,9 @@ function Today({ save, onTab }: { save: ProSave; onTab: (t: Tab) => void }) {
   const offers = openProOffersOf(save);
 
   const outlook = save.stage === "retired" ? null : retirementOutlookOf(save.player, save.clock.seasonIndex);
-  const callInfo = save.stage === "ranked" ? firstCallOf(save.player) : null;
   const rk = rankOf(save.player.mmr);
-  const first = callInfo
-    ? {
-        cups: RANKS.find((r) => r.id === callInfo.cupsRankId)?.label ?? callInfo.cupsRankId,
-        rank: `${rk.label}${rk.division ? ` ${"I".repeat(rk.division)}` : ""}`,
-        overall: Math.floor(proOverall(save.player.attrs) * 10) / 10,
-        need: callInfo.needOverall,
-      }
-    : null;
+  // On a matchday the match comes first: an offer cannot be signed in the middle of it.
+  const waiting = stop?.kind === "matchday" || stop?.kind === "event" ? [] : offersToAnswerOf(save);
   const status =
     save.stage === "amateur" && team
       ? P.amateurTeam(team)
@@ -146,8 +143,8 @@ function Today({ save, onTab }: { save: ProSave; onTab: (t: Tab) => void }) {
         ? P.orgTeam(team, starts === true)
         : save.stage === "freeAgent"
           ? P.freeAgent
-          : first
-            ? P.prologue(first.cups, first.rank, first.overall, first.need)
+          : save.stage === "ranked"
+            ? P.prologue(C.proWeek.ranked.division(rk.label, rk.division), (Math.floor(proOverall(save.player.attrs) * 10) / 10).toFixed(1))
             : P.noTeam;
 
   if (save.stage === "retired") return <Retired save={save} />;
@@ -174,9 +171,26 @@ function Today({ save, onTab }: { save: ProSave; onTab: (t: Tab) => void }) {
 
       {save.retireOffer ? <RetireOffer /> : null}
 
-      {stop?.kind === "weekPlan" ? <ProWeekGate save={save} /> : null}
+      {/* An offer comes before the week: answered or left for later, then the days move. */}
+      {waiting.length > 0 ? (
+        <Panel className="p-5">
+          <h3 className="display text-lg font-bold uppercase leading-none text-ink">{P.gate.title(waiting.length)}</h3>
+          <p className="mt-2 text-sm leading-snug text-sub">{waiting.map((o) => o.name).join(", ")}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button variant="primary" onClick={() => onTab("offers")}>
+              {waiting.length === 1 ? P.gate.open : P.gate.openMany}
+            </Button>
+            <Button variant="secondary" onClick={() => apply(deferProOffersFlow)}>
+              {P.gate.later}
+            </Button>
+          </div>
+          <p className="mt-2 text-xs leading-snug text-faint">{P.gate.laterHint}</p>
+        </Panel>
+      ) : null}
 
-      {stop?.kind === "seasonEnd" ? (
+      {stop?.kind === "weekPlan" && waiting.length === 0 ? <ProWeekGate save={save} /> : null}
+
+      {stop?.kind === "seasonEnd" && waiting.length === 0 ? (
         <Panel className="p-5">
           <h3 className="display text-lg font-bold uppercase leading-none text-ink">{P.seasonEnd}</h3>
           <p className="mt-2 text-sm leading-snug text-sub">{P.seasonEndBody}</p>
@@ -200,7 +214,7 @@ function Today({ save, onTab }: { save: ProSave; onTab: (t: Tab) => void }) {
 
       {save.report ? <ProReport save={save} /> : null}
 
-      {offers.length > 0 ? (
+      {offers.length > 0 && waiting.length === 0 ? (
         <button type="button" onClick={() => onTab("offers")} className="block w-full text-left">
           <Panel className="p-4 hover:border-line-strong">
             <p className="text-sm font-semibold text-ink">{C.proWorld.offers.title}: {offers.length}</p>
@@ -243,7 +257,7 @@ function Today({ save, onTab }: { save: ProSave; onTab: (t: Tab) => void }) {
         </p>
       </div>
 
-      {stop?.kind === "weekPlan" || stop?.kind === "seasonEnd" ? null : (
+      {stop?.kind === "weekPlan" || stop?.kind === "seasonEnd" || waiting.length > 0 ? null : (
         <>
         <div className="action-dock flex items-center gap-2 sm:border-t sm:border-line sm:pt-5">
           <Button variant="primary" size="lg" className="max-sm:flex-1" onClick={() => apply(advanceProToNextStopFlow)}>

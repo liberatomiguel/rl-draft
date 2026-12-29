@@ -9,7 +9,7 @@
 
 import { useCareerCopy } from "@/content/careerCopy";
 import { useCopy } from "@/content/copy";
-import type { ProDecision } from "@/engine/career/pro/moments";
+import type { ProDecision, ProStakes } from "@/engine/career/pro/moments";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 import { cx } from "@/lib/util";
@@ -18,11 +18,17 @@ export function ProDecisionCard({
   decision,
   onChoose,
   hideInstinct = false,
+  stakes = null,
+  explain = true,
 }: {
   decision: ProDecision;
   onChoose: (choice: string | "instinct") => void;
   /** The caller docks the instinct button itself (the phone's thumb zone). */
   hideInstinct?: boolean;
+  /** What this game decides, said over the moment. */
+  stakes?: ProStakes | null;
+  /** How a call works, for his first series only. */
+  explain?: boolean;
 }) {
   const M = useCareerCopy().proMoments;
   const copy = useCopy();
@@ -30,7 +36,8 @@ export function ProDecisionCard({
     <Panel className="p-4">
       <p className="kicker">{M.title}</p>
       <h3 className="display mt-1 text-lg font-bold uppercase leading-none text-ink">{M.moment[decision.momentType] ?? decision.momentType}</h3>
-      <p className="mt-2 text-xs leading-snug text-sub">{M.kicker}</p>
+      {stakes ? <p className="mt-2 text-sm leading-snug text-ink">{M.stakes[stakes]}</p> : null}
+      {explain ? <p className="mt-2 text-xs leading-snug text-sub">{M.kicker}</p> : null}
       <ul className="mt-3 grid gap-2">
         {decision.options.map((o) => (
           <li key={o.id}>
@@ -45,7 +52,9 @@ export function ProDecisionCard({
             >
               <span className="min-w-0">
                 <span className="block text-sm font-semibold text-ink">{M.calls[o.id] ?? o.id}</span>
-                <span className="block text-xs text-sub">{copy.STAT_LABELS[o.attr]}</span>
+                <span className="block text-xs text-sub">
+                  {copy.STAT_LABELS[o.attr]} · {M.risk[o.kind]}
+                </span>
               </span>
               <span className="shrink-0 text-xs font-semibold text-blue-bright">
                 {o.locked ? M.locked : o.hint ? M.hints[o.hint] : ""}

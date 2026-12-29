@@ -50,6 +50,7 @@ export function ProGoodbye({ save }: { save: ProSave }) {
       {row(P.orgs, card.orgs)}
       {row(P.titles, card.titles)}
       {row(P.awards, awards)}
+      {(save.player.milestones ?? []).length > 0 ? row(C.proWorld.shop.groups.milestones, save.player.milestones!.map((id) => C.proWorld.shop.names[id] ?? id)) : null}
       {nickName && why ? <p className="text-sm text-ink">{P.nickname(nickName, why)}</p> : null}
       <AppLink href={proCardHrefOf(save)} className={buttonClass("primary", "lg")}>
         {P.card}

@@ -4,6 +4,7 @@
  * the series ledger, his rating per game, sim the rest; the same in an org on
  * the host seat, and the org back in the world, in its ref, after the stint.
  */
+import { CAREER_PRO_MOMENTS } from "@/config/balance";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 type Flow = typeof import("./proFlow");
@@ -24,7 +25,7 @@ beforeAll(async () => {
 }, 300_000);
 
 describe("PROSPINE the Pro plays his series", () => {
-  it("amateur seat: a decision a game, his rating per game, the series booked once", async () => {
+  it("amateur seat: a call only when the series is on the line, his rating per game, the series booked once", async () => {
     const { MOMENTS_BOUNDS } = await import("./proMatch.testHelpers");
     let save = B.newProBotSave("NA", "normal", 2024, 14);
     let decided = 0;
@@ -40,13 +41,15 @@ describe("PROSPINE the Pro plays his series", () => {
         const d = save.live.decision;
         const pick = d ? (d.options.find((o) => !o.locked)?.id ?? "instinct") : "instinct";
         const before = save.live;
+        // The games before match point were played through: a waiting call always has something at stake.
+        if (d) expect(before.stakes).toBeTruthy();
         const after = M.decideProGameFlow(save, pick);
         expect(after).not.toBe(save);
         decided += 1;
         if (!after.live || after.live.roundKey !== before.roundKey) {
           seriesSeen += 1;
           const booked = after.report!.series.find((s) => s.roundKey === before.roundKey)!;
-          expect(booked.games.length).toBe(before.games.length + 1);
+          expect(booked.games.length).toBeGreaterThan(before.games.length);
           for (const g of booked.games) {
             expect(g.pro).not.toBeNull();
             expect(g.pro!.rating).toBeGreaterThanOrEqual(0);
@@ -62,7 +65,8 @@ describe("PROSPINE the Pro plays his series", () => {
       const stop = F.proStopOf(save);
       save = stop?.kind === "matchday" ? M.playProMatchdayFlow(save) : F.advanceProToNextStopFlow(save);
     }
-    expect(decided).toBeGreaterThan(3);
+    expect(decided).toBeGreaterThanOrEqual(3);
+    expect(decided).toBeLessThanOrEqual(seriesSeen * CAREER_PRO_MOMENTS.callsPerSeries);
     expect(seriesSeen).toBeGreaterThanOrEqual(3);
   }, 600_000);
 

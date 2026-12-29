@@ -9,15 +9,16 @@
  * formulas. Nothing here reads a clock.
  */
 
-import { CAREER_PRO_WEEK as W } from "@/config/balance";
+import { CAREER_PRO_SHOP, CAREER_PRO_TEAM, CAREER_PRO_WEEK as W } from "@/config/balance";
 import { createRng } from "@/lib/rng";
 import { clamp } from "@/lib/util";
 import type { StatKey } from "../../types";
 import { deriveSeed } from "../seeds";
-import { PRO_STAT_KEYS, round2 } from "./attrs";
+import { PRO_STAT_KEYS, proOverall, round2 } from "./attrs";
+import { contentBoostOf, restBonusOf } from "./shop";
 import { syncMechanics } from "./mechanics";
 import { applyGains, blockGains, diffGrowth, trainBlock, weakestStat } from "./growth";
-import { expectedSessionDelta, playRankedSession, rankOf, rankedXp } from "./ranked";
+import { expectedSessionDelta, playRankedSession, rankOf, rankedXp, skillMmrFor } from "./ranked";
 import type { ProActivity, ProGrowthEntry, ProPlayer, ProStage, ProWeekNote, ProWeekPlan } from "./types";
 
 export type { ProActivity, ProWeekNote, ProWeekPlan };
@@ -52,14 +53,14 @@ export function isBurnedOut(player: ProPlayer): boolean {
 const REST: ProActivity = { kind: "rest" };
 
 function rested(player: ProPlayer): ProPlayer {
-  return { ...player, energy: Math.min(W.energyMax, player.energy + W.restGain) };
+  return { ...player, energy: Math.min(W.energyMax, player.energy + W.restGain + restBonusOf(player)) };
 }
 
 /** Content: money and fame, the audience feeding the next take. */
 function contentBlock(player: ProPlayer): { player: ProPlayer; money: number; fame: number } {
   const C = W.content;
-  const money = Math.round(C.money + player.fame * C.moneyPerFame);
-  const fame = Math.round(C.fame + player.fame * C.famePerFame);
+  const money = Math.round((C.money + player.fame * C.moneyPerFame) * contentBoostOf(player));
+  const fame = Math.round((C.fame + player.fame * C.famePerFame) * contentBoostOf(player));
   return {
     player: {
       ...player,
@@ -83,6 +84,37 @@ function scrimBlock(player: ProPlayer, ctx: Pick<WeekCtx, "seasonIndex" | "coach
     energy: Math.max(0, player.energy - W.cost.scrim),
     chemistry: Math.min(W.chemistryMax, (player.chemistry ?? 0) + W.scrimChemistry),
   };
+}
+
+/** The team rating his chemistry is worth in the games he plays. */
+export function chemistryEdgeOf(player: Pick<ProPlayer, "chemistry">): number {
+  return round2(((player.chemistry ?? 0) / W.chemistryMax) * W.chemistryTeam);
+}
+
+/** Nobody has a plan for a player they have never seen: a lift in his first series, gone after debutSeries. */
+export function debutEdgeOf(seriesPlayed: number): number {
+  const { debutEdge, debutSeries } = CAREER_PRO_TEAM;
+  return round2(debutEdge * Math.max(0, 1 - Math.max(0, seriesPlayed) / debutSeries));
+}
+
+/** What the Majors and Worlds he has played are worth to his team at the next one. */
+export function bigStageEdgeOf(events: number): number {
+  return round2(Math.min(CAREER_PRO_TEAM.bigStageMax, Math.max(0, events) * CAREER_PRO_TEAM.bigStagePerEvent));
+}
+
+/** The bootcamp's week of work: balanced training on every attribute, chemistry, and the energy it takes. */
+export function bootcampBlock(player: ProPlayer, ctx: { seasonIndex: number; day: number; coachOverall: number | null }): { player: ProPlayer; growth: ProGrowthEntry[] } {
+  const B = CAREER_PRO_SHOP.bootcamp;
+  const gains = blockGains({ ...player, energy: W.energyMax }, "balanced", ctx);
+  const scaled: Partial<Record<StatKey, number>> = {};
+  for (const k of PRO_STAT_KEYS) scaled[k] = (gains[k] ?? 0) * B.blocks;
+  const next = {
+    ...player,
+    attrs: applyGains(player.attrs, scaled),
+    chemistry: Math.min(W.chemistryMax, (player.chemistry ?? 0) + B.chemistry),
+    energy: Math.max(0, player.energy - B.energy),
+  };
+  return { player: next, growth: diffGrowth(player.attrs, next.attrs, "bootcamp", ctx) };
 }
 
 /** One block (PRO-SPEC §5). A burned-out player plays every block as rest. */
@@ -172,7 +204,8 @@ export function closeWeek(
   } else if (energy >= W.warnClear) {
     warned = false;
   }
-  return { player: { ...player, energy, burnout: { warned, outWeeks } }, notes };
+  const chemistry = player.chemistry === undefined ? undefined : Math.max(0, player.chemistry - W.chemistryFade);
+  return { player: { ...player, energy, burnout: { warned, outWeeks }, ...(chemistry === undefined ? {} : { chemistry }) }, notes };
 }
 
 export interface WeekResult extends BlockResult {
@@ -280,24 +313,46 @@ export function previewWeek(player: ProPlayer, plan: ProWeekPlan, ctx: Omit<Week
   return { blocks, energyEnd, warns: energyEnd < W.warnBelow, tired: energyEnd < W.lowEnergy };
 }
 
-/** The coach's plan for the week (PRO-SPEC §5): rest before a LAN or when tired, otherwise work the weak spots. */
+/** Energy at the week's close if `plan` is played from `player`, and the lowest energy a working block starts at. */
+export function planEnergy(player: ProPlayer, plan: ProWeekPlan): { end: number; low: number } {
+  let e = player.energy;
+  let low: number = W.energyMax;
+  for (const a of plan) {
+    if (a.kind === "rest") e = Math.min(W.energyMax, e + W.restGain + restBonusOf(player));
+    else {
+      low = Math.min(low, e);
+      e = Math.max(0, e - W.cost[a.kind]);
+    }
+  }
+  return { end: Math.min(W.energyMax, e + W.weekEndRecovery), low };
+}
+
+/**
+ * The coach's plan (PRO-SPEC §5): the busiest week that still closes above
+ * `coachEndAbove`, so following it never brings the burnout warning. Two
+ * training blocks are the base; the other work is ranked while he has no team
+ * or his rank sits under his level, and scrims while the team's chemistry is
+ * low. A LAN close by keeps the last block free.
+ */
 export function coachPlanFor(player: ProPlayer, ctx: CoachCtx): ProWeekPlan {
   if (isBurnedOut(player)) return [REST, REST, REST];
   const lanSoon = Boolean(ctx.nextEventIsLan) && ctx.daysToNextEvent !== undefined && ctx.daysToNextEvent <= W.lanRestDays;
   const weakest = weakestStat(player.attrs);
   const second = [...PRO_STAT_KEYS].filter((k) => k !== weakest).sort((a, b) => player.attrs[a] - player.attrs[b])[0];
-  let e = player.energy;
-  const plan: ProActivity[] = [];
-  for (let i = 0; i < 3; i++) {
-    const rest = e < W.coachRestBelow || (lanSoon && (i === 2 || (i === 1 && e < 70)));
-    let a: ProActivity;
-    if (rest) a = REST;
-    else if (i === 1) a = ctx.hasTeam ? { kind: "scrim" } : { kind: "ranked" };
-    else a = { kind: "train", focus: i === 0 ? weakest : second };
-    e = a.kind === "rest" ? Math.min(W.energyMax, e + W.restGain) : e - W.cost[a.kind];
-    plan.push(a);
-  }
-  return plan as ProWeekPlan;
+  const first: ProActivity = { kind: "train", focus: weakest };
+  const next: ProActivity = { kind: "train", focus: second };
+
+  const did = (kind: ProActivity["kind"]) => Boolean(player.lastPlan?.some((a) => a.kind === kind));
+  const climbs = player.mmr < skillMmrFor(proOverall(player.attrs)) - W.coachRankedGap;
+  const bonds = ctx.hasTeam && (player.chemistry ?? 0) < W.coachChemistry;
+  const side: ProActivity = bonds && (!climbs || !did("scrim")) ? { kind: "scrim" } : climbs || !ctx.hasTeam ? { kind: "ranked" } : { kind: "scrim" };
+  // Something to catch up on takes the second training's place every other week.
+  const swap = (climbs || bonds) && !did("ranked") && !did("scrim");
+
+  const plans: ProWeekPlan[] = lanSoon
+    ? [[first, side, REST], [first, REST, REST], [REST, first, REST]]
+    : [[first, side, next], swap ? [first, REST, side] : [first, REST, next], [REST, first, side], [REST, first, REST], [REST, REST, first]];
+  return plans.find((p) => { const e = planEnergy(player, p); return e.end >= W.coachEndAbove && e.low >= W.coachStartAbove; }) ?? [REST, REST, REST];
 }
 
 /** "Repeat last week": the last plan played, or the coach's when there is none. */

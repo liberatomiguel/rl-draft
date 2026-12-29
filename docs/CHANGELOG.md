@@ -10,6 +10,34 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.17] - 2026-12-29 - Pro mode: a first month that plays, a shop, calls that decide a series
+
+The player career (Pro) is still off in production (`FEATURES.proCareer`). Manager careers do not change. Measured on whole careers played by a bot on the real flow (R453).
+
+### Added
+- **The shop**, a tab of the career: gear in three levels, help for the season (private coach, sports psychologist, physio), a bootcamp once a split and four milestones (first car, a home for the family, a youth foundation, his own academy). A cut of every event his team wins pays for it.
+- **An offer waits for his answer.** The hub asks before the days move, and "Decide later" leaves it in Offers.
+- **15 new calls** in a match, each with what it pays and costs. Chemistry shows in Team.
+
+### Changed
+- **The first call comes in the first weeks** (it was week 6), and nobody has a plan for a debutant: his first series are ones he can win.
+- **A call only when the series is on the line**: at the first match point and in the deciding game, and it weighs three times as much. About 50 decisions a season, from 130 to 220.
+- **The coach's plan** rests before he gets tired, trains twice when it can, and scrims to build chemistry.
+- Community cups of an amateur side are the local scene, with no pro org over it.
+- Ranked follows his level: a pro at 90 overall sits at the top of the ladder.
+
+### Balance
+- Growth a little slower to 17 and a little longer after 18. Majors and Worlds he has played help him at the next one. Difficulty now moves his team's level (Hard -1.2, Normal -0.3).
+- Chemistry lifts the team up to +1.2 in the games he plays, and fades week by week.
+- Nicknames: the rarest record first, then the one that fits his best attribute; the thresholds are career-sized.
+
+### Fixed
+- **Real orgs stopped calling from 2027 on**: the offers read "the org's record in the dataset ends here" as "the org closes", and after the dataset's last season that is every real org. The rule now holds only inside the dataset's seasons; a guaranteed offer also falls back to the whole region.
+- **A side could play against its own name**: the amateur side and its opponents take names from the same bank, and nothing kept them apart. The invite now skips a name in the season's scene.
+- **An event's placement was lost** when its report closed between Saturday and Sunday: the report was dropped while the event still ran.
+- **The first digest read "overall 50 to 50"**: both ends were rounded down. It shows one decimal.
+- The club era's transfer windows were read from the classic calendar, so Pro windows opened in the wrong weeks from 2027.
+
 ## [2.3.16] - 2026-12-24 - A Christmas gift: the North Pole MVP title and the Snow Day banner
 
 ### Added

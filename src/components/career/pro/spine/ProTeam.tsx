@@ -4,6 +4,7 @@
 
 import { CAREER_PRO_ORG } from "@/config/balance";
 import { useCareerCopy } from "@/content/careerCopy";
+import { chemistryEdgeOf } from "@/engine/career/pro/week";
 import type { ProSave } from "@/engine/career/pro/types";
 import { formatMoney } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
@@ -44,6 +45,15 @@ export function ProTeam({ save }: { save: ProSave }) {
           </li>
         ))}
       </ul>
+
+      <div>
+        <div className="flex items-center justify-between text-sm">
+          <span className="text-sub">{T.chemistry}</span>
+          <span className="display font-bold text-ink">{Math.round(save.player.chemistry ?? 0)}</span>
+        </div>
+        <ProgressBar value={(save.player.chemistry ?? 0) / 100} tone="blue" className="mt-1.5" label={T.chemistry} />
+        <p className="mt-1.5 text-xs leading-snug text-faint">{T.chemistryHint(chemistryEdgeOf(save.player).toFixed(1))}</p>
+      </div>
 
       {save.stage === "org" && c ? (
         <>

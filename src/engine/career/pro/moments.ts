@@ -1,5 +1,5 @@
 /**
- * v2.2 Pro (PRO-SPEC §6, R150): the one decision per game. A game's key moments
+ * v2.2 Pro (PRO-SPEC §6, R150): the calls of a series (`stakesOf`: match point and the decider). A game's key moments
  * (boxScore.ts) become a choice of two to four calls for the Pro, some behind a
  * signature mechanic. Each call has a chance that comes from its linked
  * attribute, his confidence and his energy; the screen shows a hint word, never
@@ -24,6 +24,7 @@ import type { GameBoxScore, KeyMoment, MomentType } from "../boxScore";
 import { deriveSeed } from "../seeds";
 import { ratingBonusOf } from "./form";
 import { MECHANIC_IDS } from "./mechanics";
+import { callBonusOf } from "./shop";
 import type { ProPlayer } from "./types";
 
 export type CallKind = "safe" | "bold" | "mechanic";
@@ -50,7 +51,7 @@ export interface ProDecision {
   options: ProDecisionOption[];
 }
 
-/** The series' running total of decision effects on the team (the ±1.0 ledger). */
+/** The series' running total of decision effects on the team (the ±bounds.teamPerSeries ledger). */
 export interface DecisionLedger {
   team: number;
 }
@@ -62,21 +63,72 @@ interface CallDef {
   attr: StatKey;
 }
 
-/** The two base calls of each kind of moment: a safe one and a bold one. */
-const BASE_CALLS: Record<MomentType, { safe: CallDef; bold: CallDef }> = {
-  decider: { safe: { id: "holdForSupport", attr: "experience" }, bold: { id: "takeTheShot", attr: "clutch" } },
-  overtimeWinner: { safe: { id: "holdForSupport", attr: "experience" }, bold: { id: "takeTheShot", attr: "clutch" } },
-  lateGoal: { safe: { id: "holdForSupport", attr: "experience" }, bold: { id: "takeTheShot", attr: "clutch" } },
-  comeback: { safe: { id: "holdForSupport", attr: "experience" }, bold: { id: "takeTheShot", attr: "clutch" } },
-  cleanSheet: { safe: { id: "stayBack", attr: "defense" }, bold: { id: "challengeEarly", attr: "clutch" } },
-  saveMarathon: { safe: { id: "stayBack", attr: "defense" }, bold: { id: "challengeEarly", attr: "clutch" } },
-  hatTrick: { safe: { id: "resetPlay", attr: "consistency" }, bold: { id: "keepPushing", attr: "offense" } },
-  demoBlitz: { safe: { id: "resetPlay", attr: "consistency" }, bold: { id: "keepPushing", attr: "offense" } },
+const call = (id: string, attr: StatKey): CallDef => ({ id, attr });
+const pair = (safe: CallDef, bold: CallDef) => ({ safe, bold });
+
+/** The base calls of each kind of moment: pairs of a safe one and a bold one; the game's seed picks the pair. */
+const BASE_CALLS: Record<MomentType, readonly { safe: CallDef; bold: CallDef }[]> = {
+  decider: [
+    pair(call("holdForSupport", "experience"), call("takeTheShot", "clutch")),
+    pair(call("playItWide", "consistency"), call("soloRun", "offense")),
+    pair(call("coverTheBounce", "defense"), call("fakeAndGo", "clutch")),
+  ],
+  overtimeWinner: [
+    pair(call("holdForSupport", "experience"), call("takeTheShot", "clutch")),
+    pair(call("keepPossession", "consistency"), call("goForTheKickoff", "clutch")),
+    pair(call("coverTheBounce", "defense"), call("soloRun", "offense")),
+  ],
+  lateGoal: [
+    pair(call("keepPossession", "consistency"), call("takeTheShot", "clutch")),
+    pair(call("holdForSupport", "experience"), call("doubleCommit", "offense")),
+    pair(call("coverTheBounce", "defense"), call("fakeAndGo", "clutch")),
+  ],
+  comeback: [
+    pair(call("buildItUp", "experience"), call("doubleCommit", "offense")),
+    pair(call("resetPlay", "consistency"), call("soloRun", "offense")),
+    pair(call("holdForSupport", "experience"), call("takeTheShot", "clutch")),
+  ],
+  cleanSheet: [
+    pair(call("stayBack", "defense"), call("challengeEarly", "clutch")),
+    pair(call("clearToCorner", "defense"), call("counterAttack", "offense")),
+    pair(call("keepPossession", "consistency"), call("stealTheirBoost", "mechanics")),
+  ],
+  saveMarathon: [
+    pair(call("stayBack", "defense"), call("challengeEarly", "clutch")),
+    pair(call("clearToCorner", "defense"), call("counterAttack", "offense")),
+    pair(call("shadowDefend", "experience"), call("doubleTouchOut", "mechanics")),
+  ],
+  hatTrick: [
+    pair(call("resetPlay", "consistency"), call("keepPushing", "offense")),
+    pair(call("feedTheMate", "experience"), call("soloRun", "offense")),
+    pair(call("playItWide", "consistency"), call("takeTheShot", "clutch")),
+  ],
+  demoBlitz: [
+    pair(call("resetPlay", "consistency"), call("keepPushing", "offense")),
+    pair(call("playItWide", "consistency"), call("huntTheDemo", "mechanics")),
+    pair(call("feedTheMate", "experience"), call("stealTheirBoost", "mechanics")),
+  ],
 };
+
+/** What the next game is in the series, from his side. */
+export type ProStakes = "closeOut" | "lastChance" | "decider";
+
+/**
+ * Which games ask for his call: the first one at match point, and the decider
+ * when the series gets there. The others are played through, so a call is
+ * always about winning or losing the series.
+ */
+export function stakesOf(s: { us: number; them: number; target: number; calls: number }): ProStakes | null {
+  const close = s.us === s.target - 1;
+  const last = s.them === s.target - 1;
+  if (close && last) return s.calls < M.callsPerSeries ? "decider" : null;
+  if (s.calls > 0) return null;
+  return close ? "closeOut" : last ? "lastChance" : null;
+}
 
 /** The ids of every call a decision can offer (the copy has one line for each). */
 export const CALL_IDS: readonly string[] = [
-  ...new Set(Object.values(BASE_CALLS).flatMap((c) => [c.safe.id, c.bold.id])),
+  ...new Set(Object.values(BASE_CALLS).flat().flatMap((c) => [c.safe.id, c.bold.id])),
   ...MECHANIC_IDS,
 ];
 
@@ -87,7 +139,7 @@ export function chanceOf(player: ProPlayer, option: Pick<ProDecisionOption, "kin
   const tier = option.requires ? Math.max(0, MECHANIC_IDS.indexOf(option.requires)) : 0;
   const base = spec.base + (option.kind === "mechanic" ? tier * M.options.mechanic.perTier : 0);
   const tired = Math.max(0, C.tiredBelow - player.energy) * C.perTiredPoint;
-  return clamp(base + (player.attrs[option.attr] - C.attrCenter) * C.perAttr + player.confidence * C.perConfidence - tired, C.floor, C.ceil);
+  return clamp(base + (player.attrs[option.attr] - C.attrCenter) * C.perAttr + player.confidence * C.perConfidence + callBonusOf(player) - tired, C.floor, C.ceil);
 }
 
 export function hintOf(chance: number): ProHint {
@@ -116,13 +168,14 @@ function mechanicOption(id: string, owned: boolean, player: ProPlayer): ProDecis
  */
 export function buildDecision(
   game: GameBoxScore,
-  ctx: { side: "a" | "b"; proIdx: number; player: ProPlayer },
+  ctx: { side: "a" | "b"; proIdx: number; player: ProPlayer; /** 0-1, seeded: which pair of base calls. */ roll?: number },
 ): ProDecision | null {
   const moment = pickMoment(game, ctx.side, ctx.proIdx);
   if (!moment) return null;
-  const base = BASE_CALLS[moment.type];
-  const mk = (call: CallDef, kind: CallKind): ProDecisionOption => {
-    const o = { id: call.id, kind, attr: call.attr, locked: false } as ProDecisionOption;
+  const pairs = BASE_CALLS[moment.type];
+  const base = pairs[Math.min(pairs.length - 1, Math.floor((ctx.roll ?? 0) * pairs.length))];
+  const mk = (def: CallDef, kind: CallKind): ProDecisionOption => {
+    const o = { id: def.id, kind, attr: def.attr, locked: false } as ProDecisionOption;
     return { ...o, hint: hintOf(chanceOf(ctx.player, o)) };
   };
   const options: ProDecisionOption[] = [mk(base.safe, "safe"), mk(base.bold, "bold")];

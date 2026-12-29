@@ -62,7 +62,7 @@ export function ProLive({ save, eventName }: { save: ProSave; eventName: string 
       </Panel>
 
       {live.decision ? (
-        <ProDecisionCard decision={live.decision} onChoose={(choice) => apply((s) => decideProGameFlow(s, choice))} hideInstinct />
+        <ProDecisionCard decision={live.decision} onChoose={(choice) => apply((s) => decideProGameFlow(s, choice))} hideInstinct stakes={live.stakes ?? null} explain={(save.matchLog ?? []).length < 3} />
       ) : null}
 
       <div className="action-dock flex gap-2">

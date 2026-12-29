@@ -6,6 +6,7 @@ Open items that are not current work: `BACKLOG.md`. Every doc: `README.md` (this
 ## Production
 
 **v2.3.16** (2026-12-24), BALANCE_VERSION **82**, on https://rocketdraft.app.
+v2.3.17 (Pro mode calibration, R453, BALANCE_VERSION 83) is on its branch, not live.
 Christmas gift live: a login from 24 to 26/12 (UTC) keeps the title North Pole MVP and the banner Snow Day (#409).
 
 - **Draft, Daily, Quiz, Challenges, Missions, Season 1** (since 12/11), accounts and boards.

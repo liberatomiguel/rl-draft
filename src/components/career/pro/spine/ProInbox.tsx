@@ -4,6 +4,7 @@
 
 import { useCareerCopy } from "@/content/careerCopy";
 import { weekOfDay } from "@/engine/career/calendar";
+import { formatMoney } from "@/lib/format";
 import type { ProSave } from "@/engine/career/pro/types";
 import { hostOf } from "@/store/proFlow";
 
@@ -18,7 +19,8 @@ export function ProInbox({ save }: { save: ProSave }) {
       return key === "galaWon" ? G.winner(award) : G.nominee(award);
     }
     if (key === "nicknameEarned") return N.nicknameEarned({ name: C.proCard.nicknames[String(p.id)] ?? String(p.id) });
-    return N[key]?.(p) ?? key;
+    if (key === "milestone") return N.milestone({ name: C.proWorld.shop.names[String(p.id)] ?? String(p.id) });
+    return N[key]?.(typeof p.money === "number" ? { ...p, money: formatMoney(p.money) } : p) ?? key;
   };
   const host = hostOf(save);
   const season = save.clock.seasonIndex;

@@ -4,7 +4,8 @@
  * proSeat.ts).
  *
  * The event runs on the host in the Matchday custom mode, stopping at every
- * series of his side. Each game of it carries ONE decision of his
+ * series of his side. The first game at match point and the decider carry ONE
+ * decision of his each, the others are played through (moments.stakesOf)
  * (moments.buildDecision, from the key moment of the game as it would go):
  * he picks a call or goes "on instinct", `resolveDecision` gives its bounded
  * team effect (inside the series ledger, EMPTY_LEDGER at each series) and the
@@ -23,7 +24,9 @@ import { buildGameBoxScore } from "@/engine/career/boxScore";
 import { isSeriesOver, type SeriesState } from "@/engine/match";
 import { playUserGame } from "@/engine/career/matchdaySeries";
 import { proOverall } from "@/engine/career/pro/attrs";
-import { buildDecision, EMPTY_LEDGER, finalProRating, resolveDecision } from "@/engine/career/pro/spineBridge";
+import { buildDecision, EMPTY_LEDGER, finalProRating, resolveDecision, stakesOf } from "@/engine/career/pro/spineBridge";
+import { derivedFloat } from "@/engine/career/seeds";
+import { bigStageEdgeOf, chemistryEdgeOf, debutEdgeOf } from "@/engine/career/pro/week";
 import type { ProGameLine, ProLiveSeries, ProSeriesLine } from "@/engine/career/pro/spineTypes";
 import type { ProSave } from "@/engine/career/pro/types";
 import { PRO_SELF_ID } from "@/engine/career/pro/world";
@@ -81,6 +84,7 @@ function closeEvent(save: ProSave): ProSave {
   const placement = placementOf(ev.tournament, "user");
   let out = save.report && save.report.eventId === ev.def.id ? { ...save, report: { ...save.report, placement } } : save;
   out = storeHost({ ...out, live: null }, withMode(finishEvent(host), "quick"));
+  if (isBigStage(ev.def.tier) && ev.fieldedIds?.includes(PRO_SELF_ID)) out = { ...out, careerFacts: { ...(out.careerFacts ?? {}), bigStages: (out.careerFacts?.bigStages ?? 0) + 1 } };
   if (placement === "champion") out = noteTitle(out, ev.def.name, teamNameOf(save, host), ev.def.tier);
   // A rotation start lasts the event: the starter he replaced takes his seat back.
   return out.rotatedOut ? endRotation(out) : out;
@@ -127,7 +131,15 @@ function simWithoutHim(save: ProSave): ProSave {
   return closeEvent(out);
 }
 
-/** The next game's decision of the open series (null without a key moment, or when he is not on the court). */
+const isBigStage = (tier: string): boolean => tier === "major" || tier === "worlds";
+
+/** What he has built lifts his team in the games he plays: chemistry anywhere, the big stage at a Major or the Worlds. */
+function builtEdgeOf(save: ProSave, host: CareerSave): number {
+  const big = isBigStage(host.activeEvent?.def.tier ?? "") ? bigStageEdgeOf(save.careerFacts?.bigStages ?? 0) : 0;
+  return chemistryEdgeOf(save.player) + debutEdgeOf(save.history.length > 0 ? Infinity : (save.matchLog ?? []).length) + big + (CAREER_PRO_TEAM.difficultyEdge[save.difficulty] ?? 0);
+}
+
+/** The next game's decision of the open series (null when nothing hangs on it, without a key moment, or when he is not on the court). */
 function prepareDecision(save: ProSave, host: CareerSave): ProSave {
   const us = pendingUserSeriesOf(host);
   const teams = userSeriesTeamsOf(host);
@@ -140,14 +152,22 @@ function prepareDecision(save: ProSave, host: CareerSave): ProSave {
     save.live && save.live.roundKey === us.roundKey && save.live.eventId === host.activeEvent!.def.id
       ? save.live
       : { eventId: host.activeEvent!.def.id, roundKey: us.roundKey, opponent: theirs.name, decision: null, ledger: EMPTY_LEDGER, games: [], last: null };
+  const { winsA, winsB, target } = us.state;
+  const stakes = stakesOf({ us: side === "a" ? winsA : winsB, them: side === "a" ? winsB : winsA, target, calls: live.calls ?? 0 });
   let decision = null;
-  if (proIdx >= 0) {
-    const tentative = playUserGame(us.state, us.rngState, teams.teamA, teams.teamB, side);
+  if (proIdx >= 0 && stakes) {
+    const lift = (t: TournamentTeam): TournamentTeam => ({ ...t, rating: { ...t.rating, total: t.rating.total + builtEdgeOf(save, host) } });
+    const tentative = playUserGame(us.state, us.rngState, side === "a" ? lift(teams.teamA) : teams.teamA, side === "b" ? lift(teams.teamB) : teams.teamB, side);
     const game = tentative.state.games[tentative.state.games.length - 1];
     const box = buildGameBoxScore(seriesSoFar(tentative.state), game, us.roundKey, { a: teams.teamA, b: teams.teamB });
-    decision = buildDecision(box, { side, proIdx, player: save.player });
+    decision = buildDecision(box, { side, proIdx, player: save.player, roll: derivedFloat(save.careerSeed, `pro:calls:${live.eventId}:${live.roundKey}:${game.index ?? us.state.games.length}`) });
   }
-  return { ...save, live: { ...live, decision } };
+  return { ...save, live: { ...live, decision, target, stakes: decision ? stakes : null } };
+}
+
+/** Plays the games nothing hangs on, up to his next call or the end of the series. */
+function playThrough(save: ProSave): ProSave {
+  return save.live && !save.live.decision ? decideProGameFlow(save, "instinct") : save;
 }
 
 const roundsPlayed = (h: CareerSave): number => {
@@ -166,7 +186,7 @@ function runToNextSeries(input: ProSave): ProSave {
     if (ev.tournament.stage === "finished") return closeEvent(save);
     if (isEventPaused(host)) return { ...save, live: null };
     const us = pendingUserSeriesOf(host);
-    if (us && !isSeriesOver(us.state)) return prepareDecision(save, host);
+    if (us && !isSeriesOver(us.state)) return playThrough(prepareDecision(save, host));
     const next = stepEventRound(host);
     if (next === host || !progressed(host, next)) return save;
     save = storeHost(save, next);
@@ -203,7 +223,9 @@ export function decideProGameFlow(input: ProSave, choice: string | "instinct"): 
   const result = live.decision
     ? resolveDecision(live.decision, choice, input.player, { careerSeed: input.careerSeed, streamKey: `${live.eventId}:${live.roundKey}`, ledger: live.ledger })
     : null;
-  const edge = (t: TournamentTeam): TournamentTeam => (result && result.teamDelta !== 0 ? { ...t, rating: { ...t.rating, total: t.rating.total + result.teamDelta } } : t);
+  // The call, and what he has built (chemistry, the big stage).
+  const delta = (result?.teamDelta ?? 0) + builtEdgeOf(input, host);
+  const edge = (t: TournamentTeam): TournamentTeam => (delta !== 0 ? { ...t, rating: { ...t.rating, total: t.rating.total + delta } } : t);
   const teamA = side === "a" ? edge(teams.teamA) : teams.teamA;
   const teamB = side === "b" ? edge(teams.teamB) : teams.teamB;
   const played = playUserGame(us.state, us.rngState, teamA, teamB, side);
@@ -231,6 +253,7 @@ export function decideProGameFlow(input: ProSave, choice: string | "instinct"): 
           shots: line.shots,
           rating: finalProRating(clamp(line.rating + lvl, 0, 10), result?.ratingDelta ?? 0, input.player.confidence),
           mvp: box.mvp?.side === side && box.mvp.playerIdx === idx,
+          demos: line.demos,
         }
       : null,
   };
@@ -238,11 +261,11 @@ export function decideProGameFlow(input: ProSave, choice: string | "instinct"): 
   let save: ProSave = storeHost(
     {
       ...input,
-      live: { ...live, games, ledger: result?.ledger ?? live.ledger, decision: null, last: result ? { optionId: result.optionId, success: result.success, instinct: result.instinct } : null },
+      live: { ...live, games, ledger: result?.ledger ?? live.ledger, decision: null, stakes: null, calls: (live.calls ?? 0) + (result ? 1 : 0), last: result ? { optionId: result.optionId, success: result.success, instinct: result.instinct } : (live.last ?? null) },
     },
     nextHost,
   );
-  if (!isSeriesOver(played.state)) return prepareDecision(save, hostOf(save)!);
+  if (!isSeriesOver(played.state)) return playThrough(prepareDecision(save, hostOf(save)!));
 
   // The series is over: it goes into the report with its XP, then on to his next one.
   const rated = games.filter((g) => g.pro);

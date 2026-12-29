@@ -15,6 +15,7 @@ import { createRng } from "@/lib/rng";
 import { deriveSeed } from "../seeds";
 import { diffGrowth, blockGains, applyGains, PRO_STAT_KEYS } from "./growth";
 import { proOverall } from "./attrs";
+import { rankedBonusOf } from "./shop";
 import type { ProGrowthEntry, ProPlayer } from "./types";
 
 export interface RankOf {
@@ -69,7 +70,7 @@ export function cupsUnlocked(player: Pick<ProPlayer, "mmr">): boolean {
 /** The overall a ranked game is played at: his own, plus his form, minus tiredness. */
 export function effectiveOverall(player: ProPlayer): number {
   const tired = Math.max(0, W.lowEnergy - player.energy) * W.tiredFormPerPoint;
-  return proOverall(player.attrs) + player.confidence * R.confidenceSkill - tired;
+  return proOverall(player.attrs) + player.confidence * R.confidenceSkill + rankedBonusOf(player) - tired;
 }
 
 /** The chance to win one ranked game now. */

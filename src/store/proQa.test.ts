@@ -6,11 +6,12 @@
  * says so. 6: no amateur invite under an org contract, no declined side
  * twice in a season.
  */
+import { CAREER_PRO_PLAN } from "@/config/balance";
 import { describe, expect, it } from "vitest";
 import { weekOfDay } from "@/engine/career/calendar";
 import type { ProSave, ProWeekPlan } from "@/engine/career/pro/types";
 import { newProBotSave, proBotDecide } from "./proBot";
-import {
+import { deferProOffersFlow,
   advanceProToNextStopFlow,
   autoPlanOf,
   confirmProWeekFlow,
@@ -46,15 +47,16 @@ describe("PROSPINE QA invariants", () => {
   }, 300_000);
 
   it("1b: a digest stops a long quiet stretch; planning week by week brings the gate back and is remembered", () => {
-    // A quiet plan (rest all week): nothing else can stop him, so the 4-week digest does.
+    // A quiet plan (rest all week): nothing else can stop him, so the digest does (sooner in his first season).
     let save = confirmProWeekFlow(newProBotSave("NA", "normal", 502, 13), [{ kind: "rest" }, { kind: "rest" }, { kind: "rest" }]);
     const startWeek = weekOfDay(save.clock.day);
-    save = advanceProToNextStopFlow(save);
+    for (let i = 0; i < 6 && save.notice?.kind !== "digest"; i++) save = advanceProToNextStopFlow(deferProOffersFlow(save));
     expect(save.notice?.kind).toBe("digest");
-    expect(weekOfDay(save.clock.day) - startWeek).toBe(4);
+    expect(weekOfDay(save.clock.day) - startWeek).toBeGreaterThanOrEqual(CAREER_PRO_PLAN.digestWeeksFirst);
+    expect(weekOfDay(save.clock.day) - startWeek).toBeLessThanOrEqual(2 * CAREER_PRO_PLAN.digestWeeksFirst);
     save = setProWeeklyPlanningFlow(save, true);
     expect(save.weeklyPlanning).toBe(true);
-    for (let i = 0; i < 8 && proStopOf(save)?.kind !== "weekPlan"; i++) save = advanceProToNextStopFlow(save);
+    for (let i = 0; i < 8 && proStopOf(save)?.kind !== "weekPlan"; i++) save = advanceProToNextStopFlow(deferProOffersFlow(save));
     expect(proStopOf(save)?.kind).toBe("weekPlan");
     const back = setProWeeklyPlanningFlow(save, false);
     expect(planAutoOf(back)).toBe(true);

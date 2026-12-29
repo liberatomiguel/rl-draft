@@ -16,7 +16,7 @@
  * taken out of every roster, so he can never be on two.
  */
 
-import { CAREER_PRO_ORG, CAREER_WORLD_LIFE } from "@/config/balance";
+import { CAREER_PRO_ORG, CAREER_SEASONS, CAREER_WORLD, CAREER_WORLD_LIFE } from "@/config/balance";
 import { clamp } from "@/lib/util";
 import { quantize } from "../economy";
 import { ageOf, playerViewById } from "../development";
@@ -66,10 +66,25 @@ export function orgLevelOf(org: WorldOrgState, ctx: ViewCtx): number {
   return round2(ids.reduce((s, id) => s + overallOf(id, ctx), 0) / Math.max(1, ids.length));
 }
 
+/**
+ * Does the dataset end this org before `seasonIndex` starts? Only while that
+ * season is inside the timeline: past it every real org's record is over and
+ * the world keeps playing them (the endless era), so nothing is ending.
+ */
+export function datasetEndsOrgBy(ref: string, seasonIndex: number): boolean {
+  return seasonIndex < CAREER_SEASONS.length && orgHistoryOverAt(ref, seasonIndex);
+}
+
+/** The late wave (RLCS 2027) may take the seat of a small org whose record is over. */
+function lateWaveAtRisk(org: WorldOrgState, seasonIndex: number): boolean {
+  const late = CAREER_WORLD.lateIntake;
+  return late.enabled && seasonIndex < late.atSeasonIndex && seasonIndex + 2 >= late.atSeasonIndex && org.prestige <= CAREER_WORLD_LIFE.orgTurnover.maxPrestige && orgHistoryOverAt(org.ref, late.atSeasonIndex);
+}
+
 /** Its future is in doubt: the dataset ends it within two seasons, or Mundo vivo's turnover is one bad season away. */
 export function orgFutureUncertain(org: WorldOrgState, seasonIndex: number): boolean {
   const T = CAREER_WORLD_LIFE.orgTurnover;
-  return orgHistoryOverAt(org.ref, seasonIndex + 2) || (worldLifeOn(seasonIndex) && org.prestige <= T.maxPrestige && (org.lowSeasons ?? 0) >= T.seasons - 1);
+  return datasetEndsOrgBy(org.ref, seasonIndex + 2) || lateWaveAtRisk(org, seasonIndex) || (worldLifeOn(seasonIndex) && org.prestige <= T.maxPrestige && (org.lowSeasons ?? 0) >= T.seasons - 1);
 }
 
 /** The counter-offer's shown risk of the org walking away (a bigger org walks more easily). */
@@ -121,12 +136,14 @@ export function orgOffersFor(save: Pick<ProSave, "player" | "clock" | "careerSee
   const value = proValueOf(save, form);
   const calls: { org: WorldOrgState; role: ProRole; level: number }[] = [];
   // The region's orgs, weakest first: the bottom half offers a start, the top half a rotation spot (R-PROSPINE-7).
-  const region = Object.keys(save.world.orgs)
+  const inRegion = Object.keys(save.world.orgs)
     .sort()
     .map((ref) => save.world.orgs[ref])
-    .filter((o) => o.region === save.player.region && o.ref !== ctx.currentOrg && !o.playerIds.includes(PRO_SELF_ID) && !o.reserveIds?.includes(PRO_SELF_ID))
-    // QA round: an org the dataset ends after this season does not sign him (it would fold under him).
-    .filter((o) => !orgHistoryOverAt(o.ref, seasonIndex + 1))
+    .filter((o) => o.region === save.player.region && o.ref !== ctx.currentOrg && !o.playerIds.includes(PRO_SELF_ID) && !o.reserveIds?.includes(PRO_SELF_ID));
+  // QA round: an org the dataset ends after this season does not sign him (it would fold under him).
+  const lasting = inRegion.filter((o) => !datasetEndsOrgBy(o.ref, seasonIndex + 1));
+  // A promised offer never fails for want of a lasting org.
+  const region = (lasting.length === 0 && ctx.guarantee ? inRegion : lasting)
     .map((org) => ({ org, level: orgLevelOf(org, view), bar: orgBarOf(org, view) }))
     .sort((a, b) => a.level - b.level || a.org.ref.localeCompare(b.org.ref));
   const half = Math.ceil(region.length / 2);

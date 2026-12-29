@@ -7,7 +7,7 @@
  */
 
 import type { CareerSave, CareerEventDef, WorldOrgState } from "../types";
-import type { DecisionLedger, ProDecision } from "./moments";
+import type { DecisionLedger, ProDecision, ProStakes } from "./moments";
 import type { ProGrowthEntry, ProWeekNote, ProWeekPlan } from "./types";
 
 /** The hidden host: the manager flow that runs the Pro's calendar (R-PROSPINE-1). The world, clock and competition live on the ProSave. */
@@ -80,7 +80,7 @@ export interface ProGameLine {
   them: number;
   overtime: boolean;
   /** Null when he did not play (benched). */
-  pro: { goals: number; assists: number; saves: number; shots: number; rating: number; mvp: boolean } | null;
+  pro: { goals: number; assists: number; saves: number; shots: number; rating: number; mvp: boolean; demos?: number } | null;
 }
 
 /** One series of the Pro's team. */
@@ -211,6 +211,8 @@ export interface ProSpineFields {
   rotationTurn?: number;
   /** QA round: the coach's review of a rotation role: series left before it, and how they went. */
   roleReview?: { left: number; ratingSum: number; n: number } | null;
+  /** Open offers he chose to answer later: Continue runs past them (the expiry warning still stops it). */
+  deferredOffers?: string[];
   /** The starter a rotation start benched for this week (swapped back next Monday). */
   rotatedOut?: string | null;
   /** The week's three blocks, played on their days (null = the coach's plan each week). */
@@ -253,6 +255,10 @@ export interface ProLiveSeries {
   /** The decision of the next game, or null (no key moment: the game just plays). */
   decision: ProDecision | null;
   ledger: DecisionLedger;
+  /** What the waiting call decides, the series' length in wins, and the calls already made in it. */
+  stakes?: ProStakes | null;
+  target?: number;
+  calls?: number;
   games: ProGameLine[];
   /** The last game's call, for the screen ("it worked", "it did not"). */
   last?: { optionId: string; success: boolean; instinct: boolean } | null;
