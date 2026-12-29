@@ -5,12 +5,12 @@ Open items that are not current work: `BACKLOG.md`. Every doc: `README.md` (this
 
 ## Production
 
-**v2.3.16** (2026-12-24), BALANCE_VERSION **82**, on https://rocketdraft.app.
+**v2.4.0** (2026-12-29), BALANCE_VERSION **85**, on https://rocketdraft.app. Everything from rc.1 to rc.34 (CHANGELOG).
 Christmas gift live: a login from 24 to 26/12 (UTC) keeps the title North Pole MVP and the banner Snow Day (#409).
 
 - **Draft, Daily, Quiz, Challenges, Missions, Season 1** (since 12/11), accounts and boards.
 - **Road to Worlds**: 2027 Club Championship, established orgs, the 3D match viewer
-  (bundle 0.10.0, built from `rocket-draft-match-viewer`; never run `patch-match-viewer.mjs` on 0.7.6 or later).
+  (bundle 0.15.1, built from `rocket-draft-match-viewer`; never run `patch-match-viewer.mjs` on 0.7.6 or later).
 - **Friends League** (v2.3.0 to v2.3.10): rooms on the `rocket-draft-rooms` Worker,
   deployed apart from the site with `npm run rooms:deploy`. `FRIENDS-LEAGUE.md`.
 - **v8 special cards**: Hall of Fame, Contender, Legacy Org +5.
@@ -21,19 +21,22 @@ in PostHog (dashboard 1226778).
 
 ## In progress
 
-**Player Career** (`/player`), a new mode: ships with 2.4.0 (on in every build but the
-playtest since rc.19). Latest pass: rc.34. Left to try by hand: the training games on a phone. `PLAYER-CAREER.md`.
+**Player Career** (`/player`), a new mode: live since 2.4.0 (on in every build but the
+playtest). Latest pass: rc.34. Left to try by hand: the training games on a phone. `PLAYER-CAREER.md`.
 
-**Career: game plan and training week** (R470 to R472, BALANCE_VERSION 83): on staging
-since rc.11, waiting for Miguel to play it. Not seen on screen yet:
+**Career: game plan and training week** (R470 to R472, BALANCE_VERSION 83): live
+since 2.4.0. Not seen on screen yet:
 the LAN bootcamp button and the plan locked during a series; titles in simulated South
 American careers rose (0.27 to 0.45 a season over all regions, small sample).
 
 ## Staging
 
-v2.4.0-rc.34: the Player Career's house, setup and training centre models redone (PC100; not reviewed by Miguel yet). rc.33: the Player Career's search pages (#452). rc.32: the Player Career's trainings redone on arrows and space, ranked points as in Rocket League, first match and its chat, trials answered by email (PC94 to PC99, #451, R484). rc.31: the phone's menus (#450, R483, PC93; not on a real phone yet). rc.30: overalls under 60 told apart on the 3D stage (match viewer 0.15.1; not reviewed by Miguel yet). rc.29: the second phone review, careers first (R482, PC92, #449; not played on a real phone) and the match viewer 0.15.0 (styles, skill tree and levels; not reviewed by Miguel yet; its sources are uncommitted in `rocket-draft-match-viewer`). rc.28: Legendary only for the very hard (#448). rc.27: rarities by how few players have the item (#447). rc.23 to rc.26: the Player Career's divisions, news, scenes, first chapter and inbox, and the garage redone (PC78 to PC91, #446). rc.22 and before: the PostHog review (#442 to #445, R480, R481), cars in the league, the house, the autopilot, the account's garage, the list of saves (#435 to #441, PC64 to PC77), `main` v2.3.16, the Player Career (fourth pass), the game plan and training week, the match viewer (what he has learned, new physics, each team's style, R473) in the career, the league and the Player Career, the director's camera by default and the new viewer controls (career and league, R474), the new career crests (R460, R461,
-branch `feat/crest-v3`) and the interface review (branch `redesign/from-main`;
-`DESIGN.md`, DESIGN-DECISIONS #419 to #429, R453 to R465), waiting for Miguel.
+Same code as production (v2.4.0). Next: 2.4.1, the match viewer's next bundle (session on
+`rocket-draft-match-viewer`; the sources of 0.15.x are uncommitted there).
+Not merged: `claude/amazing-brown-huvj5v`, a calibration of the old Pro mode (off, replaced by the Player Career).
+The Workers Builds are refused since 29/12 (probably the month's minutes): releases go out with `wrangler deploy`.
+
+Not seen by Miguel yet: the house models (PC100), the phone screens on a real phone (R482, R483, PC92, PC93).
 
 ## Release flags
 

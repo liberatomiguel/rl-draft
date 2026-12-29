@@ -10,6 +10,13 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0] - 2026-12-29 - Player Career, the garage, the game plan and a new interface
+
+The release of everything from rc.1 to rc.34 (the entries below), on top of v2.3.16. Only the version changed after rc.34. BALANCE_VERSION 85.
+Published with `wrangler deploy` from a clean worktree: the Workers Builds were being refused in the same second since 14:14 UTC of 29/12.
+
+---
+
 ## [2.4.0-rc.34] - 2026-12-29 - A house and a setup that show how far he has come (Player Career)
 
 Decision PC100. Only the 3D models and their pictures: no price, effect or save changed.
