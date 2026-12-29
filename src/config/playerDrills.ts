@@ -38,28 +38,33 @@ export const DRILLS = {
     shots: 6,
     /** How fast the ball rolls across. */
     ball: [40, 65, 90, 115, 140] as ByLevel,
-    /** Half a side of the target, and how far it slides. */
+    /** Half a side of the target. */
     target: [190, 168, 146, 126, 108] as ByLevel,
-    slide: [0, 0, 130, 210, 290] as ByLevel,
+    /** The keeper on the line: how fast he goes up and down it (0: nobody), how far, and what he reaches to each side and up. */
+    keeper: [0, 0, 1.5, 1.9, 2.3] as ByLevel,
+    patrol: 640,
+    saves: [225, 330],
     /** How much of the line of the shot he sees; at 1, also where it lands. */
     guide: [1, 1, 0.6, 0.35, 0.15] as ByLevel,
     goal: 893,
     /** How far the car's middle may be from the ball's, and how many times that shows on the goal. */
     reach: 135,
     turn: 5.2,
+    /** How he lines up with the arrows: the speed of a tap, the speed of a hold, and how soon one becomes the other. */
+    steer: [110, 760, 1500],
     dash: 1700,
     speed: 3700,
-    late: 3.3,
+    late: 4.1,
     /** Of the target, what counts as its middle. */
     middle: 0.42,
-    pts: { best: 1, target: 0.75, goal: 0.25 },
+    pts: { best: 1, target: 0.75, goal: 0.25, saved: 0.1 },
   },
-  /** Defending: three machines on the pitch, one fires. Read it and dive. */
+  /** Defending: the ball comes from somewhere on the pitch. Read it and dive. */
   reflex: {
     shots: 8,
     flight: [1.55, 1.36, 1.19, 1.04, 0.92] as ByLevel,
     bend: [0, 60, 130, 200, 260] as ByLevel,
-    /** Share of the shots that come off a board on the way. */
+    /** Share of the shots that come off the side wall. */
     turned: [0, 0, 0.2, 0.35, 0.45] as ByLevel,
     /** How much of the place where it lands he sees. */
     guide: [0.95, 0.5, 0, 0, 0] as ByLevel,
@@ -129,17 +134,19 @@ export const DRILLS = {
   },
   // From here on he has a team: his mates and the other side are on the pitch.
 
-  /** Rotation: two mates take two places, the third is his. */
+  /** Rotation: first man, second man, third man, and round again. */
   cover: {
     plays: [8, 9, 10, 11, 12] as ByLevel,
     time: [2.9, 2.65, 2.4, 2.2, 2] as ByLevel,
     /** How much the places show. */
     show: [1, 0.8, 0.45, 0, 0] as ByLevel,
-    /** Whether a place shows that a mate is on his way to it. */
-    claims: [1, 1, 0, 0, 0] as ByLevel,
+    /** Whether he is told which man he is. */
+    call: [1, 1, 1, 0, 0] as ByLevel,
     /** Each play comes this much sooner than the last. */
     faster: 0.975,
-    speed: 1500,
+    speed: 1800,
+    /** How fast his mates get to theirs. */
+    mates: 2050,
     near: [230, 350, 480],
     pts: [1, 0.75, 0.35],
     /** He has to be there with this much of the time gone for the full mark. */
@@ -154,7 +161,7 @@ export const DRILLS = {
     /** How fast the markers close a lane. */
     press: [0.75, 0.9, 1.05, 1.2, 1.35] as ByLevel,
     lanes: [1, 0.6, 0, 0, 0] as ByLevel,
-    ball: 2500,
+    ball: 2700,
     cut: 185,
     space: 420,
     pts: { goal: 1, slow: 0.85, kept: 0.5, cut: 0.1 },
@@ -171,12 +178,23 @@ export const DRILLS = {
     rest: [2, 1.7, 1.4, 1.15, 0.95] as ByLevel,
     /** The highest ball it still goes up for. */
     challenge: 430,
-    drive: 1250,
-    push: 7200,
+    drive: 1020,
+    push: 5200,
     /** How fast he stops with the keys off. */
-    brake: 6500,
-    /** What the roof gives the ball, and how much further forward it goes for each unit behind its middle that he hits it. */
-    lift: 900,
+    brake: 5600,
+    /** Of that, what he has in the air. */
+    air: 0.3,
+    jump: 520,
+    /** The flip: what it adds to his speed, how long it lasts, and what it gives the ball. */
+    flip: 480,
+    spin: 0.5,
+    shot: 1050,
+    shotUp: 520,
+    /** How near the goal the shot is worth it. */
+    range: 1250,
+    /** What the roof gives the ball from the ground and from a jump, and how much further forward it goes for each unit behind its middle that he hits it. */
+    bump: 720,
+    lift: 930,
     carry: 6.4,
     fastest: 760,
     /** Share of a goal that carrying it all the way is worth. */

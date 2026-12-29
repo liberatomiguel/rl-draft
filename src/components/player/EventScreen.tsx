@@ -18,7 +18,6 @@ import { Modal } from "@/components/ui/Modal";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
-import { SeriesPips } from "@/components/career/event/ScoreBug";
 import { FaceOff } from "./match/FaceOff";
 import { BoxTable, GameChips } from "./match/Numbers";
 import { MatchRun } from "./MatchRun";
@@ -203,25 +202,6 @@ function After({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: SeriesState }) {
   );
 }
 
-/** The series beside the stage: who leads, after the games he has seen. */
-function Stakes({ C, x, seen }: { C: PlayerCopy; x: SeriesState; seen: number }) {
-  const w = x.games.slice(0, seen).reduce<[number, number]>((a, g) => (g.score[0] > g.score[1] ? [a[0] + 1, a[1]] : [a[0], a[1] + 1]), [0, 0]);
-  return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4">
-      {([1, 0] as const).map((k) => (
-        <div key={k} className={cx("flex min-w-0 items-center gap-3", k === 0 && "order-3 flex-row-reverse text-right")}>
-          <TeamMark id={x.sides[k].id} name={x.sides[k].n} size="md" />
-          <span className="card-title min-w-0 truncate max-sm:hidden">{x.sides[k].n}</span>
-        </div>
-      ))}
-      <div className="order-2 flex flex-col items-center gap-2">
-        <span className="display text-3xl font-bold tabular-nums leading-none text-ink">{`${w[1]} : ${w[0]}`}</span>
-        <SeriesPips left={w[1]} right={w[0]} target={Math.ceil(x.bo / 2)} label={C.MATCH.bestOf(x.bo)} />
-      </div>
-    </div>
-  );
-}
-
 function Series({ C, s, ev, x }: { C: PlayerCopy; s: PlayerSave; ev: EventState; x: SeriesState }) {
   const over = seriesOver(x);
   // Left halfway, the series goes on; settled before he looked, only its result is left.
@@ -251,7 +231,6 @@ function Series({ C, s, ev, x }: { C: PlayerCopy; s: PlayerSave; ev: EventState;
           bo={x.bo}
           event={{ kind: ev.kind, split: ev.split, lan: Boolean(ev.lan) }}
           crest={(k, big) => <TeamMark id={x.sides[k].id} name={x.sides[k].n} size={big ? "lg" : "sm"} />}
-          side={(seen) => <Stakes C={C} x={x} seen={seen} />}
           onPlay={playerActions.seriesGame}
           onOver={() => setStage("after")}
           foot={

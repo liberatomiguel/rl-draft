@@ -35,7 +35,7 @@ import {
   skipAhead,
   takeStage,
 } from "@/engine/player/flow";
-import { endTalk, passTrial } from "@/engine/player/early";
+import { endLesson, endTalk, passTrial } from "@/engine/player/early";
 import { accountMarks, clubGift, fitCar, paintSide, seeGarage } from "@/engine/player/garage";
 import { catchUp, liveOpen, liveStep, restRun, startRun, switchRun, type IdleWhat } from "@/engine/player/idle";
 import { heal } from "@/engine/player/heal";
@@ -278,6 +278,7 @@ export const playerActions = {
   passTrial: () => act(passTrial),
   /** The call is over, with what he said he wants. */
   endTalk: (aim: number) => act((s) => endTalk(s, aim)),
+  endLesson: (watch: "quick" | "full") => act((s) => endLesson(s, watch)),
   dressTeam: (name: string, crest: TeamCrest) => act((s) => dressTeam(s, name, crest)),
   accept: (id: string) => act((s) => (acceptOffer(s, id), clubGift(s))),
   counter: (id: string) => act((s) => counter(s, id)),

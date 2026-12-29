@@ -1,7 +1,7 @@
-/** Defending, from inside the goal: one of three machines on the pitch fires, sometimes off a board. He reads it, goes there and dives. */
+/** Defending, from inside the goal, like a training pack: the ball waits somewhere on the pitch and comes, sometimes off the side wall. He reads it, goes there and dives. */
 
 import { DRILLS, byLevel } from "@/config/playerDrills";
-import type { Game, Input, Make } from "../game";
+import { arrow, type Game, type Input, type Make } from "../game";
 import { STEP, clamp, hypot, lerp, loft, mix, toward } from "../physics";
 import { share } from "../score";
 import { INK, track, type Stage } from "../stage";
@@ -9,11 +9,13 @@ import { INK, track, type Stage } from "../stage";
 const D = DRILLS.reflex;
 const EYE = -1250;
 const FROM = 2500;
-/** Where the machines stand. */
-const MOUTHS = [-620, 0, 620] as const;
+/** The side wall, as near as the picture shows it. */
+const WALL = 1080;
 const FALL = 2600;
 const G = 650;
-/** The machine lights up for this long before it fires. */
+/** How high the jump on the key goes. */
+const JUMP = 285;
+/** The ring closes on the ball for this long before it comes. */
 const WAIT = 0.75;
 
 export const reflex: Make = ({ rng, level, fx, w }): Game => {
@@ -33,25 +35,27 @@ export const reflex: Make = ({ rng, level, fx, w }): Game => {
   }
   function plan() {
     const time = byLevel(D.flight, level) * rng.range(0.94, 1.08);
-    const x0 = rng.pick(MOUTHS);
+    // From the ground, or already in the air as a pass would leave it.
+    const start = { x: rng.range(-760, 760), y: rng.chance(0.4) ? rng.range(230, 420) : 93 };
     const to = target();
     // Never straight at him: he has to move.
     if (Math.abs(to.x) < 230) to.x = (to.x < 0 ? -1 : 1) * rng.range(250, 380);
     const turned = rng.chance(byLevel(D.turned, level));
     const bend = byLevel(D.bend, level) * rng.range(-1, 1);
-    const fake = turned ? { x: clamp(-to.x * 1.6 + rng.range(-80, 80), -640, 640), y: 130 } : to;
-    return { x0, time, to, fake, turned, bend, cut: 0.42 };
+    // Off the wall it comes to the other side of the goal.
+    const wall = { x: -Math.sign(to.x) * (WALL - 93), y: rng.range(150, 330) };
+    return { start, time, to, wall, turned, bend, cut: 0.42 };
   }
   /** The ball `k` of the way. */
   const at = (k: number) => {
-    const { x0, time, to, fake, turned, bend, cut } = shot;
+    const { start, time, to, wall, turned, bend, cut } = shot;
     const line = (a: { x: number; y: number }, b: { x: number; y: number }, u: number, sec: number) => {
       const s = u * sec;
       return { x: lerp(a.x, b.x, u), y: Math.max(93, a.y + loft(a.y, b.y, sec, G) * s - (G * s * s) / 2) };
     };
-    const free = line({ x: x0, y: 93 }, fake, k, time);
-    if (!turned || k < cut) return { x: free.x + (turned ? 0 : Math.sin(k * Math.PI) * bend), y: free.y };
-    return line(line({ x: x0, y: 93 }, fake, cut, time), to, (k - cut) / (1 - cut), time * (1 - cut));
+    if (turned) return k < cut ? line(start, wall, k / cut, time * cut) : line(wall, to, (k - cut) / (1 - cut), time * (1 - cut));
+    const free = line(start, to, k, time);
+    return { x: free.x + Math.sin(k * Math.PI) * bend, y: free.y };
   };
   const jump = (h: number) => {
     if (car.y > 0) return;
@@ -66,13 +70,13 @@ export const reflex: Make = ({ rng, level, fx, w }): Game => {
     step(i: Input) {
       t += STEP;
       const k = (t - from - WAIT) / shot.time;
-      // The car: the keys drive it, a click sends it.
+      // The car: the keys drive it, a tap sends it.
       if (i.tap) {
         car.to = clamp(i.tap.x, -D.hw + 60, D.hw - 60);
         if (i.tap.y > 190) jump(i.tap.y - 60);
       }
       if (i.x) car.to = null;
-      if (i.goHit) jump(270);
+      if (i.goHit) jump(JUMP);
       const top = D.speed * (car.y > 0 ? 1.15 : 1);
       const want = i.x ? i.x * top : car.to !== null ? clamp((car.to - car.x) * 9, -top, top) : 0;
       car.vx = toward(car.vx, want, (car.y > 0 ? 5200 : 7200) * STEP);
@@ -103,12 +107,12 @@ export const reflex: Make = ({ rng, level, fx, w }): Game => {
         return;
       }
       if (k < 0) {
-        Object.assign(ball, { x: shot.x0, y: 93, z: FROM, roll: 0 });
+        Object.assign(ball, { ...shot.start, z: FROM, roll: 0 });
         return;
       }
       if (ball.z === FROM) {
         fx.sound("touch", 0.8);
-        fx.burst("hit", shot.x0, 93, FROM);
+        fx.burst("hit", shot.start.x, shot.start.y, FROM);
       }
       if (shot.turned && k >= shot.cut && k - STEP / shot.time < shot.cut) {
         fx.sound("touch", 1);
@@ -145,7 +149,7 @@ export const reflex: Make = ({ rng, level, fx, w }): Game => {
         }
       }
     },
-    ideal() {
+    ideal(finger) {
       const k = (t - from - WAIT) / shot.time;
       const c = at(1);
       // He goes up so that he is there with the ball.
@@ -153,6 +157,12 @@ export const reflex: Make = ({ rng, level, fx, w }): Game => {
       const h = c.y - 45;
       const rise = Math.sqrt((2 * clamp(h, 60, 330)) / FALL);
       const left = (1 - k) * shot.time;
+      if (!finger) {
+        // One height of jump: he goes when it has him there on the way up.
+        const v = Math.sqrt(2 * FALL * JUMP);
+        const up = (v - Math.sqrt(Math.max(0, v * v - 2 * FALL * h))) / FALL;
+        return { x: arrow(c.x - car.x, 26), goHit: h > 120 && left < up };
+      }
       return { tap: h > 145 && left < rise ? { x: c.x, y: h + 60 } : { x: c.x, y: 60 } };
     },
     pointer(s: Stage, x: number, y: number) {
@@ -167,17 +177,14 @@ export const reflex: Make = ({ rng, level, fx, w }): Game => {
       s.goalEnd(4600, 640, 470, s.rival, EYE + 300, 2.6);
       s.path([[-D.hw * 1.5, 0, 0], [-D.hw * 1.5, 0, 900], [D.hw * 1.5, 0, 900], [D.hw * 1.5, 0, 0]], INK.line, 2);
       const k = (t - from - WAIT) / shot.time;
-      // The machines: the one that fires lights up.
-      const lit = clamp((t - from) / WAIT, 0, 1);
-      for (const x of MOUTHS) machine(s, x, FROM + 130, x === shot.x0 && endAt < 0 && k < 0.12 ? lit : 0);
-      // The board it comes off stands there from the start.
-      if (shot.turned && endAt < 0) {
-        const c = at(shot.cut);
-        const z = lerp(FROM, 0, shot.cut) + 40;
-        const [r, lean] = [150, shot.to.x > c.x ? -70 : 70];
-        s.shadow(c.x, 0, z, 150);
-        s.path([[c.x - r, 0, z - lean], [c.x + r, 0, z + lean], [c.x + r, c.y + 170, z + lean], [c.x - r, c.y + 170, z - lean], [c.x - r, 0, z - lean]], INK.ink, 3, k > shot.cut ? "#3a5fd6" : "#2747b8");
+      // The side walls: a shot may come off one.
+      for (const x of [-WALL, WALL]) {
+        s.path([[x, 0, 500], [x, 0, 4600], [x, 520, 4600], [x, 520, 500]], null, 0, "rgba(58,95,214,0.16)");
+        s.path([[x, 0, 500], [x, 0, 4600]], INK.line, 2);
+        s.path([[x, 520, 500], [x, 520, 4600]], "rgba(214,226,255,0.2)", 2);
       }
+      // The ball waits, and the ring says when it comes.
+      if (endAt < 0 && k < 0) s.ring(ball.x, ball.y, mix(330, 105, (t - from) / WAIT), INK.gold, 2.5, undefined, undefined, FROM);
       const inside = ball.z < 0;
       const theBall = () => {
         s.shadow(ball.x, 0, ball.z, 95, mix(0.6, 0.2, ball.y / 500));
@@ -205,25 +212,3 @@ export const reflex: Make = ({ rng, level, fx, w }): Game => {
   };
   return game;
 };
-
-/** A ball machine facing the goal: a box with a round mouth. `on`: how much it is about to fire. */
-function machine(s: Stage, x: number, z: number, on: number): void {
-  const { g } = s;
-  s.shadow(x, 0, z, 190);
-  s.path([[x - 130, 0, z], [x + 130, 0, z], [x + 130, 250, z], [x - 130, 250, z]], null, 0, on ? "#2f55d4" : "#1d3794");
-  s.path([[x - 130, 250, z], [x + 130, 250, z], [x + 110, 250, z + 260], [x - 110, 250, z + 260]], null, 0, "#3a5fd6");
-  const [sx, sy, k] = s.at(x, 125, z);
-  g.beginPath();
-  g.arc(sx, sy, 98 * k, 0, 7);
-  g.fillStyle = "#060a18";
-  g.fill();
-  g.lineWidth = Math.max(2, 16 * k);
-  g.strokeStyle = on ? INK.gold : "rgba(214,226,255,0.5)";
-  g.stroke();
-  if (on) {
-    g.beginPath();
-    g.arc(sx, sy, 98 * k * on, 0, 7);
-    g.fillStyle = INK.gold;
-    g.fill();
-  }
-}

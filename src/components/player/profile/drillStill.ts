@@ -26,8 +26,8 @@ const SHOTS: Record<ProgramId, Shot> = {
   defending: { at: 4.4, seed: 4, level: 1, box: [0.5, 0.55, 0.85] },
   aerial: { at: 3.3, seed: 3, level: 2, box: [0.32, 0.45, 0.6] },
   consistency: { at: 1.33, seed: 3, level: 2, box: [0.36, 0.72, 0.68] },
-  rotation: { at: 0.8, seed: 3, level: 2, box: [0.45, 0.45, 0.6] },
-  teamplay: { at: 0.9, seed: 3, level: 2, box: [0.42, 0.5, 0.65] },
+  rotation: { at: 3.2, seed: 3, level: 2, box: [0.45, 0.5, 0.78] },
+  teamplay: { at: 1, seed: 3, level: 2, box: [0.5, 0.5, 0.78] },
   pressure: { at: 3.5, seed: 3, level: 2, box: [0.45, 0.6, 0.78] },
   replay: { at: 1.95, seed: 3, level: 2, box: [0.5, 0.5, 0.8] },
 };

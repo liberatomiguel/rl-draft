@@ -13,6 +13,7 @@ import { FEATURES } from "@/config/balance";
 import { useCareerCopy } from "@/content/careerCopy";
 import { orgLogoSrc } from "@/lib/assets";
 import { clubColorOf } from "@/lib/orgColor";
+import { openNewPlayer } from "@/lib/openCareer";
 import { cx } from "@/lib/util";
 import { ClimbCards } from "@/components/cards/ClimbCards";
 import { composeCrestId, CREST_WIZARD_KITS, UserCrest } from "@/components/career/UserCrest";
@@ -96,7 +97,7 @@ export function WayInDoor({ onPick, slotsFull }: { onPick: (door: "found" | "tak
         </AppLink>
       ) : null}
       <div className={cx("grid gap-3 sm:gap-5", FEATURES.playerCareer ? "md:grid-cols-3" : "sm:grid-cols-2")}>
-        {FEATURES.playerCareer ? <DoorCard art={<PlayerArt />} title={D.player} onEnter={() => router.push("/player")} /> : null}
+        {FEATURES.playerCareer ? <DoorCard art={<PlayerArt />} title={D.player} onEnter={() => void openNewPlayer().then((to) => router.push(to))} /> : null}
         <DoorCard art={<CrestArt />} title={D.found.title} onEnter={() => onPick("found")} disabled={slotsFull} />
         <DoorCard art={<LogoArt />} title={D.takeover.title} onEnter={() => onPick("takeover")} disabled={slotsFull} />
       </div>

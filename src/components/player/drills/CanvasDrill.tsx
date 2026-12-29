@@ -1,6 +1,6 @@
 "use client";
 
-/** One of the canvas drills on the screen: the loop, the keys, the mouse and the fingers, the figures over the field. */
+/** One of the canvas drills on the screen: the loop, the keys and the fingers, the figures over the field. */
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePlayerCopy } from "@/content/playerCopy";
@@ -32,8 +32,8 @@ const stillNow = () => window.matchMedia("(prefers-reduced-motion: reduce)").mat
 
 type Held = { l: boolean; r: boolean; u: boolean; d: boolean; go: boolean };
 const NONE: Held = { l: false, r: false, u: false, d: false, go: false };
-type Clicked = Pick<Input, "goHit" | "pick" | "xHit" | "yHit"> & { tap: readonly [number, number] | null };
-const QUIET: Clicked = { goHit: false, pick: 0, xHit: 0, yHit: 0, tap: null };
+type Clicked = Pick<Input, "goHit" | "xHit" | "yHit"> & { tap: readonly [number, number] | null };
+const QUIET: Clicked = { goHit: false, xHit: 0, yHit: 0, tap: null };
 
 export function CanvasDrill({ entry, drill, level, seed, tone, live, onReady, onDone, onFail }: DrillProps & { entry: CanvasEntry }) {
   const C = usePlayerCopy();
@@ -54,7 +54,7 @@ export function CanvasDrill({ entry, drill, level, seed, tone, live, onReady, on
   const press = useCallback((k: keyof Held, on: boolean) => {
     if (on && !held.current[k]) {
       const h = hit.current;
-      // The arrows take over from the mouse.
+      // The arrows take over from the finger.
       if (k !== "go") over.current = null;
       if (k === "go") h.goHit = true;
       else if (k === "l" || k === "r") h.xHit = k === "l" ? -1 : 1;
@@ -105,7 +105,7 @@ export function CanvasDrill({ entry, drill, level, seed, tone, live, onReady, on
           const at = over.current;
           return {
             x: x + 0, y: y + 0, xHit, yHit,
-            go: k.go, goHit: h.goHit, pick: h.pick,
+            go: k.go, goHit: h.goHit,
             tap: h.tap && game.pointer ? game.pointer(stage, ...h.tap) : null,
             at: at && game.pointer ? game.pointer(stage, ...at) : null,
           };
@@ -126,7 +126,7 @@ export function CanvasDrill({ entry, drill, level, seed, tone, live, onReady, on
               left -= STEP;
               game.step(input);
               // A press counts once.
-              if (input.goHit || input.tap || input.pick || input.xHit || input.yHit) input = { ...input, goHit: false, tap: null, pick: 0, xHit: 0, yHit: 0 };
+              if (input.goHit || input.tap || input.xHit || input.yHit) input = { ...input, goHit: false, tap: null, xHit: 0, yHit: 0 };
               hit.current = { ...QUIET };
             }
           }
@@ -176,7 +176,7 @@ export function CanvasDrill({ entry, drill, level, seed, tone, live, onReady, on
       if (k) {
         e.preventDefault();
         if (!e.repeat) press(k, down);
-      } else if (down && /^(Digit|Numpad)[123]$/.test(e.code)) hit.current.pick = Number(e.code.slice(-1));
+      }
     };
     const away = () => {
       held.current = { ...NONE };
@@ -204,20 +204,21 @@ export function CanvasDrill({ entry, drill, level, seed, tone, live, onReady, on
   const field = {
     onPointerDown: (e: React.PointerEvent) => {
       e.preventDefault();
+      // On a computer it is arrows and space, nothing else (PC96).
+      if (e.pointerType === "mouse") return;
       e.currentTarget.setPointerCapture?.(e.pointerId);
       over.current = spot(e);
       if (entry.pad === "field") hit.current.tap = spot(e);
-      else if (entry.pad === "one" || e.pointerType === "mouse") press("go", true);
+      else if (entry.pad === "one") press("go", true);
     },
     onPointerMove: (e: React.PointerEvent) => {
-      if (e.pointerType === "mouse" || e.buttons) over.current = spot(e);
+      if (e.pointerType !== "mouse" && e.buttons) over.current = spot(e);
     },
     onPointerUp: (e: React.PointerEvent) => {
-      if (e.pointerType !== "mouse") {
-        over.current = null;
-        // Letting go is the shot.
-        if (entry.pad === "aim") hit.current.goHit = true;
-      }
+      if (e.pointerType === "mouse") return;
+      over.current = null;
+      // Letting go is the shot.
+      if (entry.pad === "aim") hit.current.goHit = true;
       if (entry.pad !== "field") press("go", false);
     },
     onPointerCancel: () => press("go", false),
@@ -227,8 +228,8 @@ export function CanvasDrill({ entry, drill, level, seed, tone, live, onReady, on
   return (
     <div className="absolute inset-0 select-none overflow-hidden">
       <canvas ref={canvas} aria-hidden className="display absolute inset-0 h-full w-full touch-none" {...field} />
-      {hud ? <Board hud={hud} fuel={fuel} zero={drill === "nerve"} /> : <p className="absolute inset-0 grid place-items-center text-[15px] text-sub">{L.loading}</p>}
-      {touch && entry.pad === "drive" ? <Pads press={press} live={live} /> : null}
+      {hud ? <Board hud={live ? hud : { ...hud, ask: null }} fuel={fuel} zero={drill === "nerve"} /> : <p className="absolute inset-0 grid place-items-center text-[15px] text-sub">{L.loading}</p>}
+      {touch && entry.pad === "drive" ? <Pads press={press} live={live} jump={drill === "nerve"} /> : null}
       {paused && live ? (
         <button
           type="button"
@@ -272,7 +273,7 @@ function Board({ hud, fuel, zero }: { hud: Hud; fuel: React.RefObject<HTMLSpanEl
 }
 
 /** The thumbs' arrows and their button, under the field. */
-function Pads({ press, live }: { live: boolean; press: (k: "l" | "r" | "go", on: boolean) => void }) {
+function Pads({ press, live, jump }: { live: boolean; /** Jump, and the flip on the second press. */ jump: boolean; press: (k: "l" | "r" | "go", on: boolean) => void }) {
   const P = usePlayerCopy().LAB.pad;
   const hold = (k: "l" | "r" | "go") => ({
     onPointerDown: (e: React.PointerEvent) => {
@@ -293,7 +294,14 @@ function Pads({ press, live }: { live: boolean; press: (k: "l" | "r" | "go", on:
         </button>
       ))}
       <button type="button" {...hold("go")} className={cx(box, "min-w-0 flex-1 !border-transparent !bg-orange text-xl !text-paper-ink active:!bg-orange-bright")}>
-        {P.flick}
+        {jump ? (
+          <span className="block leading-none">
+            {P.jump}
+            <span className="mt-1 block font-sans text-[13px] font-semibold normal-case">{P.flip}</span>
+          </span>
+        ) : (
+          P.flick
+        )}
       </button>
     </div>
   );

@@ -108,7 +108,7 @@ export function Results({ C, s, d }: { C: PlayerCopy; s: PlayerSave; d: BlockDon
     ...(log.met ? [C.DONE.met(log.met)] : []),
     ...(log.fans ? [`+${compact(C, log.fans)} ${C.UI.fans.toLowerCase()}`] : []),
     ...(d.kind === "tryout" ? [d.won ? C.DONE.tryoutWon(org) : C.DONE.tryoutLost(org)] : []),
-    ...(d.kind === "trial" && d.team ? [d.won ? C.EARLY.trialWon(d.team) : C.EARLY.trialLost(d.team)] : []),
+    ...(d.kind === "trial" && d.team ? [C.EARLY.trialDone(d.team)] : []),
     ...(d.kind === "friend" && s.friend ? [d.won ? C.EARLY.friendWon(s.friend.name) : C.EARLY.friendLost(s.friend.name)] : []),
     ...(report ? [C.DONE.fix(C.TEAM.focus[report.worst].toLowerCase())] : []),
   ];
@@ -197,11 +197,11 @@ export function Results({ C, s, d }: { C: PlayerCopy; s: PlayerSave; d: BlockDon
           {C.AWAY.go}
         </button>
         {ranked && room && list.length ? (
-          <button type="button" onClick={() => searchRanked(s, list)} className="club-button club-button-quiet max-sm:flex-1">
+          <button type="button" onClick={() => searchRanked(s, list)} className="club-button club-button-quiet max-sm:flex-1 max-sm:!whitespace-normal max-sm:!px-3 max-sm:leading-tight">
             {D.again}
           </button>
         ) : null}
-        {log.energy ? <span className="ml-auto text-[13px] font-semibold tabular-nums">{D.cost(Math.round(log.energy))}</span> : null}
+        {log.energy ? <span className="ml-auto max-sm:hidden text-[13px] font-semibold tabular-nums">{D.cost(Math.round(log.energy))}</span> : null}
       </div>
     </Field>
   );

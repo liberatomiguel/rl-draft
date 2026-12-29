@@ -1,14 +1,18 @@
-/** Rotation, from above: the ball moves, two mates take two of the three places behind it, and he drives to the one left. */
+/**
+ * Rotation, from above, as a trio does it (PC96): the first man meets the ball, the second waits behind him, the third keeps the
+ * far post. When the ball moves on they turn: the first goes out wide and back to the far post, and the other two step up.
+ */
 
 import { DRILLS, byLevel } from "@/config/playerDrills";
-import type { Game, Input, Make } from "../game";
+import { arrow, type Game, type Input, type Make } from "../game";
 import { STEP, clamp, hypot, lerp, mix, toward, turnTo } from "../physics";
 import { share } from "../score";
 import { INK, type Stage } from "../stage";
 
 const D = DRILLS.cover;
-export const FIELD = { hw: 1600, end: 2800, goal: 560 } as const;
-export const CAR = 380;
+/** The pitch in its real shape, 8 by 10, with cars three times their size so that they read. */
+export const FIELD = { hw: 2050, end: 2560, goal: 450 } as const;
+export const CAR = 370;
 export const BALL = 125;
 interface P {
   x: number;
@@ -34,42 +38,51 @@ export function drive(c: Car, to: P, top: number, turn = 6.5): void {
   c.y += Math.cos(c.a) * c.v * STEP;
 }
 
-/** Pressure on the ball, the middle behind it, and the far post. */
-function places(b: P): [P, P, P] {
+/** The three places behind a ball: between it and his goal, the middle further back, and the far post. */
+export function places(b: P): [P, P, P] {
   const own = { x: 0, y: -FIELD.end };
   const d = dist(b, own);
   const side = b.x < 0 ? -1 : 1;
+  // The further the ball, the higher and the more inside the last man stands.
+  const up = clamp((b.y + 700) / 2200, 0, 1);
   return [
-    { x: lerp(b.x, own.x, 400 / d), y: lerp(b.y, own.y, 400 / d) },
-    { x: b.x * 0.28 - side * 60, y: lerp(b.y, own.y, 0.46) },
-    { x: -side * 640, y: -FIELD.end + 520 },
+    { x: lerp(b.x, own.x, 340 / d), y: lerp(b.y, own.y, 340 / d) },
+    { x: b.x * 0.34, y: Math.max(-FIELD.end + 640, b.y - 1200) },
+    { x: -side * lerp(FIELD.goal + 60, FIELD.goal - 60, up), y: lerp(-FIELD.end + 300, -FIELD.end + 720, up) },
   ];
 }
+const [FIRST, SECOND, THIRD] = [0, 1, 2] as const;
+/** Who was first is third next, and the others step up. */
+const turned = (role: number) => (role + 2) % 3;
 
 export const cover: Make = ({ rng, level, fx, w }): Game => {
   let time = byLevel(D.time, level);
-  const claims = byLevel(D.claims, level);
   const show = byLevel(D.show, level);
+  const call = byLevel(D.call, level);
   const plays = byLevel(D.plays, level);
   const marks: number[] = [];
-  const me: Car = { x: 0, y: -1700, a: 0, v: 0 };
+  const start0 = { x: rng.chance(0.5) ? 1150 : -1150, y: 300 };
+  const [a0, b0, c0] = places(start0);
+  // He opens as the second man, so his first job is the ball.
+  const roles = [SECOND, FIRST, THIRD] as [number, number, number];
+  const me: Car = { ...b0, a: 0, v: 0 };
   const mates: Car[] = [
-    { x: -700, y: -900, a: 0, v: 0 },
-    { x: 700, y: -500, a: 0, v: 0 },
+    { ...a0, a: 0, v: 0 },
+    { ...c0, a: 0, v: 0 },
   ];
+  /** The corner a mate goes round on his way out, or null. */
+  const round: (P | null)[] = [null, null];
   const foes: Car[] = [
-    { x: 0, y: 700, a: Math.PI, v: 0 },
-    { x: -900, y: 1100, a: Math.PI, v: 0 },
-    { x: 900, y: 1300, a: Math.PI, v: 0 },
+    { x: start0.x, y: start0.y + 260, a: Math.PI, v: 0 },
+    { x: -start0.x * 0.7, y: 900, a: Math.PI, v: 0 },
+    { x: 0, y: 1900, a: Math.PI, v: 0 },
   ];
-  const ball = { x: 0, y: 420, a: 0 };
-  let from: P = { ...ball };
-  let to: P = { ...ball };
-  let ahead: P = { x: 0, y: 0 };
+  const ball = { ...start0, a: 0 };
+  let from: P = { ...start0 };
+  let to: P = { ...start0 };
+  let ahead: P = { ...start0 };
   let spots = places(ball);
-  /** Which place each mate takes; the one left is his. */
-  let taken: [number, number] = [0, 1];
-  let mine = 2;
+  let mine = 0;
   let holder = 0;
   let next = 1;
   let t = 0;
@@ -80,27 +93,40 @@ export const cover: Make = ({ rng, level, fx, w }): Game => {
   let there = -1;
   let aim: P | null = null;
 
-  const somewhere = (side: number): P => ({ x: side * rng.range(560, 1230), y: rng.range(-1050, 620) });
-  ahead = somewhere(rng.chance(0.5) ? 1 : -1);
+  /** Where the ball goes next: across more often than not, and somewhere his next place is a drive away, not under him. */
+  const somewhere = (now: P, him: P, role: number): P => {
+    let best: P = { x: -Math.sign(now.x || 1) * 1200, y: 200 };
+    let off = Infinity;
+    for (let n = 0; n < 24; n++) {
+      const p = { x: (rng.chance(0.7) ? -1 : 1) * Math.sign(now.x || 1) * rng.range(750, 1600), y: rng.range(-1300, 700) };
+      if (dist(p, now) < 900) continue;
+      const d = dist(him, places(p)[role]);
+      const miss = Math.max(0, 750 - d) + Math.max(0, d - D.speed * time * 0.66);
+      if (miss < off) [best, off] = [p, miss];
+      if (!miss) break;
+    }
+    return best;
+  };
+  ahead = somewhere(ball, me, turned(roles[0]));
   const play = () => {
     from = { x: ball.x, y: ball.y };
     to = ahead;
-    ahead = somewhere(rng.chance(0.75) ? -Math.sign(to.x) : Math.sign(to.x));
+    spots = places(to);
+    roles.forEach((r, k) => {
+      roles[k] = turned(r);
+      // Out along the side he is on, behind the second man, never across the play.
+      if (k) round[k - 1] = r === FIRST ? { x: Math.sign(mates[k - 1].x || 1) * 1650, y: Math.max(-FIELD.end + 700, spots[SECOND].y - 250) } : null;
+    });
+    mine = roles[0];
+    ahead = somewhere(to, spots[mine], turned(mine));
     holder = next;
     next = (holder + 1 + rng.int(0, 1)) % 3;
-    spots = places(to);
-    // His place is never the one he is already on, and always one he can reach.
-    const ok = [0, 1, 2].filter((k) => dist(me, spots[k]) > 520 && dist(me, spots[k]) < D.speed * time * 0.62);
-    mine = ok.length ? rng.pick(ok) : 1;
-    const [a, b] = [0, 1, 2].filter((k) => k !== mine);
-    const straight = dist(mates[0], spots[a]) + dist(mates[1], spots[b]) <= dist(mates[0], spots[b]) + dist(mates[1], spots[a]);
-    taken = straight ? [a, b] : [b, a];
     start = t;
     endAt = -1;
     there = -1;
+    game.hud.ask = call ? [w.first, w.second, w.third][mine] : null;
     fx.sound("touch", 0.4);
   };
-  play();
 
   const game: Game = {
     hud: { marks, of: plays, clock: time, fuel: null, ask: null },
@@ -116,22 +142,31 @@ export const cover: Make = ({ rng, level, fx, w }): Game => {
       me.x = clamp(me.x, -FIELD.hw + 100, FIELD.hw - 100);
       me.y = clamp(me.y, -FIELD.end + 120, FIELD.end - 120);
       mates.forEach((m, k) => {
-        if (s > 0.18 + k * 0.16) drive(m, spots[taken[k]], 1650);
+        const way = round[k];
+        if (way && (dist(m, way) < 420 || m.y < way.y)) round[k] = null;
+        if (s > 0.12 + k * 0.12) drive(m, round[k] ?? spots[roles[k + 1]], D.mates);
+        // In his place he looks at the ball.
+        if (!round[k] && dist(m, spots[roles[k + 1]]) < 60) m.a += turnTo(m.a, Math.atan2(ball.x - m.x, ball.y - m.y)) * 0.05;
       });
       foes.forEach((f, k) => {
-        const spot = k === holder ? { x: to.x + (to.x - spots[0].x) * 0.62, y: to.y + (to.y - spots[0].y) * 0.62 } : k === next ? { x: ahead.x, y: ahead.y + 260 } : { x: (ahead.x < 0 ? 1 : -1) * 620, y: Math.max(to.y, ahead.y) + 750 };
-        drive(f, spot, k === holder ? 2300 : 900);
-        if (k === holder && dist(f, spot) < 60) f.a += turnTo(f.a, Math.atan2(to.x - f.x, to.y - f.y)) * 0.12;
+        // The one with the ball behind it, one ready where it goes next, one back in his own half.
+        const spot = k === holder ? { x: to.x + (to.x - spots[0].x) * 0.7, y: to.y + (to.y - spots[0].y) * 0.7 } : k === next ? { x: ahead.x * 0.92, y: ahead.y + 520 } : { x: to.x * 0.2, y: Math.min(FIELD.end - 450, Math.max(to.y, ahead.y) + 1350) };
+        drive(f, spot, k === holder ? 2400 : 1250);
+        if (dist(f, spot) < 60) f.a += turnTo(f.a, Math.atan2(ball.x - f.x, ball.y - f.y)) * 0.1;
       });
 
       if (endAt >= 0) {
-        const k = clamp((t - endAt) / 0.5, 0, 1);
         if (gap) {
-          ball.x = lerp(to.x, 0, k);
-          ball.y = lerp(to.y, -FIELD.end - 90, k);
+          // To the place nobody was in, and from there into the goal.
+          const hole = spots[mine];
+          const [a, b] = [dist(to, hole), hypot(hole.x, hole.y + FIELD.end + 90)];
+          const d = clamp((t - endAt) / 0.75, 0, 1) * (a + b);
+          const [p, q, u] = d < a ? [to, hole, d / a] : [hole, { x: 0, y: -FIELD.end - 90 }, (d - a) / b];
+          ball.x = lerp(p.x, q.x, u);
+          ball.y = lerp(p.y, q.y, u);
           ball.a += STEP * 14;
         }
-        if (t - endAt > (gap ? 0.95 : 0.3)) {
+        if (t - endAt > (gap ? 1 : 0.22)) {
           if (marks.length >= plays) game.done = share(marks, plays);
           else {
             if (gap) Object.assign(ball, { x: 0, y: 300 });
@@ -159,40 +194,41 @@ export const cover: Make = ({ rng, level, fx, w }): Game => {
         gap = v === 0;
         endAt = t;
         fx.sound(gap ? "miss" : "note", marks.length);
-        fx.say(gap ? w.gap : v === 1 ? w.covered : w.close, spots[mine].x, spots[mine].y, gap ? "bad" : v === 1 ? "good" : "ink");
-        if (!gap) fx.burst("ring", spots[mine].x, spots[mine].y);
+        // Two on the same ball is a mistake of its own.
+        fx.say(gap ? (mine !== FIRST && dist(me, to) < 620 ? w.double : w.gap) : v === 1 ? w.covered : w.close, spots[mine].x, spots[mine].y, gap ? "bad" : v === 1 ? "good" : "ink");
+        // The first man gets there and the ball moves on.
+        if (!gap) fx.burst(mine === FIRST ? "hit" : "ring", mine === FIRST ? to.x : spots[mine].x, mine === FIRST ? to.y : spots[mine].y);
       }
     },
-    ideal: () => (endAt < 0 && t - start > 0.25 ? { tap: spots[mine] } : {}),
+    ideal(finger) {
+      if (endAt >= 0 || t - start < 0.25) return {};
+      const p = spots[mine];
+      return finger ? { tap: p } : { x: arrow(p.x - me.x, 60), y: arrow(p.y - me.y, 60) };
+    },
     pointer: (s: Stage, x: number, y: number) => s.fromTop(x, y),
     draw(s: Stage) {
-      s.top(0, -620, FIELD.hw * 2 + 160, 4900);
+      s.top(0, 0, FIELD.hw * 2 + 120, FIELD.end * 2 + 420);
       s.topPitch(FIELD.hw, -FIELD.end, FIELD.end, FIELD.goal, { own: true, theirs: true }, s.tone, s.rival);
       const { g } = s;
       const left = clamp((t - start) / time, 0, 1);
-      if (endAt >= 0) s.ring(spots[mine].x, spots[mine].y, 230, gap ? INK.bad : INK.good, 3, gap ? `${INK.bad}33` : `${INK.good}33`);
-      else if (show > 0 && t - start > PASS * 0.5) {
+      const p = spots[mine];
+      if (endAt >= 0) s.ring(p.x, p.y, 230, gap ? INK.bad : INK.good, 3, gap ? `${INK.bad}33` : `${INK.good}33`);
+      else if (show > 0) {
         g.globalAlpha = show;
-        spots.forEach((p, k) => {
-          const mate = claims && t - start > PASS ? taken.indexOf(k) : -1;
-          if (mate < 0) return s.ring(p.x, p.y, 230, there >= 0 && k === mine ? INK.good : INK.ink, 3, "rgba(244,246,252,0.2)", [7, 9]);
-          s.ring(p.x, p.y, 230, s.tone, 2, `${s.tone}22`);
-          s.path([[mates[mate].x, mates[mate].y], [p.x, p.y]], `${s.tone}88`, 2, undefined, [2, 9]);
-        });
+        s.path([[me.x, me.y], [p.x, p.y]], "rgba(244,246,252,0.4)", 2, undefined, [2, 9]);
+        s.ring(p.x, p.y, 230, there >= 0 ? INK.good : INK.ink, 3, "rgba(244,246,252,0.2)", [7, 9]);
         g.globalAlpha = 1;
       }
-      if (aim && dist(me, aim) > 90) {
-        s.path([[me.x, me.y], [aim.x, aim.y]], "rgba(244,246,252,0.35)", 2, undefined, [2, 9]);
-        s.ring(aim.x, aim.y, 60, INK.ink, 2);
-      }
+      if (aim && dist(me, aim) > 90) s.ring(aim.x, aim.y, 60, INK.ink, 2);
       foes.forEach((f) => s.carTop(f.x, f.y, f.a, s.rival, CAR));
       mates.forEach((m) => s.carTop(m.x, m.y, m.a, s.tone, CAR));
       // The time he has: a ring that closes on the ball.
-      if (endAt < 0) s.ring(ball.x, ball.y, mix(620, BALL + 30, left), left > 0.7 ? INK.bad : "rgba(244,246,252,0.5)", 2.5);
+      if (endAt < 0) s.ring(ball.x, ball.y, mix(560, BALL + 30, left), left > 0.7 ? INK.bad : "rgba(244,246,252,0.5)", 2.5);
       s.ballRoll(ball.x, ball.y, 0, ball.a, s.heading(Math.atan2(to.x - from.x, to.y - from.y)), BALL);
       self(s, me);
     },
   };
+  play();
   return game;
 };
 

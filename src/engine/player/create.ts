@@ -72,7 +72,7 @@ export function createSave(i: CreateInput): PlayerSave {
     },
     clock: { s: 0, w: 1, step: 0 },
     path: { ch: 1, done: [], fresh: 1, at: [{ n: 1, s: 0, w: 1 }] },
-    plan: { blocks: [{ a: "train" }, { a: "ranked", q: "3v3" }, { a: "train" }], mech: null, focus: "auto", weekend: "auto", autoRest: true, call: { stance: NATURAL.stance, prio: bestPlay({ attrs, ovr: overallOf(attrs) }) } },
+    plan: { blocks: [{ a: "train" }, { a: "ranked", q: "3v3" }, { a: "train" }], mech: null, focus: "auto", weekend: "auto", autoRest: true, call: { stance: NATURAL.stance, prio: bestPlay({ attrs, ovr: overallOf(attrs), mechs: [], sign: null, arch: i.archetype }) } },
     known: { act: [], prog: {} },
     view: newView(),
     team: null,

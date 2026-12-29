@@ -25,8 +25,8 @@ const K: Record<MailKind, Letter> = {
   offer: { t: (p) => `An offer from ${p.team}`, d: (p) => `We would like you to play for ${p.team}. ${p.whyText}.\n\nThese are our terms.` },
   renewal: { t: () => "A new contract", d: (p) => `Your contract is coming to an end, and ${p.team} wants you to stay.\n\nThese are our terms.` },
   trial: { t: (p) => `A trial with ${p.team}`, d: (p) => `We are one player short. ${p.a} and ${p.b} saw you on the ladder and would like two games with you.\n\nCan you make it this week?` },
-  trialYes: { t: () => "We want you", d: (p) => `Everybody liked how you played. The seat at ${p.team} is yours when you reach Champion.\n\nUntil then we keep it for you.` },
-  trialNo: { t: () => "About your trial", d: (p) => `Thank you for the two games. ${p.team} is going with another player this time.\n\nKeep climbing. We may write again.` },
+  trialYes: { t: () => "You passed the trial", d: (p) => `We talked it over, and everybody liked how you played. We want you at ${p.team}.\n\nThe roster is not closed yet. Keep climbing in ranked and we will call you when we start.` },
+  trialNo: { t: () => "About your trial", d: (p) => `Thank you for the two games. We talked it over, and this time you did not pass the trial at ${p.team}.\n\nKeep climbing in ranked. Other teams are looking for a player.` },
   tryoutNo: { t: () => "About your tryout", d: (p) => `Thank you for the day with us. ${p.team} will not make an offer now.\n\nOur scouts will keep following your results.` },
   signed: { t: (p) => `Welcome to ${p.team}`, d: (p) => (p.end === -1 ? `You are part of ${p.team} now. See you at practice this week.` : `The contract is signed, and you are now a player of ${p.team}, as a ${p.roleName}.${p.goalName ? `\n\nOur goal for the season: ${p.goalName}.` : ""}`) },
   renewed: { t: () => "Your contract is renewed", d: (p) => `Thank you for staying. ${p.team} counts on you.${p.goalName ? `\n\nOur goal for the season: ${p.goalName}.` : ""}` },
@@ -66,7 +66,6 @@ export const MAIL_EN = {
 export const TALK_EN = {
   label: (f: string) => `Call with ${f}`,
   you: "Your answer",
-  online: "Online",
   typing: (f: string) => `${f} is typing`,
   hello: {
     open: (me: string) => `hey ${me}, Diamond at last!`,
@@ -88,5 +87,32 @@ export const TALK_EN = {
     last: "2v2? I pass, you score",
     go: "Let's go",
     skip: "Not today",
+  },
+  /** After their game: how the career works, in three answers. */
+  after: {
+    open: (a: number, b: number) => `${a}-${b}! told you that you were good`,
+    first: {
+      ask: "want me to show you how it goes from here?",
+      list: [
+        { t: "Show me", back: "it is quick" },
+        { t: "I know my way", back: "ok, just one thing then" },
+      ],
+    },
+    week: {
+      ask: ["your week has three days and a weekend. each day you pick one thing", "ranked takes your rank up, training takes your overall up. both cost energy, so rest when it gets low"],
+      list: [
+        { t: "What comes first?", back: "queue a night, train the next day. you need both" },
+        { t: "When do teams call?", back: "at Champion. get there and they come to you" },
+      ],
+    },
+    watch: {
+      ask: "that one we saw from start to finish. for the next ones you can watch only the highlights",
+      list: [
+        { t: "Only the highlights", back: "done. you can change it under any game" },
+        { t: "Full games", back: "done. you can change it under any game" },
+      ],
+    },
+    last: "that is it. go climb",
+    go: "Let's go",
   },
 };

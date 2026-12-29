@@ -12,7 +12,7 @@ import { checkPath } from "./chapters";
 import { openSeries } from "./events";
 import { healGarage, newGarage, seeGarage } from "./garage";
 import { overallOf } from "./growth";
-import { bestPlay } from "./match";
+import { bestPlay, ctxOf } from "./match";
 import { mechDef, mechLevel } from "./programs";
 import { clampN, round2 } from "./rand";
 import { modernMmr, newQueue, oldRank, peakRank, rankIndexOf } from "./ranked";
@@ -105,11 +105,11 @@ function refit(s: PlayerSave): PlayerSave {
     s.mail = [];
     postOpen(s);
   }
-  const { me, plan } = s;
+  const { plan } = s;
   moveMechs(s);
   if (old) firstSteps(s);
   // The manager's three plays: what he had picked becomes one of them.
-  const suits = bestPlay({ attrs: me.attrs, ovr: overallOf(me.attrs) });
+  const suits = bestPlay(ctxOf(s));
   for (const p of [plan.call, s.series?.plan, s.series?.tip, s.session?.plan]) if (p) p.prio = PLAY_OF[p.prio] ?? suits;
   return s;
 }

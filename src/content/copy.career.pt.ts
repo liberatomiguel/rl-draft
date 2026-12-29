@@ -3028,8 +3028,8 @@ export const CAREER_PT: CareerCopy = {
     title: "Plano de jogo",
     axes: { game: "Estilo de jogo", plays: "Jogadas" },
     axisHelp: {
-      game: "Pressão vence Equilibrado, Equilibrado vence Contra-ataque, Contra-ataque vence Pressão.",
-      plays: "Demolições vencem Passes, Passes vencem Individuais, Individuais vencem Demolições.",
+      game: "Pressão leva vantagem sobre Equilibrado, Equilibrado sobre Contra-ataque, Contra-ataque sobre Pressão.",
+      plays: "Demolições levam vantagem sobre Passes, Passes sobre Individuais, Individuais sobre Demolições.",
     },
     styles: { pressure: "Pressão", balanced: "Equilibrado", counter: "Contra-ataque", demos: "Demolições", passing: "Passes", solo: "Individuais" },
     lines: {
@@ -3040,8 +3040,8 @@ export const CAREER_PT: CareerCopy = {
       passing: "Cruzamentos e tabelas até alguém ficar livre para finalizar.",
       solo: "Quem está com a bola parte para cima: dribles, flicks, aéreos.",
     },
-    beats: "Vence",
-    losesTo: "Perde para",
+    beats: "Vantagem sobre",
+    losesTo: "Desvantagem contra",
     proficiency: "Domínio",
     proficiencyHelp: "O quanto os três titulares sabem jogar neste estilo. Treinos e partidas aumentam; um estilo que ninguém pratica vai sendo esquecido.",
     levels: ["Aprendendo", "Sólido", "Fluente", "Dominado"],

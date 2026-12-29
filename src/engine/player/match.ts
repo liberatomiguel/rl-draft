@@ -125,6 +125,7 @@ export interface MatchCtx {
   traits: readonly TraitId[];
   mechs: readonly { id: MechId; level: number; serves: PriorityId }[];
   sign: MechId | null;
+  arch: ArchetypeId | null;
   lan: boolean;
   playoff: boolean;
   /** The series so far, for the moments his traits love. */
@@ -142,6 +143,7 @@ export function ctxOf(s: PlayerSave, series?: SeriesState): MatchCtx {
     traits: s.me.traits,
     mechs: MECHS.map((d) => ({ id: d.id, serves: d.serves, level: levelOfMech(s.me.mechs[d.id] ?? 0, d.cost) })).filter((m) => m.level > 0),
     sign: s.me.sign,
+    arch: s.me.archetype,
     lan: s.event?.lan ?? false,
     playoff: series ? series.round !== "swiss" : false,
     wins: series?.wins ?? [0, 0],
@@ -175,8 +177,18 @@ export function playVs(st: StyleId, prio: PriorityId): number {
   return play ? worth(wheel(PLAY_IDS, play, STYLE_AXES[st].play), M.playVs) : 0;
 }
 
-/** The plays that suit his hands best. */
-export const bestPlay = (ctx: Pick<MatchCtx, "attrs" | "ovr">): PlayId => PLAY_IDS.reduce((a, b) => (fitOf(ctx, b) > fitOf(ctx, a) ? b : a));
+type Hands = Pick<MatchCtx, "attrs" | "ovr" | "mechs" | "sign" | "arch">;
+/** The three plays by what his hands and his mechanics are worth in them, best first. Level, his own style decides. */
+function playsFor(ctx: Hands): { id: PlayId; v: number }[] {
+  const own = ctx.arch ? M.archPlay[ctx.arch] : null;
+  return PLAY_IDS.map((id) => ({ id, v: M.edge * fitOf(ctx, id) + mechEdge(ctx, id) + (id === own ? M.suits.own : 0) })).sort((a, b) => b.v - a.v);
+}
+export const bestPlay = (ctx: Hands): PlayId => playsFor(ctx)[0].id;
+/** The play that is clearly his, or none: an all-round player has no favourite until he makes one. */
+export function suitsPlay(ctx: Hands): PlayId | null {
+  const [a, b] = playsFor(ctx);
+  return a.v - b.v >= M.suits.clear ? a.id : null;
+}
 
 /** What a plan is worth against a style, in strength. */
 export function planEdge(ctx: MatchCtx, st: StyleId | null, plan: Gameplan): number {

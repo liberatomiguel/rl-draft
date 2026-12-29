@@ -3,7 +3,8 @@ import { MAIL_EN, TALK_EN } from "@/content/player/mail.en";
 import { MAIL_PT, TALK_PT } from "@/content/player/mail.pt";
 import { botSeason } from "./bot";
 import { createSave } from "./create";
-import { endTalk, passTrial, talkOf } from "./early";
+import { endLesson, endTalk, passTrial, talkOf } from "./early";
+import { endSession, openSession, sessionGame } from "./flow";
 import { heal } from "./heal";
 import { MAIL_FROM, mailAsks, mailOf, mailWaits, post, postOpen, unreadMail } from "./mail";
 import type { Mail, MailKind, PlayerSave } from "./types";
@@ -81,7 +82,28 @@ describe("the chat with his friend (PC91)", () => {
     expect(s.friend!.aim).toBe(2);
   });
 
+  it("comes back after their game, always a win, and shows him around once (PC94)", { timeout: 60_000 }, () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const s = today(fresh(seed * 131));
+      expect(openSession(s, "friend", {})).toBe(true);
+      endTalk(s, 0);
+      sessionGame(s);
+      const [a, b] = s.session!.games[0].line.score;
+      expect(a, `seed ${seed}`).toBeGreaterThan(b);
+      endSession(s);
+      expect(talkOf(s)).toBe("after");
+      endLesson(s, "full");
+      expect(talkOf(s)).toBeNull();
+      expect(s.done).toBeNull();
+      expect(s.view.cup).toBe("full");
+      // The game is not there to be played again.
+      expect(openSession(s, "friend", {})).toBe(false);
+    }
+  });
+
   it("has the same answers in both languages", () => {
+    expect(TALK_PT.after.week.ask).toHaveLength(TALK_EN.after.week.ask.length);
+    for (const k of ["first", "week", "watch"] as const) expect(TALK_PT.after[k].list).toHaveLength(TALK_EN.after[k].list.length);
     expect(TALK_PT.hello.first.list).toHaveLength(TALK_EN.hello.first.list.length);
     expect(TALK_PT.hello.aim.list).toHaveLength(TALK_EN.hello.aim.list.length);
   });

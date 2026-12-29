@@ -62,7 +62,7 @@ export const REGISTRY: Record<DrillId, DrillEntry> = {
   dash: canvas("one", () => import("./games/dash").then((m) => m.dash)),
   cover: canvas("field", () => import("./games/cover").then((m) => m.cover)),
   pass: canvas("field", () => import("./games/pass").then((m) => m.pass)),
-  nerve: canvas("one", () => import("./games/nerve").then((m) => m.nerve)),
+  nerve: canvas("drive", () => import("./games/nerve").then((m) => m.nerve)),
   spot: canvas("field", () => import("./games/spot").then((m) => m.spot)),
 };
 /** Seen from above: the field turns on a wide screen, and the arrows with it. */

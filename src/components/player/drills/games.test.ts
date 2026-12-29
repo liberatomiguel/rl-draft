@@ -11,6 +11,7 @@ const quiet: Fx = { sound() {}, say() {}, burst() {}, flame() {}, shake() {} };
 type Hand = (g: Game, n: number) => Partial<Input>;
 const idle: Hand = () => ({});
 const good: Hand = (g) => g.ideal();
+const finger: Hand = (g) => g.ideal(true);
 
 async function play(id: DrillId, level: number, seed: number, hand: Hand): Promise<{ v: number; sec: number; marks: number; of: number }> {
   const entry = REGISTRY[id];
@@ -36,5 +37,16 @@ describe.each(Object.keys(REGISTRY) as DrillId[])("%s", (id) => {
     expect(mean(best.map((x) => x.sec))).toBeLessThan(30);
     // Doing nothing does not hold him there either.
     expect(mean(none.map((x) => x.sec))).toBeLessThan(33);
+  });
+
+  it("is played with arrows and space alone, and with a finger as well (PC96)", async () => {
+    const keys: Hand = (g) => {
+      const i = g.ideal();
+      expect([i.tap ?? null, i.at ?? null]).toEqual([null, null]);
+      return i;
+    };
+    await play(id, 2, 1, keys);
+    const touch = await Promise.all(SEEDS.map((x) => play(id, 3, x, finger)));
+    expect(mean(touch.map((x) => x.v))).toBeGreaterThan(0.9);
   });
 });

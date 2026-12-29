@@ -8,7 +8,7 @@ import type { Block, BlockLog, SessionKind, SkipStop, PlayerSave } from "./types
 import { checkAsks } from "./asks";
 import { ageAt, weekInfo, weekNo } from "./calendar";
 import { checkPath } from "./chapters";
-import { callTrial, closeTrial } from "./early";
+import { answerTrials, callTrial, closeTrial } from "./early";
 import { topPlace } from "./board";
 import { bookSeries, openWeekend, playEventAuto, starts, weekendOf } from "./events";
 import { overallOf } from "./growth";
@@ -95,7 +95,7 @@ export function playBlock(s: PlayerSave, b: Block, perf: number | null = 0): boo
 // ---- games in a row ---------------------------------------------------------
 
 /** The game his friend called him for: the first thing he does, or never. */
-export const canPlayFriend = (s: PlayerSave): boolean => Boolean(s.friend) && s.clock.s === 0 && s.clock.w === 1 && s.clock.step === 0 && s.log.length === 0 && s.done === null && !s.known.act.length;
+export const canPlayFriend = (s: PlayerSave): boolean => s.friend?.talk === "hello" && s.clock.s === 0 && s.clock.w === 1 && s.clock.step === 0 && s.log.length === 0 && s.done === null && !s.known.act.length;
 
 /** Sit down for a ranked night, the team's scrims or a day with a club. */
 export function openSession(s: PlayerSave, kind: SessionKind, opts: { q?: QueueId; also?: readonly QueueId[]; up?: boolean; org?: string } = {}): boolean {
@@ -150,6 +150,7 @@ export function endSession(s: PlayerSave): void {
   // The friend's game is before the first day.
   if (x.kind === "friend") {
     s.done = { kind: x.kind, log, before: { ovr: from.ovr, attrs: from.attrs }, ...done, won: done.games![0].score[0] > done.games![0].score[1] };
+    if (s.friend) s.friend.talk = "after";
     return;
   }
   if (x.kind === "tryout" || x.kind === "trial") {
@@ -161,7 +162,7 @@ export function endSession(s: PlayerSave): void {
   if (x.kind === "tryout") s.done.won = closeTryout(s, x.org!, done.rating ?? 0);
   if (x.kind === "trial") {
     s.done.team = s.invite!.team;
-    s.done.won = closeTrial(s, done.rating ?? 0);
+    closeTrial(s, done.rating ?? 0);
   }
   afterBlock(s, log);
   quietWeekend(s);
@@ -211,6 +212,7 @@ export function arrive(s: PlayerSave): void {
   if (weekInfo(s.clock.w, s.clock.s).window) reviewSeat(s);
   if (weekInfo(s.clock.w, s.clock.s).window || !s.team) makeOffers(s);
   callIndie(s);
+  answerTrials(s);
   callPartner(s);
   callTrial(s);
 }

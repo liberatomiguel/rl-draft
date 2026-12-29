@@ -11,9 +11,10 @@ import { FEATURES, MATCH_VIEWER } from "@/config/balance";
 import { PC_MATCH, type Gameplan, type StyleId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import type { ViewerTheme } from "@/engine/career/viewerScript";
+import { boxAt } from "@/engine/player/match";
 import { momentCtx, worthWatching, type MomentId } from "@/engine/player/moments";
 import { previewGames, type Watched } from "@/engine/player/preview";
-import type { MatchSide, PaceId, PlayerSave } from "@/engine/player/types";
+import type { GameLine, MatchSide, PaceId, PlayerSave } from "@/engine/player/types";
 import type { MatchStageApi } from "@/components/match/viewer/MatchStage";
 import { choiceRow, ViewerControls, type ChoiceRow } from "@/components/match/viewer/ViewerControls";
 import { useMatchReducedMotion } from "@/components/match/useMatchReducedMotion";
@@ -24,8 +25,8 @@ import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
 import { feedText } from "./feed";
 import { useMatchSkins } from "./garage/useMatchSkins";
-import { GameChips } from "./match/Numbers";
 import { ResultCard } from "./match/ResultCard";
+import { MatchStats, stageBox } from "./match/Stats";
 import { Theatre } from "./match/Theatre";
 import { clockText, endOf, fieldOf, hash, scoreAt, scriptOf, sideOf, themeOf } from "./match/script";
 import { Pitch } from "./Pitch";
@@ -38,17 +39,20 @@ const HOLD = { brief: 1300, watched: 9000 } as const;
 const BREATH = 350;
 
 /** One game on the drawn pitch, for a device without the 3D stage. */
-function Drawn({ C, w, mine, speed, paused, onEnd }: { C: PlayerCopy; w: Watched; mine: 0 | 1; speed: number; paused: boolean; onEnd: () => void }) {
+function Drawn({ C, w, mine, speed, paused, onBox, onEnd }: { C: PlayerCopy; w: Watched; mine: 0 | 1; speed: number; paused: boolean; onBox: (box: GameLine["box"]) => void; onEnd: () => void }) {
   const [now, setNow] = useState(0);
   const end = endOf(w.line);
   const ms = PC_MATCH.tickMs.extended / speed;
-  const done = useRef(onEnd);
+  const call = useRef({ onBox, onEnd });
   useEffect(() => {
-    done.current = onEnd;
+    call.current = { onBox, onEnd };
   });
   useEffect(() => {
+    call.current.onBox(boxAt(w.line, now));
+  }, [w, now]);
+  useEffect(() => {
     if (paused) return;
-    const t = setTimeout(() => (now >= end ? done.current() : setNow(Math.min(end, now + PC_MATCH.tickSeconds))), ms);
+    const t = setTimeout(() => (now >= end ? call.current.onEnd() : setNow(Math.min(end, now + PC_MATCH.tickSeconds))), ms);
     return () => clearTimeout(t);
   }, [paused, now, end, ms]);
   const score = scoreAt(w.line, now);
@@ -79,12 +83,12 @@ export function MatchRun({
   sides,
   event,
   crest,
-  side,
   onPlay,
   onOver,
   foot,
   moment,
   bare,
+  whole,
 }: {
   C: PlayerCopy;
   s: PlayerSave;
@@ -103,8 +107,6 @@ export function MatchRun({
   /** The broadcast it wears. */
   event?: { kind: NonNullable<PlayerSave["event"]>["kind"]; split: number; lan: boolean };
   crest: (side: 0 | 1, big?: boolean) => ReactNode;
-  /** What is at stake (the rank's ladder, the series), after the games seen so far. */
-  side: (seen: number) => ReactNode;
   /** Settle the next game. */
   onPlay: () => void;
   /** The last one has been seen. */
@@ -112,13 +114,16 @@ export function MatchRun({
   foot: ReactNode;
   /** Why these games are on the stage, when it is known before they are played. */
   moment?: MomentId;
-  /** The match alone: no plan and no board under it. */
+  /** No plan under it: only the numbers. */
   bare?: boolean;
+  /** Opens on the full game, whatever he watches elsewhere. */
+  whole?: boolean;
 }) {
   const L = C.LIVE;
   const v = s.view;
   const pace = v.pace[view];
-  const mode = v[view] === "full" ? "full" : "highlights";
+  const [entire, setEntire] = useState(Boolean(whole));
+  const mode = entire || v[view] === "full" ? "full" : "highlights";
   // A game settled before this screen opened is not played twice.
   const [seen, setSeen] = useState(games.length);
   const [ended, setEnded] = useState(false);
@@ -188,13 +193,18 @@ export function MatchRun({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runKey, seen, games.length, planKey, pace, flat, watching]);
 
-  const waits = live && !over && !samePlan(plan, { stance: live.line.stance, prio: live.line.prio }) ? seen + 2 : undefined;
+  // What has been done in the game on the stage, kept with its number.
+  const [counted, setCounted] = useState<{ no: number; box: GameLine["box"] } | null>(null);
+  // A plan is for the next kickoff; after the last game a series can have, there is none.
+  const planFor = live ? no + 1 : no;
+  const changed = live && !samePlan(plan, { stance: live.line.stance, prio: live.line.prio }) ? { stance: live.line.stance, prio: live.line.prio } : null;
   const wins = games.slice(0, seen).reduce<[number, number]>((a, g) => (g.line.score[0] > g.line.score[1] ? [a[0] + 1, a[1]] : [a[0], a[1] + 1]), [0, 0]);
   const pair = (onStage && watching ? onStage.w.sides : (live?.sides ?? sides)) ?? null;
   const skins = useMatchSkins(s, pair, mine);
   const [ours, theirs] = [pair?.[0].n || s.me.name, pair?.[1].n || (pair?.[1].players[0].n ?? "")];
   const names = mine === 0 ? ([ours, theirs] as const) : ([theirs, ours] as const);
   const last = over && no >= games.length;
+  const plans = !bare && !(bo && planFor > bo);
   const why = now?.why && watching ? L.why[now.why] : null;
   const title = (
     <span className="flex flex-col items-center gap-1.5">
@@ -209,7 +219,7 @@ export function MatchRun({
     ...(pace === "none"
       ? []
       : [
-          choiceRow({ label: L.how, options: (["quick", "full"] as const).map((id) => ({ id, text: L.hows[id] })), value: mode === "full" ? "full" : "quick", onChange: (x) => playerActions.setView({ [view]: x }) }),
+          choiceRow({ label: L.how, options: (["quick", "full"] as const).map((id) => ({ id, text: L.hows[id] })), value: mode === "full" ? "full" : "quick", onChange: (x) => (setEntire(false), playerActions.setView({ [view]: x })) }),
           ...(flat || reduced ? [] : [choiceRow({ label: L.camera, options: VIEWS.map((id) => ({ id, text: L.cameras[id] })), value: camera, onChange: (c) => playerActions.setView({ camera: c }) })]),
           choiceRow({ label: L.speed, options: MATCH_VIEWER.speeds.map((id) => ({ id: id as number, text: L.x(id) })), value: v.speed, onChange: (speed) => playerActions.setView({ speed }) }),
           ...(flat || reduced
@@ -227,7 +237,6 @@ export function MatchRun({
               ]),
         ]),
   ];
-  const stake = side(seen + (ended ? 1 : 0));
   const card = live ? (
     !watching ? (
       <ResultCard key={`b${no}`} C={C} w={live} no={no} holdMs={HOLD.brief} paused={paused} brief last={last} crest={crest} onNext={next} />
@@ -265,7 +274,7 @@ export function MatchRun({
         <div className="mx-auto p-2 sm:p-3 lg:max-w-[calc((100svh-16.5rem)*16/9)]">
           {flat || pace === "none" ? (
             <div className="relative grid min-h-[19rem] grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[10px] sm:aspect-video sm:min-h-0">
-              {watching && live ? <Drawn key={no} C={C} w={live} mine={mine} speed={v.speed} paused={paused || ended} onEnd={whistle} /> : null}
+              {watching && live ? <Drawn key={no} C={C} w={live} mine={mine} speed={v.speed} paused={paused || ended} onBox={(box) => setCounted({ no, box })} onEnd={whistle} /> : null}
               {card}
             </div>
           ) : (
@@ -289,6 +298,7 @@ export function MatchRun({
               loading={title}
               overlay={card}
               apiRef={api}
+              onBox={(lines) => (live ? setCounted({ no, box: stageBox(live, lines, mine) }) : undefined)}
               onEnd={whistle}
               onFail={() => setFlat(true)}
             />
@@ -313,19 +323,18 @@ export function MatchRun({
           />
         </div>
       </section>
-      {bare ? null : (
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
-        <section className="panel p-4 sm:p-5">
-          {stake}
-          <div className={cx(Boolean(stake) && "mt-4 border-t border-line pt-4")}>
-            <GameChips board C={C} list={games.slice(0, seen).map((g) => ({ score: g.line.score, rating: g.line.rating, mmr: g.mmr, ot: g.line.ot }))} live={over && seen >= games.length ? undefined : seen} slots={over ? games.length : (bo ?? 0)} />
-          </div>
-        </section>
-        <section className="panel p-4 sm:p-5">
-          <PlanPicker C={C} s={s} plan={plan} style={style} tip={tip} from={waits} onPlan={playerActions.plan} />
-        </section>
+      <div className={cx("grid grid-cols-[minmax(0,1fr)] gap-4", plans && "lg:grid-cols-2")}>
+        {live || seen ? (
+          <section className="panel p-4 sm:p-5">
+            <MatchStats C={C} seen={games.slice(0, seen + (live && (ended || !watching) ? 1 : 0))} now={live && watching && !ended ? live : null} live={counted?.no === no ? counted.box : null} mine={mine} />
+          </section>
+        ) : null}
+        {plans ? (
+          <section className="panel p-4 sm:p-5">
+            <PlanPicker C={C} s={s} plan={plan} style={style} tip={tip} next={{ game: planFor, now: changed }} onPlan={playerActions.plan} />
+          </section>
+        ) : null}
       </div>
-      )}
     </div>
   );
 }

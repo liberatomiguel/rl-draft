@@ -5,7 +5,7 @@
 
 import { PC_FRIEND as F, PC_RANKED, PC_TIME, PC_TRIAL as T } from "@/config/playerCareer";
 import { orgNamePoolFor } from "@/engine/career/names";
-import type { PlayerSave, Region, ScenePlayer, Side } from "./types";
+import type { PlayerSave, Region, ScenePlayer, Side, TalkId } from "./types";
 import { ageAt, weekNo } from "./calendar";
 import { overallOf } from "./growth";
 import { post, postOpen } from "./mail";
@@ -62,10 +62,17 @@ export function friendSide(s: PlayerSave, level: number): Side | null {
   return { id: FRIEND_TEAM, n: s.friend.team, r: s.me.region, s: round2(p.o - 0.8), st: "passing" };
 }
 
-/** He is in a call with him before anything else: the first day, until the game is played or left (PC91). */
-export const talkOf = (s: PlayerSave) => (s.friend?.talk && s.phase === "week" && !s.session && !s.path.fresh && s.clock.s === 0 && s.clock.w === 1 && s.clock.step === 0 && s.log.length === 0 ? s.friend.talk : null);
+/** He is in a chat with him before anything else: the first day, until the game is played or left (PC91), then what he makes of it (PC94). */
+export const talkOf = (s: PlayerSave): TalkId | null => (s.friend?.talk && s.phase === "week" && !s.session && !s.path.fresh && s.clock.s === 0 && s.clock.w === 1 && s.clock.step === 0 && s.log.length === 0 ? s.friend.talk : null);
+/** After their game he shows him around; how he wants to watch the next ones is kept. */
+export function endLesson(s: PlayerSave, watch: "quick" | "full"): void {
+  if (s.friend?.talk !== "after") return;
+  delete s.friend.talk;
+  s.done = null;
+  s.view.cup = s.view.official = watch;
+}
 export function endTalk(s: PlayerSave, aim: number): void {
-  if (!s.friend?.talk) return;
+  if (s.friend?.talk !== "hello") return;
   delete s.friend.talk;
   s.friend.aim = aim;
   post(s, "hello", { friend: s.friend.name, aim }, "hello");
@@ -73,7 +80,7 @@ export function endTalk(s: PlayerSave, aim: number): void {
 
 // ---- the trials -------------------------------------------------------------
 
-const wants = (s: PlayerSave) => [...(s.trials ?? [])].filter((t) => t.liked).sort((a, b) => b.rating - a.rating)[0] ?? null;
+const wants = (s: PlayerSave) => [...(s.trials ?? [])].filter((t) => t.liked && !t.open).sort((a, b) => b.rating - a.rating)[0] ?? null;
 /** The team that keeps a seat for him until he is Champion. */
 export const waitingTeam = (s: PlayerSave) => (s.path.ch === 1 && !s.team && !s.meet ? wants(s) : null);
 
@@ -102,15 +109,22 @@ export function passTrial(s: PlayerSave): void {
   if (s.invite) closeTrial(s, 0);
 }
 
-/** They have seen him, or he said no. A good rating keeps the seat for when he is Champion. */
-export function closeTrial(s: PlayerSave, rating: number): boolean {
+/** They have seen him, or he said no. After two games they think about it: the answer comes by email (PC98). */
+export function closeTrial(s: PlayerSave, rating: number): void {
   const x = s.invite;
-  if (!x) return false;
-  const liked = rating >= T.need;
-  (s.trials ??= []).push({ ...x, rating, liked, w: weekNo(s.clock.s, s.clock.w) });
+  if (!x) return;
+  (s.trials ??= []).push({ ...x, rating, liked: rating >= T.need, w: weekNo(s.clock.s, s.clock.w), ...(rating > 0 ? { open: true as const } : {}) });
   s.invite = null;
-  if (rating > 0) news(s, "trial", { team: x.team, won: liked ? 1 : 0 });
-  return liked;
+}
+
+/** Monday: the teams that said they would think about it write to him. A good rating keeps the seat for when he is Champion. */
+export function answerTrials(s: PlayerSave): void {
+  const now = weekNo(s.clock.s, s.clock.w);
+  for (const t of s.trials ?? []) {
+    if (!t.open || now - t.w < T.answer) continue;
+    delete t.open;
+    news(s, "trial", { team: t.team, won: t.liked ? 1 : 0 });
+  }
 }
 
 /** The style a team he tried out for plays. */

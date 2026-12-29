@@ -24,7 +24,7 @@ import { news, wireNote } from "./news";
 import { acceptOffer, dressTeam, formTrio, indieOffer, passMeet, trioOffers } from "./offers";
 import { coachProgram, mechLevel, programLock, programOpen } from "./programs";
 import { boardPlace, worldBoard } from "./board";
-import { divisionsUp, heldMmr, mmrAt, modernMmr, nightQueue, peakPos, peakRank, rankIndexOf, rankView, teamRating } from "./ranked";
+import { divisionsUp, gamePoints, heldMmr, lobbyOf, mmrAt, modernMmr, nightQueue, peakPos, peakRank, rankIndexOf, rankView, teamRating } from "./ranked";
 import { calledOff, press } from "./press";
 import { startSeason } from "./season";
 import { newSession, noteRank, playOut } from "./session";
@@ -764,7 +764,7 @@ describe("the time away", () => {
     expect(nightOf("3v3", [1065, 1080, 1085, 1077, 1070])).toMatchObject({ won: 2, lost: 2, up: 2, down: 2, high: 1085, low: 1065, marks: [{ no: 1, from: 6, to: 7 }, { no: 4, from: 7, to: 6 }] });
   });
 
-  it("moves his MMR in small even steps: a night is worth less than one he plays", () => {
+  it("moves his MMR in small steps, about the same up and down: a game by himself is worth less than one he plays", () => {
     const under = () => {
       const s = ready();
       for (const k of STATS) s.me.attrs[k] = 73;
@@ -772,20 +772,32 @@ describe("the time away", () => {
     };
     const s = under();
     const q = { ...s.me.q["3v3"] };
-    const r = night(s, 9)!;
-    const { line } = r.ranked!;
-    const step = Math.round(PC_RANKED.perGame["3v3"] * PC_IDLE.mmr);
-    expect(new Set(line.slice(1).map((v, i) => Math.abs(v - line[i])))).toEqual(new Set([step]));
-    const x = nightOf("3v3", line);
+    const { line } = night(s, 9)!.ranked!;
+    const { min, max } = PC_RANKED.alone;
+    const moved = line.slice(1).map((v, i) => Math.abs(v - line[i]));
+    expect(Math.min(...moved)).toBeGreaterThanOrEqual(min);
+    expect(Math.max(...moved)).toBeLessThanOrEqual(max);
     // The record is of the games he sat down for.
     expect([q.w, q.l]).toEqual([s.me.q["3v3"].w, s.me.q["3v3"].l]);
-    expect(line.at(-1)! - line[0]).toBe((x.won - x.lost) * step);
-    // Far under his level he wins nearly all of them, and it still is not a season's climb.
+    // Far under his level he wins nearly all of them; the best of them is worth less than the worst he plays.
     expect(line.at(-1)! - line[0]).toBeGreaterThan(40);
-    const p = under();
-    openSession(p, "ranked", { q: "3v3" });
-    simSession(p);
-    expect(line.at(-1)! - line[0]).toBeLessThan(1.5 * (p.me.q["3v3"].mmr - q.mmr));
+    expect(max).toBeLessThan(PC_RANKED.points.min);
+  });
+
+  it("moves 9 to 12 points in most ranked games, by the opponents, and neither gives nor takes on the whole (PC97)", () => {
+    const s = ready();
+    s.me.traits = [];
+    const games = Array.from({ length: 4000 }, (_, i) => lobbyOf(s, "t", i));
+    const won = games.map((x) => gamePoints(s, true, x));
+    const lost = games.map((x) => -gamePoints(s, false, x));
+    const all = [...won, ...lost];
+    expect(all.filter((v) => v >= 9 && v <= 12).length / all.length).toBeGreaterThan(0.8);
+    expect(Math.min(...all)).toBeGreaterThanOrEqual(PC_RANKED.points.min);
+    expect(Math.max(...all)).toBeLessThanOrEqual(PC_RANKED.points.max);
+    // Over a stronger side a win pays more than a defeat costs, and the other way round.
+    games.forEach((x, i) => (x > 0 ? expect(won[i]).toBeGreaterThanOrEqual(lost[i]) : expect(won[i]).toBeLessThanOrEqual(lost[i])));
+    const sum = (l: number[]) => l.reduce((a, b) => a + b, 0) / l.length;
+    expect(sum(won) - sum(lost)).toBeCloseTo(0, 0);
   });
 
   it("fades along the night, stops at the cap, and pays less each time he only comes and goes", () => {
@@ -1215,7 +1227,9 @@ describe("the third pass", () => {
       expect(liveStep(s, now)).toBe(true);
     }
     const run = s.idle.live!;
-    expect([run.trains, run.games]).toEqual([10, 60]);
+    // A training after every few games.
+    const trains = Math.floor(70 / (PC_IDLE.live.games + 1));
+    expect([run.trains, run.games]).toEqual([trains, 70 - trains]);
     expect(run.last.length).toBe(PC_IDLE.live.keep);
     expect(s.me.q["3v3"].mmr - a.me.q["3v3"].mmr).toBe(run.mmr["3v3"]);
     // The dock's lines end where he stands, and begin where the run found him.
@@ -1231,7 +1245,7 @@ describe("the third pass", () => {
     expect(overallOf(s.me.attrs) - overallOf(a.me.attrs)).toBeLessThan((overallOf(mine.me.attrs) - overallOf(a.me.attrs)) * 3);
     // Whoever sits down himself leaves what was on screen, and the count stays.
     openSession(s, "ranked", { q: "1v1" });
-    expect([s.idle.live!.now, s.idle.live!.games]).toEqual([null, 60]);
+    expect([s.idle.live!.now, s.idle.live!.games]).toEqual([null, 70 - trains]);
     expect(s.session!.total).toBe(6);
     expect(liveStep(s, now + 1)).toBe(false);
   });

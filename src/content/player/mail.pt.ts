@@ -38,8 +38,8 @@ export const MAIL_PT: typeof MAIL_EN = {
     offer: { t: (p) => `Proposta: ${p.team}`, d: (p) => `Queremos você em ${p.team}. ${p.whyText}.\n\nEstas são as nossas condições.` },
     renewal: { t: () => "Um novo contrato", d: (p) => `Seu contrato está acabando, e ${p.team} quer que você fique.\n\nEstas são as nossas condições.` },
     trial: { t: (p) => `Teste em ${p.team}`, d: (p) => `Falta um jogador no nosso time. ${p.a} e ${p.b} viram você na ranked e querem fazer dois jogos com você.\n\nDá para ser nesta semana?` },
-    trialYes: { t: () => "Queremos você", d: (p) => `Todo mundo gostou do seu jogo. A vaga em ${p.team} é sua quando você chegar a Campeão.\n\nAté lá, ela fica guardada.` },
-    trialNo: { t: () => "Sobre o seu teste", d: (p) => `Obrigado pelos dois jogos. Desta vez, ${p.team} vai com outro jogador.\n\nContinue subindo. Podemos escrever de novo.` },
+    trialYes: { t: () => "Você passou no teste", d: (p) => `A gente conversou, e todo mundo gostou do seu jogo. Queremos você em ${p.team}.\n\nO time ainda não está fechado. Continue subindo na ranked, que a gente te chama para começar.` },
+    trialNo: { t: () => "Sobre o seu teste", d: (p) => `Obrigado pelos dois jogos. A gente conversou, e desta vez você não passou no teste de ${p.team}.\n\nContinue subindo na ranked. Outros times estão procurando jogador.` },
     tryoutNo: { t: () => "Sobre o seu teste", d: (p) => `Obrigado pelo dia com a gente. ${p.team} não vai fazer uma proposta agora.\n\nNossos olheiros seguem acompanhando seus resultados.` },
     signed: { t: (p) => `Bem-vindo: ${p.team}`, d: (p) => (p.end === -1 ? `Agora você faz parte de ${p.team}. A gente se vê no treino desta semana.` : `O contrato está assinado. Você agora joga por ${p.team}, como ${p.roleName}.${p.goalName ? `\n\nNossa meta na temporada: ${p.goalName}.` : ""}`) },
     renewed: { t: () => "Contrato renovado", d: (p) => `Obrigado por ficar. ${p.team} conta com você.${p.goalName ? `\n\nNossa meta na temporada: ${p.goalName}.` : ""}` },
@@ -61,7 +61,6 @@ export const MAIL_PT: typeof MAIL_EN = {
 export const TALK_PT: typeof TALK_EN = {
   label: (f) => `Conversa com ${f}`,
   you: "Sua resposta",
-  online: "Online",
   typing: (f) => `${f} está digitando`,
   hello: {
     open: (me) => `fala ${me}, Diamante enfim!`,
@@ -83,5 +82,31 @@ export const TALK_PT: typeof TALK_EN = {
     last: "bora um 2v2? eu passo, você finaliza",
     go: "Bora",
     skip: "Hoje não",
+  },
+  after: {
+    open: (a, b) => `${a} a ${b}! falei que você era bom`,
+    first: {
+      ask: "quer que eu te mostre como funciona daqui pra frente?",
+      list: [
+        { t: "Me mostra", back: "é rápido" },
+        { t: "Já sei como é", back: "beleza, então só uma coisa" },
+      ],
+    },
+    week: {
+      ask: ["sua semana tem três dias e o fim de semana. em cada dia você escolhe uma coisa pra fazer", "ranked sobe seu rank, treino sobe seu overall. os dois gastam energia, então descansa quando ela baixar"],
+      list: [
+        { t: "O que vem primeiro?", back: "joga uma ranked, treina no dia seguinte. você precisa dos dois" },
+        { t: "Quando os times chamam?", back: "no Campeão. chega lá que eles vêm até você" },
+      ],
+    },
+    watch: {
+      ask: "esse a gente viu do começo ao fim. nos próximos dá pra assistir só aos melhores momentos",
+      list: [
+        { t: "Só os melhores momentos", back: "feito. dá pra trocar embaixo de qualquer jogo" },
+        { t: "Jogos completos", back: "feito. dá pra trocar embaixo de qualquer jogo" },
+      ],
+    },
+    last: "é isso. agora sobe",
+    go: "Bora",
   },
 };

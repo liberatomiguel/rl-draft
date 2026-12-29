@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { PC_DUEL, PC_RANKED, PC_TRIAL } from "@/config/playerCareer";
 import { botSeason } from "./bot";
 import { createSave } from "./create";
-import { FRIEND_TEAM, callTrial, waitingTeam } from "./early";
+import { FRIEND_TEAM, answerTrials, callTrial, waitingTeam } from "./early";
+import { mailOf } from "./mail";
 import { cupsOpen, fieldOf } from "./events";
 import { canPlayFriend, endSession, openChapter, openSession, playBlock, sessionGame, simSession, stopAt, takeStage } from "./flow";
 import { heal } from "./heal";
@@ -92,7 +93,18 @@ describe("the first chapter (PC84 to PC87)", () => {
       expect(s.invite).toBeNull();
       expect(s.team).toBeNull();
       expect(s.done).toMatchObject({ kind: "trial", team });
-      if (!s.done!.won) continue;
+      // They say nothing yet: the answer comes by email the week after (PC98).
+      const mails = () => mailOf(s).filter((m) => m.k === "trialYes" || m.k === "trialNo");
+      expect(s.done!.won).toBeUndefined();
+      expect(waitingTeam(s)).toBeNull();
+      answerTrials(s);
+      expect(mails()).toHaveLength(0);
+      s.clock.w += PC_TRIAL.answer;
+      answerTrials(s);
+      answerTrials(s);
+      expect(mails()).toHaveLength(1);
+      expect(mails()[0].k).toBe(s.trials![0].liked ? "trialYes" : "trialNo");
+      if (!s.trials![0].liked) continue;
       liked++;
       expect(waitingTeam(s)!.team).toBe(team);
     }

@@ -3068,8 +3068,8 @@ export const CAREER_EN = {
     title: "Game plan",
     axes: { game: "Game style", plays: "Plays" },
     axisHelp: {
-      game: "Pressure beats Balanced, Balanced beats Counter, Counter beats Pressure.",
-      plays: "Demolitions beat Passing, Passing beats Solo plays, Solo plays beat Demolitions.",
+      game: "Pressure has the edge on Balanced, Balanced on Counter, Counter on Pressure.",
+      plays: "Demolitions have the edge on Passing, Passing on Solo plays, Solo plays on Demolitions.",
     },
     styles: { pressure: "Pressure", balanced: "Balanced", counter: "Counter", demos: "Demolitions", passing: "Passing", solo: "Solo plays" },
     lines: {
@@ -3080,8 +3080,8 @@ export const CAREER_EN = {
       passing: "Centres and lay-offs until someone is free to shoot.",
       solo: "The ball carrier takes them on: dribbles, flicks, aerials.",
     },
-    beats: "Beats",
-    losesTo: "Loses to",
+    beats: "Edge on",
+    losesTo: "Weaker against",
     proficiency: "Proficiency",
     proficiencyHelp: "How well the starting three play this style. Training and matches raise it; a style nobody practises is slowly forgotten.",
     levels: ["Learning", "Solid", "Fluent", "Mastered"],

@@ -20,7 +20,7 @@ import { talkOf } from "./early";
 import { overallOf } from "./growth";
 import { coachList, programKnown, programOpen, runProgram } from "./programs";
 import { clampN, round2 } from "./rand";
-import { addTrail, bookRanked, peakRank, divisionsUp, rankIndexOf, rankView } from "./ranked";
+import { addTrail, bookRanked, lobbyOf, peakRank, divisionsUp, rankIndexOf, rankView } from "./ranked";
 import { learnRanked, meetSomebody, newSession, noteRank, playNext } from "./session";
 
 const HOUR = 3_600_000;
@@ -95,9 +95,6 @@ function programsOf(s: PlayerSave): ProgramId[] {
 }
 const programAt = (list: readonly ProgramId[], x: Slot): ProgramId => list[x.n % list.length] ?? "freeplay";
 
-/** What a game moves his MMR: whole points, the same up and down, so the rounding neither gives nor takes. */
-const step = (q: QueueId): number => Math.max(1, Math.round(PC_RANKED.perGame[q] * P.mmr));
-
 /** Run the trainings and the games that ended by `to`. `play`: false only teaches, to say what a night is worth. */
 function live(s: PlayerSave, from: number, to: number, play: boolean) {
   const share = idleShare(s);
@@ -120,7 +117,7 @@ function live(s: PlayerSave, from: number, to: number, play: boolean) {
     night.games += 1;
     night.taught += w;
     if (!play) continue;
-    playNext(s, night.x, step(q));
+    playNext(s, night.x, true);
     night.line.push(s.me.q[q].mmr);
   }
   // Taught once, at the end: the parts are too small to add one by one. A night is one run of each programme.
@@ -258,6 +255,9 @@ const newRun = (n: number): LiveRun => ({ n, now: null, games: 0, won: 0, trains
 
 /** Real time a game takes at normal speed: the clock, and overtime when there was one. */
 export const scoreMs = (ot: boolean): number => PC_SCORE.gameMs + (ot ? PC_SCORE.overtimeMs : 0);
+/** The same for one he plays by himself: he is in no hurry. */
+export const aloneMs = (ot: boolean): number => scoreMs(ot) * P.live.pace;
+const liveKey = (n: number) => `live:${n}`;
 
 /** He can be at something by himself now. Whether he is, is the page's to say: he was left at it, or nobody touched anything for a while (PC69). */
 export const liveOpen = (s: PlayerSave): boolean => s.phase === "week" && !s.session && !s.path.fresh && !talkOf(s) && s.me.out === 0 && idleOpen(s);
@@ -295,7 +295,7 @@ export function liveStep(s: PlayerSave, now: number): boolean {
     if (on.a === "ranked") {
       const won = on.score[0] > on.score[1];
       const peak = peakRank(s);
-      const mmr = bookRanked(s, on.q, won, P.live.step);
+      const mmr = bookRanked(s, on.q, won, lobbyOf(s, on.key ?? liveKey(run.n - 1), 1), true);
       const g: BlockLog["g"] = {};
       learnRanked(s, on.q, w, g);
       add(run.g, g);
@@ -320,7 +320,7 @@ export function liveStep(s: PlayerSave, now: number): boolean {
   }
   // A page in the background ticks now and then: the next thing starts where the last one ended.
   const at = on && now >= on.at + on.ms && now - on.at - on.ms < P.minMs ? on.at + on.ms : now;
-  // Six games, then a training.
+  // A few games, then a training.
   const mix = idleMix(s);
   const round = P.live.games + 1;
   const a: Act = mix.length === 2 ? (run.n % round === round - 1 ? "train" : "ranked") : mix[0];
@@ -329,17 +329,18 @@ export function liveStep(s: PlayerSave, now: number): boolean {
     run.now = { a, p: list[Math.floor(run.n / (mix.length === 2 ? round : 1)) % list.length] ?? "freeplay", at, ms: P.live.trainMs };
   } else {
     const q = queueOf(s, run.n);
-    const d: SessionState = { ...newSession(s, "ranked", { q }), key: `live:${run.n}`, total: 1 };
+    const d: SessionState = { ...newSession(s, "ranked", { q }), key: liveKey(run.n), total: 1 };
     // Played out on a copy of the ladder: it is booked when the clock ends.
     const line = { ...s.me.q[q] };
-    playNext(s, d, 0);
+    playNext(s, d, true);
     s.me.q[q] = line;
     const { line: x, sides } = d.games[0];
     run.now = {
       a,
       q,
+      key: d.key,
       at,
-      ms: scoreMs(x.ot) + PC_SCORE.restMs,
+      ms: aloneMs(x.ot) + PC_SCORE.restMs,
       score: x.score,
       ot: x.ot,
       ...(q === "1v1" ? { foe: sides[1].players[0]?.n } : {}),

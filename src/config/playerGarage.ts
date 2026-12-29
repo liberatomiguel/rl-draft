@@ -21,7 +21,7 @@ export type Way = number | Milestone;
 export const RARITY_FROM: readonly [price: number, rarity: Rarity][] = [[60_000, "legendary"], [6_000, "epic"], [800, "rare"], [100, "uncommon"], [0, "common"]];
 /** One that is earned is as rare as the moment. */
 export const MILESTONE_RARITY: Record<Milestone, Rarity> = {
-  contract: "rare", champion: "rare", regional: "epic", lan: "epic", gc: "epic", ssl: "legendary", major: "legendary", worlds: "legendary", mvp: "legendary", legend: "legendary",
+  contract: "rare", champion: "rare", regional: "epic", gc: "epic", lan: "legendary", ssl: "legendary", major: "legendary", worlds: "legendary", mvp: "legendary", legend: "legendary",
 };
 /** What one colour costs, for one of the things that take a colour. The car's own two are free (PC73). */
 export const COLOR_PRICE = 10;
@@ -52,8 +52,8 @@ const WHEELS: Record<WheelId, Way> = {
 };
 const BOOSTS: Record<BoostId, Way> = {
   flame: 0, sparks: 30, vapor: 60, fizz: 110, paint: 260, voxel: 480, hexa: 800, frost: 1_500, blossom: 2_600, cards: 3_200, binary: 4_500,
-  plasma: 9_000, thunder: 18_000, stardust: 40_000, prism: 55_000, glitch: 65_000, magma: 90_000, aqua: 180_000, teal: 300_000,
-  ion: "champion", encore: "lan", ultraviolet: "ssl", alpha: "mvp",
+  plasma: 9_000, thunder: 18_000, encore: 30_000, stardust: 40_000, prism: 55_000, glitch: 65_000, magma: 90_000, aqua: 300_000,
+  ion: "champion", teal: "lan", ultraviolet: "ssl", alpha: "mvp",
 };
 const GOALS: Record<GoalId, Way> = {
   fireball: 0, confetti: 50, splash: 120, shockwave: 280, fireworks: 600, arcade: 1_300, bloom: 2_400, hexdome: 4_800, meteor: 9_500,

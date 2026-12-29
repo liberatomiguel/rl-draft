@@ -621,8 +621,8 @@ export const FR_CAREER_HQ: DeepPartial<CareerCopy> = {
     title: "Plan de jeu",
     axes: { game: "Style de jeu", plays: "Actions" },
     axisHelp: {
-      game: "Le pressing bat l'équilibré, l'équilibré bat le contre, le contre bat le pressing.",
-      plays: "Les démolitions battent les passes, les passes battent les actions solo, les actions solo battent les démolitions.",
+      game: "Le pressing a l'avantage sur l'équilibré, l'équilibré sur le contre, le contre sur le pressing.",
+      plays: "Les démolitions ont l'avantage sur les passes, les passes sur les actions solo, les actions solo sur les démolitions.",
     },
     styles: { pressure: "Pressing", balanced: "Équilibré", counter: "Contre", demos: "Démolitions", passing: "Passes", solo: "Solo" },
     lines: {
@@ -633,8 +633,8 @@ export const FR_CAREER_HQ: DeepPartial<CareerCopy> = {
       passing: "Centres et remises jusqu'à trouver un tireur libre.",
       solo: "Le porteur du ballon provoque : dribbles, flicks, aériennes.",
     },
-    beats: "Bat",
-    losesTo: "Perd contre",
+    beats: "Avantage sur",
+    losesTo: "Désavantage contre",
     proficiency: "Maîtrise",
     proficiencyHelp: "Le niveau des trois titulaires dans ce style. L'entraînement et les matchs le font monter ; un style que personne ne travaille s'oublie peu à peu.",
     levels: ["En apprentissage", "Solide", "À l'aise", "Maîtrisé"],
