@@ -4,7 +4,7 @@ import { DATABASE_UI, SETUP } from "@/content/copy.en";
 import { PlayerView } from "@/components/database/DatabaseViews";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { pageMetadata, withBrand } from "@/lib/contentMeta";
-import { DB_PLAYERS, dbPlayer, isIndexedPlayer, playerFacts, playerLatest } from "@/lib/database";
+import { DB_PLAYERS, dbPlayer, isIndexedPlayer, playerFacts, playerLatest, playerStory } from "@/lib/database";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
 
 // Static export: every player page is written at build time, nothing else exists.
@@ -50,7 +50,7 @@ export default async function PlayerPage({ params }: Props) {
           { name: player.nickname, path: `/rlcs/players/${player.id}` },
         ])}
       />
-      <PlayerView player={player} facts={playerFacts(player)} latest={playerLatest(player)} />
+      <PlayerView player={player} facts={playerFacts(player)} latest={playerLatest(player)} story={playerStory(player)} />
     </>
   );
 }

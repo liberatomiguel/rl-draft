@@ -208,7 +208,7 @@ function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, 
           }}
           actions={
             <div className="mt-3 hidden gap-2 lg:grid">
-              <Button variant="primary" size="lg" full className="min-h-14 !text-[1.125rem]" onClick={start}>
+              <Button heavy variant="primary" size="lg" full className="min-h-14 !text-[1.125rem]" onClick={start}>
                 {C.CREATE.start}
               </Button>
               <Button variant="ghost" full onClick={surprise}>
@@ -312,7 +312,7 @@ function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, 
         <Button size="lg" className="flex-1 !px-2 !text-[15px]" onClick={surprise}>
           {C.CREATE.quick}
         </Button>
-        <Button variant="primary" size="lg" className="flex-[1.45] !px-2 !text-[15px]" onClick={start}>
+        <Button heavy variant="primary" size="lg" className="flex-[1.45] !px-2 !text-[15px]" onClick={start}>
           {C.CREATE.start}
         </Button>
       </div>

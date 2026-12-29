@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { FEATURES } from "@/config/balance";
-import { FR_ROUTES, PAGES_EN, PAGES_PT, PAGE_ROUTES } from "@/content/pages";
+import { FR_ROUTES, LANDING_ROUTES, PAGES_EN, PAGES_PT, PAGE_ROUTES } from "@/content/pages";
 import { careerShareSrc } from "@/lib/assets";
 import { contentMetadata } from "@/lib/contentMeta";
 import { ContentPage } from "@/components/content/ContentPage";
@@ -16,6 +16,7 @@ export const metadata = FEATURES.careerMode
       ptPath: R.pt,
       // v2.2 (#318): the French twin joins the hreflang set.
       frPath: FR_ROUTES.manager,
+      others: LANDING_ROUTES,
       locale: "pt",
       // v2.0.33: its own share image (scripts/build-og-career.mjs).
       image: { url: careerShareSrc("pt"), alt: PAGES_PT.manager.title },

@@ -75,7 +75,7 @@ await browser.close();
 /** The match is the stage alone, wider (`PLAYER_STAGE_SHOT_SIZE`), without the boost gauge and the controls under it; a page is 16:10. */
 async function write(id, png) {
   const ratio = id === "match" ? 730 / 1600 : 0.625;
-  for (const [width, suffix] of [[1600, ""], [900, "-900"]])
+  for (const [width, suffix] of [[1600, ""], [900, "-900"], [640, "-640"]])
     await sharp(png).resize(width, Math.round(width * ratio), { position: "top" }).webp({ quality: 82 }).toFile(join(OUT, `career-player-${id}${suffix}.webp`));
   console.log(`  career-player-${id}`);
 }

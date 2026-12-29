@@ -64,7 +64,8 @@ describe("flag sprite", () => {
 });
 
 describe("org logos reuse a wider variant that has loaded", () => {
-  const [small, large] = manifest.widths.orgs;
+  const small = manifest.widths.orgs[0];
+  const large = manifest.widths.orgs[manifest.widths.orgs.length - 1];
 
   it("serves a small logo from the loaded large file of the same org only", async () => {
     const { orgLogoSrc, noteOrgLogoLoaded } = await load("production");

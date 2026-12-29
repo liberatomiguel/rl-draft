@@ -1,11 +1,11 @@
 import type { PageLocale } from "@/lib/locale";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { AppLink } from "@/components/ui/AppLink";
-import { PAGE_ROUTES, frRoute } from "@/content/pageRoutes";
+import { LANDING_ROUTES, PAGE_ROUTES, frRoute, landingTwins, type LandingLocale } from "@/content/pageRoutes";
 import { DATABASE_UI, NAV_UI } from "@/content/copy.en";
 import { FR } from "@/content/copy.fr";
 import { PT } from "@/content/copy.pt";
-import { LIVE_PAGE_SLUGS, PAGES_EN, PAGES_FR, PAGES_PT, REGION_PAGES, localePath, type PageSlug } from "@/content/pages";
+import { LANDINGS, LIVE_PAGE_SLUGS, PAGES_EN, PAGES_FR, PAGES_PT, REGION_PAGES, localePath, type PageSlug } from "@/content/pages";
 import { FEATURES } from "@/config/balance";
 import { careerShareSrc, careerShotSrc, orgLogoSrc, playerShareSrc, rankSrc, type CareerShotId } from "@/lib/assets";
 import { CAREER_FOUND_HREF, careerTakeoverHref } from "@/lib/careerEntry";
@@ -14,7 +14,7 @@ import { LANDING_SHOWCASE, LANDING_STARTS } from "@/lib/takeoverOrgs";
 import { articleJsonLd, breadcrumbJsonLd, careerGameJsonLd, faqJsonLd } from "@/lib/jsonld";
 import roomManifest from "../../../public/room/manifest.json";
 import type { ContentPageCopy, RelatedLink } from "./ContentArticle";
-import type { LandingConfig } from "./CareerLanding";
+import { CareerLanding, type LandingConfig } from "./CareerLanding";
 import type { PlayerLandingConfig } from "./PlayerLanding";
 import { LocaleContent } from "./LocaleContent";
 
@@ -170,10 +170,10 @@ const PLAYER_SHOTS: readonly CareerShotId[] = [
 ];
 
 /** The page's language as JSON-LD states it (`<html lang>`'s tags). */
-const JSONLD_LANG: Record<PageLocale, string> = { en: "en", pt: "pt-BR", fr: "fr" };
+const JSONLD_LANG: Record<PageLocale | LandingLocale, string> = { en: "en", pt: "pt-BR", fr: "fr", es: "es", de: "de" };
 
 /** Each language's own name: a reader finds theirs without a translation. */
-const ENDONYM: Record<PageLocale, string> = { en: "English", pt: "Português", fr: "Français" };
+const ENDONYM: Record<PageLocale | LandingLocale, string> = { en: "English", pt: "Português", fr: "Français", es: "Español", de: "Deutsch" };
 
 /**
  * v2.2.14 (#324): the page's other language versions as plain links, one quiet
@@ -182,14 +182,15 @@ const ENDONYM: Record<PageLocale, string> = { en: "English", pt: "Português", f
  * the Portuguese landing) reaches the others only through a link like these.
  * Server-rendered in the URL's language, so it is in the exported HTML.
  */
-function LanguageVersions({ slug, current }: { slug: PageSlug; current: PageLocale }) {
+function LanguageVersions({ slug, current }: { slug: PageSlug; current: PageLocale | LandingLocale }) {
   const fr = frRoute(slug);
-  const versions: { locale: PageLocale; href: string }[] = [
+  const versions: { locale: PageLocale | LandingLocale; href: string }[] = [
     { locale: "en", href: PAGE_ROUTES[slug].en },
     { locale: "pt", href: PAGE_ROUTES[slug].pt },
     ...(fr ? [{ locale: "fr" as const, href: fr }] : []),
+    ...Object.entries(landingTwins(slug)).map(([l, href]) => ({ locale: l as LandingLocale, href })),
   ];
-  const label = current === "pt" ? PT.NAV_UI.ariaLanguage : current === "fr" ? FR.NAV_UI.ariaLanguage : NAV_UI.ariaLanguage;
+  const label = current === "es" || current === "de" ? LANDINGS[current].ui.languages : current === "pt" ? PT.NAV_UI.ariaLanguage : current === "fr" ? FR.NAV_UI.ariaLanguage : NAV_UI.ariaLanguage;
   return (
     <nav aria-label={label} className="mt-8 flex flex-wrap gap-x-5 text-sm text-sub">
       {versions.map((v) => (
@@ -211,6 +212,25 @@ function LanguageVersions({ slug, current }: { slug: PageSlug; current: PageLoca
         </span>
       ))}
     </nav>
+  );
+}
+
+/** v2.4.10 (#454): the career landing in Spanish or German. Its text is the URL's, whatever the player's language. */
+export function LandingPage({ locale }: { locale: LandingLocale }) {
+  const { ui, page } = LANDINGS[locale];
+  const config = landingFor("manager", "en");
+  if (!config) return null;
+  const path = LANDING_ROUTES[locale];
+  const image = careerShareSrc("en");
+  return (
+    <>
+      <JsonLd data={breadcrumbJsonLd([{ name: page.title, path }], { name: NAV_UI.home, path: "/" })} />
+      <JsonLd data={articleJsonLd({ headline: page.title, description: page.metaDescription, path, inLanguage: locale, image })} />
+      <JsonLd data={careerGameJsonLd({ description: page.metaDescription, path, inLanguage: locale, image, screenshots: CAREER_SHOTS.map((id) => careerShotSrc(id).src) })} />
+      <JsonLd data={faqJsonLd(page.faqs ?? [], locale)} />
+      <CareerLanding copy={page} config={config} backHref="/" backLabel={ui.back} related={relatedLinks("manager", "en")} relatedLabel={ui.related} moreLabel={ui.more} />
+      <LanguageVersions slug="manager" current={locale} />
+    </>
   );
 }
 

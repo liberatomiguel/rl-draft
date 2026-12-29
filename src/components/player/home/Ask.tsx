@@ -27,6 +27,7 @@ import { Field } from "../profile/Field";
 import { colorOf, go, num, ovrText, rankOf } from "../shared";
 import { Offers } from "../team/Offers";
 import { AGAIN, DressMark, MakeCrest, NameField, ReadyMade, dressColor, readyCrest, type Dress } from "../team/TeamBadge";
+import { HeavyTap } from "@/components/ui/HeavyTap";
 
 /** What an effect does, one thing on each line. */
 export function fxLines(C: PlayerCopy, fx: StoryFx): { t: string; good: boolean }[] {
@@ -65,10 +66,10 @@ function Lines({ C, fx }: { C: PlayerCopy; fx: StoryFx }) {
 /** An answer: its words, then what follows from it. The whole tile is the button. */
 function Answer({ title, onPick, disabled, children }: { title: string; onPick: () => void; disabled?: boolean; children: ReactNode }) {
   return (
-    <button type="button" disabled={disabled} onClick={onPick} className="group flex min-w-0 flex-col rounded-xl bg-[#0b1020] p-4 max-sm:p-3 text-left text-ink outline-2 outline-transparent transition-[outline-color] hover:outline hover:outline-[var(--club-ink)] disabled:opacity-50">
+    <HeavyTap disabled={disabled} onClick={onPick} className="group flex min-w-0 flex-col rounded-xl bg-[#0b1020] p-4 max-sm:p-3 text-left text-ink outline-2 outline-transparent transition-[outline-color] hover:outline hover:outline-[var(--club-ink)] disabled:opacity-50">
       <span className="display text-balance text-[1.25rem] font-bold leading-[1.05] sm:text-[1.375rem]">{title}</span>
       <span className="mt-3 block w-full flex-1 border-t border-line pt-3 max-sm:mt-2 max-sm:pt-2">{children}</span>
-    </button>
+    </HeavyTap>
   );
 }
 

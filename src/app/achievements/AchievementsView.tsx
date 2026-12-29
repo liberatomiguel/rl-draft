@@ -23,6 +23,7 @@ export function AchievementsView() {
     <div className="rise-in">
       <BackToMenu />
       <SectionTitle
+        as="h1"
         title={ACH_UI.title}
         right={
           <p className="display text-3xl font-bold leading-none text-ink">

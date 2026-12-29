@@ -26,7 +26,7 @@ import manifestJson from "@/generated/asset-manifest.json";
 
 /**
  * Captures of Road to Worlds for its landing page (v2.0.21): 1600 × 1000 WebP
- * plus a 900 px variant, in public/landing/. Taken at 2x from a static export
+ * plus 900 and 640 px variants, in public/landing/. Taken at 2x from a static export
  * with a generated save (careerPerfFixtures.probe.test.ts). v2.1.2 (#313): the
  * redrawn screens, from a takeover save, by `scripts/capture-career-shots.mjs`.
  * v2.2.7 (#376): the match viewer's stage (`viewer-*`, 1600 × 900, the stage's
@@ -46,7 +46,7 @@ export function careerShotSize(id: CareerShotId): { width: number; height: numbe
 export function careerShotSrc(id: CareerShotId): { src: string; srcSet: string } {
   return {
     src: `/landing/career-${id}.webp`,
-    srcSet: `/landing/career-${id}-900.webp 900w, /landing/career-${id}.webp 1600w`,
+    srcSet: `/landing/career-${id}-640.webp 640w, /landing/career-${id}-900.webp 900w, /landing/career-${id}.webp 1600w`,
   };
 }
 
@@ -117,14 +117,14 @@ const WORLD = new Set(manifest.flagsWorld ?? []);
 const FLAG_INDEX = new Map(manifest.flags.map((cc, i) => [cc, i]));
 
 /** Widths generated per org logo (fit inside a w×w box), ascending — from the
- *  manifest (currently 96, 264). Change them in scripts/build-images.mjs only. */
+ *  manifest (currently 96, 128, 192, 264). Change them in scripts/build-images.mjs only. */
 export const ORG_LOGO_WIDTHS: readonly number[] = manifest.widths.orgs;
 /** Widths generated per special-card photo, ascending — from the manifest
  *  (currently 256, 512). Change them in scripts/build-images.mjs only. */
 export const SPECIAL_PHOTO_WIDTHS: readonly number[] = manifest.widths.specials;
 
 /** Logos are picked for 3× density: a variant serves CSS sizes up to width / 3
- *  (96 → ≤ 32 CSS px; 264 → the xl logo at 88 CSS px). Not a gameplay value. */
+ *  (96 → ≤ 32 CSS px; 128 → 42; 192 → 64; 264 → the xl logo at 88). Not a gameplay value. */
 const ORG_LOGO_DENSITY = 3;
 
 export type RankVariant = "menu" | "profile";
@@ -206,9 +206,8 @@ export function noteOrgLogoLoaded(src: string): void {
 /**
  * Org logo for `key` ("<orgId>" or the era variant "<orgId>@<era>") rendered at
  * `displayPx` CSS px (the larger side of its box). Picks the smallest variant
- * that covers it at 3× density — with widths 96 / 264: the 96 px variant up to
- * 32 CSS px, the 264 px one above (xl = 88 CSS px at 3×; larger sizes also get
- * the biggest variant). A wider variant that has already loaded in this tab is
+ * that covers it at 3× density — widths 96 / 128 / 192 / 264 serve up to 32, 42, 64
+ * and 88 CSS px (larger sizes also get the biggest variant). A wider variant that has already loaded in this tab is
  * reused instead (rc.32, `noteOrgLogoLoaded`). `null` = no logo file →
  * try the next source in the chain / render the monogram.
  */

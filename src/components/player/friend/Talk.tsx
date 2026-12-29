@@ -16,6 +16,7 @@ import { playerActions } from "@/store/playerStore";
 import { Field } from "../profile/Field";
 import { colorOf, go, rankFull, rankOf } from "../shared";
 import { FriendStage } from "./FriendCar";
+import { HeavyTap } from "@/components/ui/HeavyTap";
 
 interface Said {
   t: string;
@@ -161,9 +162,9 @@ export function Talk({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
               ) : (
                 <>
                   {script.ends.map((x, i) => (
-                    <button key={x.t} type="button" onClick={() => x.on(said)} className={cx("min-h-12 rounded-xl px-4 text-[17px] sm:min-h-14", i ? "-order-1 border border-white/30 font-semibold text-ink transition-colors hover:bg-white/[0.08]" : "font-bold transition-opacity hover:opacity-90", script.ends.length < 2 && "col-span-2")} style={i ? undefined : { background: c.field, color: c.ink }}>
+                    <HeavyTap key={x.t} onClick={() => x.on(said)} className={cx("min-h-12 rounded-xl px-4 text-[17px] sm:min-h-14", i ? "-order-1 border border-white/30 font-semibold text-ink transition-colors hover:bg-white/[0.08]" : "font-bold transition-opacity hover:opacity-90", script.ends.length < 2 && "col-span-2")} style={i ? undefined : { background: c.field, color: c.ink }}>
                       {x.t}
-                    </button>
+                    </HeavyTap>
                   ))}
                 </>
               )}

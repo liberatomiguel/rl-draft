@@ -282,6 +282,7 @@ try {
     for (const [width, suffix] of [
       [1600, ""],
       [900, "-900"],
+      [640, "-640"],
     ]) {
       const out = join(OUT, `career-${id}${suffix}.webp`);
       const info = await sharp(png)

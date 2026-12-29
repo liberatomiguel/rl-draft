@@ -227,7 +227,7 @@ export function ReviewScreen({ run }: { run: RunState }) {
             ) : null}
           </Panel>
 
-          <Button variant="primary" size="lg" full className="max-sm:hidden" onClick={start}>
+          <Button heavy variant="primary" size="lg" full className="max-sm:hidden" onClick={start}>
             {startLabel}
           </Button>
         </div>
@@ -260,7 +260,7 @@ export function ReviewScreen({ run }: { run: RunState }) {
       {/* Phone: the one action, a direct child of the root so the whole page
           carries it (see `.action-dock`). */}
       <div className="action-dock sm:hidden">
-        <Button variant="primary" size="lg" full onClick={start}>
+        <Button heavy variant="primary" size="lg" full onClick={start}>
           {startLabel}
         </Button>
       </div>

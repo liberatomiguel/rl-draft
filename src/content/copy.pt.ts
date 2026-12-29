@@ -2248,11 +2248,11 @@ export const PT: Copy = {
         ? `${player} joga pela ${latest.team} na ${latest.season}${mates}.${before} No Rocket Draft: ${career}`
         : `${player} (${region}): roster mais recente pela ${latest.team} na ${latest.season}${mates}.${before} No Rocket Draft: ${career}`;
     },
-    teamsIndexTitle: "Times e Rosters da RLCS: Todas as Organizações por Região",
-    teamsIndexCurrent: "Esta temporada:",
+    teamsIndexTitle: (season: string) => `Times e Rosters da ${season} por Região`,
     teamsIndexCurrentLink: (season: string, teams: number) => `times e rosters da ${season} (${teams})`,
-    teamsIndexIntro: (teams: number) =>
-      `Os ${teams} times com roster no Rocket Draft, região por região. Abra um time para ver os lineups temporada por temporada.`,
+    teamsIndexIntro: (season: string, current: number, teams: number) =>
+      `Os ${current} times da ${season}, região por região, com os três jogadores de cada roster. Abaixo, as ${teams} organizações da base da RLCS, com os lineups temporada por temporada.`,
+    teamsIndexAll: "Todos os times da RLCS, em todas as temporadas",
     playersIndexTitle: "Jogadores da RLCS: Overall de Cada Jogador",
     playersIndexIntro: (players: number) =>
       `Os ${players} jogadores com carta no Rocket Draft, com o overall máximo de cada um. Abra um jogador para ver cada temporada e time.`,
@@ -2277,6 +2277,39 @@ export const PT: Copy = {
     figBest: "Melhor média de time",
     strongest: "Roster mais forte:",
     coreTitle: "Jogadores com mais rosters",
+    originsTitle: (season: string) => `Roster da ${season}: de onde veio cada jogador`,
+    originFrom: (team: string, season: string) => `Antes: ${team} (${season})`,
+    originSince: (season: string, team: string) => `Primeiro roster com ${team}: ${season}`,
+    movesTitle: (team: string) => `Mudanças de roster: ${team}`,
+    move: (before: string, joined: string[], left: string[]) => {
+      const list = (items: string[]) => (items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} e ${items[items.length - 1]}`);
+      return joined.length === 0 && left.length === 0
+        ? `Os mesmos três jogadores da ${before}.`
+        : `Em relação à ${before}: ${[
+            joined.length ? `${joined.length > 1 ? "entraram" : "entrou"} ${list(joined)}` : "",
+            left.length ? `${left.length > 1 ? "saíram" : "saiu"} ${list(left)}` : "",
+          ]
+            .filter(Boolean)
+            .join("; ")}.`;
+    },
+    rivalsTitle: (region: string, season: string) => `Outros times da ${region} na ${season}`,
+    storyTitle: (player: string) => `${player} na RLCS`,
+    story: (player, s) => {
+      const was = s.before;
+      const change = !was
+        ? ""
+        : was.overall === s.rank.overall
+          ? `, igual ao da ${was.season}`
+          : `, ${s.rank.overall > was.overall ? "acima" : "abaixo"} dos ${was.overall} da ${was.season}`;
+      return [
+        `O primeiro roster de ${player} na base é ${s.first.team}, na ${s.first.season}.`,
+        s.longest ? `O time com mais rosters é ${s.longest.team}, com ${s.longest.rosters}.` : "",
+        `Na ${s.rank.season} o overall é ${s.rank.overall}${change}: número ${s.rank.place} entre os ${s.rank.of} jogadores da ${s.rank.region} com carta naquela temporada.`,
+      ]
+        .filter(Boolean)
+        .join(" ");
+    },
+    closeTitle: (region: string, season: string) => `Jogadores da ${region} com overall parecido na ${season}`,
     coreSpan: (first: string, last: string) => (first === last ? first : `${first} a ${last}`),
     withTeammates: "com",
     frequentTitle: "Companheiros mais frequentes",

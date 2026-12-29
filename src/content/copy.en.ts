@@ -2255,12 +2255,12 @@ export const DATABASE_UI = {
       ? `${player} plays for ${latest.team} in ${latest.season}${mates}.${before} In Rocket Draft: ${career}`
       : `${player} (${region}): most recently with ${latest.team} in ${latest.season}${mates}.${before} In Rocket Draft: ${career}`;
   },
-  teamsIndexTitle: "RLCS Teams & Rosters: Every Organization by Region",
-  /** v2.2.11: "rlcs teams" searches want this season's field; the index lists all 256. */
-  teamsIndexCurrent: "This season:",
+  /** v2.4.10: "rlcs teams" and "rlcs 2027 teams" want this season's field, so it opens the page. */
+  teamsIndexTitle: (season: string) => `${season} Teams & Rosters by Region`,
   teamsIndexCurrentLink: (season: string, teams: number) => `${season} teams and rosters (${teams})`,
-  teamsIndexIntro: (teams: number) =>
-    `The ${teams} teams with a roster in Rocket Draft, region by region. Open a team for its lineups season by season.`,
+  teamsIndexIntro: (season: string, current: number, teams: number) =>
+    `The ${current} teams of ${season}, region by region, with the three players of each roster. Under them, all ${teams} organizations in the RLCS database, with their lineups season by season.`,
+  teamsIndexAll: "Every RLCS team, all seasons",
   playersIndexTitle: "RLCS Players: Ratings for Every Player",
   playersIndexIntro: (players: number) =>
     `The ${players} players with a card in Rocket Draft, with their peak overall. Open a player for every season and team.`,
@@ -2287,6 +2287,42 @@ export const DATABASE_UI = {
   figBest: "Best team average",
   strongest: "Strongest roster:",
   coreTitle: "Players with the most rosters",
+  /** v2.4.10 (#454): what a team page tells beyond its roster cards. */
+  originsTitle: (season: string) => `${season} roster: where each player came from`,
+  originFrom: (team: string, season: string) => `Previously ${team} (${season})`,
+  originSince: (season: string, team: string) => `First roster with ${team}: ${season}`,
+  movesTitle: (team: string) => `${team} roster changes`,
+  move: (before: string, joined: string[], left: string[]) =>
+    joined.length === 0 && left.length === 0
+      ? `The same three players as in ${before}.`
+      : `Compared with ${before}: ${[joined.length ? `${andList(joined)} joined` : "", left.length ? `${andList(left)} left` : ""].filter(Boolean).join("; ")}.`,
+  rivalsTitle: (region: string, season: string) => `Other ${region} teams in ${season}`,
+  /** v2.4.10 (#454): a player's career in sentences, and the players rated close by. */
+  storyTitle: (player: string) => `${player} in the RLCS`,
+  story: (
+    player: string,
+    s: {
+      first: { team: string; season: string };
+      rank: { season: string; overall: number; place: number; of: number; region: string };
+      before?: { season: string; overall: number };
+      longest?: { team: string; rosters: number };
+    },
+  ): string => {
+    const was = s.before;
+    const change = !was
+      ? ""
+      : was.overall === s.rank.overall
+        ? `, the same as in ${was.season}`
+        : `, ${s.rank.overall > was.overall ? "up" : "down"} from ${was.overall} in ${was.season}`;
+    return [
+      `The first ${player} roster in the database is ${s.first.team} in ${s.first.season}.`,
+      s.longest ? `The team with the most is ${s.longest.team}, with ${s.longest.rosters}.` : "",
+      `In ${s.rank.season} the overall is ${s.rank.overall}${change}: number ${s.rank.place} of the ${s.rank.of} ${s.rank.region} players with a card that season.`,
+    ]
+      .filter(Boolean)
+      .join(" ");
+  },
+  closeTitle: (region: string, season: string) => `${region} players with a similar overall in ${season}`,
   coreSpan: (first: string, last: string) => (first === last ? first : `${first} to ${last}`),
   withTeammates: "with",
   frequentTitle: "Most frequent teammates",

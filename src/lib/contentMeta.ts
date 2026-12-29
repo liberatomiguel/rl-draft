@@ -1,4 +1,5 @@
 import type { PageLocale } from "@/lib/locale";
+import type { LandingLocale } from "@/content/pageRoutes";
 import type { Metadata } from "next";
 import { SITE } from "@/config/site";
 import type { ContentPageCopy } from "@/components/content/ContentArticle";
@@ -32,9 +33,9 @@ export function pageMetadata(opts: {
   description: string;
   /** Slash-less path of this page ("/" for the home). */
   path: string;
-  locale?: PageLocale;
+  locale?: PageLocale | LandingLocale;
   /** EN and PT URL of a page that exists in both languages (v2.2: and its French URL, if any). */
-  twins?: { en: string; pt: string; fr?: string };
+  twins?: { en: string; pt: string; fr?: string } & Partial<Record<LandingLocale, string>>;
   /** false → `noindex, follow` (per-device pages a search result should not show). */
   index?: boolean;
   /** The page's own 1200 × 630 JPEG share image (v2.0.33: the career landing). */
@@ -56,6 +57,9 @@ export function pageMetadata(opts: {
               "en-US": twins.en,
               "pt-BR": twins.pt,
               ...(twins.fr ? { "fr-FR": twins.fr } : {}),
+              // One page for every country that speaks it.
+              ...(twins.es ? { es: twins.es } : {}),
+              ...(twins.de ? { de: twins.de } : {}),
               "x-default": twins.en,
             },
           }
@@ -85,12 +89,12 @@ export function pageMetadata(opts: {
 }
 
 /** Open Graph locale per page language. */
-const OG_LOCALE: Record<PageLocale, string> = { en: "en_US", pt: "pt_BR", fr: "fr_FR" };
+const OG_LOCALE: Record<PageLocale | LandingLocale, string> = { en: "en_US", pt: "pt_BR", fr: "fr_FR", es: "es_ES", de: "de_DE" };
 
 /** The twins' Open Graph locales other than the page's own: one string, as
  *  before, for an EN/PT pair; a list once a French twin joins (v2.2, #318). */
-function alternateLocales(locale: PageLocale, twins: { fr?: string }): string | string[] {
-  const others = (["en", "pt", ...(twins.fr ? ["fr" as const] : [])] as PageLocale[])
+function alternateLocales(locale: PageLocale | LandingLocale, twins: { fr?: string } & Partial<Record<LandingLocale, string>>): string | string[] {
+  const others = (["en", "pt", ...(["fr", "es", "de"] as const).filter((l) => twins[l])] as (PageLocale | LandingLocale)[])
     .filter((l) => l !== locale)
     .map((l) => OG_LOCALE[l]);
   return others.length === 1 ? others[0] : others;
@@ -110,15 +114,16 @@ export function withBrand(title: string): string {
  */
 export function contentMetadata(
   copy: ContentPageCopy,
-  opts: { enPath: string; ptPath: string; frPath?: string; locale: PageLocale; image?: { url: string; alt: string } },
+  opts: { enPath: string; ptPath: string; frPath?: string; others?: Partial<Record<LandingLocale, string>>; locale: PageLocale | LandingLocale; image?: { url: string; alt: string } },
 ): Metadata {
-  const path = opts.locale === "pt" ? opts.ptPath : opts.locale === "fr" && opts.frPath ? opts.frPath : opts.enPath;
+  const other = opts.locale === "es" || opts.locale === "de" ? opts.others?.[opts.locale] : undefined;
+  const path = other ?? (opts.locale === "pt" ? opts.ptPath : opts.locale === "fr" && opts.frPath ? opts.frPath : opts.enPath);
   return pageMetadata({
     title: withBrand(copy.metaTitle),
     description: copy.metaDescription,
     path,
     locale: opts.locale,
-    twins: { en: opts.enPath, pt: opts.ptPath, ...(opts.frPath ? { fr: opts.frPath } : {}) },
+    twins: { en: opts.enPath, pt: opts.ptPath, ...(opts.frPath ? { fr: opts.frPath } : {}), ...opts.others },
     image: opts.image,
   });
 }

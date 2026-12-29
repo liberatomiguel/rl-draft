@@ -71,6 +71,22 @@ export const FR_ROUTES = {
   player: "/fr/carriere-joueur-rocket-league",
 } as const satisfies Partial<Record<PageSlug, string>>;
 
+/**
+ * v2.4.10 (#454): the career landing in Spanish and German, for "modo carrera" and
+ * "Karrieremodus" searches. Landings only: the game has no Spanish or German, so
+ * the page says so, its chrome stays in the player's own language, and every link
+ * on it goes to an English page. `PageLocale` stays the game's three languages.
+ */
+export type LandingLocale = "es" | "de";
+export const LANDING_ROUTES: Record<LandingLocale, string> = {
+  es: "/es/modo-carrera-rocket-league",
+  de: "/de/rocket-league-karrieremodus",
+};
+/** The same, as hreflang alternates of the career landing (no other page has them). */
+export function landingTwins(slug: PageSlug): Partial<Record<LandingLocale, string>> {
+  return slug === "manager" ? LANDING_ROUTES : {};
+}
+
 /** A page's French URL, where it has one. */
 export function frRoute(slug: PageSlug): string | undefined {
   return (FR_ROUTES as Partial<Record<PageSlug, string>>)[slug];
@@ -117,8 +133,8 @@ export function isPageLive(slug: PageSlug): boolean {
 export const LIVE_PAGE_SLUGS: readonly PageSlug[] = (Object.keys(PAGE_ROUTES) as PageSlug[]).filter(isPageLive);
 
 /**
- * Date of the last meaningful change to the pages' content: the sitemap's
- * `lastmod` and the articles' `dateModified`. Bump it when the copy changes.
+ * The date of a page the ledger does not know yet (src/lib/pageDates.ts); the
+ * build replaces it with the day the page first appears. No bump by hand.
  */
 export const CONTENT_DATE = "2026-12-29"; // v2.4: the Player Career pages, and the pages that link them
 

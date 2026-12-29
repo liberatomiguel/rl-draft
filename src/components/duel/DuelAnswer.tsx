@@ -78,7 +78,7 @@ export function DuelAnswer({ challenge, challengeCode }: { challenge: DuelChalle
             </p>
           ) : null}
           <div className="action-dock mt-6 sm:flex sm:items-center sm:gap-5">
-            <Button variant="primary" size="lg" full className="sm:w-auto sm:min-w-64" onClick={start}>
+            <Button heavy variant="primary" size="lg" full className="sm:w-auto sm:min-w-64" onClick={start}>
               {D.answerDraft}
             </Button>
             <p className="mt-2 text-xs text-faint max-sm:hidden sm:mt-0">{D.exhibition}</p>

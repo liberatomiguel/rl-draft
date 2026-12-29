@@ -3,17 +3,18 @@ import { DATABASE_UI } from "@/content/copy.en";
 import { TeamsIndexView } from "@/components/database/DatabaseViews";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { pageMetadata, withBrand } from "@/lib/contentMeta";
-import { DB_REGIONS, DB_SEASONS, DB_TEAMS } from "@/lib/database";
+import { DB_REGIONS, DB_TEAMS, currentField } from "@/lib/database";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
 
+const FIELD = currentField();
+
 export const metadata: Metadata = pageMetadata({
-  title: withBrand(DATABASE_UI.teamsIndexTitle),
-  description: DATABASE_UI.teamsIndexIntro(DB_TEAMS.length),
+  title: withBrand(DATABASE_UI.teamsIndexTitle(FIELD.label)),
+  description: DATABASE_UI.teamsIndexIntro(FIELD.label, FIELD.teams, DB_TEAMS.length),
   path: "/rlcs/teams",
 });
 
 export default function TeamsIndexPage() {
-  const latest = DB_SEASONS[DB_SEASONS.length - 1];
   return (
     <>
       <JsonLd
@@ -24,7 +25,7 @@ export default function TeamsIndexPage() {
       />
       <TeamsIndexView
         total={DB_TEAMS.length}
-        current={latest ? { slug: latest.slug, label: latest.label, teams: latest.lineups.length } : undefined}
+        current={FIELD}
         groups={DB_REGIONS.map((region) => ({
           region,
           teams: DB_TEAMS.filter((t) => t.region === region).map((t) => ({

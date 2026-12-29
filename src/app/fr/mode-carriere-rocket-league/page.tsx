@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { FEATURES } from "@/config/balance";
-import { FR_ROUTES, PAGES_EN, PAGES_FR, PAGES_PT, PAGE_ROUTES } from "@/content/pages";
+import { FR_ROUTES, LANDING_ROUTES, PAGES_EN, PAGES_FR, PAGES_PT, PAGE_ROUTES } from "@/content/pages";
 import { careerShareSrc } from "@/lib/assets";
 import { contentMetadata } from "@/lib/contentMeta";
 import { ContentPage } from "@/components/content/ContentPage";
@@ -17,6 +17,7 @@ export const metadata = FEATURES.careerMode
       enPath: R.en,
       ptPath: R.pt,
       frPath: FR_PATH,
+      others: LANDING_ROUTES,
       locale: "fr",
       image: { url: careerShareSrc("fr"), alt: PAGES_FR.manager.title },
     })

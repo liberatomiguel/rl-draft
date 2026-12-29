@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { FEATURES } from "@/config/balance";
 import { SITE } from "@/config/site";
 import { pageMetadata } from "@/lib/contentMeta";
+import { HAS_CAREER_SCRIPT } from "@/lib/homeCareerKeys";
 import HomeMenu from "./HomeMenu";
 
 /**
@@ -37,5 +38,10 @@ export const metadata: Metadata = pageMetadata(
 );
 
 export default function HomePage() {
-  return <HomeMenu />;
+  return (
+    <>
+      {FEATURES.careerMode ? <script dangerouslySetInnerHTML={{ __html: HAS_CAREER_SCRIPT }} /> : null}
+      <HomeMenu />
+    </>
+  );
 }

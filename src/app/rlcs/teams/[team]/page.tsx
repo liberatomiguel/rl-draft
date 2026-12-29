@@ -4,7 +4,7 @@ import { DATABASE_UI, SETUP } from "@/content/copy.en";
 import { TeamView } from "@/components/database/DatabaseViews";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { pageMetadata, withBrand } from "@/lib/contentMeta";
-import { DB_TEAMS, currentSeasonOf, dbTeam, isIndexedTeam, teamFacts, teamNow } from "@/lib/database";
+import { DB_TEAMS, currentSeasonOf, dbTeam, isIndexedTeam, teamFacts, teamNow, teamStory } from "@/lib/database";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
 import { careerTakeoverHref } from "@/lib/careerEntry";
 import { isTakeoverOrg } from "@/lib/takeoverOrgs";
@@ -55,6 +55,7 @@ export default async function TeamPage({ params }: Props) {
         current={currentSeasonOf(team)}
         now={teamNow(team)}
         facts={teamFacts(team)}
+        story={teamStory(team)}
         takeoverHref={isTakeoverOrg(team.id) ? careerTakeoverHref(team.id) : undefined}
       />
     </>

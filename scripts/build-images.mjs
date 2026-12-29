@@ -73,12 +73,13 @@ const MANIFEST_PATH = join(ROOT, "src", "generated", "asset-manifest.json");
 // for the flat-colour logo/emblem art, off for the photos.
 // ---------------------------------------------------------------------------
 
-/** TeamLogo renders at 16–88 CSS px (xs…xl). 96 covers ≤32 CSS px at 3×;
- *  264 covers the largest (xl, 88 CSS px) at 3× (high-DPR phones). Fit
+/** TeamLogo renders at 16–88 CSS px (xs…xl). 96 / 128 / 192 / 264
+ *  cover 32, 42, 64 and 88 CSS px (xl) at 3× (high-DPR phones). v2.4.10: 128 and 192
+ *  are new; a 40 px logo used to load the 264 px file. Fit
  *  "inside" a w×w box. Written to the manifest (`widths.orgs`); src/lib/assets.ts
  *  picks the smallest width ≥ 3 × the CSS size from it — edit ONLY here.
  *  Ascending, unique, positive integers (checked below). */
-const ORG_WIDTHS = [96, 264];
+const ORG_WIDTHS = [96, 128, 192, 264];
 const ORG_WEBP = { quality: 82, alphaQuality: 100, effort: 5, smartSubsample: true };
 
 /** Special-card photo (GameCard SpecialArt, next/image `fill`, ≤256 CSS px wide).

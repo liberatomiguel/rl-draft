@@ -15,7 +15,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { orgLogoSrc } from "@/lib/assets";
 import { useCopy, useUiLocale } from "@/content/copy";
 import { PAGE_ROUTES, REGION_PAGES, isPageLive, localePath, type PageSlug } from "@/content/pageRoutes";
-import type { DbLineup, DbPlayer, DbPlayerFacts, DbPlayerLatest, DbTeam, DbTeamFacts, DbTeamNow } from "@/lib/database";
+import type { DbLineup, DbPlayer, DbPlayerFacts, DbPlayerLatest, DbPlayerStory, DbSeasonField, DbTeam, DbTeamFacts, DbTeamNow, DbTeamStory } from "@/lib/database";
 
 const linkCls = "text-blue-bright underline-offset-4 transition-colors hover:text-cyan hover:underline";
 
@@ -382,6 +382,7 @@ export function TeamView({
   now,
   takeoverHref,
   facts,
+  story,
 }: {
   team: DbTeam;
   current?: string;
@@ -390,6 +391,8 @@ export function TeamView({
   takeoverHref?: string;
   /** v2.2.13 (#323): the team's figures and its longest-serving players. */
   facts?: DbTeamFacts;
+  /** v2.4.10 (#454): origins, roster changes and the region's other teams. */
+  story?: DbTeamStory;
 }) {
   const { DATABASE_UI: D, SETUP } = useCopy();
   const first = team.lineups[0].season.label;
@@ -427,6 +430,32 @@ export function TeamView({
           </p>
         </div>
       ) : null}
+      {story ? (
+        <section>
+          <SectionHeading>{D.originsTitle(story.season)}</SectionHeading>
+          <PeopleRows
+            rows={story.origins.map((o) => ({
+              id: o.id,
+              name: o.nickname,
+              note: o.from ? D.originFrom(o.from.team, o.from.season) : D.originSince(o.since, team.name),
+              value: String(o.overall),
+            }))}
+          />
+        </section>
+      ) : null}
+      {story && story.moves.length > 0 ? (
+        <section>
+          <SectionHeading>{D.movesTitle(team.name)}</SectionHeading>
+          <dl className="mt-3 space-y-3 text-sm leading-relaxed">
+            {story.moves.map((m) => (
+              <div key={m.season.slug}>
+                <dt className="display font-semibold text-ink">{m.season.label}</dt>
+                <dd className="text-sub">{D.move(m.before, m.joined, m.left)}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ) : null}
       {facts && facts.core.length > 0 ? (
         <section>
           <SectionHeading>{D.coreTitle}</SectionHeading>
@@ -450,6 +479,20 @@ export function TeamView({
           ))}
         </ul>
       </section>
+      {story && story.rivals.length > 0 ? (
+        <section>
+          <SectionHeading>{D.rivalsTitle(story.region, story.season)}</SectionHeading>
+          <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm md:grid-cols-4">
+            {story.rivals.map((r) => (
+              <li key={r.id}>
+                <AppLink href={`/rlcs/teams/${r.id}`} className={linkCls}>
+                  {r.name}
+                </AppLink>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </Shell>
   );
 }
@@ -460,12 +503,15 @@ export function PlayerView({
   player,
   facts,
   latest,
+  story,
 }: {
   player: DbPlayer;
   /** v2.2.13 (#323): the player's figures and most frequent teammates. */
   facts?: DbPlayerFacts;
   /** v2.2.16: the most recent roster, said in the title (when current) and first in the intro. */
   latest?: DbPlayerLatest;
+  /** v2.4.10 (#454): the career in sentences, and who is rated close by. */
+  story?: DbPlayerStory;
 }) {
   const { DATABASE_UI: D, SETUP } = useCopy();
   const peak = player.entries.reduce((best, e) => (e.overall > best.overall ? e : best), player.entries[0]);
@@ -492,6 +538,12 @@ export function PlayerView({
             { label: D.teams, value: String(facts.teams) },
           ]}
         />
+      ) : null}
+      {story ? (
+        <section>
+          <SectionHeading>{D.storyTitle(player.nickname)}</SectionHeading>
+          <p className="mt-3 text-sm leading-relaxed text-sub">{D.story(player.nickname, story)}</p>
+        </section>
       ) : null}
       <section>
         <SectionHeading>
@@ -548,6 +600,12 @@ export function PlayerView({
           />
         </section>
       ) : null}
+      {story && story.close.length > 0 ? (
+        <section>
+          <SectionHeading>{D.closeTitle(story.rank.region, story.rank.season)}</SectionHeading>
+          <PeopleRows rows={story.close.map((c) => ({ id: c.id, name: c.nickname, note: c.team, value: String(c.overall) }))} />
+        </section>
+      ) : null}
     </Shell>
   );
 }
@@ -561,27 +619,42 @@ export function TeamsIndexView({
 }: {
   total: number;
   groups: { region: string; teams: { id: string; name: string; rosters: number }[] }[];
-  /** v2.2.11: the newest season, linked first ("rlcs teams" searches want this year's field). */
-  current?: { slug: string; label: string; teams: number };
+  /** v2.4.10: the newest season's rosters open the page ("rlcs teams" searches want this year's field). */
+  current: DbSeasonField;
 }) {
   const { DATABASE_UI: D } = useCopy();
   const phone = useRegionView(groups);
   return (
-    <Shell title={D.teamsIndexTitle} intro={D.teamsIndexIntro(total)} backHref="/rlcs" backLabel={D.backToDatabase}>
-      {current ? (
-        <p className="text-sm font-semibold text-sub">
-          {D.teamsIndexCurrent}{" "}
-          <AppLink href={`/rlcs/${current.slug}`} className={`${linkCls} underline`}>
-            {D.teamsIndexCurrentLink(current.label, current.teams)}
-          </AppLink>
-        </p>
-      ) : null}
+    <Shell title={D.teamsIndexTitle(current.label)} intro={D.teamsIndexIntro(current.label, current.teams, total)} backHref="/rlcs" backLabel={D.backToDatabase}>
       <RegionTabs groups={groups} phone={phone} label={D.regions} />
-      {groups.map((g) => (
+      {current.groups.map((g) => (
         <section key={g.region} className={phone.only(g.region)}>
           <SectionHeading id={g.region}>
-            <RegionName region={g.region} /> <span className="text-sm text-sub">({g.teams.length})</span>
+            <RegionName region={g.region} />
           </SectionHeading>
+          <ul className="mt-3 grid gap-x-8 text-sm sm:grid-cols-2">
+            {g.teams.map((t) => (
+              <li key={t.id} className="border-b border-line py-2.5">
+                <AppLink href={`/rlcs/teams/${t.id}`} className={`${linkCls} display text-[15px] font-semibold`}>
+                  {t.name}
+                </AppLink>
+                <span className="mt-0.5 block text-sub">{t.players.join(", ")}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <p className="text-sm font-semibold text-sub">
+        <AppLink href={`/rlcs/${current.slug}`} className={`${linkCls} underline`}>
+          {D.teamsIndexCurrentLink(current.label, current.teams)}
+        </AppLink>
+      </p>
+      <h2 className="display text-xl font-bold uppercase tracking-wide text-ink">{D.teamsIndexAll}</h2>
+      {groups.map((g) => (
+        <section key={g.region} className={phone.only(g.region)}>
+          <h3 className="display text-lg font-bold uppercase tracking-wide text-orange-bright">
+            <RegionName region={g.region} /> <span className="text-sm text-sub">({g.teams.length})</span>
+          </h3>
           <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm md:grid-cols-3">
             {g.teams.map((t) => (
               <li key={t.id} className="flex items-baseline justify-between gap-2">

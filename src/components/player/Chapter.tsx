@@ -17,6 +17,7 @@ import { useAmbition } from "./Ambition";
 import { Field } from "./profile/Field";
 import { Room } from "./Room";
 import { colorOf, go, num } from "./shared";
+import { HeavyTap } from "@/components/ui/HeavyTap";
 
 /** A goal with a count of its own says how far it is; money, rank and level read as they are. */
 const COUNTED: ReadonlySet<GoalId> = new Set(["teamWork", "noticed", "coachAsks", "worldsTwice", "attribute99", "stepUp"]);
@@ -128,9 +129,9 @@ export function ChapterOpening({ C, s, n }: { C: PlayerCopy; s: PlayerSave; n: n
             </div>
           </section>
           <div className="mt-5 flex flex-wrap gap-2 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:-mb-4 max-sm:mt-2 max-sm:bg-[var(--club)] max-sm:px-4 max-sm:py-3 sm:mt-6">
-            <button type="button" autoFocus className="club-button max-sm:w-full sm:min-w-56" onClick={start}>
+            <HeavyTap autoFocus className="club-button max-sm:w-full sm:min-w-56" onClick={start}>
               {C.CHAPTER.start}
-            </button>
+            </HeavyTap>
           </div>
         </div>
       </Field>

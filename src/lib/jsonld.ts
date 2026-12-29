@@ -7,7 +7,7 @@
  * from SITE.url so canonical host stays consistent.
  */
 import { SITE } from "@/config/site";
-import { CONTENT_DATE } from "@/content/pageRoutes";
+import { pageDate } from "@/lib/pageDates";
 
 /** JSON for an inline `<script type="application/ld+json">` (#378). Plain
  *  `JSON.stringify` keeps `<` as is, so a name holding `</script>` (the
@@ -100,7 +100,7 @@ export function articleJsonLd(opts: {
     url: absoluteUrl(opts.path),
     mainEntityOfPage: absoluteUrl(opts.path),
     image: absoluteUrl(opts.image ?? "/opengraph-image.png"),
-    dateModified: CONTENT_DATE,
+    dateModified: pageDate(opts.path),
     author: { "@type": "Person", name: SITE.author, url: SITE.authorUrl },
     publisher: { "@type": "Organization", name: SITE.name, url: SITE.url },
     isPartOf: { "@type": "WebSite", name: SITE.name, url: SITE.url },

@@ -28,6 +28,7 @@ import { LeagueSnapshot, leagueTableOf } from "@/components/career/hub/LeagueSna
 import { SavesNotice } from "@/components/career/hub/SavesNotice";
 import { SeasonGoalBlock } from "@/components/career/hub/SeasonGoalBlock";
 import { SquadBlock } from "@/components/career/hub/SquadBlock";
+import { TrainingReportRow } from "@/components/career/training/TrainingReportModal";
 import { NowFollow } from "@/components/career/hub/SundayCard";
 import { UpdateNotice22 } from "@/components/career/hub/UpdateNotice22";
 import { ErrorBanner } from "@/components/career/hub/hubShared";
@@ -86,6 +87,8 @@ export function HubScreen() {
               <UpdateNotice22 save={save} fallback={<SavesNotice clock={save.clock} startSeasonIndex={save.startSeasonIndex ?? 0} />} />
             </div>
             <SquadBlock save={save} C={C} team={team} chemTiers={copy.CHEM_TIERS} />
+            {/* Under the squad: it comes and goes as the days pass, and above it pushed the three cards. */}
+            <TrainingReportRow />
           </div>
           {/* The open story's picture takes what the other column has over this one. */}
           <NewsCardCompact save={save} C={C} lang={lang} rows={leagueTableOf(save, C) ? 6 : 4} className={cx("max-sm:order-1", phone.only("mail"))} />

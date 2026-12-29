@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
 import { FEATURES } from "@/config/balance";
 import { SITE } from "@/config/site";
-import { CONTENT_DATE, LIVE_PAGE_SLUGS, PAGE_ROUTES, frRoute } from "@/content/pageRoutes";
+import { LIVE_PAGE_SLUGS, PAGE_ROUTES, frRoute, landingTwins } from "@/content/pageRoutes";
 import { DB_PLAYERS, DB_SEASONS, DB_TEAMS, isIndexedPlayer, isIndexedTeam } from "@/lib/database";
+import { pageDate } from "@/lib/pageDates";
 
 // Required by `output: "export"`: written to out/sitemap.xml at build time.
 export const dynamic = "force-static";
@@ -15,6 +16,7 @@ type Freq = "daily" | "weekly" | "monthly" | "yearly";
  * Sitemap. The run flow lives behind one `/play` route; the rest are content /
  * hub pages. Localized content pages emit both their EN and PT URLs with
  * hreflang alternates so Google serves the right language and folds the twins.
+ * `lastModified` is the day the page itself last changed (lib/pageDates).
  * Every indexable page is listed; `noindex` pages (/settings, /missions) and
  * the career app (/career, never listed — scripts/postexport.mjs enforces it)
  * are not. /profile is per-device and stays out, as before.
@@ -26,14 +28,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Home (EN) + PT landing — twins via hreflang.
   entries.push({
     url: abs("/"),
-    lastModified: CONTENT_DATE,
+    lastModified: pageDate("/"),
     changeFrequency: "weekly",
     priority: 1.0,
     alternates: { languages: homeLangs },
   });
   entries.push({
     url: abs("/pt"),
-    lastModified: CONTENT_DATE,
+    lastModified: pageDate("/pt"),
     changeFrequency: "weekly",
     priority: 0.8,
     alternates: { languages: homeLangs },
@@ -55,7 +57,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   for (const r of solo) {
     entries.push({
       url: abs(r.path),
-      lastModified: CONTENT_DATE,
+      lastModified: pageDate(r.path),
       changeFrequency: r.changeFrequency,
       priority: r.priority,
     });
@@ -67,22 +69,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
   for (const key of LIVE_PAGE_SLUGS) {
     const { en, pt } = PAGE_ROUTES[key];
     const fr = frRoute(key);
+    // v2.4.10 (#454): the career landing in Spanish and German, in the same set.
+    const more = landingTwins(key);
     const languages = {
       "en-US": abs(en),
       "pt-BR": abs(pt),
       ...(fr ? { "fr-FR": abs(fr) } : {}),
+      ...Object.fromEntries(Object.entries(more).map(([l, path]) => [l, abs(path)])),
       "x-default": abs(en),
     };
     entries.push({
       url: abs(en),
-      lastModified: CONTENT_DATE,
+      lastModified: pageDate(en),
       changeFrequency: "monthly",
       priority: 0.7,
       alternates: { languages },
     });
     entries.push({
       url: abs(pt),
-      lastModified: CONTENT_DATE,
+      lastModified: pageDate(pt),
       changeFrequency: "monthly",
       priority: 0.6,
       alternates: { languages },
@@ -90,7 +95,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     if (fr) {
       entries.push({
         url: abs(fr),
-        lastModified: CONTENT_DATE,
+        lastModified: pageDate(fr),
+        changeFrequency: "monthly",
+        priority: 0.6,
+        alternates: { languages },
+      });
+    }
+    for (const path of Object.values(more)) {
+      entries.push({
+        url: abs(path),
+        lastModified: pageDate(path),
         changeFrequency: "monthly",
         priority: 0.6,
         alternates: { languages },
@@ -112,7 +126,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   for (const r of database) {
     entries.push({
       url: abs(r.path),
-      lastModified: CONTENT_DATE,
+      lastModified: pageDate(r.path),
       changeFrequency: "monthly",
       priority: r.priority,
     });

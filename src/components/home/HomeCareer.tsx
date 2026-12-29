@@ -14,7 +14,6 @@ import { readAllCareers, readHomeCareers, type HomeCareerInfo, type HomeClubCare
 import { garageSupported } from "@/lib/garage/engine";
 import { openCareer } from "@/lib/openCareer";
 import { clubColorOf } from "@/lib/orgColor";
-import { cx } from "@/lib/util";
 import { useSettings } from "@/store/settingsStore";
 import type { SpecialRarity } from "@/engine/types";
 import { ClubField } from "@/components/career/ClubField";
@@ -129,7 +128,7 @@ export function HomeCareer() {
     };
   }, []);
 
-  if (!all) return <div className="panel min-h-[15.5rem] animate-pulse sm:min-h-[19rem]" aria-busy />;
+  if (!all) return <div className="panel min-h-[18rem] animate-pulse sm:min-h-[19rem]" aria-busy />;
   const [lead] = readHomeCareers(all);
   if (!lead) return <CareerDoor />;
 
@@ -176,6 +175,7 @@ export function HomeCareer() {
     return (
       <div className="club-field rounded-[14px]" data-club-ink={color.tone} style={{ "--club": color.field, "--club-ink": color.ink } as CSSProperties}>
         <LeadFrame
+          tall
           title={lead.name}
           line={<><p>{HOME.playerTitle}, {lead.season}</p><p className="truncate font-bold">{lead.team ?? F.noTeam}</p></>}
           facts={<Facts items={[["MMR", String(lead.rank.mmr)], [F.fans, count(lead.fans)], ...(lead.titles ? [[F.titles, String(lead.titles)] as [string, string]] : [])]} />}
@@ -191,6 +191,7 @@ export function HomeCareer() {
   return (
     <ClubField identity={lead.identity} className="club-lead !rounded-[14px]" markClassName="-left-10 bottom-[-3rem] size-52 sm:-left-14 sm:size-72">
       <LeadFrame
+        tall
         title={lead.orgName}
         line={<><p>{HOME.careerTitle}</p><p>{lead.season}, {date}</p></>}
         wideArt

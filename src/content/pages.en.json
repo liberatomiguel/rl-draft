@@ -330,6 +330,16 @@
     "intro": "Road to Worlds is a free Rocket League career mode that runs in any browser, with no mod and nothing to download, so console and phone players can play it too. It is an RLCS career mode where you are the manager: choose an existing organization or found your own club, build the roster and take it from the regional qualifiers to the World Championship, one season at a time.",
     "sections": [
       {
+        "id": "answer",
+        "heading": "Does Rocket League have a career mode?",
+        "body": "Not in the game itself, and that is the gap Road to Worlds fills: a free Rocket League career mode in your browser, where you take a real RLCS organization or your own club to Worlds. Call it RL career mode or an RL manager game: it is both. Fan-made career projects come in two kinds. Career mods run inside Rocket League on PC, where you play the matches yourself against bots. Browser career simulators run on a web page instead, with the matches simulated. Road to Worlds is a browser career simulator and a manager career: you run an organization, on desktop or mobile, built on the real history of the RLCS."
+      },
+      {
+        "id": "howto",
+        "heading": "How to play Rocket League career mode",
+        "body": "Road to Worlds takes a minute to start and a season to master. Every career follows the same road:"
+      },
+      {
         "id": "takeover",
         "heading": "Take over a real RLCS organization",
         "body": "Pick one of {takeoverOrgs} organizations from {takeoverRegions} regions as they stand in RLCS 2027. You inherit the roster under contract, the coach, the sponsor deal and the budget, and the board tells you what it expects: a mandate for the season, with the goals, what you gain if you meet them and what happens if you do not. An elite org has to win now; an underdog gives you time to build."
@@ -351,19 +361,9 @@
         "requires": "player"
       },
       {
-        "id": "answer",
-        "heading": "Does Rocket League have a career mode?",
-        "body": "Not in the game itself, and that is the gap Road to Worlds fills: a free Rocket League career mode in your browser, where you take a real RLCS organization or your own club to Worlds. Fan-made career projects come in two kinds. Career mods run inside Rocket League on PC, where you play the matches yourself against bots. Browser career simulators run on a web page instead, with the matches simulated. Road to Worlds is a browser career simulator and a manager career: you run an organization, on desktop or mobile, built on the real history of the RLCS."
-      },
-      {
         "id": "mod",
         "heading": "A career mode without a mod",
         "body": "In-game career mods need the PC version of Rocket League, a mod loader or a hub to install, and bots to fill the lobbies. Road to Worlds needs none of that: open the page, choose your org and the first season starts. It works on any device with a browser, so console and phone players can run a career too, and the save stays on your device, with a copy in your account if you sign in."
-      },
-      {
-        "id": "howto",
-        "heading": "How to play Rocket League career mode",
-        "body": "Road to Worlds takes a minute to start and a season to master. Every career follows the same road:"
       },
       {
         "id": "matchday",
@@ -437,7 +437,12 @@
     ],
     "ctaLabel": "Found your club",
     "ctaAltLabel": "Choose an existing org",
-    "badges": ["Free", "No download", "No account", "Desktop and mobile"],
+    "badges": [
+      "Free",
+      "No download",
+      "No account",
+      "Desktop and mobile"
+    ],
     "guidesLabel": "Road to Worlds guides",
     "landing": {
       "doors": {
@@ -490,14 +495,42 @@
       },
       "compare": {
         "caption": "Road to Worlds and Rocket League career mods",
-        "head": ["", "Road to Worlds", "Career mods"],
+        "head": [
+          "",
+          "Road to Worlds",
+          "Career mods"
+        ],
         "rows": [
-          ["Where it runs", "Any browser: PC, Mac, phone, tablet", "Inside Rocket League, on PC"],
-          ["What you install", "Nothing", "A mod loader or hub, and bots"],
-          ["The matches", "Simulated and shown in 3D: you set the plan and make the calls", "Played by you against bots"],
-          ["Console players", "Yes, on a phone or a computer", "No"],
-          ["Teams and players", "Real RLCS organizations and players, 2016 to 2027", "Depends on the mod"],
-          ["Price", "Free", "Free"]
+          [
+            "Where it runs",
+            "Any browser: PC, Mac, phone, tablet",
+            "Inside Rocket League, on PC"
+          ],
+          [
+            "What you install",
+            "Nothing",
+            "A mod loader or hub, and bots"
+          ],
+          [
+            "The matches",
+            "Simulated and shown in 3D: you set the plan and make the calls",
+            "Played by you against bots"
+          ],
+          [
+            "Console players",
+            "Yes, on a phone or a computer",
+            "No"
+          ],
+          [
+            "Teams and players",
+            "Real RLCS organizations and players, 2016 to 2027",
+            "Depends on the mod"
+          ],
+          [
+            "Price",
+            "Free",
+            "Free"
+          ]
         ]
       },
       "steps": [
@@ -538,12 +571,19 @@
     "metaTitle": "How to Play Career Mode in Rocket League: Guide",
     "metaDescription": "How to play career mode in Rocket League, free in your browser: open Road to Worlds, take over an RLCS team or found a club, build a roster and win Worlds.",
     "kicker": "Career mode guide",
-    "title": "Road to Worlds Guide: How to Win the Rocket League Career Mode",
-    "intro": "A beginner's guide to Road to Worlds, the Rocket League career mode in Rocket Draft. It covers the choices that decide a career: the region and the difficulty, a first roster you can pay for, training, the RLCS calendar, the money, and when to renew the squad.",
+    "title": "How to Play Rocket League Career Mode: Road to Worlds Guide",
+    "intro": "Rocket League career mode is a fan-made way to play Rocket League season after season, and the game itself does not include one. To play it, open Road to Worlds in your browser: it is free, with nothing to download and no account. This guide starts with the steps, then covers the choices that decide a career: the region and the difficulty, a first roster you can pay for, training, the RLCS calendar, the money, and when to renew the squad.",
     "sections": [
       {
         "heading": "How do you play a career mode in Rocket League?",
-        "body": "Rocket League has no career button in its menu, so every career mode is made by fans, and there are two kinds. PC mods, such as RL Career Hub, are installed on a Windows computer and run inside the game. Browser games need no install: you open a page and play, on a computer, a phone or a tablet, which is also the way for console players. Road to Worlds is one of those. Open it, take over a real RLCS team or found your club, choose a region and a difficulty, and your first season starts. To live the career of one player instead of a manager, Rocket Draft has Player Career, also free."
+        "body": "Rocket League has no career button in its menu, so every career mode is made by fans, and there are two kinds. PC mods, such as RL Career Hub, are installed on a Windows computer and run inside the game. Browser games need no install: you open a page and play, on a computer, a phone or a tablet, which is also the way for console players. Road to Worlds is one of those. Open it, take over a real RLCS team or found your club, choose a region and a difficulty, and your first season starts. To live the career of one player instead of a manager, Rocket Draft has Player Career, also free.",
+        "steps": [
+          "Open Road to Worlds in any browser, on a computer, a phone or a tablet.",
+          "Take over a real RLCS organization, or found your own club.",
+          "Pick the region and the difficulty. Normal suits a first career.",
+          "Sign a roster whose wages you can pay, and set the training.",
+          "Set the plan for each series, qualify through the regionals and reach Worlds."
+        ]
       },
       {
         "heading": "Take over an org or found a club",

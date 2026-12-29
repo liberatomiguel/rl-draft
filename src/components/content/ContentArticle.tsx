@@ -14,7 +14,7 @@ export type ContentPageCopy = {
   title: string;
   intro: string;
   /** `id` (career landing, v2.1.2): the block the landing draws beside the section. */
-  sections: { heading: string; body: string; id?: string }[];
+  sections: { heading: string; body: string; id?: string; /** Numbered steps under the text (v2.4.10: the career guide). */ steps?: string[] }[];
   /** Only the FAQ page populates this; renders visible Q/A that mirrors the
    *  FAQPage JSON-LD so the rich result and the page agree. */
   faqs?: { q: string; a: string }[];
@@ -110,6 +110,16 @@ export function ContentArticle({
           <section key={i} className="grid gap-x-10 gap-y-2 border-t border-line pt-6 max-sm:block max-sm:py-1 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <PhoneSection title={s.heading} label={s.heading} headingClassName="section-title max-sm:!text-lg" startOpen={i === 0}>
               <p className="text-[15px] leading-relaxed text-sub max-sm:pb-3">{s.body}</p>
+              {s.steps ? (
+                <ol className="panel mt-4 divide-y divide-line max-sm:mb-3 max-sm:mt-1">
+                  {s.steps.map((step, n) => (
+                    <li key={n} className="flex items-baseline gap-4 px-4 py-3">
+                      <span className="display w-6 shrink-0 text-xl font-bold tabular-nums text-faint">{n + 1}</span>
+                      <span className="text-[15px] leading-snug text-ink">{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              ) : null}
             </PhoneSection>
           </section>
         ))}

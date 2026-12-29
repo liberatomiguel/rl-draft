@@ -20,6 +20,7 @@ import { composeCrestId, CREST_WIZARD_KITS, UserCrest } from "@/components/caree
 import { AppLink } from "@/components/ui/AppLink";
 import { ArrowLeftIcon, ChevronRightIcon } from "@/components/ui/icons";
 import { PageTitle } from "@/components/ui/PageTitle";
+import { HeavyTap } from "@/components/ui/HeavyTap";
 import { useCareerStore } from "@/store/careerStore";
 
 /** Six organizations whose logo reads as one flat shape on its own colour. */
@@ -43,7 +44,7 @@ function LogoArt() {
     <span className="grid h-full grid-cols-3 grid-rows-2" aria-hidden>
       {DOOR_ORGS.map((orgId) => {
         const color = clubColorOf({ realOrgRef: orgId, colors: CREST_COLORS });
-        const src = orgLogoSrc(orgId, 256);
+        const src = orgLogoSrc(orgId, 64);
         return (
           <span key={orgId} className="club-tile grid min-h-0 place-items-center" data-club-ink={color.tone} data-mark={color.mark} style={{ "--club": color.field } as CSSProperties}>
             {src ? (
@@ -63,8 +64,7 @@ function PlayerArt() {
 
 function DoorCard({ art, title, onEnter, disabled }: { art: React.ReactNode; title: string; onEnter: () => void; disabled?: boolean }) {
   return (
-    <button
-      type="button"
+    <HeavyTap
       onClick={onEnter}
       disabled={disabled}
       className="group flex w-full overflow-hidden sm:flex-col rounded-2xl bg-surface text-left transition-transform duration-200 enabled:hover:-translate-y-0.5 disabled:opacity-50"
@@ -74,7 +74,7 @@ function DoorCard({ art, title, onEnter, disabled }: { art: React.ReactNode; tit
         <span className="display min-w-0 text-xl [overflow-wrap:anywhere] sm:text-2xl font-bold uppercase leading-none text-ink">{title}</span>
         <ChevronRightIcon className="size-6 shrink-0 text-faint transition-colors group-hover:text-ink" />
       </span>
-    </button>
+    </HeavyTap>
   );
 }
 

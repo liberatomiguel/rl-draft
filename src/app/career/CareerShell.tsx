@@ -177,7 +177,8 @@ export function CareerShell({ children }: { children: React.ReactNode }) {
   if (!bare && !hasActive) return <CareerSkeleton bar={false} />;
 
   return (
-    <div className="sm:pb-4 md:pb-8">
+    // No box on a phone: it outlives the wizard, and would count as moved when the site's bar goes.
+    <div className="max-sm:contents sm:pb-4 md:pb-8">
       {/* v2.0.26: the cloud save. The sync and its notices run on every career route, the picker included. */}
       <CareerCloudSync />
       <CareerCloudConflict />

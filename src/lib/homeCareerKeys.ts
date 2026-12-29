@@ -17,4 +17,7 @@ export function storedText(key: string): string | null {
   }
 }
 
+/** The same question before the first paint (inline in app/page.tsx): globals.css keeps the career card's place. */
+export const HAS_CAREER_SCRIPT = `try{for(var k of ${JSON.stringify(FEATURES.playerCareer ? [CAREER_KEY, PLAYER_KEY] : [CAREER_KEY])})if((localStorage.getItem(k)||"").length>${EMPTY_MAX})document.documentElement.dataset.hasCareer=""}catch(e){}`;
+
 export const hasStoredCareer = (): boolean => storedText(CAREER_KEY) !== null || (FEATURES.playerCareer && storedText(PLAYER_KEY) !== null);

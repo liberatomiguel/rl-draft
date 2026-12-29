@@ -12,6 +12,7 @@ import { cx } from "@/lib/util";
 import { ClubField } from "@/components/career/ClubField";
 import { UserOrgMark, type UserOrgIdentity } from "@/components/career/OrgMark";
 import { Button } from "@/components/ui/Button";
+import { HeavyTap } from "@/components/ui/HeavyTap";
 import { ArrowLeftIcon } from "@/components/ui/icons";
 
 /** The way back, always in the same place: over the title. */
@@ -72,14 +73,14 @@ export function SetupFrame({
               ))}
             </dl>
             <div className="mt-5 max-lg:hidden">
-              <button type="button" className="club-button w-full" onClick={action.run} disabled={action.disabled}>{action.label}</button>
+              <HeavyTap className="club-button w-full" onClick={action.run} disabled={action.disabled}>{action.label}</HeavyTap>
             </div>
           </div>
         </ClubField>
         </div>
       </div>
       <div className="action-dock mt-6 lg:hidden">
-        <Button variant="primary" size="lg" full onClick={action.run} disabled={action.disabled}>{action.label}</Button>
+        <Button heavy variant="primary" size="lg" full onClick={action.run} disabled={action.disabled}>{action.label}</Button>
       </div>
     </>
   );

@@ -238,7 +238,7 @@ export function CollectionView() {
     return (
       <div className="rise-in">
         <BackToMenu />
-        <SectionTitle kicker={C.subtitle} kickerWide title={C.title} className="mb-6 max-sm:mb-3" />
+        <SectionTitle as="h1" kicker={C.subtitle} kickerWide title={C.title} className="mb-6 max-sm:mb-3" />
         <Panel strong className="p-10 text-center">
           <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-line bg-white/5 text-faint">
             <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
@@ -257,6 +257,7 @@ export function CollectionView() {
     <div className="rise-in">
       <BackToMenu />
       <SectionTitle
+        as="h1"
         kicker={C.subtitle}
         kickerWide
         title={C.title}

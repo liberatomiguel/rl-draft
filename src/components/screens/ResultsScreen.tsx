@@ -534,6 +534,7 @@ export function ResultsScreen({ run }: { run: RunState }) {
       {/* CTAs */}
       <div className="action-dock mt-6 flex items-stretch justify-center gap-2 sm:mt-10 sm:flex-row sm:gap-3">
         <Button
+          heavy
           variant="primary"
           size="lg"
           className="max-sm:flex-1 max-sm:whitespace-nowrap max-sm:px-2 max-sm:text-[15px]"

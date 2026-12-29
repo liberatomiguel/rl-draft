@@ -20,7 +20,7 @@
  * registers the lazy French dictionary itself (`RegisterFrench`).
  */
 
-import { FR_ROUTES, PAGE_ROUTES } from "@/content/pageRoutes";
+import { FR_ROUTES, LANDING_ROUTES, PAGE_ROUTES, type LandingLocale } from "@/content/pageRoutes";
 
 /** The player's UI language (v2.2: French joins; docs/FRENCH-PLAN.md §3.1). */
 export type UiLocale = "en" | "pt" | "fr";
@@ -59,6 +59,13 @@ export const PT_PATHS: ReadonlySet<string> = new Set([
 
 /** Every exported French URL (v2.2, #318): the French career landing only. */
 export const FR_PATHS: ReadonlySet<string> = new Set(Object.values(FR_ROUTES));
+
+/** v2.4.10: the language of a landing the game itself does not speak (`LANDING_ROUTES`), else null.
+ *  It is the document's `lang` for good: the page's text never follows the toggle. */
+export function landingLangOf(pathname: string | null | undefined): LandingLocale | null {
+  const path = pathname?.replace(/(.)\/$/, "$1");
+  return (Object.keys(LANDING_ROUTES) as LandingLocale[]).find((l) => LANDING_ROUTES[l] === path) ?? null;
+}
 
 /** The language of a URL path (slash-less, as `usePathname` returns it). */
 export function localeOfPath(pathname: string | null | undefined): PageLocale {

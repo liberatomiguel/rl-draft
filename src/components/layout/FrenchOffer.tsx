@@ -16,7 +16,7 @@ export default function FrenchOffer() {
   const set = useSettings((s) => s.set);
   const { NAV_UI } = useCopy();
   return (
-    <div className="border-b border-line bg-raised" lang="fr">
+    <div className="french-offer border-b border-line bg-raised" lang="fr">
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
         <p className="min-w-0 flex-1 text-sm text-ink">{NAV_UI.frenchOffer}</p>
         <div className="flex items-center gap-1">

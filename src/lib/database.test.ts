@@ -10,12 +10,15 @@ import {
   DB_TEAMS,
   dbPlayer,
   dbSeason,
+  currentField,
   dbTeam,
   isIndexedPlayer,
   isIndexedTeam,
   playerFacts,
+  playerStory,
   regionFacts,
   teamFacts,
+  teamStory,
 } from "./database";
 
 /**
@@ -140,5 +143,47 @@ describe("regional pages", () => {
         expect(text, `${slug} lineup count`).toContain(facts.lineups);
       }
     }
+  });
+});
+
+/** v2.4.10 (#454): what the team and player pages tell beyond their tables. */
+describe("team and player stories", () => {
+  it("a team's origins are its newest three, and its moves add up", () => {
+    for (const team of DB_TEAMS) {
+      const story = teamStory(team);
+      const newest = team.lineups[team.lineups.length - 1];
+      expect(story.origins, team.id).toHaveLength(3);
+      expect(story.rivals.map((r) => r.id)).not.toContain(team.id);
+      for (const r of story.rivals) expect(dbTeam(r.id), r.id).toBeDefined();
+      for (const o of story.origins) {
+        expect(dbPlayer(o.id), o.id).toBeDefined();
+        // He came from another team, or this is his first.
+        expect(o.from?.team).not.toBe(newest.team.name);
+      }
+      for (const m of story.moves) {
+        // Three starters on both sides: nobody leaves without a new one coming in.
+        expect(m.left.length, `${team.id} ${m.season.slug}`).toBeLessThanOrEqual(m.joined.length);
+        for (const name of m.joined) expect(m.left).not.toContain(name);
+      }
+    }
+  });
+
+  it("a player's rank is inside his region's field, and his neighbours are other players", () => {
+    for (const player of DB_PLAYERS) {
+      const { rank, close } = playerStory(player);
+      expect(rank.place, player.id).toBeGreaterThanOrEqual(1);
+      expect(rank.place, player.id).toBeLessThanOrEqual(rank.of);
+      const ids = close.map((c) => c.id);
+      expect(ids).not.toContain(player.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const id of ids) expect(dbPlayer(id), id).toBeDefined();
+    }
+  });
+
+  it("the current field is the newest season, whole", () => {
+    const field = currentField();
+    const latest = DB_SEASONS[DB_SEASONS.length - 1];
+    expect(field.slug).toBe(latest.slug);
+    expect(field.groups.flatMap((g) => g.teams)).toHaveLength(latest.lineups.length);
   });
 });

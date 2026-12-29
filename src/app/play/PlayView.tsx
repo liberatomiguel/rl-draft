@@ -7,6 +7,7 @@
  * The active run is persisted, so reloading resumes in place.
  */
 
+import { useCopy } from "@/content/copy";
 import { useEffect } from "react";
 import { useMounted } from "@/store/useMounted";
 import { useOverlayHold } from "@/store/overlayHoldStore";
@@ -82,8 +83,11 @@ export function PlayView() {
 }
 
 function PageSkeleton() {
+  const { SETUP } = useCopy();
   return (
     <div className="space-y-6" aria-busy>
+      {/* The exported page is this skeleton: its heading is here for a crawler that runs no script. */}
+      <h1 className="sr-only">{SETUP.modeClassic}</h1>
       <div className="h-8 w-64 animate-pulse rounded-sm bg-white/5" />
       <div className="h-40 animate-pulse rounded-xl bg-white/5" />
       <div className="h-72 animate-pulse rounded-xl bg-white/5" />

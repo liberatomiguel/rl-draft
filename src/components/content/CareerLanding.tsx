@@ -1,3 +1,5 @@
+"use client";
+
 import { AppLink } from "@/components/ui/AppLink";
 import { PhoneMore } from "@/components/ui/PhoneMore";
 import { buttonClass } from "@/components/ui/Button";

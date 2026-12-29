@@ -76,7 +76,7 @@ export function SetupScreen() {
               <Fact label={SETUP.rerollLabel} value={String(rules.rerolls)} />
               <Fact label={SETUP.overalls} value={overalls} />
             </dl>
-            <Button variant="primary" size="lg" full className="mt-5" onClick={start}>
+            <Button heavy variant="primary" size="lg" full className="mt-5" onClick={start}>
               {SETUP.start}
             </Button>
           </aside>
@@ -93,7 +93,7 @@ export function SetupScreen() {
           <span className="display block truncate text-base font-bold uppercase text-ink">{DIFFICULTY_LABELS[difficulty].label}</span>
           {SETUP.rerolls(rules.rerolls)}
         </p>
-        <Button variant="primary" size="lg" className="shrink-0" onClick={start}>
+        <Button heavy variant="primary" size="lg" className="shrink-0" onClick={start}>
           {SETUP.start}
         </Button>
       </div>

@@ -719,6 +719,9 @@ h1.display {
 /* HQ's lead: a black club's field still needs an edge on the dark page. */
 .club-lead { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--club-ink) 20%, transparent); }
 
+/* The Home's career door is a guess until the saves are read (see 18rem below). */
+html[data-has-career] .home-door-wait { visibility: hidden; }
+
 /* A decision on the club's own colour: the shared parts read these variables,
    so they turn to the field's ink. Green, red and orange cannot be read on
    every club, so gains and costs keep their signs and lose their colour. */
@@ -3052,6 +3055,18 @@ html[data-career-live] .career-bar { position: sticky; top: 3.5rem; }
     background: var(--bg-raised);
   }
   .team-dock-space { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+
+  /* v2.4.10: the site's bar is fixed on a phone and its room is padding inside
+     <main>. In flow, hiding it for a career moved <main> itself up 57px, a
+     layout shift of 0.07 every time a career opened. */
+  .app-header { position: fixed; inset-inline: 0; top: 0; }
+  .app-header + .app-main { margin-top: 0; border-top: 57px solid transparent; min-height: calc(100svh + 57px); }
+  .app-header + .french-offer { margin-top: 57px; }
+  html[data-one-bar] .app-header + .app-main { border-top-width: 0; }
+  html[data-one-bar] .app-header + .french-offer { margin-top: 0; }
+  /* The Home before its script runs, in a browser that holds a career
+     (data-has-career, app/page.tsx): the card's place, not the new-career door. */
+  html[data-has-career] .home-door-wait { min-height: 18rem; }
 
   /* Mobile career shell: CareerShell sets `data-career="on"` while an active
      career is open. On phones (<640px), the site header and site footer stay

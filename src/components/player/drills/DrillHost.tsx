@@ -188,7 +188,8 @@ export function DrillStage({ C, s, program, seed, onFinish, onCancel }: DrillSta
         ) : null}
 
         {phase === "flash" ? (
-          <button type="button" autoFocus onClick={() => performance.now() - shown.current > DRILL_FLOW.hold && leave(perf)} className="absolute inset-0 grid w-full place-items-center bg-bg/55 text-center outline-none">
+          // Its own key: without it React turned the corner's X into this board, and the element jumped across the screen.
+          <button key="grade" type="button" autoFocus onClick={() => performance.now() - shown.current > DRILL_FLOW.hold && leave(perf)} className="absolute inset-0 grid w-full place-items-center bg-bg/55 text-center outline-none">
             <span className="pop-in flex items-center gap-4 rounded-2xl bg-bg/90 p-4 pr-6 text-left">
               <span className={cx("display grid size-20 shrink-0 place-items-center rounded-xl text-6xl font-bold leading-none @lg:size-28 @lg:text-7xl", GRADE[grade])}>{C.DRILL.grade[grade]}</span>
               <span role="status">
@@ -198,7 +199,7 @@ export function DrillStage({ C, s, program, seed, onFinish, onCancel }: DrillSta
             </span>
           </button>
         ) : phase !== "failed" ? (
-          <button type="button" aria-label={L.leave} title={L.leave} onClick={() => leave(null)} className="absolute right-1 top-1 grid size-11 place-items-center rounded-lg text-sub hover:text-ink">
+          <button key="leave" type="button" aria-label={L.leave} title={L.leave} onClick={() => leave(null)} className="absolute right-1 top-1 grid size-11 place-items-center rounded-lg text-sub hover:text-ink">
             <CloseIcon className="size-5" />
           </button>
         ) : null}

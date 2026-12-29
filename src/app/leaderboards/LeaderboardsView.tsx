@@ -161,7 +161,7 @@ export function LeaderboardsView() {
   const valueHead = board === "season" ? L.rating : L.titlesShort;
   return (
     <div className="rise-in mx-auto max-w-3xl">
-      <SectionTitle kicker={L.subtitle} kickerWide title={L.title} className="mb-6 max-sm:mb-3" />
+      <SectionTitle as="h1" kicker={L.subtitle} kickerWide title={L.title} className="mb-6 max-sm:mb-3" />
 
       {!accountsEnabled && !previewMode ? (
         <Panel className="p-4 text-sm leading-relaxed text-sub">

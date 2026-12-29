@@ -854,11 +854,10 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
         ? `${player} joue chez ${latest.team} en ${latest.season}${mates}.${before} Dans Rocket Draft : ${career}`
         : `${player} (${region}) : dernier roster chez ${latest.team} en ${latest.season}${mates}.${before} Dans Rocket Draft : ${career}`;
     },
-    teamsIndexTitle: "Équipes et rosters RLCS : toutes les structures par région",
-    teamsIndexCurrent: "Cette saison :",
+    teamsIndexTitle: (season: string) => `Équipes et rosters ${season} par région`,
     teamsIndexCurrentLink: (season: string, teams: number) => `équipes et rosters ${season} (${teams})`,
-    teamsIndexIntro: (teams: number) =>
-      `Les ${teams} équipes qui ont un roster dans Rocket Draft, région par région. Ouvrez une équipe pour voir ses line-ups saison par saison.`,
+    teamsIndexIntro: (season: string, current: number, teams: number) =>
+      `Les ${current} équipes ${season} et leurs trois joueurs, région par région. Plus bas, les ${teams} équipes de toutes les saisons de Rocket Draft. Ouvrez une équipe pour voir ses line-ups saison par saison.`,
     playersIndexTitle: "Joueurs RLCS : la note de chaque joueur",
     playersIndexIntro: (players: number) =>
       `Les ${players} joueurs qui ont une carte dans Rocket Draft, avec leur meilleur OVR. Ouvrez un joueur pour voir chaque saison et chaque équipe.`,

@@ -11,9 +11,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useUiLocale } from "@/content/copy";
 import { HTML_LANG } from "@/lib/locale";
+import { afterNextPaint } from "@/lib/afterNextPaint";
 import { cx } from "@/lib/util";
 import { CountryChip } from "@/components/ui/Badge";
 import { WIZARD_COUNTRIES, countryNames } from "./countries";
+
+/** What the open list shows without scrolling. */
+const FIRST_ROWS = 8;
 
 /** Lower case, no accents: "Mexico" finds "México". */
 const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -33,6 +37,8 @@ export function CountrySelect({
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  /** The list opens on its first screen; the other 200 rows come after that frame. */
+  const [whole, setWhole] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -66,7 +72,13 @@ export function CountrySelect({
   }, [open]);
 
   useEffect(() => {
-    if (open) inputRef.current?.focus();
+    if (!open) return;
+    inputRef.current?.focus();
+    const cancel = afterNextPaint(() => setWhole(true));
+    return () => {
+      cancel();
+      setWhole(false);
+    };
   }, [open]);
 
   const pick = (code: string) => {
@@ -125,7 +137,7 @@ export function CountrySelect({
             )}
           />
           <ul role="listbox" aria-label={label} className="max-h-56 overflow-y-auto">
-            {filtered.map((c) => {
+            {(whole ? filtered : filtered.slice(0, FIRST_ROWS)).map((c) => {
               const active = c.code === value;
               return (
                 <li key={c.code}>

@@ -25,7 +25,7 @@ import { use } from "react";
 // v2.0.14: installed with the root chunk, before React commits (page translation crash).
 import "@/lib/domGuard";
 import { DICTS, UrlLocaleContext } from "@/content/copy";
-import { HTML_LANG, localeOfPath, type UiLocale } from "@/lib/locale";
+import { HTML_LANG, landingLangOf, localeOfPath, type UiLocale } from "@/lib/locale";
 import { useSettings } from "@/store/settingsStore";
 import { useMounted } from "@/store/useMounted";
 
@@ -52,13 +52,14 @@ function useUrlDictionary(lang: UiLocale | null): void {
 }
 
 export function LocaleRoot({ className, children }: { className: string; children: React.ReactNode }) {
-  const urlLocale = localeOfPath(usePathname());
+  const pathname = usePathname();
+  const urlLocale = localeOfPath(pathname);
   const lang = useSettings((s) => s.lang);
   const mounted = useMounted();
   useUrlDictionary(mounted ? null : urlLocale);
   return (
     <UrlLocaleContext value={urlLocale}>
-      <html lang={HTML_LANG[mounted ? lang : urlLocale]} className={className}>
+      <html lang={landingLangOf(pathname) ?? HTML_LANG[mounted ? lang : urlLocale]} className={className}>
         {children}
       </html>
     </UrlLocaleContext>

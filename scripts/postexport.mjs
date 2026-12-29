@@ -24,7 +24,8 @@
  */
 
 import { existsSync } from "node:fs";
-import { readdir, readFile, rename, rm, rmdir, stat } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { readdir, readFile, rename, rm, rmdir, stat, writeFile } from "node:fs/promises";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -69,6 +70,9 @@ const CAREER_LANDING = [
   "pt/manager-rocket-league-treino",
   // v2.2 (#318): the French twin of the landing (FR_ROUTES in pageRoutes.ts).
   "fr/mode-carriere-rocket-league",
+  // v2.4.10 (#454): its Spanish and German twins (LANDING_ROUTES in pageRoutes.ts).
+  "es/modo-carrera-rocket-league",
+  "de/rocket-league-karrieremodus",
 ];
 
 /**
@@ -90,6 +94,9 @@ const PLAYER_LANDING = [
  * landings have one; it must export lang="fr" and the French chrome.
  */
 const FR_PAGES = new Set(["/fr/mode-carriere-rocket-league", "/fr/carriere-joueur-rocket-league"]);
+
+/** v2.4.10 (#454): landings in a language the game has not: their own `lang`, English chrome. */
+const LANDING_LANG = { "/es/modo-carrera-rocket-league": "es", "/de/rocket-league-karrieremodus": "de" };
 
 /** The production origin (src/config/site.ts SITE.url): canonicals and the sitemap use it. */
 const SITE_URL = "https://rocketdraft.app";
@@ -509,7 +516,7 @@ async function checkPageLanguages(ctx) {
     const want = route === "/pt" || route.startsWith("/pt/") ? "pt" : FR_PAGES.has(route) ? "fr" : "en";
     const html = await readFile(join(OUT, file), "utf8");
     const lang = html.match(/<html\b[^>]*\blang="([^"]*)"/)?.[1] ?? "(none)";
-    if (lang !== HTML_LANG[want]) problems.push(`${file}: <html lang="${lang}">`);
+    if (lang !== (LANDING_LANG[route] ?? HTML_LANG[want])) problems.push(`${file}: <html lang="${lang}">`);
     const header = html.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? "";
     const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? "";
     const pressed = [...header.matchAll(/aria-pressed="true"[^>]*>([^<]*)</g)].map((m) => m[1].trim());
@@ -608,6 +615,51 @@ async function checkIndexability(ctx) {
   }
   if (problems.length) throw new Error(`indexability:\n    ${problems.join("\n    ")}`);
   if (noindexBuild) console.log(`  NOINDEX build: all ${noindexPages} page(s) carry noindex · robots.txt Disallow: /`);
+}
+
+/**
+ * PAGE DATES (v2.4.10, DESIGN-DECISIONS #454). The sitemap gave every URL the same
+ * `lastmod`, bumped by hand. The ledger (src/generated/page-dates.json, read by
+ * src/lib/pageDates.ts) holds a hash of each page's own text, its links to other
+ * pages left out, and the day it last changed. A page whose text moved gets today;
+ * the sitemap and the articles' `dateModified` in out/ are corrected to match, so
+ * one build is enough. Only the production build writes the ledger: commit it with
+ * the change. An entry with no hash (the first seed) keeps its date.
+ */
+const PAGE_DATES = join(ROOT, "src", "generated", "page-dates.json");
+async function datePages() {
+  const off = (v) => v === "0";
+  if (process.env.NEXT_PUBLIC_NOINDEX === "1" || process.env.NEXT_PUBLIC_PLAYTEST === "1" || off(process.env.NEXT_PUBLIC_CAREER_MODE) || off(process.env.NEXT_PUBLIC_PLAYER_CAREER)) {
+    console.log("  not the production build: dates left as they are");
+    return;
+  }
+  const ledger = existsSync(PAGE_DATES) ? JSON.parse(await readFile(PAGE_DATES, "utf8")) : {};
+  const today = new Date().toISOString().slice(0, 10);
+  const sitemapFile = join(OUT, "sitemap.xml");
+  let xml = await readFile(sitemapFile, "utf8");
+  const next = {};
+  const moved = [];
+  for (const [, url] of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    const route = url === SITE_URL ? "/" : url.replace(SITE_URL, "");
+    const file = join(OUT, route === "/" ? "index.html" : `${route.slice(1)}.html`);
+    const html = await readFile(file, "utf8");
+    const main = html.match(/<main\b[\s\S]*?<\/main>/)?.[0] ?? "";
+    const text = main.replace(/<(script|nav)\b[\s\S]*?<\/\1>/g, "").replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    const hash = createHash("sha256").update(text).digest("hex").slice(0, 12);
+    const held = ledger[route];
+    const same = held && (!held.hash || held.hash === hash);
+    if (!same) moved.push(route);
+    next[route] = { date: same ? held.date : today, hash };
+    // Same length as the date it replaces, so the page's inline payload keeps its lengths.
+    const dated = html.replace(/(\\?"dateModified\\?":\\?")\d{4}-\d{2}-\d{2}/g, `$1${next[route].date}`);
+    if (dated !== html) await writeFile(file, dated);
+  }
+  xml = xml.replace(/(<loc>([^<]+)<\/loc>[\s\S]*?<lastmod>)[^<]*/g, (_, head, url) => `${head}${next[url === SITE_URL ? "/" : url.replace(SITE_URL, "")].date}`);
+  await writeFile(sitemapFile, xml);
+  const body = Object.keys(next).sort().map((k) => `  ${JSON.stringify(k)}: ${JSON.stringify(next[k])}`);
+  await writeFile(PAGE_DATES, `{\n${body.join(",\n")}\n}\n`);
+  console.log(`  ${body.length} page(s), ${new Set(Object.values(next).map((p) => p.date)).size} different date(s)`);
+  if (moved.length) console.log(`  ${moved.length} changed since the ledger (${moved.slice(0, 5).join(", ")}${moved.length > 5 ? ", …" : ""}): commit src/generated/page-dates.json`);
 }
 
 /**
@@ -743,6 +795,7 @@ const STEPS = [
   { name: "check prefetch segment names", run: checkSegmentNames },
   { name: "check page languages", run: checkPageLanguages },
   { name: "check indexability", run: checkIndexability },
+  { name: "date the pages", run: datePages },
   { name: "report Next polyfills", run: reportNextPolyfills },
   { name: "check required files", run: checkRequiredFiles },
   { name: "check generated images", run: checkGeneratedImages },

@@ -310,14 +310,14 @@ export function TournamentScreen({ run }: { run: RunState }) {
             <SkipGlyph />
           </button>
         ) : (
-          <Button variant="ghost" size="sm" className="shrink-0" onClick={skipAll}>
+          <Button heavy variant="ghost" size="sm" className="shrink-0" onClick={skipAll}>
             {T.skipAll}
           </Button>
         )}
       </>
     ) : (
       <>
-        <Button variant="primary" size="lg" className={phone ? "w-full" : "min-w-64"} onClick={finishRun}>
+        <Button heavy variant="primary" size="lg" className={phone ? "w-full" : "min-w-64"} onClick={finishRun}>
           {T.toResults}
         </Button>
       </>
@@ -435,7 +435,7 @@ export function TournamentScreen({ run }: { run: RunState }) {
           {/* Bottom shortcut to results — long pages shouldn't need a scroll back up.
               The phone has the dock for that. */}
           {finished && allRevealed ? (
-            <Button variant="primary" size="lg" full className="max-sm:hidden" onClick={finishRun}>
+            <Button heavy variant="primary" size="lg" full className="max-sm:hidden" onClick={finishRun}>
               {T.toResults}
             </Button>
           ) : null}

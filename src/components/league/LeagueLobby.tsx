@@ -164,7 +164,7 @@ export function LeagueLobby({
               <TeamField team={handle.myTeam} setup={setup} />
             </div>
           ) : (
-            <Button className="mt-5" full size="lg" variant="primary" onClick={() => onDraft(handle.myName || name)}>
+            <Button heavy className="mt-5" full size="lg" variant="primary" onClick={() => onDraft(handle.myName || name)}>
               {draftInProgress ? L.draftResume : L.draftMine}
             </Button>
           )
@@ -177,7 +177,7 @@ export function LeagueLobby({
     action = (
       <Panel strong className={cx("p-4 sm:p-5", startable && !alone && "border-orange")}>
         <DraftFigure />
-        <Button className="mt-5" full size="lg" variant={startable && !alone ? "primary" : "secondary"} disabled={!startable} onClick={start}>
+        <Button heavy className="mt-5" full size="lg" variant={startable && !alone ? "primary" : "secondary"} disabled={!startable} onClick={start}>
           {seats.length >= LEAGUE.minTeams ? L.startWith(seats.length) : L.startLeague}
         </Button>
         <p className="mt-2 min-h-5 text-xs text-faint" aria-live="polite">
@@ -235,7 +235,7 @@ export function LeagueLobby({
             <div className="mt-4">
               <LeagueIdentity name={name} onChange={setName} />
             </div>
-            <Button className="mt-4" full size="lg" variant="primary" disabled={!named} onClick={() => onDraft(name)}>
+            <Button heavy className="mt-4" full size="lg" variant="primary" disabled={!named} onClick={() => onDraft(name)}>
               {draftInProgress ? L.draftResume : L.draftMine}
             </Button>
           </>

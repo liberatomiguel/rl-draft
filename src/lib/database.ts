@@ -299,6 +299,160 @@ export function teamFacts(team: DbTeam): DbTeamFacts {
   };
 }
 
+/** One change of roster from a season to the next (v2.4.10): who came in, who left. */
+export type DbTeamMove = { season: { slug: string; label: string }; before: string; joined: string[]; left: string[] };
+/** Where a player of the newest roster came from: the team before this one, and since when in this team. */
+export type DbTeamOrigin = { id: string; nickname: string; overall: number; since: string; from?: { team: string; season: string } };
+export type DbTeamStory = {
+  season: string;
+  region: string;
+  origins: DbTeamOrigin[];
+  /** Newest first. */
+  moves: DbTeamMove[];
+  /** The other teams of the region in the same season, strongest first. */
+  rivals: { id: string; name: string; average: number }[];
+};
+
+const STORY_RIVALS = 8;
+
+/** A team's main roster of each season, oldest first (a regional-draft roster only where it is alone). */
+function mainLineups(team: DbTeam): DbLineup[] {
+  const bySeason = new Map<string, DbLineup>();
+  for (const l of team.lineups) {
+    const held = bySeason.get(l.season.slug);
+    if (!held || (held.regionOnly && !l.regionOnly)) bySeason.set(l.season.slug, l);
+  }
+  return [...bySeason.values()];
+}
+
+/**
+ * What a team page tells beyond its roster cards (v2.4.10, #454): where each
+ * player of the newest roster came from, who joined and left between two
+ * rosters, and the rest of the region that season. Read from the rosters alone.
+ */
+export function teamStory(team: DbTeam): DbTeamStory {
+  const main = mainLineups(team);
+  const last = main[main.length - 1];
+  const moves: DbTeamMove[] = [];
+  for (let i = main.length - 1; i > 0; i--) {
+    const now = main[i];
+    const was = main[i - 1];
+    const nowIds = new Set(now.players.map((p) => p.id));
+    const wasIds = new Set(was.players.map((p) => p.id));
+    // A starter who became the substitute or the coach did not leave.
+    const staff = new Set([now.sub, now.coach].filter(Boolean));
+    moves.push({
+      season: now.season,
+      before: was.season.label,
+      joined: now.players.filter((p) => !wasIds.has(p.id)).map((p) => p.nickname),
+      left: was.players.filter((p) => !nowIds.has(p.id) && !staff.has(p.nickname)).map((p) => p.nickname),
+    });
+  }
+  const origins = last.players.map((p): DbTeamOrigin => {
+    const entries = dbPlayer(p.id)?.entries ?? [];
+    let start = entries.findLastIndex((e) => e.team.id === team.id && e.season.slug === last.season.slug);
+    while (start > 0 && entries[start - 1].team.id === team.id) start--;
+    const prior = entries[start - 1];
+    return {
+      id: p.id,
+      nickname: p.nickname,
+      overall: p.overall,
+      since: entries[start]?.season.label ?? last.season.label,
+      ...(prior ? { from: { team: prior.team.name, season: prior.season.label } } : {}),
+    };
+  });
+  const rivals = DB_LINEUPS.filter((l) => l.season.slug === last.season.slug && l.region === last.region && l.team.id !== team.id && !l.regionOnly)
+    .sort((a, b) => b.average - a.average || a.name.localeCompare(b.name, "en"))
+    .slice(0, STORY_RIVALS)
+    .map((l) => ({ id: l.team.id, name: l.team.name, average: l.average }));
+  return { season: last.season.label, region: last.region, origins, moves, rivals };
+}
+
+export type DbPlayerStory = {
+  first: { team: string; season: string };
+  /** The newest season's overall and its place among the region's players that season. */
+  rank: { season: string; overall: number; place: number; of: number; region: string };
+  /** The overall of the season before it, when there is one. */
+  before?: { season: string; overall: number };
+  /** The team with the most rosters, when it has two or more. */
+  longest?: { team: string; rosters: number };
+  /** Players of the same region and season with the closest overalls. */
+  close: { id: string; nickname: string; team: string; overall: number }[];
+};
+
+const STORY_CLOSE = 6;
+
+/** Every player of a season and region once, with the best overall there. */
+const fieldOf = (() => {
+  const cache = new Map<string, DbPlayerStory["close"]>();
+  return (season: string, region: string): DbPlayerStory["close"] => {
+    const key = `${season}|${region}`;
+    const held = cache.get(key);
+    if (held) return held;
+    const field = new Map<string, DbPlayerStory["close"][number]>();
+    for (const l of DB_LINEUPS) {
+      if (l.season.slug !== season || l.region !== region) continue;
+      for (const p of l.players) {
+        if ((field.get(p.id)?.overall ?? -1) < p.overall) field.set(p.id, { id: p.id, nickname: p.nickname, team: l.team.name, overall: p.overall });
+      }
+    }
+    const list = [...field.values()];
+    cache.set(key, list);
+    return list;
+  };
+})();
+
+/** What a player page tells beyond its table (v2.4.10, #454), read from the rosters alone. */
+export function playerStory(player: DbPlayer): DbPlayerStory {
+  const first = player.entries[0];
+  const last = player.entries[player.entries.length - 1];
+  const lineup = DB_LINEUPS.find((l) => l.season.slug === last.season.slug && l.team.id === last.team.id && l.players.some((p) => p.id === player.id));
+  const region = lineup?.region ?? player.region;
+  const others = fieldOf(last.season.slug, region).filter((p) => p.id !== player.id);
+  const spells = new Map<string, number>();
+  for (const e of player.entries) spells.set(e.team.name, (spells.get(e.team.name) ?? 0) + 1);
+  const longest = [...spells.entries()].sort((a, b) => b[1] - a[1])[0];
+  const before = [...player.entries].reverse().find((e) => e.season.slug !== last.season.slug);
+  return {
+    first: { team: first.team.name, season: first.season.label },
+    rank: {
+      season: last.season.label,
+      overall: last.overall,
+      place: 1 + others.filter((p) => p.overall > last.overall).length,
+      of: others.length + 1,
+      region,
+    },
+    ...(before ? { before: { season: before.season.label, overall: before.overall } } : {}),
+    ...(longest && longest[1] > 1 ? { longest: { team: longest[0], rosters: longest[1] } } : {}),
+    close: others
+      .sort((a, b) => Math.abs(a.overall - last.overall) - Math.abs(b.overall - last.overall) || b.overall - a.overall || a.nickname.localeCompare(b.nickname, "en"))
+      .slice(0, STORY_CLOSE),
+  };
+}
+
+/** The newest season's rosters by region, for the top of the teams index (v2.4.10). */
+export type DbSeasonField = {
+  slug: string;
+  label: string;
+  teams: number;
+  groups: { region: string; teams: { id: string; name: string; players: string[] }[] }[];
+};
+
+export function currentField(): DbSeasonField {
+  const latest = DB_SEASONS[DB_SEASONS.length - 1];
+  return {
+    slug: latest.slug,
+    label: latest.label,
+    teams: latest.lineups.length,
+    groups: DB_REGIONS.map((region) => ({
+      region,
+      teams: latest.lineups
+        .filter((l) => l.region === region)
+        .map((l) => ({ id: l.team.id, name: l.name, players: l.players.map((p) => p.nickname) })),
+    })).filter((g) => g.teams.length > 0),
+  };
+}
+
 export type DbPlayerFacts = {
   seasons: number;
   teams: number;

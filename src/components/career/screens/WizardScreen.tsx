@@ -352,7 +352,7 @@ export function WizardScreen() {
           {hint ? <span className="mb-3 inline-flex sm:mb-5"><Hint label={titles[step - 1]}>{hint}</Hint></span> : null}
         </div>
         {step === 1 ? (
-          <Button variant="secondary" size="sm" className="shrink-0 whitespace-nowrap" onClick={quickStart} title={C.wizard.quickStartHint}>{C.wizard.quickStart}</Button>
+          <Button heavy variant="secondary" size="sm" className="shrink-0 whitespace-nowrap" onClick={quickStart} title={C.wizard.quickStartHint}>{C.wizard.quickStart}</Button>
         ) : null}
       </div>
 

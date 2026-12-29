@@ -28,8 +28,10 @@ import { COUNTS } from "@/data/counts";
 import { DB_TOTALS, regionFacts, regionHighlights } from "@/lib/database";
 import { TAKEOVER_ORG_COUNT, TAKEOVER_REGION_COUNT } from "@/lib/takeoverOrgs";
 import { frenchTypography } from "./i18n/fallback";
-import { REGION_PAGES, type PageSlug } from "./pageRoutes";
+import { REGION_PAGES, type LandingLocale, type PageSlug } from "./pageRoutes";
+import deJson from "./pages.de.json";
 import enJson from "./pages.en.json";
+import esJson from "./pages.es.json";
 import frJson from "./pages.fr.json";
 import ptJson from "./pages.pt.json";
 
@@ -37,6 +39,7 @@ import ptJson from "./pages.pt.json";
 export {
   PAGE_ROUTES,
   FR_ROUTES,
+  LANDING_ROUTES,
   LIVE_PAGE_SLUGS,
   REGION_PAGES,
   localePath,
@@ -87,7 +90,7 @@ function prepare(raw: RawPage): ContentPageCopy {
     kicker: fill(raw.kicker),
     title: fill(raw.title),
     intro: fill(raw.intro),
-    sections: raw.sections.filter(live).map((s) => ({ heading: fill(s.heading), body: fill(s.body), ...(s.id ? { id: s.id } : {}) })),
+    sections: raw.sections.filter(live).map((s) => ({ heading: fill(s.heading), body: fill(s.body), ...(s.id ? { id: s.id } : {}), ...(s.steps ? { steps: s.steps.map(fill) } : {}) })),
     ...(raw.faqs ? { faqs: raw.faqs.filter(live).map((f) => ({ q: fill(f.q), a: fill(f.a) })) } : {}),
     ctaLabel: fill(raw.ctaLabel),
     ...(raw.ctaAltLabel ? { ctaAltLabel: fill(raw.ctaAltLabel) } : {}),
@@ -107,6 +110,10 @@ function prepareAll(json: unknown): Record<PageSlug, ContentPageCopy> {
 
 export const PAGES_EN = prepareAll(enJson);
 export const PAGES_PT = prepareAll(ptJson);
+/** v2.4.10 (#454): the career landing in the two languages only it speaks, with its few labels. */
+export const LANDINGS = Object.fromEntries(
+  Object.entries({ es: esJson, de: deJson }).map(([l, j]) => [l, { ui: j.ui, page: prepare(j.manager as RawPage) }]),
+) as Record<LandingLocale, { ui: typeof esJson.ui; page: ContentPageCopy }>;
 /** v2.2 (#318): the French pages, only the career landing, with French spacing. */
 export const PAGES_FR = prepareAll(mapStrings(frJson, frenchTypography)) as Pick<
   Record<PageSlug, ContentPageCopy>,

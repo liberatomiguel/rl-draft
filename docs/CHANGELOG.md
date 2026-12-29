@@ -10,6 +10,32 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.10] - 2026-12-29 - Search pages and a faster phone
+
+Decision #454. Nothing in the saves or the balance changed.
+
+### Added
+- **The career landing in Spanish and German**: `/es/modo-carrera-rocket-league` and `/de/rocket-league-karrieremodus`, in the hreflang set of the other three. They say the game itself is in English, Portuguese and French.
+- **RLCS team pages** tell where each player of the newest roster came from, who joined and left between two seasons, and the other teams of the region. **Player pages** tell the first team, the place among the region's players and who is close to them. All from the dataset.
+- **Numbered steps** at the top of the career guide (EN and PT).
+
+### Changed
+- `/rlcs/teams` opens on the current season's teams with their three players; its title names the season.
+- The career landing answers "does it have a career mode" and "how to play" first. The guide's H1 is "How to Play Rocket League Career Mode: Road to Worlds Guide".
+- The sitemap's `lastmod` and the articles' `dateModified` are each page's own day (`src/generated/page-dates.json`, written by the build), not one date for all.
+- Logos also come in 128 and 192 px and the landing's captures in 640 px, so a phone downloads the size it shows. The landing art is kept a week, not a day.
+- Taps with heavy work show the press first (`heavy`, #444): Start Draft, Start drafting, the tournament's and the results' actions, the duel, the league, founding a club, starting a player career, the friend's talk.
+- The country list opens on its first rows; the rest come after that frame.
+
+### Fixed
+- Opening a career on a phone moved the page 57 px (a layout shift of 0.07 each time). Root cause: the site's bar was in the flow and is hidden once the save is read. It is fixed now, its room a border of `<main>`.
+- The Home moved when a career was read. Root cause: its placeholder was 39 px off the card's height, and before the script ran the card's place held the shorter "new career" door.
+- The grade after a player career's training counted as a layout shift of about 0.19. Root cause: the "leave" X and the grade's board are the same element for React (no key), so the X grew from a corner to the whole screen.
+- The training report's row pushed the three cards of the squad when it appeared. It stands under them now.
+- `/achievements`, `/challenges`, `/collection`, `/leaderboards` and `/play` had no H1 in the exported HTML.
+
+---
+
 ## [2.4.9] - 2026-12-29 - The world champion counts in the Golden Boost (Player Career)
 
 Decision PC113.

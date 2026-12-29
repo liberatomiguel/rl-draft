@@ -7,6 +7,16 @@
     "intro": "Road to Worlds est un mode carrière Rocket League gratuit qui tourne dans n'importe quel navigateur, sans mod et sans rien à télécharger : les joueurs console et mobile peuvent aussi y jouer. Vous êtes le manager : choisissez une structure RLCS existante ou fondez votre propre club, construisez le roster et menez-le des qualifications régionales jusqu'aux Worlds, saison après saison.",
     "sections": [
       {
+        "id": "answer",
+        "heading": "Rocket League a-t-il un mode carrière ?",
+        "body": "Pas dans le jeu lui-même, et c'est ce manque que comble Road to Worlds : un mode carrière Rocket League gratuit dans votre navigateur, où vous menez une vraie structure RLCS ou votre propre club jusqu'aux Worlds. Les projets de carrière faits par des fans sont de deux sortes. Les mods de carrière tournent dans Rocket League sur PC, où vous jouez vous-même les matchs contre des bots. Les simulateurs de carrière tournent dans le navigateur, sur une page web, avec des matchs simulés. Road to Worlds est un simulateur de carrière de manager, dans le navigateur : vous dirigez une structure, sur ordinateur ou sur mobile, avec la vraie histoire des RLCS."
+      },
+      {
+        "id": "howto",
+        "heading": "Comment jouer au mode carrière Rocket League",
+        "body": "Road to Worlds se lance en une minute et se maîtrise en une saison. Chaque carrière suit le même chemin :"
+      },
+      {
         "id": "takeover",
         "heading": "Reprendre une vraie structure RLCS",
         "body": "Choisissez l'une des {takeoverOrgs} structures réparties dans {takeoverRegions} régions, telles qu'elles sont en RLCS 2027. Vous héritez du roster sous contrat, du coach, de l'accord avec le sponsor et du budget, et la direction vous dit ce qu'elle attend : un mandat pour la saison, avec les objectifs, ce que vous gagnez si vous les atteignez et ce qui se passe sinon. Une structure d'élite doit gagner tout de suite ; un outsider vous laisse le temps de construire."
@@ -28,19 +38,9 @@
         "requires": "player"
       },
       {
-        "id": "answer",
-        "heading": "Rocket League a-t-il un mode carrière ?",
-        "body": "Pas dans le jeu lui-même, et c'est ce manque que comble Road to Worlds : un mode carrière Rocket League gratuit dans votre navigateur, où vous menez une vraie structure RLCS ou votre propre club jusqu'aux Worlds. Les projets de carrière faits par des fans sont de deux sortes. Les mods de carrière tournent dans Rocket League sur PC, où vous jouez vous-même les matchs contre des bots. Les simulateurs de carrière tournent dans le navigateur, sur une page web, avec des matchs simulés. Road to Worlds est un simulateur de carrière de manager, dans le navigateur : vous dirigez une structure, sur ordinateur ou sur mobile, avec la vraie histoire des RLCS."
-      },
-      {
         "id": "mod",
         "heading": "Un mode carrière sans mod",
         "body": "Les mods de carrière en jeu demandent la version PC de Rocket League, un gestionnaire de mods à installer, et des bots pour remplir les lobbys. Road to Worlds n'a besoin de rien de tout cela : ouvrez la page, choisissez votre structure et la première saison commence. Il fonctionne sur tout appareil équipé d'un navigateur, donc les joueurs console et mobile peuvent aussi mener une carrière, et la sauvegarde reste sur votre appareil, avec une copie dans votre compte si vous vous connectez."
-      },
-      {
-        "id": "howto",
-        "heading": "Comment jouer au mode carrière Rocket League",
-        "body": "Road to Worlds se lance en une minute et se maîtrise en une saison. Chaque carrière suit le même chemin :"
       },
       {
         "id": "matchday",
@@ -114,7 +114,12 @@
     ],
     "ctaLabel": "Fonder votre club",
     "ctaAltLabel": "Choisir une structure existante",
-    "badges": ["Gratuit", "Sans téléchargement", "Sans compte", "Ordinateur et mobile"],
+    "badges": [
+      "Gratuit",
+      "Sans téléchargement",
+      "Sans compte",
+      "Ordinateur et mobile"
+    ],
     "guidesLabel": "Guides Road to Worlds (en anglais)",
     "landing": {
       "doors": {
@@ -130,9 +135,18 @@
         }
       },
       "figures": [
-        { "value": "{takeoverOrgs}", "label": "Vraies structures à reprendre" },
-        { "value": "{takeoverRegions}", "label": "Régions RLCS" },
-        { "value": "{dbPlayers}", "label": "Vrais joueurs" }
+        {
+          "value": "{takeoverOrgs}",
+          "label": "Vraies structures à reprendre"
+        },
+        {
+          "value": "{takeoverRegions}",
+          "label": "Régions RLCS"
+        },
+        {
+          "value": "{dbPlayers}",
+          "label": "Vrais joueurs"
+        }
       ],
       "starts": {
         "title": "Trois façons de commencer",
@@ -158,14 +172,42 @@
       },
       "compare": {
         "caption": "Road to Worlds et les mods de carrière Rocket League",
-        "head": ["", "Road to Worlds", "Mods de carrière"],
+        "head": [
+          "",
+          "Road to Worlds",
+          "Mods de carrière"
+        ],
         "rows": [
-          ["Où jouer", "Tout navigateur : PC, Mac, mobile, tablette", "Dans Rocket League, sur PC"],
-          ["À installer", "Rien", "Un gestionnaire de mods et des bots"],
-          ["Les matchs", "Simulés et montrés en 3D : vous fixez le plan et prenez les décisions", "Vous les jouez contre des bots"],
-          ["Joueurs console", "Oui, sur mobile ou sur ordinateur", "Non"],
-          ["Équipes et joueurs", "Vraies structures et vrais joueurs RLCS, de 2016 à 2027", "Selon le mod"],
-          ["Prix", "Gratuit", "Gratuit"]
+          [
+            "Où jouer",
+            "Tout navigateur : PC, Mac, mobile, tablette",
+            "Dans Rocket League, sur PC"
+          ],
+          [
+            "À installer",
+            "Rien",
+            "Un gestionnaire de mods et des bots"
+          ],
+          [
+            "Les matchs",
+            "Simulés et montrés en 3D : vous fixez le plan et prenez les décisions",
+            "Vous les jouez contre des bots"
+          ],
+          [
+            "Joueurs console",
+            "Oui, sur mobile ou sur ordinateur",
+            "Non"
+          ],
+          [
+            "Équipes et joueurs",
+            "Vraies structures et vrais joueurs RLCS, de 2016 à 2027",
+            "Selon le mod"
+          ],
+          [
+            "Prix",
+            "Gratuit",
+            "Gratuit"
+          ]
         ]
       },
       "steps": [

@@ -181,6 +181,7 @@ export function ChallengesView() {
   return (
     <div className="rise-in mx-auto max-w-5xl">
       <SectionTitle
+        as="h1"
         kicker={CH.progress(clearedCount, ordered.length)}
         title={CH.title}
         right={<Badge tone="gold">★ {CH.starsCount(starsEarned, starsMax)}</Badge>}

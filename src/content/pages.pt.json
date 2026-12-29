@@ -330,6 +330,16 @@
     "intro": "Road to Worlds é um modo carreira de Rocket League grátis que roda em qualquer navegador, sem mod e sem nada para baixar, então quem joga no console ou no celular também pode jogar. É um modo carreira da RLCS em que você é o manager: escolha uma organização existente ou funde o seu clube, monte o elenco e leve o time dos qualifiers regionais ao World Championship, uma temporada por vez.",
     "sections": [
       {
+        "id": "answer",
+        "heading": "O Rocket League tem modo carreira?",
+        "body": "No jogo em si, não, e é esse espaço que o Road to Worlds preenche: um modo carreira de Rocket League grátis no navegador, em que você leva uma organização real da RLCS ou o seu próprio clube ao Worlds. Os projetos de carreira feitos por fãs são de dois tipos. Os mods de carreira rodam dentro do Rocket League no PC, e você joga as partidas contra bots. Os simuladores de carreira rodam numa página da web, com as partidas simuladas. O Road to Worlds é um simulador de carreira no navegador e uma carreira de manager: você comanda uma organização, no desktop ou no celular, com a história real da RLCS por trás."
+      },
+      {
+        "id": "howto",
+        "heading": "Como jogar o modo carreira de Rocket League",
+        "body": "O Road to Worlds leva um minuto para começar e uma temporada para dominar. Toda carreira segue o mesmo caminho:"
+      },
+      {
         "id": "takeover",
         "heading": "Assuma uma organização real da RLCS",
         "body": "Escolha uma de {takeoverOrgs} organizações de {takeoverRegions} regiões, como estão na RLCS 2027. Você herda o elenco com contrato, o coach, o patrocínio e o orçamento, e a diretoria diz o que espera: um mandato para a temporada, com as metas, o que você ganha se cumprir e o que acontece se não cumprir. Uma org de elite precisa ganhar já; um azarão dá tempo para construir."
@@ -351,19 +361,9 @@
         "requires": "player"
       },
       {
-        "id": "answer",
-        "heading": "O Rocket League tem modo carreira?",
-        "body": "No jogo em si, não, e é esse espaço que o Road to Worlds preenche: um modo carreira de Rocket League grátis no navegador, em que você leva uma organização real da RLCS ou o seu próprio clube ao Worlds. Os projetos de carreira feitos por fãs são de dois tipos. Os mods de carreira rodam dentro do Rocket League no PC, e você joga as partidas contra bots. Os simuladores de carreira rodam numa página da web, com as partidas simuladas. O Road to Worlds é um simulador de carreira no navegador e uma carreira de manager: você comanda uma organização, no desktop ou no celular, com a história real da RLCS por trás."
-      },
-      {
         "id": "mod",
         "heading": "Um modo carreira sem mod",
         "body": "Os mods de carreira dentro do jogo pedem a versão de PC do Rocket League, um carregador de mods ou um hub para instalar e bots para completar os lobbies. O Road to Worlds não precisa de nada disso: abra a página, escolha a sua org e a primeira temporada começa. Funciona em qualquer aparelho com navegador, então quem joga no console ou no celular também pode ter uma carreira, e o save fica no seu aparelho, com uma cópia na sua conta se você entrar."
-      },
-      {
-        "id": "howto",
-        "heading": "Como jogar o modo carreira de Rocket League",
-        "body": "O Road to Worlds leva um minuto para começar e uma temporada para dominar. Toda carreira segue o mesmo caminho:"
       },
       {
         "id": "matchday",
@@ -437,7 +437,12 @@
     ],
     "ctaLabel": "Fundar o seu clube",
     "ctaAltLabel": "Escolher uma org existente",
-    "badges": ["Grátis", "Sem download", "Sem conta", "Desktop e celular"],
+    "badges": [
+      "Grátis",
+      "Sem download",
+      "Sem conta",
+      "Desktop e celular"
+    ],
     "guidesLabel": "Guias do Road to Worlds",
     "landing": {
       "doors": {
@@ -490,14 +495,42 @@
       },
       "compare": {
         "caption": "Road to Worlds e os mods de carreira de Rocket League",
-        "head": ["", "Road to Worlds", "Mods de carreira"],
+        "head": [
+          "",
+          "Road to Worlds",
+          "Mods de carreira"
+        ],
         "rows": [
-          ["Onde roda", "Qualquer navegador: PC, Mac, celular, tablet", "Dentro do Rocket League, no PC"],
-          ["O que instalar", "Nada", "Um carregador de mods ou hub, e bots"],
-          ["As partidas", "Simuladas e mostradas em 3D: você define o plano e toma as decisões", "Jogadas por você contra bots"],
-          ["Quem joga no console", "Sim, no celular ou no computador", "Não"],
-          ["Times e jogadores", "Organizações e jogadores reais da RLCS, de 2016 a 2027", "Depende do mod"],
-          ["Preço", "Grátis", "Grátis"]
+          [
+            "Onde roda",
+            "Qualquer navegador: PC, Mac, celular, tablet",
+            "Dentro do Rocket League, no PC"
+          ],
+          [
+            "O que instalar",
+            "Nada",
+            "Um carregador de mods ou hub, e bots"
+          ],
+          [
+            "As partidas",
+            "Simuladas e mostradas em 3D: você define o plano e toma as decisões",
+            "Jogadas por você contra bots"
+          ],
+          [
+            "Quem joga no console",
+            "Sim, no celular ou no computador",
+            "Não"
+          ],
+          [
+            "Times e jogadores",
+            "Organizações e jogadores reais da RLCS, de 2016 a 2027",
+            "Depende do mod"
+          ],
+          [
+            "Preço",
+            "Grátis",
+            "Grátis"
+          ]
         ]
       },
       "steps": [
@@ -538,12 +571,19 @@
     "metaTitle": "Como Jogar Modo Carreira no Rocket League: Guia",
     "metaDescription": "Como jogar o modo carreira de Rocket League grátis no navegador: abra o Road to Worlds, assuma um time da RLCS ou funde um clube e vença o World Championship.",
     "kicker": "Guia do modo carreira",
-    "title": "Guia do Road to Worlds: Como Vencer o Modo Carreira de Rocket League",
-    "intro": "Um guia para iniciantes do Road to Worlds, o modo carreira de Rocket League do Rocket Draft. Ele cobre as escolhas que decidem uma carreira: a região e a dificuldade, um primeiro roster que você consegue pagar, o treino, o calendário da RLCS, o dinheiro e a hora de renovar o elenco.",
+    "title": "Como Jogar o Modo Carreira no Rocket League: Guia do Road to Worlds",
+    "intro": "O modo carreira de Rocket League é um jeito feito por fãs de jogar Rocket League temporada após temporada, e o próprio jogo não tem um. Para jogar, abra o Road to Worlds no navegador: é grátis, sem download e sem conta. Este guia começa pelos passos e depois cobre as escolhas que decidem uma carreira: a região e a dificuldade, um primeiro roster que você consegue pagar, o treino, o calendário da RLCS, o dinheiro e a hora de renovar o elenco.",
     "sections": [
       {
         "heading": "Como jogar um modo carreira no Rocket League?",
-        "body": "O Rocket League não tem um botão de carreira no menu, então todo modo carreira é feito por fãs, e existem dois tipos. Os mods de PC, como o RL Career Hub, são instalados num computador com Windows e rodam dentro do jogo. Os jogos de navegador não pedem instalação: você abre uma página e joga, no computador, no celular ou no tablet, e esse também é o caminho de quem joga no console. O Road to Worlds é um deles. Abra, assuma um time real da RLCS ou funde o seu clube, escolha a região e a dificuldade, e a primeira temporada começa. Para viver a carreira de um jogador em vez da de um manager, o Rocket Draft tem a Carreira de Jogador, também grátis."
+        "body": "O Rocket League não tem um botão de carreira no menu, então todo modo carreira é feito por fãs, e existem dois tipos. Os mods de PC, como o RL Career Hub, são instalados num computador com Windows e rodam dentro do jogo. Os jogos de navegador não pedem instalação: você abre uma página e joga, no computador, no celular ou no tablet, e esse também é o caminho de quem joga no console. O Road to Worlds é um deles. Abra, assuma um time real da RLCS ou funde o seu clube, escolha a região e a dificuldade, e a primeira temporada começa. Para viver a carreira de um jogador em vez da de um manager, o Rocket Draft tem a Carreira de Jogador, também grátis.",
+        "steps": [
+          "Abra o Road to Worlds em qualquer navegador, no computador, no celular ou no tablet.",
+          "Assuma uma organização real da RLCS ou funde o seu clube.",
+          "Escolha a região e a dificuldade. A Normal serve bem para a primeira carreira.",
+          "Contrate um roster cujos salários você consegue pagar e defina o treino.",
+          "Monte o plano de cada série, classifique-se pelos regionais e chegue ao Mundial."
+        ]
       },
       {
         "heading": "Assuma uma org ou funde um clube",

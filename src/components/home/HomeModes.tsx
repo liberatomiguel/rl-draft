@@ -29,7 +29,7 @@ const HomeCareer = dynamic(() => import("./HomeCareer").then((m) => m.HomeCareer
 
 /** Holds the card's place while the career is read. */
 function CareerWait() {
-  return <div className="panel min-h-[15.5rem] animate-pulse sm:min-h-[19rem]" aria-busy />;
+  return <div className="panel min-h-[18rem] animate-pulse sm:min-h-[19rem]" aria-busy />;
 }
 
 /** Clubs a manager can run, each on its colour. */
@@ -37,12 +37,12 @@ function ClubWall() {
   return (
     <div className="absolute inset-0 grid grid-cols-2 grid-rows-3 [clip-path:polygon(1.5rem_0,100%_0,100%_100%,0_100%)] sm:[clip-path:polygon(3rem_0,100%_0,100%_100%,0_100%)]" aria-hidden>
       {HOME_CLUBS.map((id) => {
-        const src = orgLogoSrc(id, 128);
+        const src = orgLogoSrc(id, 64);
         const color = clubColorOf({ realOrgRef: id, colors: { primary: "" } });
         return (
           <span key={id} className="club-tile grid min-h-0 place-items-center odd:pl-4 sm:odd:pl-8" data-club-ink={color.tone} data-mark={color.mark} style={{ "--club": color.field } as CSSProperties}>
             {/* eslint-disable-next-line @next/next/no-img-element -- a static-export asset URL from assets.ts */}
-            {src ? <img src={src} alt="" width={128} height={128} decoding="async" className="size-9 object-contain sm:size-16" /> : null}
+            {src ? <img src={src} alt="" width={64} height={64} decoding="async" className="size-9 object-contain sm:size-16" /> : null}
           </span>
         );
       })}
@@ -50,11 +50,11 @@ function ClubWall() {
   );
 }
 
-/** No career yet: the way in, where the kind of career is chosen. */
-export function CareerDoor() {
+/** No career yet: the way in, where the kind of career is chosen. `guess`: the saves are not read yet. */
+export function CareerDoor({ guess }: { guess?: boolean }) {
   const { HOME } = useCopy();
   return (
-    <AppLink href="/career/new" className="solid solid-blue group !block">
+    <AppLink href="/career/new" className={cx("solid solid-blue group !block", guess && "home-door-wait")}>
       <LeadFrame
         title={HOME.careerTitle}
         line={HOME.careerDesc}
@@ -85,7 +85,7 @@ export function HomeModes({ onClassic, onQuick, warm }: { onClassic: () => void;
           }
         />
       </div>
-      {careerOn ? mounted && hasStoredCareer() ? <HomeCareer /> : <CareerDoor /> : null}
+      {careerOn ? mounted && hasStoredCareer() ? <HomeCareer /> : <CareerDoor guess={!mounted} /> : null}
     </section>
   );
 }

@@ -215,10 +215,10 @@ function FaceOff({
         {side("b")}
       </div>
       <div className="action-dock mt-6 flex flex-wrap items-center gap-3 sm:border-t sm:border-line sm:pt-5">
-        <Button variant="primary" size="lg" className="max-sm:flex-1 sm:min-w-56" onClick={onPlay}>
+        <Button heavy variant="primary" size="lg" className="max-sm:flex-1 sm:min-w-56" onClick={onPlay}>
           {D.playSeries}
         </Button>
-        <Button variant="ghost" size="lg" className="max-sm:flex-1" onClick={onSkip}>
+        <Button heavy variant="ghost" size="lg" className="max-sm:flex-1" onClick={onSkip}>
           {D.skipToResult}
         </Button>
       </div>
@@ -338,7 +338,7 @@ function LiveSeries({
           <Button variant="ghost" size="sm" onClick={onSkipGame}>
             {D.skipGame}
           </Button>
-          <Button variant="ghost" size="sm" onClick={onSkipSeries}>
+          <Button heavy variant="ghost" size="sm" onClick={onSkipSeries}>
             {D.skipSeries}
           </Button>
         </span>
@@ -437,7 +437,7 @@ function SeriesEnd({
 
       <div className="mt-6 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:flex-wrap sm:items-center">
         <div ref={actionsRef} className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
-          <Button variant="primary" size="lg" className="max-sm:w-full sm:min-w-52" onClick={onRematch}>
+          <Button heavy variant="primary" size="lg" className="max-sm:w-full sm:min-w-52" onClick={onRematch}>
             {D.newMatch}
           </Button>
           <span className="text-xs text-faint max-sm:text-center">{D.newMatchLine}</span>
