@@ -268,7 +268,7 @@ export const PLAYER_EN = {
     pc: { n: "PC", d: "All training", steps: ["Family PC", "Used GPU", "Gaming PC", "240 fps build", "Tournament PC", "Studio rig"] },
     net: { n: "Internet", d: "Learned in ranked and scrims", steps: ["Shared Wi-Fi", "Cable", "Fibre", "Dedicated line"] },
     screen2: { n: "Second screen", d: "Learned from replays, and the opponent's style known before game 1", steps: ["None", "Old monitor", "Replay desk"] },
-    chair: { n: "Chair and desk", d: "Energy saved in each block", steps: ["Kitchen chair", "Office chair", "Ergonomic chair", "Standing desk", "Made to measure"] },
+    chair: { n: "Chair and desk", d: "Energy saved in each block", steps: ["Kitchen chair", "Office chair", "Gaming chair", "Standing desk", "Made to measure"] },
     studio: { n: "Studio", d: "Paid for content", steps: ["None", "Webcam and mic", "Studio room", "Full production"] },
     center: { n: "Training centre", d: "All training, on top of the PC", steps: ["None", "Private room", "Full centre", "Elite centre"] },
     home: { n: "Home", d: "Energy from a rest", steps: ["Shared bedroom", "Own room", "Small flat", "City flat", "House", "House by the sea"] },

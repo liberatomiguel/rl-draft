@@ -1,11 +1,26 @@
 /** The setup, by level: controller, monitor, PC, internet, second screen, chair and desk, studio. */
 
-import { arc, ball, box, circle, cushion, cyl, dice, lathe, ring, rod, rrect, sd, shape, sheet, slab, solid, tube } from "./geo.js";
+import { arc, ball, bendAt, bent, box, circle, cushion, cyl, dice, lathe, ring, rod, rrect, sd, shape, sheet, slab, solid, tube } from "./geo.js";
 import { cable, can, headset, mug, stack, text, WOODS } from "./props.js";
-import { canvas, mix, neon, picture, shade } from "./skin.js";
+import { canvas, mix, neon, picture, shade, turned } from "./skin.js";
 
 const DARK = "#23262f";
 const INK = "#14161c";
+const TAU = Math.PI * 2;
+const GOLD = "#d8a94a";
+const RED = "#ff4b43";
+/**
+ * One look a level, the same in every piece of the setup, so a desk tells its worth from afar: 0 old and beige,
+ * 1 plain, 2 black and red, 3 white with his colour, 4 dark glass and light, 5 walnut and gold.
+ */
+const SCREENS = [
+  { w: 0.52, y: 0, h: 0.42 },
+  { w: 0.44, h: 0.31, y: 0.12, e: 0.02, c: "#454852" },
+  { w: 0.55, h: 0.32, y: 0.14, e: 0.01, c: "#1d2029" },
+  { w: 0.62, h: 0.36, y: 0.145, e: 0.007, c: "#eceef2" },
+  { w: 0.72, h: 0.35, y: 0.16, e: 0.006, c: "#1a1d25", bow: 0.055 },
+  { w: 0.84, h: 0.38, y: 0.15, e: 0.006, c: "#23262f", bow: 0.085 },
+];
 
 // ---- controller: lies on its back, face up, grips toward +z ---------------------------
 
@@ -109,44 +124,83 @@ export function monitor(b, lv, cx, { light = true } = {}) {
     b.add(lathe([[0, 0.45], [0.05, 0.45], [0.035, 0.47], [0, 0.476]], 20), "satin", INK, [0, 0, 0.02]);
     return 0.52;
   }
-  const S = [, { w: 0.5, h: 0.3, y: 0.13, e: 0.02, c: "#2c2f38" }, { w: 0.56, h: 0.325, y: 0.14, e: 0.01, c: "#1d2029" }, { w: 0.6, h: 0.345, y: 0.15, e: 0.007, c: "#eceef2" }, { w: 0.64, h: 0.365, y: 0.17, e: 0.006, c: "#1a1d25" }, { w: 0.68, h: 0.39, y: 0.17, e: 0.005, c: "#15171d" }][lv];
-  const [w, h, e] = [S.w, S.h, S.e];
-  const mid = S.y + h / 2;
-  const deep = lv === 1 ? 0.045 : 0.018;
-  b.in([0, 0, 0.02], [0, 0, 0], () => {
-    b.add(box(w, h, deep, lv === 1 ? 0.008 : 0.005), "satin", S.c, [0, S.y, -deep / 2]);
-    if (lv > 1) b.add(slab(shape(rrect(w * 0.55, h * 0.5, 0.03)), 0.03, 0.01), "satin", S.c, [0, mid, -deep - 0.008]);
-    b.add(box(w - e * 1.2, h - e * 1.2, 0.002, 0.001, 1), "gloss", INK, [0, S.y + e * 0.6, 0.0003]);
-    game(b, w - e * 2, h - e * 2 - (lv === 1 ? 0.012 : 0.004), cx, [0, mid + (lv === 1 ? 0.006 : 0.002), 0.0022], 1);
-    if (lv === 1) b.add(ball(0.003, 6), "glow", "#59ff9c", [w * 0.44, S.y + 0.011, 0.002]);
-  });
-  const back = [0, mid - 0.02, -0.02];
+  const S = SCREENS[lv];
+  const { w, h, y, e, c, bow } = S;
+  const mid = y + h / 2;
+  const top = y + h;
   if (lv === 1) {
-    b.add(cyl(0.022, S.y + 0.05), "satin", S.c, [0, 0, -0.03]);
-    b.add(cyl(0.11, 0.014, 0.1, 0.005), "satin", S.c, [0, 0, -0.01]);
-  } else if (lv === 2 || lv === 3) {
-    b.add(box(0.045, mid - 0.02, 0.022, 0.008), "satin", S.c, [0, 0.01, -0.045]);
-    for (const s of [-1, 1]) b.add(tube([[0, 0.012, -0.045], [s * 0.1, 0.01, 0.03], [s * 0.17, 0.007, 0.1]], 0.009, { seg: 7 }), lv === 3 ? "satin" : "metal", lv === 3 ? S.c : "#3a3e4a");
-    b.add(ring(0.03, 0.004, 26, 6), "glow", lv === 3 ? cx.neon : "#ff4b43", [0, mid * 0.62, -0.032], [Math.PI / 2, 0, 0]);
+    // Second hand: small, thick, a wide chin, a note stuck to it.
+    b.add(box(w, h, 0.032, 0.008, 3), "satin", c, [0, y, 0.004]);
+    b.add(cushion(w * 0.8, 0.09, h * 0.78, 0.15), "satin", shade(c, -0.03), [0, mid, -0.008], [-Math.PI / 2, 0, 0]);
+    b.add(box(w - e * 1.3, h - 0.058, 0.002, 0.001, 1), "gloss", INK, [0, y + 0.041, 0.0202]);
+    game(b, w - e * 2, h - 0.07, cx, [0, y + 0.047 + (h - 0.07) / 2, 0.0217], 0.86);
+    b.add(ball(0.0032, 8), "glow", "#59ff9c", [w * 0.42, y + 0.02, 0.0205]);
+    for (let i = 0; i < 4; i++) b.add(box(0.012, 0.005, 0.004, 0.001, 1), "matte", INK, [w * 0.2 + i * 0.02, y + 0.018, 0.02]);
+    b.add(box(0.045, 0.045, 0.001, 0.0004, 1), "matte", "#ffe169", [-w * 0.4, y + 0.004, 0.0225], [0, 0, 0.09]);
+    b.add(box(0.07, y + 0.06, 0.03, 0.01), "satin", c, [0, 0.008, -0.04]);
+    b.add(cyl(0.105, 0.016, 0.095, 0.006), "satin", c, [0, 0, -0.015]);
   } else {
-    // On an arm, with a light bar.
-    b.add(cyl(0.03, 0.03), "metal", "#50545f", [0.0, 0, -0.16]);
-    b.add(tube([[0, 0.02, -0.16], [0, mid - 0.03, -0.16], [0.0, mid - 0.02, -0.12], back], 0.014, { soft: false, seg: 9 }), "metal", "#50545f");
-    b.add(box(w * 0.7, 0.016, 0.03, 0.007), "metal", "#3a3e48", [0, S.y + h + 0.012, 0.03]);
-    b.add(box(w * 0.66, 0.003, 0.012, 0.001, 1), "glow", "#ffe6c4", [0, S.y + h + 0.0095, 0.036]);
-    b.add(box(0.03, 0.03, 0.03, 0.008), "metal", "#3a3e48", [0, S.y + h - 0.004, 0.0]);
-    if (light) b.halo([w * 1.8, h * 2.1], cx.neon, 0.5, [0, mid, -0.19]);
-  }
-  if (lv === 5) {
-    // Shades at the sides, a lit edge, the rate on a little display.
-    for (const s of [-1, 1]) b.add(slab(shape([[0, 0], [0.17, 0.02], [0.17, h * 0.92], [0, h]]), 0.005, 0.002), "satin", INK, [s * (w / 2 + 0.002), S.y, 0.02], [0, -Math.PI / 2 + s * 0.12, 0]);
-    b.add(box(w, 0.006, 0.01, 0.002, 1), "glow", cx.neon, [0, S.y - 0.006, 0.02]);
-    const c = canvas(128, 48);
-    const x = c.getContext("2d");
-    x.fillStyle = "#07090e";
-    x.fillRect(0, 0, 128, 48);
-    text(x, "540", 64, 26, 38, cx.neon);
-    b.pic(0.075, 0.028, c, [w * 0.36, S.y + h + 0.018, 0.022], 0, { lit: 1.3 });
+    if (bow) {
+      b.add(bent(w, h, 0.016, bow), lv === 5 ? "metal" : "satin", c, [0, y, -0.008]);
+      if (lv === 5) b.add(bent(w + 0.008, h + 0.008, 0.007, bow), "gold", GOLD, [0, y - 0.004, -0.006]);
+      b.add(bent(w - 0.004, h - 0.004, 0.002, bow), "gloss", INK, [0, y + 0.002, 0.0008]);
+      b.add(bent(w * 0.5, h * 0.55, 0.03, bow * 0.25), "satin", shade(c, 0.02), [0, y + h * 0.22, -0.026]);
+      const [pw, ph] = [w - e * 2, h - e * 2];
+      const at = (u, v) => {
+        const [x, zz] = bendAt((u - 0.5) * pw, w, bow);
+        return [x, v * ph, zz];
+      };
+      if (cx.img.screen) b.add(sheet(at, 30, 1), picture(cx.img.screenAt(pw / ph), { lit: 1.08 }), "#ffffff", [0, y + e, 0.0032], undefined, 1, { keep: true, quiet: true });
+      else b.add(sheet(at, 30, 1), "dim", "#1f4f7a", [0, y + e, 0.0032]);
+    } else {
+      b.add(box(w, h, 0.018, 0.005), "satin", c, [0, y, -0.009]);
+      b.add(slab(shape(rrect(w * 0.55, h * 0.5, 0.03)), 0.03, 0.01), "satin", c, [0, mid, -0.026]);
+      b.add(box(w - e, h - e, 0.002, 0.001, 1), "gloss", INK, [0, y + e / 2, 0.0003]);
+      game(b, w - e * 2, h - e * 2 - 0.008, cx, [0, mid + 0.004, 0.0022]);
+    }
+    if (lv === 2) {
+      // The first one made for games: sharp feet, red at the seams.
+      b.add(slab(shape([[-0.03, 0], [0.03, 0], [0.02, mid], [-0.02, mid]]), 0.02, 0.005), "satin", c, [0, 0.008, -0.05]);
+      for (const s of [-1, 1]) {
+        b.add(slab(shape([[0, -0.018], [0.2, 0.1], [0.215, 0.082], [0.03, -0.035]]), 0.014, 0.004), "satin", "#2a2e39", [0, 0.008, -0.035], [Math.PI / 2, 0, 0], [s, 1, 1]);
+        b.add(slab(shape([[0, 0], [0.075, 0], [0.066, 0.006], [0, 0.006]]), 0.004, 0.001), "glow", RED, [s * w * 0.5, y - 0.001, 0.002], undefined, [-s, 1, 1]);
+      }
+      b.add(box(0.008, mid * 0.6, 0.004, 0.001, 1), "glow", RED, [0, 0.05, -0.0385]);
+      b.halo([w * 1.3, h * 1.2], RED, 0.2, [0, mid, -0.06]);
+    } else if (lv === 3) {
+      b.add(box(0.05, mid, 0.024, 0.01), "satin", c, [0, 0.01, -0.05]);
+      b.add(slab(shape(rrect(0.27, 0.19, 0.05)), 0.012, 0.005, 3), "satin", c, [0, 0.006, -0.02], [-Math.PI / 2, 0, 0]);
+      b.add(ring(0.036, 0.0045, 30, 7), "glow", cx.neon, [0, mid * 0.52, -0.045], [Math.PI / 2, 0, 0]);
+      b.add(box(w * 0.98, 0.004, 0.005, 0.001, 1), "glow", cx.neon, [0, y - 0.0025, 0]);
+      b.halo([w * 1.5, h * 1.5], cx.neon, 0.26, [0, mid, -0.08]);
+    } else if (lv === 4) {
+      // Around him, on an arm, light behind it.
+      b.add(cyl(0.036, 0.024), "metal", "#50545f", [0, 0, -0.13]);
+      b.add(tube([[0, 0.02, -0.13], [0, mid - 0.03, -0.13], [0, mid, -0.1], [0, mid, -0.04]], 0.015, { soft: false, seg: 10 }), "metal", "#6b7180");
+      for (const s of [-1, 1]) b.add(slab(shape([[0, 0], [w * 0.3, -0.035], [w * 0.3, -0.028], [0, 0.012]]), 0.004, 0.001), "glow", cx.neon, [0, mid, -0.044], undefined, [s, 1, 1]);
+      b.halo([w * 1.8, h * 2.2], cx.neon, 0.55, [0, mid, -0.16]);
+    } else {
+      // The best there is: a walnut foot, gold, a small display for the rate.
+      b.add(slab(shape(rrect(0.34, 0.2, 0.05, 8)), 0.024, 0.008, 3), "wood", WOODS.walnut, [0, 0.012, -0.05], [-Math.PI / 2, 0, 0], 1, { along: 0 });
+      b.add(slab(shape(rrect(0.346, 0.206, 0.053, 8)), 0.006, 0.002), "gold", GOLD, [0, 0.004, -0.05], [-Math.PI / 2, 0, 0]);
+      for (const s of [-1, 1]) b.add(tube([[s * 0.05, 0.02, -0.06], [s * 0.03, mid * 0.6, -0.075], [s * 0.012, mid, -0.05]], 0.0085, { seg: 9 }), "gold", GOLD);
+      for (const s of [-1, 1]) b.add(bent(w * 0.4, 0.004, 0.004, bow * 0.16), "glow", cx.neon, [s * w * 0.28, y - 0.006, 0.01], s * -0.16);
+      const k = canvas(192, 64);
+      const x = k.getContext("2d");
+      x.fillStyle = "#07090e";
+      x.fillRect(0, 0, 192, 64);
+      text(x, "540", 66, 35, 46, cx.neon);
+      text(x, "Hz", 144, 38, 30, "#ffd983");
+      b.add(box(0.098, 0.036, 0.012, 0.004), "gold", GOLD, [0, y - 0.044, 0.004]);
+      b.pic(0.09, 0.03, k, [0, y - 0.026, 0.0104], 0, { lit: 1.4 });
+      b.halo([w * 1.8, h * 2.3], cx.neon, 0.6, [0, mid, -0.12]);
+    }
+    if (lv > 3) {
+      const m = lv === 5 ? ["gold", GOLD] : ["metal", "#3a3e48"];
+      b.add(rod(0.011, w * 0.62, 14), ...m, [0, top + 0.022, 0.03]);
+      b.add(box(w * 0.58, 0.004, 0.01, 0.001, 1), "glow", "#ffe6c4", [0, top + 0.0095, 0.033]);
+      b.add(box(0.034, 0.034, 0.045, 0.008), ...m, [0, top - 0.004, 0.0]);
+    }
   }
   if (light) b.light("#9fc4ff", 0.55, 1.6, [0, mid, 0.35]);
   return w;
@@ -154,7 +208,8 @@ export function monitor(b, lv, cx, { light = true } = {}) {
 
 // ---- PC: stands, front toward +z, its glass side toward -x ----------------------------------
 
-function fan(b, r, color, at, turn, lit = true) {
+function fan(b, size, color, at, turn, lit = true) {
+  const r = 0.056; // drawn at one size, so a small one keeps its form
   b.in(at, turn, () => {
     b.add(slab(shape(rrect(r * 2.1, r * 2.1, r * 0.25), [circle(r * 0.93, 30)]), 0.02, 0.003), "satin", INK);
     b.add(ring(r * 0.88, r * 0.055, 34, 6), lit ? "glow" : "satin", lit ? neon(color) : "#3a3e48", [0, 0, 0.006], [Math.PI / 2, 0, 0]);
@@ -163,29 +218,187 @@ function fan(b, r, color, at, turn, lit = true) {
       const g = sheet((u, v) => [(u - 0.5) * r * (0.3 + 0.3 * v), r * (0.24 + 0.58 * v), (u - 0.5) * 0.014 + 0.004], 2, 2);
       b.add(g, "leaf", lit ? mix("#2b2f3a", neon(color), 0.4) : "#2b2f3a", undefined, [0, 0, (i / 7) * Math.PI * 2]);
     }
+  }, size / r);
+}
+/** What is inside, seen through the glass at -x. Box of w x h x d, its floor at y0. `lv` 1 to 3. */
+function guts(b, w, h, d, lv, cx, color) {
+  const x = w / 2 - 0.02;
+  const lit = neon(color);
+  const pale = lv === 3;
+  const part = pale ? "#eef0f4" : lv === 1 ? "#3a3f4b" : "#343a49";
+  const face = (at, turn, fn) => b.in(at, [0, -Math.PI / 2, turn ?? 0], fn); // local +z looks out of the glass
+  const [mh, md, my, mz] = [h * 0.6, d * 0.6, h * 0.28, -d * 0.13];
+  // The board: its plate, chips, coolers of its own.
+  b.add(box(0.005, mh, md, 0.002, 1), "satin", pale ? "#dfe3ea" : lv === 1 ? "#1d5a3c" : "#10151f", [x, my, mz]);
+  b.add(box(0.03, mh * 0.3, 0.032, 0.005), "metal", part, [x - 0.016, my + mh * 0.6, mz - md * 0.37]);
+  b.add(box(0.026, 0.026, md * 0.36, 0.005), "metal", part, [x - 0.014, my + mh * 0.9, mz - md * 0.05]);
+  for (let i = 0; i < 6; i++) b.add(box(0.032, mh * 0.3, 0.002, 0.0005, 1), "metal", shade(part, 0.08), [x - 0.017, my + mh * 0.6, mz - md * 0.37 - 0.013 + i * 0.0052]);
+  face([x - 0.004, my + mh * 0.18, mz + md * 0.28], 0, () => {
+    b.add(slab(shape(rrect(0.062, 0.062, 0.008)), 0.012, 0.003), "metal", part);
+    if (lv > 1) b.add(slab(shape([[-0.02, -0.02], [-0.012, -0.02], [0.02, 0.02], [0.012, 0.02]]), 0.002, 0), "glow", lit, [0, 0, 0.0075]);
+  });
+  for (let i = 0; i < 3; i++) b.add(box(0.006, 0.008, 0.05, 0.001, 1), "satin", lv === 1 ? "#e8e2d0" : "#2b303c", [x - 0.005, my + mh * (0.08 + i * 0.13), mz - md * 0.2]);
+  // Memory.
+  const sticks = lv === 1 ? 2 : 4;
+  for (let i = 0; i < sticks; i++) {
+    const zz = mz + md * 0.26 + i * 0.0125;
+    b.add(box(0.032, mh * 0.36, 0.007, 0.0015, 1), "satin", lv === 1 ? "#24703f" : part, [x - 0.018, my + mh * 0.52, zz]);
+    if (lv > 1) b.add(box(0.007, mh * 0.35, 0.0078, 0.002, 1), "glow", lit, [x - 0.036, my + mh * 0.525, zz]);
+  }
+  // What keeps the chip cool.
+  const cpu = [x - 0.006, my + mh * 0.7, mz + md * 0.02];
+  if (lv === 1) face([cpu[0] - 0.014, cpu[1], cpu[2]], 0, () => fan(b, 0.036, "#888", [0, 0, 0.008], 0, false));
+  else if (lv === 2) {
+    // A tower of fins with its own fan.
+    for (let i = 0; i < 11; i++) b.add(box(0.0022, 0.098, 0.05, 0.0005, 1), "metal", "#aeb5c2", [cpu[0] - 0.02 - i * 0.0085, cpu[1] - 0.05, cpu[2] - 0.012]);
+    for (const k of [-0.03, 0, 0.03]) b.add(rod(0.004, 0.12, 8), "metal", "#c98052", [cpu[0] - 0.12, cpu[1] + k, cpu[2] - 0.012]);
+    b.add(box(0.008, 0.102, 0.056, 0.002), "satin", INK, [cpu[0] - 0.116, cpu[1] - 0.051, cpu[2] - 0.012]);
+    b.add(box(0.004, 0.05, 0.005, 0.001, 1), "glow", lit, [cpu[0] - 0.121, cpu[1] - 0.025, cpu[2] - 0.012]);
+    b.in([cpu[0] - 0.066, cpu[1], cpu[2] + 0.026], 0, () => fan(b, 0.044, color, [0, 0, 0], 0));
+  } else {
+    // A water block with a lit face.
+    face([cpu[0] - 0.012, cpu[1], cpu[2]], 0, () => {
+      b.add(cyl(0.036, 0.034, 0.034, 0.004, 36), "gloss", part, [0, 0, -0.014], [Math.PI / 2, 0, 0]);
+      b.add(ring(0.03, 0.0026, 36, 7), "glow", lit, [0, 0, 0.021], [Math.PI / 2, 0, 0]);
+      b.add(cyl(0.026, 0.002, 0.026, 0.0005, 30), "dim", mix(lit, "#05070c", 0.72), [0, 0, 0.0195], [Math.PI / 2, 0, 0]);
+      b.add(ball(0.007, 12), "glow", lit, [0, 0, 0.02]);
+    });
+  }
+  // A radiator under the roof, its fans looking down.
+  if (lv >= 3) {
+    b.add(box(w * 0.5, 0.026, d * 0.72, 0.004), "satin", part, [0.0, h * 0.94, 0]);
+    for (let i = 0; i < 3; i++) b.add(box(0.004, 0.006, d * 0.2, 0.001, 1), "glow", lit, [-w * 0.25, h * 0.932, (i - 1) * d * 0.235]);
+  }
+  if (lv === 3) for (const k of [-0.012, 0.012]) b.add(tube([[cpu[0] - 0.03, cpu[1], cpu[2] + k + 0.02], [cpu[0] - 0.075, cpu[1] + 0.02, cpu[2] + 0.05 + k], [cpu[0] - 0.075, h * 0.88, cpu[2] + 0.075 + k * 1.6], [cpu[0] - 0.06, h * 0.94, cpu[2] + 0.08 + k * 1.6]], 0.0062, { seg: 9 }), "rubber", "#eef0f4");
+  // The graphics card.
+  const gl = d * [, 0.44, 0.58, 0.62][lv];
+  {
+    const gc = [, "#c2412d", "#2b303d", "#f4f5f8"][lv];
+    const [gw, gy, gz] = [w * 0.5, h * 0.37, mz + md / 2 - gl / 2 + (lv > 1 ? d * 0.05 : 0)];
+    b.add(box(gw, 0.034, gl, 0.006), "satin", gc, [x - gw / 2, gy, gz]);
+    b.add(box(gw * 1.02, 0.004, gl * 1.01, 0.001, 1), "metal", lv === 3 ? "#c9ced8" : "#4a505e", [x - gw / 2, gy + 0.034, gz]);
+    const e = x - gw - 0.001;
+    if (lv === 1) {
+      b.add(box(0.002, 0.02, gl * 0.4, 0.0005, 1), "satin", "#f3ead2", [e, gy + 0.007, gz]);
+      // Still with the tag it was sold with.
+      b.add(box(0.002, 0.04, 0.03, 0.0005, 1), "matte", "#ffd34d", [e - 0.003, gy - 0.032, gz + gl * 0.3], [0.12, 0, 0]);
+    } else {
+      b.add(box(0.003, 0.006, gl * 0.62, 0.001, 1), "glow", lit, [e, gy + 0.018, gz - gl * 0.12]);
+      b.add(box(0.004, 0.026, gl * 0.16, 0.001, 1), "gloss", INK, [e, gy + 0.004, gz + gl * 0.36]);
+    }
+    for (let i = 0; i < 3; i++) b.add(tube([[e + 0.006, gy + 0.03, gz + gl * 0.1 + i * 0.009], [e - 0.004, gy + 0.05, gz + gl * 0.14 + i * 0.009], [e + 0.03, gy + 0.02, gz + gl * 0.5 + 0.02 + i * 0.006], [e + 0.05, h * 0.14, gz + gl * 0.5 + 0.026 + i * 0.006]], 0.0032, { seg: 6 }), "rubber", lv === 1 ? ["#e8c23c", "#1b1d23", "#c9402f"][i] : lv === 3 ? "#ffffff" : i === 1 ? RED : "#15171d");
+  }
+  if (lv > 1) b.light(mix(lit, "#ffffff", 0.35), 0.35, 0.8, [-w * 0.2, h * 0.72, d * 0.2]);
+  // The shroud over the power supply: slots, and its plate.
+  const sx = -w / 2 + 0.009;
+  for (let i = 0; i < 7; i++) b.add(box(0.002, h * 0.06, 0.006, 0.0005, 1), "matte", pale ? "#b9bfca" : "#0c0e13", [sx, h * 0.055, -d * 0.36 + i * 0.013]);
+}
+/**
+ * The two dream machines: a glass tank seen from two sides, lit fans on every wall, the card standing up, water in his
+ * colour. 4 is black glass and light; 5 is taller, walnut and gold, with two cards, two tanks and a screen of its own.
+ */
+export const TANKS = { 4: { w: 0.31, h: 0.52, d: 0.47 }, 5: { w: 0.35, h: 0.63, d: 0.5 } };
+function tank(b, lv, cx, flat) {
+  const { w, h, d } = TANKS[lv];
+  const best = lv === 5;
+  const [lit, two] = [neon(cx.accent), best ? "#ffcf70" : turned(cx.accent, 0.16)];
+  const [body, trim, trimS] = [best ? "#191b22" : "#14161d", best ? GOLD : "#6b7180", best ? "gold" : "metal"];
+  const wall = w / 2 - 0.014;
+  const look = (at, fn) => b.in(at, [0, -Math.PI / 2, 0], fn); // local +z looks out of the side glass
+  const foot = best ? 0.05 : 0.03;
+  // Feet, plinth, roof.
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.add(cyl(0.014, foot, 0.018, 0.003, 20), trimS, trim, [x * (w / 2 - 0.035), 0, z * (d / 2 - 0.04)]);
+  b.add(box(w * 0.86, 0.004, d * 0.88, 0.001, 1), "glow", lit, [0, foot - 0.003, 0]);
+  b.in([0, foot, 0], 0, () => {
+    const [ws, wc] = best ? ["wood", WOODS.walnut] : ["satin", body];
+    b.add(box(w + 0.012, 0.03, d + 0.012, 0.008, 3), ws, wc, undefined, undefined, 1, { along: 2 });
+    b.add(box(w + 0.012, 0.03, d + 0.012, 0.008, 3), ws, wc, [0, h - 0.03, 0], undefined, 1, { along: 2 });
+    for (const y of [0.03, h - 0.034]) b.add(box(w + 0.006, 0.004, d + 0.006, 0.001, 1), best ? "gold" : "glow", best ? GOLD : lit, [0, y, 0]);
+    b.add(box(0.014, h - 0.05, d, 0.003), "satin", body, [w / 2 - 0.007, 0.025, 0]);
+    b.add(box(w, h - 0.05, 0.014, 0.003), "satin", body, [0, 0.025, -d / 2 + 0.007]);
+    // Fans: three on the floor, a column by the front, one or two at the back; the fourth wall is the board.
+    for (let i = 0; i < 3; i++) fan(b, 0.066, i % 2 ? two : lit, [-0.012, 0.045, (i - 1) * d * 0.302], [-Math.PI / 2, 0, 0]);
+    const col = best ? 4 : 3;
+    for (let i = 0; i < col; i++) look([wall - 0.012, 0.115 + i * 0.136, d / 2 - 0.08], () => fan(b, 0.062, i % 2 ? two : lit, [0, 0, 0], 0));
+    for (let i = 0; i < (best ? 2 : 1); i++) fan(b, 0.06, i ? lit : two, [-0.03, h - 0.115 - i * 0.135, -d / 2 + 0.026], 0);
+    // The board: armour, chips, memory.
+    const [bz, by] = [-0.07, h - 0.17];
+    b.add(box(0.006, h * 0.66, d * 0.62, 0.002, 1), "satin", "#0c0f16", [wall - 0.002, h * 0.27, bz]);
+    b.add(box(0.034, 0.12, 0.04, 0.006), "metal", "#8d96a8", [wall - 0.018, by - 0.06, bz - 0.105]);
+    b.add(box(0.03, 0.034, 0.13, 0.006), "metal", "#8d96a8", [wall - 0.016, h - 0.075, bz - 0.01]);
+    b.add(box(0.005, 0.1, 0.006, 0.001, 1), "glow", two, [wall - 0.036, by - 0.05, bz - 0.105]);
+    for (let i = 0; i < 4; i++) {
+      b.add(box(0.036, 0.125, 0.0085, 0.002), "satin", best ? "#e9ebf0" : "#2a2f3b", [wall - 0.02, by - 0.062, bz + 0.074 + i * 0.0145]);
+      b.add(box(0.011, 0.123, 0.0092, 0.003, 1), "glow", i % 2 ? two : lit, [wall - 0.041, by - 0.061, bz + 0.074 + i * 0.0145]);
+    }
+    // The water block, with a small screen.
+    const cpu = [wall - 0.03, by, bz + 0.005];
+    look(cpu, () => {
+      b.add(slab(shape(rrect(0.09, 0.09, 0.02)), 0.036, 0.006, 3), best ? "gold" : "metal", best ? GOLD : "#8d96a8");
+      b.add(slab(shape(rrect(0.074, 0.074, 0.014)), 0.004, 0.001), "gloss", INK, [0, 0, 0.0185]);
+      b.add(ring(0.029, 0.0032, 40, 8), "glow", lit, [0, 0, 0.022], [Math.PI / 2, 0, 0]);
+      b.add(ball(0.011, 14), "glow", two, [0, 0, 0.02], undefined, [1, 1, 0.5]);
+    });
+    // The cards, standing: three fans each.
+    const [gl, gh] = [0.33, 0.135];
+    const gx = wall - 0.115;
+    const cards = best ? [0.145, 0.298] : [0.165];
+    cards.forEach((y, k) => look([gx, y, -0.055], () => {
+      b.add(slab(shape([[-gl / 2, -gh / 2], [gl / 2 - 0.025, -gh / 2], [gl / 2, -gh / 2 + 0.025], [gl / 2, gh / 2], [-gl / 2 + 0.025, gh / 2], [-gl / 2, gh / 2 - 0.025]]), 0.05, 0.008, 3), "satin", best ? "#efece4" : "#2b303d");
+      for (let i = 0; i < 3; i++) fan(b, 0.05, (i + k) % 2 ? two : lit, [(i - 1) * 0.105, -0.004, 0.021], 0);
+      b.add(box(gl * 0.86, 0.006, 0.006, 0.002, 1), "glow", k ? two : lit, [0.006, gh / 2 - 0.007, 0.024]);
+      b.add(box(gl * 0.96, 0.006, 0.052, 0.002, 1), best ? "gold" : "metal", best ? GOLD : "#8d96a8", [0.004, gh / 2 - 0.001, 0]);
+    }));
+    // Tanks of water by the front, and bent pipes as thick as a finger.
+    const tx = -w / 2 + 0.075;
+    const tz = d / 2 - 0.07;
+    const water = (pts, c) => b.add(tube(pts, 0.0095, { soft: false, seg: 12 }), "lamp", c);
+    const joint = (at, turn) => b.add(cyl(0.0145, 0.018, 0.0145, 0.003, 20), best ? "gold" : "chrome", best ? GOLD : "#dfe3ea", at, turn);
+    const lines = best ? [[tx, lit], [tx + 0.085, two]] : [[tx + 0.03, lit]];
+    const [t0, t1] = [0.06, best ? 0.36 : 0.3];
+    for (const [x, c] of lines) {
+      b.add(cyl(0.032, t1 - t0, 0.032, 0.004, 32), "lamp", mix(c, "#ffffff", 0.08), [x, t0, tz]);
+      for (const y of [t0 - 0.012, t1 - 0.006]) b.add(cyl(0.037, 0.026, 0.037, 0.005, 32), best ? "gold" : "chrome", best ? GOLD : "#aab2c0", [x, y, tz]);
+      b.halo(0.3, c, 0.5, [x, (t0 + t1) / 2, tz + 0.035]);
+    }
+    const cx0 = cpu[0] - 0.075;
+    const [front, back] = [lines[0], lines.at(-1)];
+    water([[cpu[0] - 0.015, by + 0.026, cpu[2] + 0.02], [cx0, by + 0.026, cpu[2] + 0.02], [cx0, by + 0.026, tz], [back[0], by + 0.026, tz], [back[0], t1, tz]], back[1]);
+    water([[cpu[0] - 0.015, by - 0.026, cpu[2] - 0.02], [cx0 - 0.03, by - 0.026, cpu[2] - 0.02], [cx0 - 0.03, h - 0.035, cpu[2] - 0.02]], lit);
+    water([[cx0 - 0.03, h - 0.035, 0.05], [cx0 - 0.03, h - 0.075, 0.05], [front[0], h - 0.075, 0.05], [front[0], h - 0.075, tz], [front[0], t1, tz]], front[1]);
+    for (const y of [0.026, -0.026]) joint([cpu[0] - 0.02, by + y, cpu[2] + (y > 0 ? 0.02 : -0.02)], [0, 0, Math.PI / 2]);
+    for (const [x] of lines) joint([x, t1 + 0.012, tz]);
+    // Light along the roof; a real lamp, so the metal inside is seen.
+    for (const z of [-0.5, 0, 0.5]) b.add(box(w * 0.7, 0.006, 0.014, 0.002, 1), "glow", z ? lit : two, [-0.01, h - 0.042, z * d * 0.7]);
+    b.light(mix(lit, "#ffffff", 0.5), best ? 1.1 : 0.9, 1.1, [-w * 0.25, h * 0.62, d * 0.18]);
+    b.halo([d * 0.9, h * 0.9], lit, 0.22, [wall - 0.008, h * 0.55, 0], [0, -Math.PI / 2, 0]);
+    // Dark glass on two sides: it keeps the light in, and takes no veil from the room.
+    b.add(box(0.003, h - 0.06, d - 0.008, 0.001, 1), "smoke", "#10141f", [-w / 2 + 0.002, 0.03, 0], undefined, 1, { quiet: true });
+    b.add(box(w - 0.008, h - 0.06, 0.003, 0.001, 1), "smoke", "#10141f", [0, 0.03, d / 2 - 0.002], undefined, 1, { quiet: true });
+    for (const [x, z] of best ? [[-1, 1], [1, 1], [-1, -1]] : [[1, 1], [-1, -1]]) b.add(box(0.012, h - 0.05, 0.012, 0.003), trimS, trim, [x * (w / 2 - 0.006), 0.025, z * (d / 2 - 0.006)]);
+    if (best) {
+      // Its own screen under the glass, and a handle.
+      const c = canvas(384, 96);
+      const x = c.getContext("2d");
+      x.fillStyle = "#06080d";
+      x.fillRect(0, 0, 384, 96);
+      text(x, "999", 78, 52, 62, lit);
+      text(x, "FPS", 182, 60, 32, "#ffd983");
+      for (let i = 0; i < 11; i++) {
+        x.fillStyle = i > 7 ? "#ffcf70" : lit;
+        x.fillRect(232 + i * 13, 78 - (18 + ((i * 29) % 42)), 8, 18 + ((i * 29) % 42));
+      }
+      b.add(box(0.226, 0.064, 0.014, 0.004), "gold", GOLD, [0, 0.032, d / 2 - 0.002]);
+      b.in([0, 0.064, d / 2 + 0.0055], 0, () => b.pic(0.214, 0.0535, c, undefined, 0, { lit: 1.5 }), flat ? [-1, 1, 1] : 1);
+      b.add(tube([[-0.08, h - 0.004, 0], [-0.08, h + 0.04, 0], [0.08, h + 0.04, 0], [0.08, h - 0.004, 0]], 0.01, { soft: false, seg: 10 }), "gold", GOLD);
+    }
+    b.halo(h * 1.7, lit, best ? 0.2 : 0.16, [0, h * 0.5, -d / 2 - 0.03]);
   });
 }
-/** What is inside, seen through the glass at -x. Box of w x h x d, its floor at y0. */
-function guts(b, w, h, d, y0, cx, { color, loop, gpu = "#d8dce4", big = false }) {
-  const x = w / 2 - 0.022;
-  b.add(box(0.006, h * 0.72, d * 0.62, 0.002, 1), "satin", "#10151f", [x, y0 + h * 0.12, -d * 0.1]);
-  for (let i = 0; i < 4; i++) {
-    b.add(box(0.03, h * 0.24, 0.006, 0.001, 1), "satin", "#1c212d", [x - 0.018, y0 + h * 0.5, d * 0.075 + i * 0.012]);
-    b.add(box(0.008, h * 0.23, 0.007, 0.001, 1), "glow", neon(color), [x - 0.035, y0 + h * 0.505, d * 0.075 + i * 0.012]);
-  }
-  b.add(cyl(0.034, 0.03, 0.032, 0.004, 24), "gloss", "#1a1e28", [x - 0.006, y0 + h * 0.62, -d * 0.08], [0, 0, Math.PI / 2]);
-  b.add(ring(0.024, 0.003, 26, 6), "glow", neon(color), [x - 0.037, y0 + h * 0.62, -d * 0.08], [0, 0, Math.PI / 2]);
-  b.add(box(w * 0.55, big ? 0.06 : 0.044, d * 0.6, 0.006), "satin", gpu, [x - w * 0.28, y0 + h * 0.3, -d * 0.06]);
-  b.add(box(0.003, 0.008, d * 0.42, 0.001, 1), "glow", neon(color), [x - w * 0.56, y0 + h * 0.32, -d * 0.06]);
-  if (loop) {
-    const c = neon(color);
-    b.add(tube([[x - 0.04, y0 + h * 0.64, -d * 0.06], [x - 0.07, y0 + h * 0.8, -d * 0.06], [x - 0.07, y0 + h * 0.86, d * 0.2], [x - 0.07, y0 + h * 0.6, d * 0.3]], 0.007, { soft: false, seg: 8 }), "lamp", c);
-    b.add(tube([[x - 0.04, y0 + h * 0.6, -d * 0.1], [x - 0.08, y0 + h * 0.52, -d * 0.1], [x - 0.08, y0 + h * 0.4, -d * 0.1]], 0.007, { soft: false, seg: 8 }), "lamp", c);
-    b.add(cyl(0.024, h * 0.34, 0.024, 0.004, 22), "lamp", c, [x - 0.07, y0 + h * 0.3, d * 0.3]);
-    for (const k of [0.27, 0.64]) b.add(cyl(0.028, 0.02, 0.028, 0.004, 22), "metal", "#c8ccd6", [x - 0.07, y0 + h * k, d * 0.3]);
-  }
-}
-export function tower(b, lv, cx) {
+/** `flip`: its glass on the other side, for a desk seen from the right. */
+export function tower(b, lv, cx, flip = false) {
+  if (flip) return b.in([0, 0, 0], 0, () => tower(b, lv, cx, null), [-1, 1, 1]);
+  if (lv > 3) return tank(b, lv, cx, flip === null);
   if (lv === 0) {
     const c = "#d8cfba";
     const [w, h, d] = [0.19, 0.4, 0.4];
@@ -206,11 +419,9 @@ export function tower(b, lv, cx) {
     return;
   }
   const P = [,
-    { w: 0.2, h: 0.4, d: 0.4, c: "#1d2028", glow: "#ff4b43", fans: 1, small: true },
+    { w: 0.19, h: 0.39, d: 0.39, c: "#4a4d57", glow: "#8a8f9a", fans: 1, small: true },
     { w: 0.21, h: 0.43, d: 0.42, c: "#1b1e27", glow: "#ff4b43", fans: 3 },
     { w: 0.22, h: 0.45, d: 0.43, c: "#f0f1f4", glow: "accent", fans: 3, read: "240" },
-    { w: 0.26, h: 0.46, d: 0.44, c: "#171a22", glow: "accent", fans: 3, open: true, loop: true },
-    { w: 0.29, h: 0.52, d: 0.47, c: "#f2f0ea", glow: "accent", fans: 3, open: true, loop: true, trim: true, read: "RD" },
   ][lv];
   const { w, h, d } = P;
   const glow = P.glow === "accent" ? cx.accent : P.glow;
@@ -223,42 +434,34 @@ export function tower(b, lv, cx) {
     b.add(box(t, h - t, d, 0.004), "satin", P.c, [w / 2 - t / 2, t / 2, 0]);
     b.add(box(w, h - t, t, 0.004), "satin", P.c, [0, t / 2, -d / 2 + t / 2]);
     b.add(box(w - t, h * 0.13, d - t, 0.004), "satin", shade(P.c, P.c > "#8" ? -0.05 : 0.03), [0, t * 0.8, 0]);
-    guts(b, w, h, d, 0, cx, { color: glow, loop: P.loop, gpu: lv === 1 ? "#b5462f" : lv > 2 ? "#e9ebf0" : "#333846", big: lv > 2 });
-    if (!P.open) {
+    guts(b, w, h, d, lv, cx, glow);
       b.add(box(w, h - t, 0.02, 0.006), "satin", P.c, [0, t / 2, d / 2 - 0.01]);
       const r = P.small ? 0.055 : 0.058;
-      for (let i = 0; i < P.fans; i++) fan(b, r, glow, [0, h * (P.fans === 1 ? 0.32 : 0.2 + i * 0.29), d / 2 + 0.006], 0);
+      for (let i = 0; i < P.fans; i++) fan(b, r, glow, [0, h * (P.fans === 1 ? 0.29 : 0.19 + i * 0.275), d / 2 + 0.006], 0, !P.small);
       if (P.small) {
-        b.add(box(w * 0.8, 0.07, 0.008, 0.003), "gloss", "#0e1016", [0, h * 0.72, d / 2 + 0.002]);
-        b.add(box(0.004, h * 0.8, 0.004, 0.001, 1), "glow", neon(glow), [-w * 0.43, h * 0.1, d / 2 + 0.002]);
-        b.add(box(0.05, 0.03, 0.003, 0.001, 1), "satin", "#e9c23c", [0.05, h * 0.6, d / 2 + 0.002], [0, 0, -0.12]);
+        // An office case with its side left open: two bays, a badge, no light but the button.
+        for (const k of [0.8, 0.68]) {
+          b.add(box(w * 0.82, 0.04, 0.01, 0.003), "satin", shade(P.c, 0.05), [0, h * k, d / 2 + 0.003]);
+          b.add(box(w * 0.6, 0.003, 0.003, 0.0005, 1), "matte", INK, [0, h * k + 0.02, d / 2 + 0.0085]);
+        }
+        b.add(cyl(0.011, 0.008, 0.01, 0.002, 18), "satin", "#cfd4de", [w * 0.28, h * 0.57, d / 2 + 0.002], [Math.PI / 2, 0, 0]);
+        b.add(ball(0.0035, 8), "glow", "#59ff9c", [w * 0.12, h * 0.57, d / 2 + 0.002]);
+        b.add(box(0.034, 0.022, 0.003, 0.001, 1), "satin", "#4aa3df", [-w * 0.26, h * 0.55, d / 2 + 0.002], [0, 0, 0.1]);
       }
+      if (lv === 2) for (const s of [-1, 1]) b.add(slab(shape([[0, 0], [0.012, 0.02], [0.012, h * 0.86], [0, h * 0.9]]), 0.01, 0.003), "glow", RED, [s * w * 0.485, h * 0.04, d / 2 + 0.002], undefined, [-s * 0.55, 1, 1]);
       // The glass side.
-      b.add(box(0.004, h * 0.84, d * 0.94, 0.001, 1), "smoke", lv === 3 ? "#cfe0f5" : "#4a5468", [-w / 2 + 0.002, h * 0.13, 0], undefined, 1, { quiet: true });
+      if (!P.small) b.add(box(0.004, h * 0.84, d * 0.94, 0.001, 1), "smoke", lv === 3 ? "#cfe0f5" : "#4a5468", [-w / 2 + 0.002, h * 0.13, 0], undefined, 1, { quiet: true });
       b.add(box(0.006, h * 0.13, d, 0.002, 1), "satin", P.c, [-w / 2 + 0.003, 0, 0]);
-    } else {
-      // Glass on two sides, a pillar at the corner, fans standing on the far wall.
-      b.add(box(0.004, h - t, d - 0.01, 0.001, 1), "smoke", "#a9bdd8", [-w / 2 + 0.002, t / 2, 0], undefined, 1, { quiet: true });
-      b.add(box(w - 0.01, h - t, 0.004, 0.001, 1), "smoke", "#a9bdd8", [0, t / 2, d / 2 - 0.002], undefined, 1, { quiet: true });
-      for (const s of [-1, 1]) b.add(box(0.009, h, 0.009, 0.002, 1), P.trim ? "gold" : "metal", P.trim ? "#d8a94a" : "#6b7180", [(s * (w - 0.009)) / 2, 0, d / 2 - 0.0045]);
-      for (let i = 0; i < 3; i++) fan(b, 0.056, glow, [-0.005 + 0.02, h * 0.2 + i * 0.13, d / 2 - 0.05], [0, -0.0, 0]);
-    }
-    if (lv >= 4) b.add(box(w * 0.92, 0.006, 0.01, 0.002, 1), "glow", neon(glow), [0, 0.004, d / 2 + 0.002]);
-    if (P.trim) {
-      b.add(box(w + 0.01, 0.03, d + 0.01, 0.006), "wood", WOODS.walnut, [0, h - 0.004, 0]);
-      b.add(tube([[-0.07, h + 0.02, 0], [-0.07, h + 0.06, 0], [0.07, h + 0.06, 0], [0.07, h + 0.02, 0]], 0.009, { soft: false, seg: 8 }), "gold", "#d8a94a");
-      b.add(box(w + 0.01, 0.024, d + 0.01, 0.006), "wood", WOODS.walnut, [0, -0.012, 0]);
-    }
     if (P.read) {
       const c = canvas(128, 64);
       const x = c.getContext("2d");
       x.fillStyle = "#06080d";
       x.fillRect(0, 0, 128, 64);
       text(x, P.read, 64, 35, 48, neon(glow));
-      const at = P.open ? [0.0, h * 0.075, d / 2 + 0.001] : [0, h * 0.93, d / 2 + 0.0015];
-      b.pic(0.085, 0.0425, c, at, 0, { lit: 1.4 });
+      const at = [0, h * 0.93, d / 2 + 0.0015];
+      b.in(at, 0, () => b.pic(0.085, 0.0425, c, undefined, 0, { lit: 1.4 }), flip === null ? [-1, 1, 1] : 1);
     }
-    b.halo(h * 1.5, neon(glow), P.open ? 0.07 : 0.16, [-w * 0.1, h * 0.55, d / 2 + 0.03]);
+    if (!P.small) b.halo(h * 1.5, neon(glow), 0.16, [-w * 0.1, h * 0.55, d / 2 + 0.03]);
   });
 }
 
@@ -416,13 +619,13 @@ export function second(b, lv, cx) {
   }
   // A list standing up and the wide play above it, both on arms.
   b.add(cyl(0.034, 0.02), "metal", "#50545f");
-  b.add(cyl(0.013, 0.78), "metal", "#50545f", [0, 0.01, 0]);
+  b.add(cyl(0.013, 0.86), "metal", "#50545f", [0, 0.01, 0]);
   b.in([-0.02, 0.09, 0.055], 0.16, () => {
     b.add(box(0.25, 0.44, 0.014, 0.005), "satin", INK, [0, 0, 0]);
     b.pic(0.238, 0.428, board("list", cx), [0, 0.22, 0.0076]);
     b.add(rod(0.008, 0.05), "metal", "#50545f", [0, 0.22, -0.025], Math.PI / 2);
   });
-  b.in([0.16, 0.57, 0.05], 0.06, () => {
+  b.in([0.16, 0.65, 0.05], 0.06, () => {
     b.add(box(0.66, 0.27, 0.016, 0.005), "satin", INK);
     b.pic(0.645, 0.255, board("play", cx), [0, 0.135, 0.0086]);
     b.add(tube([[-0.16, 0.14, -0.055], [-0.05, 0.14, -0.05], [0, 0.14, -0.01]], 0.009, { seg: 7 }), "metal", "#50545f");
@@ -604,15 +807,21 @@ export function mouse(b, cx, lv) {
   b.add(cyl(0.006, 0.007, 0.006, 0.002, 12), "rubber", lv ? cx.accent : "#8b8472", [-0.0035, 0.03, -0.03], [0, 0, -Math.PI / 2]);
 }
 /** All that stands on the desk. The bench is at the desk's middle, back edge at z = 0, on its top. */
+export function spots(g) {
+  const D = DESKS[g.chair];
+  const k = g.monitor ? 1.12 : 0.95;
+  const px = D.w / 2 - (g.pc > 3 ? TANKS[g.pc].w * 0.48 + 0.02 : 0.13);
+  const half = (SCREENS[g.monitor].w * k) / 2;
+  const mx = Math.min(g.screen2 ? 0.13 : g.pc ? -0.08 : -0.1, px - (g.pc > 3 ? TANKS[g.pc].w * 0.48 : 0.11) - half);
+  return { k, px, half, mx, top: (SCREENS[g.monitor].y + SCREENS[g.monitor].h) * k + (g.monitor > 3 ? 0.035 : 0) };
+}
 export function desktop(b, g, cx) {
   const D = DESKS[g.chair];
-  const S = 1.12;
-  const mx = g.screen2 ? 0.13 : g.pc ? -0.08 : -0.1;
-  const px = D.w / 2 - (g.pc === 5 ? 0.17 : 0.13);
-  b.tag("monitor", () => b.in([mx, 0, 0.23], 0, () => monitor(b, g.monitor, cx), g.monitor ? S : 0.95));
-  b.tag("pc", () => b.in([px, 0, 0.27], -0.2, () => tower(b, g.pc, cx), g.pc === 5 ? 0.92 : 0.96));
-  if (g.screen2 === 1) b.tag("screen2", () => b.in([mx - 0.56, 0, 0.23], 0.42, () => second(b, 1, cx)));
-  if (g.screen2 === 2) b.tag("screen2", () => b.in([mx - 0.58, 0, 0.16], 0.12, () => second(b, 2, cx)));
+  const { k: S, px, half, mx } = spots(g);
+  b.tag("monitor", () => b.in([mx, 0, 0.23], 0, () => monitor(b, g.monitor, cx), S));
+  b.tag("pc", () => b.in([px, 0, 0.27], 0.06, () => tower(b, g.pc, cx, true), 0.96));
+  if (g.screen2 === 1) b.tag("screen2", () => b.in([mx - half - 0.19, 0, 0.25], 0.42, () => second(b, 1, cx)));
+  if (g.screen2 === 2) b.tag("screen2", () => b.in([mx - half - 0.14, 0, 0.16], 0.12, () => second(b, 2, cx)));
   const z = D.d - 0.17;
   if (g.pc > 1 || g.monitor > 1) b.add(slab(shape(rrect(0.72, 0.29, 0.015)), 0.004, 0.0015), "cloth", mix("#161922", cx.accent, 0.16), [mx + 0.07, 0.002, z + 0.005], [-Math.PI / 2, 0, 0]);
   b.in([mx - 0.03, 0.004, z], 0, () => keyboard(b, cx, g.pc));
@@ -663,15 +872,31 @@ export function tripod(b, h = 1.25, color = "#1f222b") {
   b.add(cyl(0.035, 0.04, 0.03, 0.006), "satin", color, [0, h * 0.7, 0]);
 }
 export function camera(b, cx, big = false) {
-  b.add(box(0.15, 0.1, 0.09, 0.014, 3), "satin", "#1f222b");
-  b.add(box(0.07, 0.03, 0.06, 0.01), "satin", "#2a2e39", [0, 0.095, 0]);
-  b.add(cushion(0.05, 0.1, 0.08, 0.1, 4), "rubber", "#15171d", [-0.06, 0, 0.012]);
+  b.add(box(0.15, 0.1, 0.075, 0.014, 3), "satin", "#262a34");
+  b.add(box(0.152, 0.052, 0.077, 0.012, 3), "rubber", "#15171d", [0, 0.018, 0]);
+  b.add(box(0.152, 0.018, 0.078, 0.006), "metal", "#aab0bd", [0, 0.078, 0]);
+  // The hump with its finder, the grip, the dials.
+  b.add(slab(shape([[-0.034, 0], [0.034, 0], [0.024, 0.032], [-0.024, 0.032]]), 0.062, 0.006), "satin", "#262a34", [0.006, 0.096, 0]);
+  b.add(box(0.026, 0.005, 0.03, 0.001), "metal", "#aab0bd", [0.006, 0.128, 0]);
+  b.add(cushion(0.042, 0.098, 0.1, 0.12, 5), "rubber", "#15171d", [-0.062, 0, 0.018]);
+  b.add(cyl(0.011, 0.008, 0.01, 0.002, 20), "metal", "#c9ced8", [-0.062, 0.097, 0.04]);
+  for (const [x, r] of [[-0.05, 0.011], [0.057, 0.013]]) {
+    b.add(cyl(r, 0.013, r, 0.002, 24), "satin", INK, [x, 0.097, -0.012]);
+    b.add(cyl(r * 0.8, 0.002, r * 0.8, 0.0006, 20), "metal", "#aab0bd", [x, 0.11, -0.012]);
+  }
   b.in([0.012, 0.05, 0.045], [Math.PI / 2, 0, 0], () => {
     b.add(lathe([[0, 0], [0.038, 0], [0.04, 0.01], [0.04, 0.05], [0.044, 0.054], [0.044, big ? 0.15 : 0.1], [0.036, big ? 0.15 : 0.1], [0.032, 0.085], [0, 0.08]], 30), "satin", "#15171d");
-    b.add(cyl(0.032, 0.004), "gloss", "#3a5a9a", [0, big ? 0.13 : 0.088, 0]);
+    // Rings to turn, and the coated glass, deep in it.
+    const l = big ? 0.15 : 0.1;
+    for (let i = 0; i < 34; i++) b.add(box(0.003, big ? 0.03 : 0.018, 0.003, 0.0006, 1), "rubber", "#2b2f3a", [Math.cos((i / 34) * TAU) * 0.0445, l - (big ? 0.06 : 0.034), Math.sin((i / 34) * TAU) * 0.0445], [0, -(i / 34) * TAU, 0]);
+    b.add(ring(0.04, 0.0028, 40, 8), "metal", "#8e95a3", [0, l, 0]);
+    b.add(ball(0.034, 28), "gloss", "#10142e", [0, l - 0.016, 0], undefined, [1, 0.3, 1]);
+    b.add(ring(0.024, 0.0016, 36, 6), "gloss", "#7a4bd6", [0, l - 0.0085, 0]);
+    b.add(ring(0.014, 0.0016, 30, 6), "gloss", "#2f8fd6", [0, l - 0.0068, 0]);
+    b.add(ball(0.005, 12), "lamp", "#ffffff", [-0.013, l - 0.008, -0.014], undefined, [1.4, 0.3, 0.9]);
     b.add(ring(0.0425, 0.002, 34, 6), "satin", cx.accent, [0, 0.06, 0]);
   });
-  b.add(ball(0.006, 8), "glow", "#ff4b43", [0.055, 0.105, 0.03]);
+  b.add(ball(0.006, 8), "glow", "#ff4b43", [0.03, 0.09, 0.041]);
   if (big) {
     b.add(tube([[0, 0.14, 0.05], [0, 0.18, 0.04], [0, 0.18, -0.03], [0, 0.14, -0.04]], 0.009, { soft: false, seg: 7 }), "metal", "#50545f");
     b.add(box(0.13, 0.085, 0.012, 0.004), "satin", INK, [-0.13, 0.1, 0.0], [0, 0.5, 0]);
@@ -689,7 +914,11 @@ export function softbox(b, h = 1.75, w = 0.6) {
       return [(c / m) * k, (s / m) * k, v * 0.26];
     }, 48, 2);
     b.add(f, "leaf", "#14161c");
-    b.add(box(w * 0.97, w * 0.97, 0.004, 0.001, 1), "lamp", "#fff2e0", [0, -w * 0.485, 0.25]);
+    // The cloth sits back in a black lip, with a grid of straps over it.
+    b.add(slab(shape(rrect(w * 1.02, w * 1.02, 0.02), [rrect(w * 0.92, w * 0.92, 0.012)]), 0.05, 0.006), "satin", INK, [0, 0, 0.262]);
+    b.add(sheet((u, v) => [(u - 0.5) * w * 0.94, (v - 0.5) * w * 0.94, 0.03 * Math.sin(u * Math.PI) * Math.sin(v * Math.PI)], 12, 12), "dim", "#fff1dc", [0, 0, 0.232]);
+    b.halo(w * 0.8, "#ffffff", 0.35, [0, 0, 0.268]);
+    for (const k of [-0.17, 0.17]) for (const t of [0, Math.PI / 2]) b.add(box(w * 0.94, 0.008, 0.012, 0.002, 1), "satin", INK, t ? [k * w + 0.004, 0, 0.27] : [0, k * w - 0.004, 0.27], [0, 0, t]);
     b.add(box(0.09, 0.11, 0.12, 0.012), "satin", "#262a34", [0, -0.055, -0.05]);
     b.light("#ffeeda", 1.6, 3.4, [0, 0, 0.5]);
   });

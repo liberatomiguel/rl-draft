@@ -25,7 +25,7 @@ export const ART = {
   },
   pc(b, lv, cx) {
     tower(b, lv, cx);
-    return { az: -0.62, el: 0.24 };
+    return { az: lv ? -0.98 : -0.62, el: 0.2 };
   },
   net(b, lv, cx) {
     net(b, lv, cx);
@@ -57,13 +57,13 @@ export const ART = {
     if (lv === 2) {
       ringLight(b, 0.86);
       b.in([0, 0.8, 0.05], 0, () => camera(b, cx), 1.15);
-      b.in([0.52, 0, 0.05], -0.35, () => softbox(b, 0.86, 0.42));
+      b.in([0.56, 0, 0.0], -0.75, () => softbox(b, 0.9, 0.4));
       return { az: 0.25, el: 0.12 };
     }
     b.in([0, 0.62, -0.2], 0, () => foam(b, 4, 3, cx));
     b.in([0.34, 1.2, -0.17], 0, () => onAir(b), 1.2);
     b.in([-0.1, 0, 0.6], 0.4, () => (tripod(b, 0.62), b.in([0, 0.55, 0], 0, () => camera(b, cx, true), 2.1)));
-    b.in([0.62, 0, 0.3], -0.35, () => softbox(b, 0.85, 0.46));
+    b.in([0.72, 0, 0.3], -0.85, () => softbox(b, 0.88, 0.42));
     return { az: 0.28, el: 0.1 };
   },
   poster(b, _, cx) {

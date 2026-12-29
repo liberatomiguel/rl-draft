@@ -456,6 +456,130 @@ function parasol(b, a, c, r = 1.05, h = 2.2) {
   b.add(ball(0.035, 12), "wood", WOODS.honey, [0, h + 0.15, 0]);
 }
 
+// ---- the floor above, and the ground around ----------------------------------------------------------------------
+
+/**
+ * A second floor, set back over the wall of the first: from x0 to x1, `d` deep behind it, seen open like the rest. Under
+ * it the house is a closed block, of which the camera sees the end (`side`). `fn` furnishes it, from its back left corner.
+ */
+function above(b, home, { x0, x1, d, h, color, cap, surface, floorS, floorC, side, sideC, edge }, fn) {
+  const w = x1 - x0;
+  const y = home.h + 0.16;
+  // The block under it, wider than the room above when there is a roof beside it.
+  b.add(box(home.w, home.h + 0.02, d - 0.02, 0.01), side, sideC, [home.w / 2, 0, -0.14 - d / 2], undefined, 1, { along: 2 });
+  b.add(box(home.w + 0.04, 0.2, d, 0.01), "concrete", "#cfc7b8", [home.w / 2, -0.19, -0.13 - d / 2]);
+  b.in([home.w + 0.004, 1.5, -0.14 - d / 2], Math.PI / 2, () => {
+    b.add(slab(shape(rrect(1.1, 1.3, 0.01, 1), [rrect(0.98, 1.18, 0.01, 1)]), 0.06, 0.008), "satin", cap, [0, 0, 0.02]);
+    b.add(box(0.98, 1.18, 0.02, 0.002, 1), "lamp", "#ffd9a0", [0, -0.59, 0]);
+    for (const t of [0, 1]) b.add(box(t ? 0.98 : 0.035, t ? 0.035 : 1.18, 0.03, 0.004), "satin", cap, [0, t ? -0.02 : -0.59, 0.022]);
+    b.add(box(1.24, 0.05, 0.16, 0.01), "satin", cap, [0, -0.7, 0.06]);
+  });
+  b.in([x0, y, -0.12 - d], 0, () => {
+    b.add(box(w + 0.16, 0.16, d + 0.16, 0.012), "satin", edge ?? cap, [w / 2, -0.165, d / 2]);
+    floor(b, w - 0.02, d - 0.02, floorS, floorC, { edge: edge ?? cap, t: 0.1 });
+    wall(b, w, h, [], { color, cap, surface });
+    left(b, d, 0, () => wall(b, d, h, [], { color, cap, surface }));
+    skirting(b, w, "#ffffff", 0.1);
+    left(b, d, 0, () => skirting(b, d, "#ffffff", 0.1));
+    fn(w, d, h);
+  });
+}
+/** Glass to lean on, along x. */
+function balustrade(b, w, metal = "#dfe3ea", surface = "chrome") {
+  const n = Math.max(1, Math.round(w / 1.2));
+  for (let i = 0; i < n; i++) b.add(box(w / n - 0.05, 0.62, 0.012, 0.003, 1), "glass", "#dff0ff", [(i + 0.5) * (w / n), 0.05, 0], undefined, 1, { quiet: true });
+  for (let i = 0; i <= n; i++) b.add(box(0.03, 0.7, 0.03, 0.006), surface, metal, [i * (w / n), 0, 0]);
+  b.add(rod(0.02, w + 0.05, 12), surface, metal, [-0.025 + w / 2, 0.71, 0]);
+}
+/** A roof of clay tiles, w along x, rising by `up` while it goes `d` back; its low edge at the origin. */
+function tiled(b, w, d, up, color) {
+  const len = Math.hypot(d, up);
+  const a = Math.atan2(up, d);
+  b.in([0, 0, 0], [a, 0, 0], () => {
+    b.add(box(w, 0.06, len, 0.01), "wood", "#6e4a2f", [w / 2, -0.05, -len / 2]);
+    const r = dice(31);
+    const [cols, rows] = [Math.round(w / 0.19), Math.round(len / 0.27)];
+    const g = cyl(0.098, len / rows + 0.05, 0.086, 0.01, 12);
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) b.add(g, "matte", shade(color, r.in(-0.055, 0.045)), [(i + 0.5) * (w / cols), 0.0 + j * 0.0015, -j * (len / rows) + 0.03], [-Math.PI / 2, 0, 0]);
+    b.add(rod(0.075, w + 0.04, 14), "matte", shade(color, -0.05), [-0.02 + w / 2, 0.06, -len]);
+  });
+  b.add(box(w + 0.06, 0.07, 0.09, 0.02), "satin", "#fbf6ea", [w / 2, -0.09, 0.07]);
+}
+/**
+ * The plot the last two homes stand on: one piece of ground under the house, the drive, the runway and the centre, so they
+ * read as one property. `o`: what stands there. Its top is just under the garden's.
+ */
+export function plot(b, home, o) {
+  const front = home.d + home.front + 0.09;
+  const back = -(home.over ?? 0) - 0.75;
+  const [lx, rx] = [o.cars ? -0.95 - o.cars * 2.35 : -0.75, home.w + 0.75];
+  const y = -0.15;
+  const piece = (x0, x1, z0, z1, h = 0) => {
+    b.add(box(x1 - x0, 0.12, z1 - z0, 0.012), "grass", home.lawn, [(x0 + x1) / 2, y - 0.12 - h, (z0 + z1) / 2]);
+    b.add(box(x1 - x0, 0.2, z1 - z0, 0.012), "matte", home.soil, [(x0 + x1) / 2, y - 0.31 - h, (z0 + z1) / 2]);
+  };
+  if (home.palms) {
+    // Open under the terrace: the pool is sunk in it.
+    piece(-0.75, rx, back, home.d);
+    piece(-0.75, 0, home.d, front);
+    piece(home.w, rx, home.d, front);
+  } else piece(-0.75, rx, back, front);
+  const carEnd = home.d + 3.3;
+  if (o.cars) piece(lx, -0.75, back + 1.2, carEnd);
+  const right = o.center ? home.w + 1.55 + o.center + 0.45 : home.w + 5.9;
+  if (o.center || o.jet) piece(rx, o.jet ? Math.max(right, home.w + 5.9) : right, o.center ? -2.0 : 3.1, o.jet ? 9.85 : 3.1);
+  const d = dice(17);
+  // A path of slabs to the drive, and to the centre.
+  if (o.center) for (let i = 0; i < 4; i++) b.add(box(0.36, 0.03, 0.8, 0.012), "concrete", "#d9d1c1", [home.w + 0.36 + i * 0.44, y - 0.005, 1.7]);
+  if (o.cars) for (const [x, z] of [[lx + 0.4, back + 1.7], [lx + 1.3, back + 1.6]]) b.in([x, y, z], 0, () => bush(b, 0.42, 3 + x));
+  // Hedges and trees behind the house and at the ends.
+  if (home.palms) {
+    b.in([rx - 0.2, y, back + 0.5], 0.4, () => palm(b, { h: 3.3, seed: 12, lean: 0.4 }));
+    if (o.center) b.in([right - 0.3, y, -1.4], 2.2, () => palm(b, { h: 2.1, seed: 15, lean: 0.25 }));
+  } else {
+    b.in([rx - 0.05, y, back + 0.55], 0.4, () => tree(b, { h: 2.3, seed: 8 }));
+    if (o.center) b.in([right - 0.5, y, 2.7], 0, () => tree(b, { h: 1.5, seed: 9 }));
+  }
+  for (let i = 0; i < 4; i++) b.in([rx - 0.32, y, 2.5 + i * 0.62], i, () => bush(b, 0.24, i + 4, home.palms ? "#3f8a4e" : "#4c9148"));
+  for (let i = 0; i < 16; i++) b.add(cushion(0.05, 0.022, 0.05, 0.3, 3), "matte", d.of(["#ff8fb0", "#ffffff", "#ffd34d"]), [rx - 0.6 + d.in(0, 0.2), y + 0.02, 0.4 + d.in(0, 4.6)], d.in(0, 3));
+  if (!home.palms) return;
+  // The beach, and the sea he moors at.
+  const [x0, x1] = [-0.75, rx];
+  const deep = o.yacht ? 3.5 : 1.25;
+  b.add(sheet((u, v) => [x0 + (x1 - x0) * u, y - 0.02 - 0.3 * v * v, front + v * 0.75 + 0.06 * Math.sin(u * 14) * v], 40, 8), "pile", "#ecd6a6", undefined, undefined, 1, { lay: true });
+  b.add(box(x1 - x0, 0.22, 0.75, 0.01), "matte", "#cdb07c", [(x0 + x1) / 2, y - 0.52, front + 0.37]);
+  b.add(box(x1 - x0, 0.28, deep, 0.03, 3), "water", "#1c86b8", [(x0 + x1) / 2, y - 0.52, front + 0.5 + deep / 2]);
+  b.add(sheet((u, v) => [x0 + 0.03 + (x1 - x0 - 0.06) * u, y - 0.236, front + 0.5 + 0.16 * v + 0.05 * Math.sin(u * 23)], 60, 1), "leaf", "#f4fdff", undefined, undefined, 1, { quiet: true });
+  b.add(sheet((u, v) => [x0 + 0.03 + (x1 - x0 - 0.06) * u, y - 0.238, front + 0.62 + 0.34 * v + 0.07 * Math.sin(u * 17 + 1)], 60, 1), "leaf", "#63c9dc", undefined, undefined, 1, { quiet: true });
+}
+/** A grand piano, its keys toward +z, about 1.45 wide and 1.7 deep. */
+function piano(b) {
+  const c = "#14151b";
+  const plan = [[-0.72, 0.72], [0.72, 0.72], [0.72, 0.3], [0.66, 0.02], [0.44, -0.2], [0.3, -0.42], [0.2, -0.72], [0.0, -0.92], [-0.3, -0.98], [-0.6, -0.9], [-0.72, -0.7]];
+  const flat = plan.map(([x, z]) => [x, -z]);
+  b.add(slab(shape(flat), 0.27, 0.012, 3), "gloss", c, [0, 0.78, 0], [-Math.PI / 2, 0, 0]);
+  b.add(slab(shape(flat.map(([x, z]) => [x * 0.93, z * 0.93 + 0.05])), 0.01, 0.002), "gold", "#c99a45", [0, 0.914, 0], [-Math.PI / 2, 0, 0]);
+  for (let i = 0; i < 18; i++) b.add(box(0.004, 0.004, 1.0 + 0.3 * (1 - i / 18), 0.001, 1), "metal", "#e8ddc4", [-0.6 + i * 0.05, 0.924, -0.12 - 0.12 * (1 - i / 18)]);
+  // The lid, open.
+  b.in([-0.72, 0.93, 0], [0, 0, 0.72], () => b.add(slab(shape(flat.filter(([, z]) => z > -0.45).concat([[-0.72, -0.3], [0.72, -0.3]].reverse()).map(([x, z]) => [x + 0.72, z])), 0.022, 0.006), "gloss", c, undefined, [-Math.PI / 2, 0, 0]));
+  b.add(rod(0.01, 0.62, 8), "gold", "#d1a65a", [0.02, 1.2, -0.35], [0, 0, Math.PI / 2 + 0.12]);
+  // Keys, a music stand.
+  b.add(box(1.36, 0.02, 0.2, 0.004), "satin", "#fbfaf5", [0, 0.8, 0.8]);
+  b.add(box(1.44, 0.1, 0.24, 0.012), "gloss", c, [0, 0.7, 0.8]);
+  for (const s of [-1, 1]) b.add(box(0.05, 0.16, 0.24, 0.012), "gloss", c, [s * 0.7, 0.7, 0.8]);
+  for (let i = 0; i < 26; i++) if (![2, 6].includes(i % 7)) b.add(box(0.024, 0.02, 0.12, 0.003, 1), "gloss", "#0c0d11", [-0.64 + i * 0.0515, 0.816, 0.765]);
+  b.add(box(0.6, 0.24, 0.016, 0.006), "gloss", c, [0, 0.93, 0.5], [-0.25, 0, 0]);
+  b.pic(0.36, 0.2, picOf(180, 100, (x) => ((x.fillStyle = "#fbf8ee"), x.fillRect(0, 0, 180, 100), (x.fillStyle = "#6b6f7a"), [18, 24, 30, 36, 60, 66, 72, 78].forEach((y) => x.fillRect(12, y, 156, 1.6)))), [0, 1.05, 0.485], [-0.25, 0, 0]);
+  for (const [x, z] of [[-0.58, 0.55], [0.58, 0.55], [-0.28, -0.7]]) {
+    b.add(cyl(0.035, 0.6, 0.055, 0.008, 20), "gloss", c, [x, 0.05, z]);
+    b.add(cyl(0.032, 0.045, 0.028, 0.008, 16), "gold", "#d1a65a", [x, 0, z]);
+  }
+  b.in([0, 0, 1.3], 0, () => {
+    b.add(cushion(0.7, 0.09, 0.34, 0.2), "leather", "#1e2029", [0, 0.44, 0]);
+    for (const x of [-1, 1]) for (const z of [-1, 1]) b.add(cyl(0.014, 0.45, 0.02, 0.003, 12), "gloss", c, [x * 0.3, 0, z * 0.12]);
+  });
+}
+
 // ---- the homes -------------------------------------------------------------------------------------------------
 
 const DAY = { sky: { color: "#cfe0ff", power: 1.25 }, key: { from: [0.55, 1, 0.9], color: "#fff3e2", power: 0.95 }, bounce: { floor: "#e8c49c", top: "#eaf0ff", power: 0.42 }, env: 0.5, bloom: 0.45 };
@@ -780,7 +904,7 @@ export const HOMES = [
   },
   // 4. A house with a garden, at noon.
   {
-    w: 8.0, d: 5.6, h: 3.15, front: 3.0,
+    w: 8.0, d: 5.6, h: 3.15, front: 3.0, over: 2.7, lawn: "#79b84f", soil: "#7a5236",
     mood: { ...DAY, sun: { from: [-0.86, 0.95, 0.5], color: "#fff0d2", power: 4.4, size: 0.02 }, exposure: 0.84 },
     lampPower: 0.8,
     slots: { desk: 2.6, deco: [5.05, 6.05], cabinet: 6.6, arcade: 7.5, sofa: { at: [0.85, 0, 3.55], turn: Math.PI / 2, w: 2.35 }, dog: [2.55, 0, 4.9], gym: { at: [6.6, 0, 4.4], turn: 0 }, posters: [5.12, 1.8, 0.8], rug: [2.4, 0, 3.5], spa: [6.7, -0.12, 7.25] },
@@ -800,6 +924,31 @@ export const HOMES = [
       b.add(box(this.w, 0.05, 0.04, 0.01), "satin", "#fbf6ea", [this.w / 2, 0.94, 0.02]);
       b.add(box(this.w, 0.16, 0.13, 0.02), "wood", "#9a6a42", [this.w / 2, this.h - 0.17, 0.065]);
       this.garden(b);
+      // Upstairs: his bedroom; beside it the roof, with the fire's chimney.
+      const x0 = 3.5;
+      above(b, this, { x0, x1: this.w, d: 2.7, h: 2.15, color: "#a9bfae", cap: "#fbf6ea", floorS: "boards", floorC: "#c9935a", side: "brick", sideC: "#ffffff", edge: "#f1e8d8" }, (w, d, h) => {
+        b.in([1.05, 0, 0.03], 0, () => bed(b, 1.6, 2.02, { wood: WOODS.honey, quilt: "#f3e6cd", kind: "plain", head: 1.1, throwColor: "#c65b46" }));
+        for (const [x, s] of [[0.72, 1], [2.98, 3]]) b.in([x, 0, 0.03], 0, () => {
+          const y = nightstand(b, WOODS.honey);
+          b.in([0, y, 0.2], 0, () => tableLamp(b, { h: 0.38, base: "#7fa08c", on: 0.7 }));
+          if (s > 1) b.in([0.13, y, 0.3], 0.4, () => stack(b, 2, s, 0.14));
+        });
+        b.in([1.85, 1.62, 0], 0, () => frame(b, 1.05, 0.6, ART.shapes(["#f3e6cd", "#c65b46", "#33506e", "#e0a63a", "#23262f"]), { color: WOODS.honey, surface: "wood" }));
+        b.in([w - 0.62, 0, 0.02], 0, () => bookcase(b, 0.86, 1.5, 4, { wood: "#f7f3ea", back: "#8fae9d", seed: 23 }));
+        b.in([1.85, 0, 1.95], 0, () => rug(b, 2.7, 1.1, (x, rw, rh) => ((x.fillStyle = "#f3e6cd"), x.fillRect(0, 0, rw, rh), (x.strokeStyle = "#7fa08c"), (x.lineWidth = 12), x.strokeRect(26, 26, rw - 52, rh - 52)), { fringe: "#f3e6cd" }));
+        b.in([w - 0.55, 0, 1.75], -0.5, () => armchair(b, "#c65b46"), 0.85);
+        b.in([0.32, 0, 1.55], 0, () => leafy(b, { h: 1.0, r: 0.15, seed: 13, n: 9, big: 0.3, potc: "#c96f4a" }));
+        for (let i = 0; i <= 38; i++) b.add(cyl(0.011, 0.56, 0.011, 0.002, 8), "satin", "#fbf6ea", [0.03 + i * ((w - 0.06) / 38), 0, d - 0.03]);
+        b.add(box(w, 0.05, 0.07, 0.014), "wood", WOODS.honey, [w / 2, 0.56, d - 0.03], undefined, 1, { along: 0 });
+        b.add(box(w + 0.3, 0.09, 0.32, 0.014), "wood", "#9a6a42", [w / 2, h + 0.03, 0.02], undefined, 1, { along: 0 });
+        b.light("#ffd9a8", 1.6, 4, [w / 2, h - 0.3, 1.2]);
+      });
+      b.in([-0.1, this.h + 0.1, 0.0], 0, () => tiled(b, x0 - 0.02, 2.75, 1.5, "#b9573a"));
+      b.in([1.4, this.h + 0.35, -1.75], 0, () => {
+        b.add(box(0.62, 1.55, 0.5, 0.01), "brick", "#ffffff");
+        b.add(box(0.74, 0.09, 0.62, 0.014), "concrete", "#d6ccb8", [0, 1.55, 0]);
+        for (const x of [-0.15, 0.15]) b.add(cyl(0.085, 0.2, 0.075, 0.012, 20), "matte", "#b9573a", [x, 1.64, 0]);
+      });
     },
     garden(b) {
       const [w, z0, dz] = [this.w, this.d + 0.09, this.front];
@@ -895,17 +1044,17 @@ export const HOMES = [
   },
   // 5. By the sea, as the sun goes down.
   {
-    w: 8.8, d: 5.9, h: 3.3, front: 3.6,
-    mood: { sun: { from: [-1, 0.4, 0.3], color: "#ffb27a", power: 5.0, size: 0.025 }, sky: { color: "#cfcdf5", power: 1.2 }, key: { from: [0.55, 1, 0.9], color: "#fff0df", power: 1.05 }, bounce: { floor: "#e8bf9c", top: "#dcdcff", power: 0.42 }, env: 0.6, exposure: 0.83, bloom: 0.6, warm: "#ffd2a0" },
+    w: 8.8, d: 5.9, h: 3.3, front: 3.6, over: 3.1, lawn: "#5f9f52", soil: "#cbb890", palms: true,
+    mood: { sun: { from: [-1, 0.4, 0.3], color: "#ffb27a", power: 5.0, size: 0.025 }, sky: { color: "#cfcdf5", power: 1.2 }, key: { from: [0.55, 1, 0.9], color: "#fff0df", power: 1.05 }, bounce: { floor: "#e8bf9c", top: "#dcdcff", power: 0.42 }, env: 0.55, exposure: 0.76, bloom: 0.6, warm: "#ffd2a0" },
     lampPower: 1,
     slots: { proud: 0.04, desk: 3.5, deco: [5.1, 6.45], cabinet: 7.12, arcade: 8.2, sofa: { at: [1.0, 0, 3.35], turn: Math.PI / 2, w: 2.5 }, dog: [2.9, 0, 5.2], gym: { at: [7.3, 0, 4.6], turn: 0 }, posters: [5.42, 1.75, 0.76], rug: [2.7, 0, 3.4], spa: [7.55, -0.14, 7.85] },
     shell(b) {
-      floor(b, this.w, this.d, "marble", "#f4ede2", { edge: "#d8c7ac" });
+      floor(b, this.w, this.d, "marble", "#cdbb9f", { edge: "#b59c78" });
       // Large tiles.
-      for (let i = 1; i * 1.1 < this.w; i++) b.add(box(0.008, 0.002, this.d, 0.0005, 1), "matte", "#cfc2ac", [i * 1.1, -0.0005, this.d / 2], undefined, 1, { quiet: true });
-      for (let i = 1; i * 1.1 < this.d; i++) b.add(box(this.w, 0.002, 0.008, 0.0005, 1), "matte", "#cfc2ac", [this.w / 2, -0.0005, i * 1.1], undefined, 1, { quiet: true });
-      wall(b, this.w, this.h, [], { color: "#f3ede3", cap: "#ffffff" });
-      left(b, this.d, 0, () => wall(b, this.d, this.h, [[3.25, 0.03, 4.3, 2.95]], { color: "#f3ede3", cap: "#ffffff" }));
+      for (let i = 1; i * 1.1 < this.w; i++) b.add(box(0.008, 0.002, this.d, 0.0005, 1), "matte", "#a89474", [i * 1.1, -0.0005, this.d / 2], undefined, 1, { quiet: true });
+      for (let i = 1; i * 1.1 < this.d; i++) b.add(box(this.w, 0.002, 0.008, 0.0005, 1), "matte", "#a89474", [this.w / 2, -0.0005, i * 1.1], undefined, 1, { quiet: true });
+      wall(b, this.w, this.h, [], { color: "#d9cbb4", cap: "#ffffff" });
+      left(b, this.d, 0, () => wall(b, this.d, this.h, [[3.25, 0.03, 4.3, 2.95]], { color: "#d9cbb4", cap: "#ffffff" }));
       left(b, this.d - 3.25, 1.505, () => {
         windowIn(b, 4.3, 2.95, "sea", { frameColor: "#e9e2d4", bars: [4, 1], sill: false, t: 0.05, bright: 1.4, surface: "metal" });
         for (const s of [-1, 1]) b.in([s * 2.1, 1.55, 0.12], 0, () => curtain(b, 0.5, 3.0, "#ffffff", { folds: 6 }));
@@ -920,6 +1069,64 @@ export const HOMES = [
         }
       });
       this.terrace(b);
+      // Upstairs: the suite, and a terrace on the roof beside it.
+      const x0 = 3.7;
+      above(b, this, { x0, x1: this.w, d: 3.1, h: 2.5, color: "#e6dac5", cap: "#ffffff", floorS: "bones", floorC: "#a5683a", side: "plaster", sideC: "#f1ebe0", edge: "#ffffff" }, (w, d, h) => {
+        // Walnut to the ceiling behind the bed, light at its edges.
+        for (let i = 0; i < 5; i++) b.add(box(0.575, h - 0.02, 0.035, 0.008), "wood", mix(WOODS.walnut, "#a5683a", (i % 2) * 0.25), [0.86 + i * 0.58, 0, 0.018], undefined, 1, { along: 1, shift: i * 0.7 });
+        for (const x of [0.56, 3.48]) b.add(box(0.014, h - 0.03, 0.02, 0.003, 1), "glow", "#ffd9a6", [x, 0, 0.016]);
+        b.in([1.02, 0, 0.04], 0, () => bed(b, 2.0, 2.1, { wood: "#d9cbb4", quilt: "#fbf8f1", kind: "plain", head: 1.15, throwColor: "#c98f62" }));
+        for (const x of [0.76, 3.3]) b.in([x, 0, 0.04], 0, () => {
+          const y = nightstand(b, WOODS.walnut);
+          b.in([0, y, 0.2], 0, () => tableLamp(b, { h: 0.44, base: "#d1a65a", on: 0.8 }));
+        });
+        b.in([2.02, 1.78, 0.037], 0, () => frame(b, 1.5, 0.62, ART.shapes(["#efe6d8", "#c98f62", "#23262f", "#d1a65a", "#7a4a2c"]), { color: "#d1a65a", surface: "gold", mat: 0 }));
+        b.in([w - 0.82, 0, 0.02], 0, () => {
+          // A wall of clothes behind glass, lit.
+          b.add(box(1.3, 2.05, 0.08, 0.01), "wood", WOODS.walnut, [0, 0, 0.04], undefined, 1, { along: 1 });
+          for (const x of [-0.64, 0, 0.64]) b.add(box(0.03, 2.05, 0.46, 0.006), "wood", WOODS.walnut, [x, 0, 0.25], undefined, 1, { along: 1 });
+          for (const y of [0, 0.42, 2.02]) b.add(box(1.3, 0.03, 0.46, 0.006), "wood", WOODS.walnut, [0, y, 0.25]);
+          const cl = dice(41);
+          for (const x of [-0.32, 0.32]) {
+            b.add(rod(0.01, 0.6, 8), "gold", "#d1a65a", [x, 1.86, 0.26]);
+            b.add(box(0.58, 0.012, 0.02, 0.003, 1), "glow", "#ffe1b5", [x, 2.0, 0.42]);
+            for (let i = 0; i < 9; i++) b.add(cushion(0.045, 0.78, 0.34, 0.05, 4), "cloth", cl.of(["#23262f", "#f4f1ea", "#33506e", "#c98f62", "#7a8794", "#2f5fa8"]), [x - 0.24 + i * 0.06, 1.04, 0.25], cl.in(-0.05, 0.05));
+          }
+          for (let i = 0; i < 4; i++) b.in([-0.48 + i * 0.32, 0.03, 0.3], 0, () => sneakers(b, ["#e8483c", "#f4f5f7", "#2f5fa8", "#d1a65a"][i]), 0.9);
+        });
+        b.in([2.02, 0, 2.2], 0, () => rug(b, 3.2, 1.25, (x, rw, rh) => ((x.fillStyle = "#efe6d8"), x.fillRect(0, 0, rw, rh), (x.fillStyle = "#e0cfb4"), x.beginPath(), x.ellipse(rw * 0.4, rh * 0.5, rw * 0.3, rh * 0.3, 0.2, 0, 7), x.fill())));
+        b.in([w - 0.62, 0, 2.15], -0.6, () => armchair(b, "#c98f62"), 0.9);
+        b.in([0.35, 0, 1.2], 0, () => leafy(b, { h: 1.3, r: 0.18, seed: 17, n: 10, big: 0.36, potc: "#ffffff" }));
+        b.in([0.03, 0, d - 0.04], 0, () => balustrade(b, w - 0.06, "#d1a65a", "gold"));
+        b.add(box(w + 0.5, 0.14, 0.5, 0.012), "satin", "#ffffff", [w / 2, h + 0.03, 0.06]);
+        b.add(box(w + 0.44, 0.012, 0.02, 0.003, 1), "glow", "#ffdca8", [w / 2, h + 0.03, 0.3]);
+        b.light("#ffd9a8", 2.2, 4.5, [w / 2, h - 0.3, 1.4]);
+      });
+      b.in([0, this.h + 0.05, -3.2], 0, () => {
+        const w = x0 - 0.2;
+        b.add(box(w + 0.1, 0.1, 3.2, 0.012), "boards", "#c98f5e", [w / 2, 0, 1.55], undefined, 1, { along: 0 });
+        b.in([0.05, 0.1, 3.08], 0, () => balustrade(b, w - 0.05, "#d1a65a", "gold"));
+        b.in([0.03, 0.1, 3.08], Math.PI / 2, () => balustrade(b, 2.95, "#d1a65a", "gold"));
+        // Low sofas round a bowl of fire.
+        b.in([1.75, 0.1, 1.7], 0, () => {
+          b.add(cyl(0.36, 0.3, 0.42, 0.02, 40), "concrete", "#8d8a86");
+          b.add(cyl(0.34, 0.02, 0.34, 0.004, 36), "matte", "#2a211c", [0, 0.295, 0]);
+          const f = dice(6);
+          for (let i = 0; i < 9; i++) b.add(cyl(0.05, f.in(0.12, 0.3), 0.004, 0.002, 10), "glow", f.of(["#ff8a2e", "#ffb347", "#ffd98a"]), [f.in(-0.17, 0.17), 0.3, f.in(-0.17, 0.17)]);
+          b.halo(1.1, "#ff9a4a", 0.5, [0, 0.45, 0.2]);
+          b.light("#ff9a4a", 1.4, 3, [0, 0.7, 0]);
+        });
+        const couch = (len) => {
+          b.add(box(len, 0.16, 0.7, 0.02), "wood", WOODS.walnut, [0, 0.03, 0]);
+          b.add(cushion(len - 0.04, 0.17, 0.66, 0.08), "cloth", "#fbf8f1", [0, 0.18, 0.02]);
+          b.add(cushion(len - 0.04, 0.34, 0.16, 0.06), "cloth", "#fbf8f1", [0, 0.3, -0.28]);
+          for (const x of [-0.32, 0.34]) pillow(b, 0.34, x < 0 ? "#c98f62" : "#33506e", [x * len, 0.46, -0.12], [Math.PI / 2 - 0.4, 0, 0]);
+        };
+        b.in([1.75, 0.1, 0.5], 0, () => couch(1.9));
+        b.in([0.5, 0.1, 1.75], Math.PI / 2, () => couch(1.4));
+        b.in([3.05, 0.1, 0.4], 0, () => leafy(b, { h: 1.2, r: 0.18, seed: 19, n: 11, big: 0.36, potc: "#ffffff" }));
+        b.in([0.42, 0.1, 0.42], 0, () => blades(b, { h: 0.9, r: 0.17, potc: "#ffffff" }));
+      });
     },
     terrace(b) {
       const [w, z0, dz] = [this.w, this.d + 0.09, this.front];
@@ -1009,6 +1216,7 @@ export const HOMES = [
         b.in([0, 1.0, 0.22], 0.5, () => sculpture(b));
         b.halo([0.9, 1.6], "#ffdcae", 0.3, [0, 1.6, 0.004]);
       });
+      b.in([5.7, 0, 2.75], -0.55, () => piano(b));
       if (!own("arcade")) b.in([this.slots.arcade, 0, 0.05], 0, () => barCart(b));
       if (!own("gym")) b.in([7.1, 0, 4.2], 0, () => {
         b.add(slab(shape(rrect(2.0, 0.95, 0.47, 14)), 0.06, 0.02, 3), "marble", "#ffffff", [0, 0.72, 0], [-Math.PI / 2, 0, 0]);

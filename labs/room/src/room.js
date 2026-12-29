@@ -2,15 +2,15 @@
 /** The live room: his home with what he owns, a camera that rests on things, and a click on each. */
 
 import { Box3, Group, Raycaster, Vector2, Vector3 } from "three";
-import { center } from "./center.js";
+import { center, CENTERS } from "./center.js";
 import { context } from "./context.js";
 import { decor } from "./decor.js";
 import { box, cyl, dropShapes } from "./geo.js";
-import { dropQuilts, HOMES, left } from "./homes.js";
+import { dropQuilts, HOMES, left, plot } from "./homes.js";
 import { Bench, dropKit } from "./kit.js";
 import { arcade, bowlAndBone, cabinet, comet, dog, gym, onShelf, posters, sofa, spa } from "./lux.js";
 import { shelf, strip } from "./props.js";
-import { boom, camera, chair, DESKS, desk, desktop, foam, net, onAir, ringLight, softbox, tripod, webcam } from "./setup.js";
+import { boom, camera, chair, DESKS, desk, desktop, foam, net, onAir, ringLight, softbox, spots, tripod, webcam } from "./setup.js";
 import { dropSkins } from "./skin.js";
 import { boxOf, rim, Stage } from "./stage.js";
 import { car, jet, sports, yacht } from "./vehicles.js";
@@ -42,6 +42,10 @@ export function partsOf(s0) {
   const place = ({ at, turn = 0 }, b, fn, k = 1) => b.in(at, turn, fn, k);
 
   part("shell", "", (b, cx) => H.shell(b, cx));
+  if (H.over) {
+    const o = { cars: ["car", "sports"].filter(own).length, center: g.center && CENTERS[g.center].w, jet: own("jet"), yacht: H.palms && own("yacht") };
+    part("plot", Object.values(o).join(), (b) => plot(b, H, o));
+  }
   part("dress", lux.join(), (b, cx) => H.dress(b, cx, own));
   part("decor", String(chapter), (b, cx) => decor(b, H, chapter, cx, { free: FREE[g.home], index: g.home }));
   const cups = Object.values(titles).join();
@@ -86,16 +90,16 @@ export function partsOf(s0) {
   });
   thing("yacht", (b, cx) => {
     if (g.home < 5) return;
-    b.add(box(8.6, 0.3, 2.9, 0.06, 3), "water", "#1d6fae", [4.2, -0.62, front + 1.75]);
-    b.add(box(0.75, 0.06, 1.1, 0.01), "boards", "#d9a873", [1.5, -0.2, front + 0.62]);
-    for (const x of [1.18, 1.82]) b.add(cyl(0.05, 0.62), "wood", "#8a5c38", [x, -0.62, front + 1.08]);
-    b.in([4.5, -0.32, front + 1.85], 0, () => yacht(b, cx), 0.98);
+    b.add(box(0.75, 0.06, 1.7, 0.01), "boards", "#d9a873", [1.5, -0.2, front + 0.86]);
+    for (const x of [1.18, 1.82]) b.add(cyl(0.05, 0.62), "wood", "#8a5c38", [x, -0.62, front + 1.6]);
+    b.in([4.5, -0.385, front + 2.45], 0, () => yacht(b, cx), 0.98);
   });
   return { parts: out, home: H, state: s };
 }
 
 function setup(b, g, x, H, cx, lights) {
   const D = DESKS[g.chair];
+  const at = spots(g);
   const wall = (H.slots.proud ?? 0) - 0.046;
   b.in([x, 0, 0.05], 0, () => {
     b.tag("chair", () => {
@@ -115,7 +119,7 @@ function setup(b, g, x, H, cx, lights) {
       b.tag("studio", () => {
         const L = g.studio;
         b.in([D.w / 2 - 0.42, D.h, 0.06], 0.25, () => boom(b, cx), 1.05);
-        b.in([-0.02, D.h + (g.monitor ? 0.56 : 0.44), 0.24], 0, () => webcam(b, cx), 1.2);
+        b.in([at.mx, D.h + at.top, 0.24], 0, () => webcam(b, cx), 1.2);
         if (L >= 2) b.in([-D.w / 2 - 0.12, 0, D.d + 0.62], 1.9, () => softbox(b, 1.5, 0.46), 0.95);
         if (L === 2) b.in([D.w / 2 + 0.05, 0, D.d + 0.62], -2.2, () => ringLight(b, 1.3), 0.95);
         if (L >= 3) {

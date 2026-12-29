@@ -10,6 +10,25 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.33] - 2026-12-29 - A house and a setup that show how far he has come (Player Career)
+
+Decision PC100. Only the 3D models and their pictures: no price, effect or save changed.
+
+### Added
+- **The house has a second floor**: his bedroom behind a railing, a tiled roof and a chimney. **The sea house** has a suite, a terrace on the roof with a fire, a grand piano, and the beach in front of it even before the yacht.
+- **One property** in the last two homes: the drive, the training centre, the runway and the garden stand on the same ground, with paths, hedges and trees.
+
+### Changed
+- **PCs 4 and 5 are super PCs**: glass tanks with lit fans on every side, coloured liquid in the tubes and the cards standing on show. The last one has two cards, walnut and gold. PCs 1 to 3 are redone under them.
+- **The five monitors** each have a look of their own, from a used grey one to a curved one in walnut and gold. The second screen sits by the size of the first.
+- **The sports car** is redone, with a real body line, wing and wheels.
+- **The training centre** has more in it at each level: a rug, drinks and shelves; lockers and a bench; seats and a lit floor.
+- **The softbox, the camera, the shirt of his brand and the hearts** are redone.
+- **Chair, level 3** is called "Gaming chair" ("Cadeira gamer"): the model is a racing seat.
+
+### Fixed
+- **The PC showed its closed side to the room.** Root cause: the case had one glass side, turned to the shop picture's camera, and the room looks from the other side. It is now mirrored in the room and in the training centre.
+
 ## [2.4.0-rc.32] - 2026-12-29 - Trainings that read like Rocket League, and a first week that explains itself (Player Career, staging)
 
 Decisions PC94 to PC99, #451 and R484.

@@ -1,6 +1,6 @@
 /** Shapes: bevelled boxes, turned profiles, tubes, cushions, leaves, and smooth solids from a distance function. Metres; most stand on y = 0. */
 
-import { BufferAttribute, BufferGeometry, CatmullRomCurve3, ExtrudeGeometry, Matrix4, Path, Shape, SphereGeometry, TubeGeometry, Vector3 } from "three";
+import { BoxGeometry, BufferAttribute, BufferGeometry, CatmullRomCurve3, ExtrudeGeometry, Matrix4, Path, Shape, SphereGeometry, TubeGeometry, Vector3 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
 const cache = new Map();
@@ -32,6 +32,24 @@ export function dice(seed) {
 export function box(w, h, d, r = 0.008, seg = 2) {
   r = Math.min(r, w / 2.02, h / 2.02, d / 2.02);
   return kept(`b${w},${h},${d},${r},${seg}`, () => new RoundedBoxGeometry(w, h, d, r < 0.004 ? 1 : seg, r).translate(0, h / 2, 0));
+}
+
+/** A thin box standing on the ground, bent around whoever sits in front of it (+z), its edges `depth` closer than its middle. */
+export const bendAt = (x, w, depth) => {
+  const R = depth / 2 + (w * w) / (8 * depth);
+  return [R * Math.sin(x / R), R * (1 - Math.cos(x / R)), x / R];
+};
+export function bent(w, h, t, depth) {
+  return kept(`v${w},${h},${t},${depth}`, () => {
+    const g = new BoxGeometry(w, h, t, 28, 1, 1).toNonIndexed().translate(0, h / 2, 0);
+    const p = g.getAttribute("position");
+    for (let i = 0; i < p.count; i++) {
+      const [x, z, a] = bendAt(p.getX(i), w, depth);
+      p.setX(i, x - Math.sin(a) * p.getZ(i));
+      p.setZ(i, z + Math.cos(a) * p.getZ(i));
+    }
+    return creased(g, 0.5);
+  });
 }
 
 /** Points of an arc: centre, radius, from one angle to another. */

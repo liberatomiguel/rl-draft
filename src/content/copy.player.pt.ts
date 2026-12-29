@@ -262,7 +262,7 @@ export const PLAYER_PT: PlayerCopy = {
     pc: { n: "PC", d: "Todos os treinos", steps: ["PC da família", "Placa usada", "PC gamer", "Setup de 240 fps", "PC de campeonato", "Máquina de estúdio"] },
     net: { n: "Internet", d: "Aprendizado na ranked e nas scrims", steps: ["Wi-Fi dividido", "Cabo", "Fibra", "Linha dedicada"] },
     screen2: { n: "Segunda tela", d: "Aprendizado nos replays, e o estilo do adversário antes do jogo 1", steps: ["Nenhuma", "Monitor antigo", "Mesa de replays"] },
-    chair: { n: "Cadeira e mesa", d: "Energia poupada em cada bloco", steps: ["Cadeira da cozinha", "Cadeira de escritório", "Cadeira ergonômica", "Mesa regulável", "Feita sob medida"] },
+    chair: { n: "Cadeira e mesa", d: "Energia poupada em cada bloco", steps: ["Cadeira da cozinha", "Cadeira de escritório", "Cadeira gamer", "Mesa regulável", "Feita sob medida"] },
     studio: { n: "Estúdio", d: "Pagamento por conteúdo", steps: ["Nenhum", "Webcam e microfone", "Sala de estúdio", "Produção completa"] },
     center: { n: "Centro de treino", d: "Todos os treinos, além do PC", steps: ["Nenhum", "Sala própria", "Centro completo", "Centro de elite"] },
     home: { n: "Moradia", d: "Energia de um descanso", steps: ["Quarto dividido", "Quarto só seu", "Apartamento pequeno", "Apartamento no centro", "Casa com quintal", "Casa na praia"] },

@@ -297,6 +297,14 @@ export function neon(hex) {
   C.setHSL(o.h, o.s < 0.12 ? o.s : Math.max(0.75, o.s), Math.min(0.72, Math.max(0.56, o.l)), SRGBColorSpace);
   return `#${C.getHexString(SRGBColorSpace)}`;
 }
+/** The light next to it on the wheel: a machine with two colours. */
+export function turned(hex, by) {
+  C.set(neon(hex));
+  const o = { h: 0, s: 0, l: 0 };
+  C.getHSL(o, SRGBColorSpace);
+  C.setHSL((o.h + by) % 1, Math.max(0.8, o.s), 0.64, SRGBColorSpace);
+  return `#${C.getHexString(SRGBColorSpace)}`;
+}
 /** A softer version of it for cloth and walls. */
 export function soft(hex, l = 0.42, s = 0.55) {
   C.set(hex);

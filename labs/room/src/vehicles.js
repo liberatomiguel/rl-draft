@@ -98,67 +98,90 @@ export function car(b, cx, cell = 0.032) {
 
 // ---- the sports car ------------------------------------------------------------------------------------------
 
-const cab2 = (x, y, z) => {
-  const n = Math.hypot;
-  const front = (z - 0.78 + (y - 0.6) * 2.05) / n(1, 2.05);
-  const back = (-z - 1.5 + (y - 0.6) * 1.75) / n(1, 1.75);
-  const side = (Math.abs(x) - 0.74 + (y - 0.6) * 0.5) / n(1, 0.5);
-  let d = sd.and(front, back, 0.24);
-  d = sd.and(d, side, 0.16);
-  return Math.max(sd.and(d, y - 1.12 + (z + 0.3) * (z + 0.3) * 0.05 + x * x * 0.1, 0.14), 0.4 - y);
+/** A smooth line through [z, value] pairs, z going down. */
+const line = (pts) => (z) => {
+  if (z >= pts[0][0]) return pts[0][1];
+  if (z <= pts.at(-1)[0]) return pts.at(-1)[1];
+  let i = 0;
+  while (z < pts[i + 1][0]) i++;
+  const [p0, p1, p2, p3] = [pts[i - 1] ?? pts[i], pts[i], pts[i + 1], pts[i + 2] ?? pts[i + 1]];
+  const t = (z - p1[0]) / (p2[0] - p1[0]);
+  const w = p2[0] - p1[0];
+  const [m1, m2] = [((p2[1] - p0[1]) / (p2[0] - p0[0])) * w, ((p3[1] - p1[1]) / (p3[0] - p1[0])) * w];
+  const [t2, t3] = [t * t, t * t * t];
+  return (2 * t3 - 3 * t2 + 1) * p1[1] + (t3 - 2 * t2 + t) * m1 + (3 * t2 - 2 * t3) * p2[1] + (t3 - t2) * m2;
+};
+// The four lines a low, wide, mid-engined car is drawn with: its back and its plan, then the same for the glass.
+const deck2 = line([[2.26, 0.4], [1.95, 0.53], [1.45, 0.65], [0.9, 0.71], [0.2, 0.74], [-0.6, 0.79], [-1.33, 0.86], [-1.9, 0.87], [-2.2, 0.84]]);
+const plan2 = line([[2.26, 0.62], [2.0, 0.82], [1.4, 0.94], [0.7, 0.9], [0, 0.88], [-0.6, 0.92], [-1.33, 0.985], [-1.9, 0.95], [-2.2, 0.88]]);
+const roof2 = line([[1.12, 0.6], [0.7, 0.82], [0.2, 1.03], [-0.25, 1.12], [-0.8, 1.09], [-1.4, 0.97], [-2.0, 0.82]]);
+const cabin2 = line([[1.12, 0.5], [0.6, 0.68], [0, 0.735], [-0.6, 0.7], [-1.3, 0.55], [-2.0, 0.34]]);
+const glass2 = (x0, y, z) => {
+  const x = Math.abs(x0);
+  const side = (x - cabin2(z) + Math.max(0, y - 0.7) * 0.62) * 0.85;
+  return Math.max(sd.and((y - roof2(z) + x * x * 0.12) * 0.9, side, 0.17), 0.5 - y, z - 1.1, -z - 1.95);
 };
 const body2 = (x0, y, z) => {
   const x = Math.abs(x0);
-  const taper = 1 + 0.07 * Math.pow(Math.max(0, z - 0.9), 2) + 0.03 * Math.pow(Math.max(0, -z - 1.4), 2);
-  const roofline = z > 0 ? 0.74 - z * 0.115 : 0.74 + Math.min(0.08, -z * 0.05);
-  let d = sd.box(x * taper, y - 0.42, z, 1.84, 0.8, 4.36, 0.16);
-  d = sd.and(d, (y - roofline) * 0.98, 0.1);
-  // Hips over the wheels.
-  d = sd.or(d, sd.egg(x - 0.69, y - 0.55, z - 1.33, 0.26, 0.24, 0.62), 0.1);
-  d = sd.or(d, sd.egg(x - 0.73, y - 0.6, z + 1.33, 0.27, 0.29, 0.75), 0.12);
-  d = sd.or(d, cab2(x, y, z), 0.05);
-  // Air: at the sides, in the nose, over the bonnet.
-  d = sd.not(d, sd.box(x - 0.98, y - 0.5, z + 0.62, 0.2, 0.2, 0.62, 0.06), 0.05);
-  d = sd.not(d, sd.box(x - 0.52, y - 0.3, z - 2.2, 0.46, 0.15, 0.3, 0.05), 0.03);
-  d = sd.not(d, sd.egg(x - 0.25, y - 0.68, z - 1.2, 0.09, 0.05, 0.28), 0.03);
-  for (const [c, r] of [[1.33, 0.375], [-1.33, 0.39]]) d = sd.not(d, Math.max(Math.hypot(y - 0.345, z - c) - r, 0.56 - x), 0.015);
-  return Math.max(d, 0.14 - y);
+  const tuck = 0.11 * Math.max(0, 0.42 - y) + 0.5 * Math.pow(Math.max(0, y - 0.52), 2);
+  let d = sd.and((y - deck2(z) + x * x * 0.05) * 0.96, (x - plan2(z) + tuck) * 0.96, 0.17);
+  d = sd.and(d, z - 2.24, 0.12);
+  d = sd.and(d, -z - 2.18, 0.08);
+  // Arches that swell over the wheels.
+  d = sd.or(d, sd.egg(x - 0.72, y - 0.5, z - 1.36, 0.22, 0.29, 0.66), 0.16);
+  d = sd.or(d, sd.egg(x - 0.74, y - 0.56, z + 1.3, 0.25, 0.385, 0.86), 0.2);
+  // Air: the flank behind the door, two mouths in the nose, two vents over it.
+  d = sd.not(d, sd.egg(x - 1.02, y - 0.52, z + 0.42, 0.17, 0.15, 0.56), 0.07);
+  d = sd.not(d, sd.box(x - 0.5, y - 0.29, z - 2.24, 0.5, 0.13, 0.32, 0.05), 0.03);
+  d = sd.not(d, sd.egg(x - 0.33, y - deck2(z) - 0.012, z - 1.42, 0.09, 0.035, 0.26), 0.02);
+  for (const [c, r] of [[1.36, 0.385], [-1.33, 0.4]]) d = sd.not(d, Math.max(Math.hypot(y - 0.35, z - c) - r, 0.55 - x), 0.012);
+  return Math.max(d, 0.15 - y);
 };
 export function sports(b, cx, cell = 0.034) {
   const paint = cx.accent;
-  b.add(solid(`sports${cell}`, body2, [-1.06, 0.1, -2.26], [1.06, 1.2, 2.26], cell), "paint", paint);
-  const pane = (x0, y, z) => {
-    const x = Math.abs(x0);
-    const band = Math.max(0.715 - y, y - 1.045);
-    const front = Math.max(band, x - 0.6 + (y - 0.7) * 0.42, 0.2 - z);
-    const sides = Math.max(band - 0.0, (z - 0.42 + (y - 0.72) * 2.05) / 2.2, -z - 0.98 + (y - 0.72) * 1.3, 0.4 - x, -Math.abs(z + 0.52) + 0.025);
-    const back = Math.max(band, x - 0.42 + (y - 0.7) * 0.4, z + 0.62);
-    return Math.max(cab2(x, y, z) - 0.007, Math.min(front, sides, back));
-  };
-  b.add(solid(`sportsg${cell}`, pane, [-0.8, 0.68, -1.7], [0.8, 1.1, 0.8], cell * 0.55), "gloss", "#121824");
+  const fine = Math.min(cell, 0.027);
+  b.add(solid(`sports${fine}`, body2, [-1.08, 0.1, -2.28], [1.08, 1.06, 2.34], fine), "paint", paint);
+  b.add(solid(`sportsg${fine}`, glass2, [-0.8, 0.5, -2.0], [0.8, 1.18, 1.16], fine), "gloss", "#0e131d");
+  const over = (x, z, up = 0) => [x, (z < 0.86 ? roof2(z) - x * x * 0.12 : deck2(z) - x * x * 0.05) + up, z];
   for (const s of [-1, 1]) {
-    for (const [z, r] of [[1.33, 0.345], [-1.33, 0.36]]) b.in([s * 0.8, r, z], s < 0 ? Math.PI : 0, () => wheel(b, r, 0.27, { rim: "#e0b04e", spokes: 10, gold: true }));
-    b.in([s * 0.62, 0.565, 1.99], [0.32, s * 0.35, s * -0.1], () => {
-      b.add(box(0.34, 0.05, 0.1, 0.016), "gloss", INK, [0, -0.02, 0]);
-      b.add(box(0.3, 0.016, 0.03, 0.005), "glow", "#eaf3ff", [0, 0.004, 0.046]);
+    for (const [z, r] of [[1.36, 0.35], [-1.33, 0.365]]) b.in([s * 0.81, r, z], s < 0 ? Math.PI : 0, () => {
+      wheel(b, r, 0.28, { rim: "#e0b04e", spokes: 10, gold: true });
+      b.add(cyl(r * 0.52, 0.02, r * 0.52, 0.004, 34), "metal", "#8a92a3", [0.03, 0, 0], [0, 0, -Math.PI / 2]);
+      b.add(box(0.03, 0.15, 0.09, 0.012), "satin", "#e8483c", [0.06, 0.02, -r * 0.42]);
     });
-    b.add(box(0.52, 0.026, 0.03, 0.008), "glow", "#ff3a30", [s * 0.48, 0.66, -2.165], [0, s * -0.05, 0]);
-    b.in([s * 0.9, 0.86, 0.42], [0, s * 0.1, 0], () => {
-      b.add(cushion(0.2, 0.09, 0.12, 0.1, 5), "paint", paint);
-      b.add(box(0.12, 0.02, 0.04, 0.006), "satin", INK, [s * -0.12, 0.0, 0]);
+    // The pillar of the roof, in the colour of the car, from the bonnet to the tail.
+    b.add(tube(Array.from({ length: 13 }, (_, i) => {
+      const z = 0.84 - i * 0.215;
+      const y = roof2(z) - 0.085;
+      return [s * (cabin2(z) - Math.max(0, y - 0.7) * 0.62 - 0.012), y, z];
+    }), 0.03, { seg: 8, steps: 40 }), "paint", paint);
+    // Lamps: a blade of light in a dark eye.
+    const eye = [[0.42, 2.1], [0.6, 1.98], [0.76, 1.8], [0.83, 1.62]];
+    b.add(tube(eye.map(([x, z]) => [s * x, deck2(z) - 0.035 - x * x * 0.03, z + 0.045]), 0.036, { seg: 8 }), "gloss", INK);
+    b.add(tube(eye.map(([x, z]) => [s * x, deck2(z) - 0.012 - x * x * 0.03, z + 0.07]), 0.0125, { seg: 7 }), "glow", "#eaf3ff");
+    // Mirror, sill, handle, the line of the door.
+    b.in([s * 0.93, 0.86, 0.5], [0, s * 0.12, 0], () => {
+      b.add(cushion(0.19, 0.085, 0.11, 0.1, 5), "paint", paint);
+      b.add(box(0.2, 0.018, 0.045, 0.006), "satin", INK, [s * -0.14, 0.0, 0], [0, 0, s * 0.12]);
     });
-    b.add(box(0.05, 0.05, 1.7, 0.012), "satin", INK, [s * 0.92, 0.12, 0]);
-    // The wing.
-    b.add(slab(shape([[0, 0], [0.12, 0], [0.2, 0.26], [0.1, 0.26]]), 0.018, 0.004), "satin", INK, [s * 0.52, 0.78, -1.8], [0, Math.PI / 2, 0]);
-    b.add(box(0.016, 0.16, 0.34, 0.006), "satin", INK, [s * 0.88, 0.98, -1.98]);
-    b.add(cyl(0.05, 0.08, 0.05, 0.008, 22), "chrome", "#cfd4de", [s * 0.16, 0.36, -2.2], [Math.PI / 2, 0, 0]);
-    b.add(box(0.09, 0.01, 1.1, 0.003), "satin", "#f4f5f8", [s * 0.13, 0.63, 1.42], [0.115, 0, 0]);
+    b.add(box(0.06, 0.045, 1.75, 0.014), "satin", INK, [s * 0.9, 0.12, 0]);
+    b.add(box(0.012, 0.012, 0.12, 0.004), "satin", INK, [s * 0.895, 0.66, -0.12]);
+    // The tail: exhausts and the posts of the wing.
+    b.add(lathe([[0.03, 0], [0.058, 0], [0.062, 0.1], [0.054, 0.1], [0.046, 0.02]], 26, 0.8), "chrome", "#cfd4de", [s * 0.13, 0.44, -2.14], [-Math.PI / 2, 0, 0]);
+    b.add(slab(shape([[0, 0], [0.13, 0], [0.2, 0.25], [0.11, 0.25]]), 0.02, 0.005), "satin", INK, [s * 0.5, 0.83, -1.82], [0, Math.PI / 2, 0]);
+    b.add(slab(shape([[0, 0], [0.34, 0], [0.38, 0.15], [0.03, 0.15]]), 0.016, 0.005), "satin", INK, [s * 0.9, 1.0, -1.79], [0, Math.PI / 2, 0]);
+    // Two lines over the whole car.
+    for (const [z0, z1] of [[2.12, 0.98], [0.72, -1.7]]) b.add(sheet((u, v) => over(s * 0.12 + (u - 0.5) * 0.11, z0 + (z1 - z0) * v, 0.006), 2, 40), "leaf", "#f4f5f8");
   }
-  b.add(sheet((u, v) => [(u - 0.5) * 1.76, 1.055 + 0.03 * Math.sin(v * Math.PI) - v * 0.03, -2.13 + v * 0.3], 2, 8), "leaf", INK);
-  b.add(box(1.76, 0.024, 0.3, 0.01), "satin", INK, [0, 1.035, -1.98], [-0.09, 0, 0]);
-  b.add(box(1.7, 0.03, 0.36, 0.012), "satin", INK, [0, 0.12, 2.04]);
-  b.add(box(1.4, 0.16, 0.2, 0.03), "satin", INK, [0, 0.15, -2.08]);
-  for (let i = -2; i < 3; i++) b.add(box(0.014, 0.12, 0.24, 0.003), "satin", "#2a2e39", [i * 0.22, 0.13, -2.12]);
+  b.add(sheet((u, v) => {
+    const t = v * TAU;
+    return [(u - 0.5) * 1.8, 1.09 + Math.sin(t) * 0.017 + Math.cos(t) * -0.012 + 0.02 * Math.cos((u - 0.5) * 3), -1.99 + Math.cos(t) * 0.16];
+  }, 14, 18), "leaf", "#1b1e27");
+  b.add(box(1.5, 0.03, 0.03, 0.01), "gloss", INK, [0, 0.715, -2.185]);
+  b.add(box(1.46, 0.014, 0.03, 0.005), "glow", "#ff3a30", [0, 0.723, -2.192]);
+  b.add(box(1.3, 0.17, 0.12, 0.03), "satin", INK, [0, 0.15, -2.16]);
+  for (let i = -3; i < 4; i++) b.add(box(0.014, 0.14, 0.24, 0.003), "satin", "#2a2e39", [i * 0.17, 0.12, -2.16]);
+  b.add(slab(shape([[-0.88, -0.12], [0.88, -0.12], [0.7, 0.16], [0.35, 0.22], [-0.35, 0.22], [-0.7, 0.16]]), 0.024, 0.008), "satin", INK, [0, 0.14, 2.1], [Math.PI / 2, 0, 0]);
 }
 
 // ---- the jet: 7.4 long, nose toward +z ------------------------------------------------------------------------------

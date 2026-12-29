@@ -14,7 +14,17 @@ const draw = (w, h, fn) => {
   return c;
 };
 const star = (r, q) => Array.from({ length: 10 }, (_, i) => [Math.sin((i / 5) * Math.PI) * (i % 2 ? q : r), Math.cos((i / 5) * Math.PI) * (i % 2 ? q : r)]);
-const heart = (s) => Array.from({ length: 40 }, (_, i) => {
+/** Corners cut round, twice over: a sharp point pinches when its edge is bevelled. */
+const eased = (pts, times = 2) => {
+  for (let t = 0; t < times; t++) pts = pts.flatMap(([x, y], i) => {
+    const [u, v] = pts[(i + 1) % pts.length];
+    return [[x * 0.75 + u * 0.25, y * 0.75 + v * 0.25], [x * 0.25 + u * 0.75, y * 0.25 + v * 0.75]];
+  });
+  return pts;
+};
+// The curve crowds its points at the tip; one is enough there.
+const heart = (s) => eased(heartPts(s).filter((_, i) => i === 20 || Math.abs(i - 20) > 4), 2);
+const heartPts = (s) => Array.from({ length: 40 }, (_, i) => {
   const t = (i / 40) * TAU;
   return [(s * 16 * Math.sin(t) ** 3) / 16, (s * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))) / 16];
 });
@@ -186,10 +196,39 @@ const THINGS = {
     return { az: 0.3, el: 0.14 };
   },
   brand(b, cx) {
-    const s = [[-0.13, 0.24], [-0.05, 0.27], [0, 0.245], [0.05, 0.27], [0.13, 0.24], [0.25, 0.12], [0.17, 0.045], [0.135, 0.09], [0.135, -0.25], [-0.135, -0.25], [-0.135, 0.09], [-0.17, 0.045], [-0.25, 0.12]];
+    // A shirt with a body to it: a soft sheet front, sleeves, a ribbed collar, and folds where it hangs.
+    const half = (y) => 0.142 - 0.012 * Math.sin((y + 0.25) * 6) + 0.012 * Math.max(0, -y - 0.12);
+    const c = cx.accent;
     b.in([0, 0.28, 0], [-0.08, 0, 0], () => {
-      b.add(slab(shape(s), 0.05, 0.022, 4), "cloth", cx.accent);
-      b.add(slab(shape(star(0.075, 0.034)), 0.012, 0.004), "satin", "#ffffff", [0, 0.03, 0.03]);
+      const front = (s) => sheet((u, v) => {
+        const x = (u - 0.5) * 2;
+        const top = 0.262 - 0.05 * Math.pow(Math.abs(x), 1.6) - (s > 0 ? 0.05 : 0.02) * Math.max(0, 1 - (x / 0.42) ** 2);
+        const y = -0.25 + (top + 0.25) * v;
+        const fold = 0.006 * Math.sin(x * 9 + v * 3) * (1 - v) + 0.005 * Math.sin((v - x * x * 0.4) * 21) * Math.exp(-((v - 0.72) ** 2) * 30) * Math.abs(x);
+        return [x * half(y) * s, y, s * (0.052 * Math.sqrt(Math.max(0, 1 - x * x * 0.985)) + fold)];
+      }, 40, 40);
+      for (const s of [1, -1]) b.add(front(s), "cloth", s > 0 ? c : shade(c, -0.12));
+      for (const s of [-1, 1]) b.in([s * 0.108, 0.158, 0], [0, 0, s * -0.78], () => {
+        // The sleeve, a flat tube, and its hem.
+        const at = (r0, r1, l0, l1, grow = 0) => sheet((u, v) => {
+          const a = -s * u * TAU;
+          const k = r0 + (r1 - r0) * v;
+          return [s * (l0 + (l1 - l0) * v), Math.cos(a) * (k + grow) - 0.012 * v, Math.sin(a) * (k * 0.56 + grow) + 0.003 * Math.sin(v * 16 + a)];
+        }, 28, 10);
+        b.add(at(0.07, 0.062, -0.03, 0.125), "cloth", c);
+        b.add(at(0.062, 0.061, 0.113, 0.13, 0.003), "cloth", "#ffffff");
+        b.add(ball(0.06, 20), "matte", shade(c, -0.3), [s * 0.122, -0.012, 0], undefined, [0.08, 1, 0.54]);
+      });
+      b.add(tube(Array.from({ length: 20 }, (_, i) => {
+        const a = (i / 20) * TAU;
+        const z = Math.sin(a);
+        return [Math.cos(a) * 0.058, 0.236 - 0.026 * z, z * 0.047];
+      }), 0.0085, { closed: true }), "cloth", "#ffffff");
+      b.add(tube(Array.from({ length: 21 }, (_, i) => [((i - 10) / 10) * half(-0.235) * 0.985, -0.238, 0.055 * Math.sqrt(Math.max(0, 1 - ((i - 10) / 10) ** 2 * 0.985)) + 0.001]), 0.003), "cloth", shade(c, -0.12));
+      b.add(slab(shape(star(0.066, 0.031)), 0.008, 0.003), "satin", "#ffffff", [0, 0.03, 0.058]);
+      // The tag at the hem says it is sold.
+      b.add(slab(shape(rrect(0.045, 0.07, 0.006), [rrect(0.008, 0.008, 0.004, 4, 0, 0.026)]), 0.004, 0.001), "satin", "#f4f1ea", [-0.128, -0.02, 0.05], [0, -0.3, 0.16]);
+      b.add(tube([[-0.13, 0.13, 0.03], [-0.139, 0.06, 0.05], [-0.133, 0.008, 0.052]], 0.0016), "satin", "#d1a65a");
     });
     b.in([0.2, 0, 0.17], -0.35, () => cap(b, "#f4f1ea", cx.accent), 1.05);
     return { az: 0.25, el: 0.18 };
