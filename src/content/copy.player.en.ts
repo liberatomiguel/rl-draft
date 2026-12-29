@@ -166,6 +166,7 @@ export const PLAYER_EN = {
     community: "Community Cup",
     open: "National Open",
     contender: "Contender Cup",
+    rising: "Rising Cup",
     finals: "Season Finals",
     invite: "Invitational",
     qualifier: "Open Qualifier",
@@ -180,6 +181,7 @@ export const PLAYER_EN = {
     community: "Eight teams with a name in the scene",
     open: "Sixteen teams, open to anyone",
     contender: "Eight of the best without a contract",
+    rising: "The eight best amateur teams of the split",
     finals: "The best amateurs of the year, on LAN",
     invite: "The region's top orgs, prize money only",
     qualifier: "Three wins put you in the Regional",
@@ -188,7 +190,7 @@ export const PLAYER_EN = {
     worlds: "The sixteen best of the season. One trophy.",
   },
 
-  eventName: (kind: string, split: number, name: string) => (split && (kind === "regional" || kind === "major" || kind === "qualifier") ? `${name}, Split ${split}` : name),
+  eventName: (kind: string, split: number, name: string) => (split && (kind === "regional" || kind === "major" || kind === "qualifier" || kind === "rising") ? `${name}, Split ${split}` : name),
 
   ROUND: { swiss: "Swiss", r16: "Round of 16", qf: "Quarter-final", sf: "Semi-final", final: "Final" },
 
@@ -761,7 +763,7 @@ export const PLAYER_EN = {
     ended: "Season over",
   },
 
-  AWARD: { rookie: "Rookie of the season", mvp: "Golden Boost", dream: "Team of the season", regionalMvp: "Regional MVP", prospect: "Prospect of the year" },
+  AWARD: { rookie: "Rookie of the season", mvp: "Golden Boost", attacker: "Offensive MVP", defender: "Defensive MVP", dream: "Team of the season", regionalMvp: "Regional MVP", prospect: "Prospect of the year" },
 
   CARD: { debut: "Debut", breakout: "Breakout", regional: "Regional champion", major: "Major champion", worlds: "World champion", mvp: "Golden Boost", legend: "Legend", final: "Career" },
 

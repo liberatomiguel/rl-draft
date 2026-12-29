@@ -79,7 +79,7 @@ export function staysOf(s: PlayerSave): Stay[] {
   return out;
 }
 
-export const EVENT_ORDER: readonly EventKind[] = ["worlds", "major", "regional", "invite", "finals", "contender", "open", "community", "local"];
+export const EVENT_ORDER: readonly EventKind[] = ["worlds", "major", "regional", "invite", "finals", "rising", "contender", "open", "community", "local"];
 
 /** Titles by event, the big ones first. */
 export const titlesBy = (list: readonly Title[]): { k: EventKind; list: Title[] }[] => EVENT_ORDER.map((k) => ({ k, list: list.filter((t) => t.kind === k) })).filter((x) => x.list.length > 0);

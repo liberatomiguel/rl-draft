@@ -41,6 +41,7 @@ export const MAIL_FROM: Record<MailKind, MailFrom> = {
   released: "team",
   promise: "team",
   promiseOff: "team",
+  shortlist: "rlcs",
 };
 
 export const mailOf = (s: PlayerSave): readonly Mail[] => s.mail ?? [];

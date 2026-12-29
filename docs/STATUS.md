@@ -5,7 +5,7 @@ Open items that are not current work: `BACKLOG.md`. Every doc: `README.md` (this
 
 ## Production
 
-**v2.4.1** (2026-12-29), BALANCE_VERSION **85**, on https://rocketdraft.app. 2.4.0 is everything from rc.1 to rc.34; 2.4.1 the frozen trainings (CHANGELOG). On `main`, waiting for `wrangler deploy`: v2.4.2 to v2.4.4 (landing, training on the main card, faster loading). On `claude/compassionate-hamilton-bzfpbi`: v2.4.5 (contracts, ambitions, the Golden Boost; PC104 to PC109).
+**v2.4.1** (2026-12-29), BALANCE_VERSION **85**, on https://rocketdraft.app. 2.4.0 is everything from rc.1 to rc.34; 2.4.1 the frozen trainings (CHANGELOG). On `main`, waiting for `wrangler deploy`: v2.4.2 to v2.4.4 (landing, training on the main card, faster loading). On `claude/compassionate-hamilton-bzfpbi`: v2.4.5 and v2.4.6 (contracts, ambitions, awards, amateur year; PC104 to PC112).
 Christmas gift live: a login from 24 to 26/12 (UTC) keeps the title North Pole MVP and the banner Snow Day (#409).
 
 - **Draft, Daily, Quiz, Challenges, Missions, Season 1** (since 12/11), accounts and boards.

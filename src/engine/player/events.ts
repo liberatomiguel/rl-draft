@@ -152,7 +152,9 @@ export function cupsOpen(s: PlayerSave, w = s.clock.w): CupId[] {
   if (s.team.kind === "org") return special === "invite" && s.team.role === "starter" ? ["invite"] : [];
   const list: CupId[] = cup ? (["local", "community", "contender"] as CupId[]).filter((id) => s.prospect >= PC_CUPS.need[id]) : [];
   if (special === "open") list.push("open");
-  if (special === "finals" && s.prospect >= PC_CUPS.need.finals) list.push("finals");
+  if (special === "rising" && s.prospect >= PC_CUPS.need.rising) list.push("rising");
+  // They were two weeks earlier once: a season under way plays them once.
+  if (special === "finals" && s.prospect >= PC_CUPS.need.finals && !s.runs?.some((r) => r.k === "finals")) list.push("finals");
   return list;
 }
 
@@ -168,7 +170,7 @@ export function bestCup(s: PlayerSave, w = s.clock.w): CupId | null {
   const open = cupsOpen(s, w);
   if (!open.length) return null;
   const mine = myTeamStrength(s);
-  for (const big of ["finals", "invite", "open"] as const) if (open.includes(big) && (big !== "open" || mine >= cupLevel(s, big) - 9)) return big;
+  for (const big of ["finals", "invite", "rising", "open"] as const) if (open.includes(big) && (big !== "open" || mine >= cupLevel(s, big) - 9)) return big;
   const fits = open.filter((id) => mine >= cupLevel(s, id) - 3.5);
   return fits[fits.length - 1] ?? open[0];
 }
@@ -634,7 +636,7 @@ function finishEvent(s: PlayerSave, at: number): void {
 
 const sumBox = (log: readonly SeriesLine[]): BoxRow => log.reduce((a, l) => a.map((v, i) => v + l.box[i]) as BoxRow, [0, 0, 0, 0, 0, 0, 0] as BoxRow);
 
-const TIER: Record<EventKind, number> = { duel: 0, local: 1, community: 2, open: 4, contender: 4, finals: 6, invite: 7, qualifier: 5, regional: 9, major: 13, worlds: 17 };
+const TIER: Record<EventKind, number> = { duel: 0, local: 1, community: 2, open: 4, contender: 4, rising: 5, finals: 6, invite: 7, qualifier: 5, regional: 9, major: 13, worlds: 17 };
 /** To compare two results: a deep run in a bigger event beats a win in a small one. */
 export const weightOf = (kind: EventKind, place: number): number => TIER[kind] * 10 - Math.log2(Math.max(1, place)) * 9;
 

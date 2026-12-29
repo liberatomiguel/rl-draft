@@ -17,8 +17,11 @@ export const GOLDEN_EN = {
   all: "Show 20",
   less: "Show 10",
   // The night
-  countdown: "The ten best of the season",
-  opening: "The vote is in. Counting down from tenth.",
+  countdown: "The three best of the season",
+  opening: "The vote is closed. Third place comes first.",
+  nominees: "Golden Boost nominees",
+  nomineesHint: "Only one of the ten can win it. Worlds still counts for the vote, and the result comes on the awards night.",
+  per: { attacker: "Goals a game", defender: "Saves a game" },
   and: "And the Golden Boost goes to",
   skip: "Show the winner",
   came: (place: number) => `You came ${nth(place)} in the world.`,

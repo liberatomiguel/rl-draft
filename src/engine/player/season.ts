@@ -20,7 +20,7 @@ import { ageFriend, friendOf } from "./early";
 import { evolveScene, orgStrength, rivalOverall, seatRival } from "./scene";
 import { emptyStats, meanRating } from "./stats";
 import { followClub, knownNames, matesOf } from "./team";
-import { bestOf, voteRows, worldBest, type VoteRow } from "./vote";
+import { bestOf, bestSide, isNominee, voteRows, worldBest, type VoteRow } from "./vote";
 
 /** The awards night: who is up for what, and why. */
 function galaOf(s: PlayerSave, top: readonly Nominee[]): GalaAward[] {
@@ -39,7 +39,11 @@ function galaOf(s: PlayerSave, top: readonly Nominee[]): GalaAward[] {
     out.push({ id: "rookie", world: false, list: best((r) => r.r === region && (r.me ? r.new : r.age <= upTo)) });
     out.push({ id: "dream", world: false, list: best((r) => r.r === region, 3) });
     out.push({ id: "regionalMvp", world: false, list: best((r) => r.r === region) });
-    out.push({ id: "mvp", world: true, list: top.slice(0, P.nominees) });
+    out.push({ id: "mvp", world: true, list: top.slice(0, PC_GOLDEN.stage) });
+    const attack = bestSide(s, rows, "attacker", P.nominees);
+    // One name does not take both.
+    const defence = bestSide(s, rows.filter((r) => r.n !== attack[0]?.n), "defender", P.nominees);
+    out.push({ id: "attacker", world: true, list: attack }, { id: "defender", world: true, list: defence });
   }
   return out.filter((a) => a.list.length > 0);
 }
@@ -96,7 +100,8 @@ export function endSeason(s: PlayerSave): void {
   for (const a of gala) {
     if (!a.list.some((x) => x.me)) continue;
     if (a.id !== "prospect") s.nominated = true;
-    addRep(s, awards.includes(a.id) ? PC_REP.award : PC_REP.nominee);
+    // The nomination for the Golden Boost was paid when it came out.
+    if (awards.includes(a.id) || a.id !== "mvp" || !isNominee(s)) addRep(s, awards.includes(a.id) ? PC_REP.award : PC_REP.nominee);
     news(s, awards.includes(a.id) ? "award" : "nominee", { award: a.id });
   }
   for (const a of gala) {

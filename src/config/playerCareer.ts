@@ -43,7 +43,11 @@ export const PC_CALENDAR = {
   invite: 7,
   major: 9,
   window: 10,
-  finals: 34,
+  /** The amateur split ends the week after the Major: its best eight. */
+  rising: 10,
+  /** One more open after the last split, and the amateurs' finals on the year's last weekend. */
+  lastOpen: 34,
+  finals: 36,
   worlds: 35,
   /** Seasons without a Worlds (RLCS X, over the pandemic) and the week the league says so, as in the manager's career. */
   cancelled: { seasons: [0], week: 24 },
@@ -544,7 +548,7 @@ export const PC_MECH = {
 // Events
 // ---------------------------------------------------------------------------
 
-export type CupId = "duel" | "local" | "community" | "open" | "contender" | "finals" | "invite";
+export type CupId = "duel" | "local" | "community" | "open" | "contender" | "rising" | "finals" | "invite";
 export interface CupDef {
   id: CupId;
   teams: 8 | 16;
@@ -557,19 +561,20 @@ export interface CupDef {
   xp: number;
 }
 export const CUPS: Record<CupId, CupDef> = {
-  duel: { id: "duel", teams: 8, level: 48.5, spread: 3, bo: 3, prize: 90, points: 0, xp: 0.45 },
-  local: { id: "local", teams: 8, level: 52, spread: 4, bo: 3, prize: 390, points: 8, xp: 0.8 },
-  community: { id: "community", teams: 8, level: 59, spread: 4, bo: 3, prize: 840, points: 18, xp: 0.9 },
-  open: { id: "open", teams: 16, level: 63, spread: 5.5, bo: 5, prize: 1950, points: 40, xp: 1 },
-  contender: { id: "contender", teams: 8, level: 69, spread: 4, bo: 5, prize: 2700, points: 48, xp: 1.05 },
-  finals: { id: "finals", teams: 8, level: 69, spread: 4, bo: 5, prize: 7500, points: 120, xp: 1.3 },
+  duel: { id: "duel", teams: 8, level: 48.5, spread: 3, bo: 3, prize: 40, points: 0, xp: 0.45 },
+  local: { id: "local", teams: 8, level: 52, spread: 4, bo: 3, prize: 150, points: 8, xp: 0.8 },
+  community: { id: "community", teams: 8, level: 59, spread: 4, bo: 3, prize: 420, points: 18, xp: 0.9 },
+  open: { id: "open", teams: 16, level: 63, spread: 5.5, bo: 5, prize: 900, points: 40, xp: 1 },
+  contender: { id: "contender", teams: 8, level: 69, spread: 4, bo: 5, prize: 1500, points: 48, xp: 1.05 },
+  rising: { id: "rising", teams: 8, level: 66, spread: 4, bo: 5, prize: 1200, points: 45, xp: 1.1 },
+  finals: { id: "finals", teams: 8, level: 69, spread: 4, bo: 5, prize: 4500, points: 120, xp: 1.3 },
   invite: { id: "invite", teams: 8, level: 83, spread: 4, bo: 5, prize: 12000, points: 0, xp: 1 },
 };
 export const PC_CUPS = {
   /** Amateur level against the main regions. */
   regionShift: { NA: 0, EU: 0.5, SAM: 0, MENA: -1.5, OCE: -3, APAC: -4.5, SSA: -6 } as Record<Region, number>,
   /** Amateur points that open the higher cups. */
-  need: { duel: 0, local: 0, community: 8, open: 0, contender: 60, finals: 110, invite: 0 } as Record<CupId, number>,
+  need: { duel: 0, local: 0, community: 8, open: 0, contender: 60, rising: 20, finals: 110, invite: 0 } as Record<CupId, number>,
   /** The amateur ranking: place = 1 + places × e^(-points / scale). */
   ranking: { places: 240, scale: 140 },
   keep: 0.7,
@@ -617,7 +622,7 @@ export const PC_OFFICIAL = {
 
 /** People who start following after an event the user wins, and the share of it by place. */
 export const PC_FANS = {
-  win: { duel: 5, local: 9, community: 26, open: 150, contender: 160, finals: 650, invite: 1600, qualifier: 260, regional: 2800, major: 11000, worlds: 40000 } as Record<
+  win: { duel: 5, local: 9, community: 26, open: 150, contender: 160, rising: 240, finals: 650, invite: 1600, qualifier: 260, regional: 2800, major: 11000, worlds: 40000 } as Record<
     CupId | OfficialId,
     number
   >,
@@ -632,7 +637,7 @@ export const PC_FANS = {
 
 /** Reputation, 0 to 100: what a result adds, by place as the fans, before what he already has slows it. */
 export const PC_REP = {
-  win: { duel: 0.2, local: 0.5, community: 1.1, open: 3.5, contender: 3, finals: 6, invite: 6, qualifier: 3, regional: 9, major: 18, worlds: 30 } as Record<CupId | OfficialId, number>,
+  win: { duel: 0.2, local: 0.5, community: 1.1, open: 3.5, contender: 3, rising: 4, finals: 6, invite: 6, qualifier: 3, regional: 9, major: 18, worlds: 30 } as Record<CupId | OfficialId, number>,
   mvp: 0.3,
   /** Every year some of it is forgotten. */
   keep: 0.86,
@@ -1133,11 +1138,11 @@ export const PC_WIRE = {
   fade: 14,
   weight: {
     result: 34, upset: 27, mvp: 20, through: 20, eve: 32, soon: 24, cupEve: 16, window: 14, opening: 34, race: 18, world: 16, rising: 13, ladder: 10,
-    move: 16, lineup: 22, relocate: 24, exit: 24, prodigy: 30, rumour: 28, worldsOff: 90, rivalMove: 24, rivalWin: 30, duel: 28, award: 26, mateMove: 26, poached: 28,
+    move: 16, lineup: 22, relocate: 24, exit: 24, prodigy: 30, rumour: 28, worldsOff: 90, rivalMove: 24, rivalWin: 30, duel: 28, award: 26, mateMove: 26, poached: 28, shortlist: 60, meShortlist: 90,
     meResult: 44, meUpset: 40, meMvp: 46, meSigned: 44, meLeft: 26, meSeat: 28, meLadder: 26, meEligible: 36, meAward: 54, meRecord: 18, meTryout: 24, meName: 30, meBoard: 24,
   } satisfies Record<WireKind, number>,
   /** The bigger the stage, the bigger the story. */
-  stage: { duel: 0.2, local: 0.5, community: 0.6, contender: 0.8, open: 0.9, invite: 1, finals: 1.05, qualifier: 0.85, regional: 1.1, major: 1.4, worlds: 1.8 } as Record<CupId | OfficialId, number>,
+  stage: { duel: 0.2, local: 0.5, community: 0.6, contender: 0.8, open: 0.9, rising: 0.95, invite: 1, finals: 1.05, qualifier: 0.85, regional: 1.1, major: 1.4, worlds: 1.8 } as Record<CupId | OfficialId, number>,
 } as const;
 
 /** The ambition of a season, one of three he picks at the end of the year before. Its prize goes to the attributes he is behind in, past what training still gives him. */
@@ -1176,8 +1181,22 @@ export const PC_AMBITION = {
   fansTop: 2_000_000,
 } as const;
 
-/** The world's list of the season's best, and how many of them the night of the Golden Boost calls on stage. `games`: what he has to play in a season to be in the vote. */
-export const PC_GOLDEN = { places: 20, stage: 10, keep: 24, games: 12 } as const;
+/**
+ * The world's list of the season's best. The `nominees` are announced in week `week`, after the last Major and before Worlds, and only they can
+ * win; the night calls the first `stage` of them. `games`: what he has to play in a season to be in the vote.
+ */
+export const PC_GOLDEN = { places: 20, nominees: 10, week: 33, stage: 3, keep: 24, games: 12 } as const;
+
+/**
+ * The best attacker and the best defender: goals or saves a game (`worth` a point of the vote each), and the season itself at `season` of its
+ * weight. Those nobody watched get theirs from `at` at 90 overall, `byOvr` a point more, `lean` for how they play and `swing`, as the match engine gives him.
+ */
+export const PC_SIDES = {
+  worth: 20,
+  season: 0.35,
+  attacker: { at: 0.68, byOvr: 0.013, swing: 0.1, lean: { mechanical: 0.05, icecold: 0.05, playmaker: 0.02, allround: 0, veteranmind: -0.02, anchor: -0.06 } as Record<ArchetypeId, number> },
+  defender: { at: 0.77, byOvr: 0.012, swing: 0.1, lean: { anchor: 0.08, veteranmind: 0.04, allround: 0.01, playmaker: 0, icecold: -0.02, mechanical: -0.03 } as Record<ArchetypeId, number> },
+} as const;
 
 export const PC_LEGACY = {
   worlds: 120,

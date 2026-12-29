@@ -37,7 +37,7 @@ const yes = (b: boolean): Progress => ({ v: b ? 1 : 0, of: 1, done: b });
 const upTo = (v: number, of: number): Progress => ({ v: Math.min(v, of), of, done: v >= of });
 const titles = (s: PlayerSave, k: EventKind) => s.titles.filter((t) => t.kind === k).length;
 const reached = (s: PlayerSave, k: EventKind, place: number) => (s.bests[k] ?? 99) <= place;
-const CUPS_UP: readonly CupId[] = ["community", "open", "contender", "finals", "invite"];
+const CUPS_UP: readonly CupId[] = ["community", "open", "contender", "rising", "finals", "invite"];
 const pro = (s: PlayerSave) => s.team?.kind === "org" || s.history.some((h) => h.org !== null);
 
 /** The strength at which friends who grew together are as good as an established lineup. */
@@ -84,7 +84,7 @@ export const CHAPTERS: readonly ChapterDef[] = [
     n: 3,
     exit: "firstClub",
     goals: [
-      { id: "openRun", at: (s) => yes(reached(s, "open", 4) || reached(s, "contender", 2) || reached(s, "finals", 4) || reached(s, "qualifier", 8)) },
+      { id: "openRun", at: (s) => yes(reached(s, "open", 4) || reached(s, "contender", 2) || reached(s, "rising", 4) || reached(s, "finals", 4) || reached(s, "qualifier", 8)) },
       { id: "grandChampion", at: (s) => upTo(peakRank(s), GC) },
       { id: "noticed", at: (s) => upTo(Math.floor(s.me.rep), PC_ORG.rep[0]) },
       { id: "firstClub", at: (s) => yes(pro(s)) },

@@ -10,6 +10,27 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.6] - 2026-12-29 - The nominees, the season's MVPs and a fuller amateur year (Player Career)
+
+Decisions PC110 to PC112. The save gains one optional field (`shortlist`).
+
+### Added
+- **The ten nominees for the Golden Boost** come out in week 33, before Worlds: breaking news for everybody, and a letter from the RLCS with the ten from fifteen on. Only they can win, and Worlds still counts.
+- **Offensive MVP and Defensive MVP** on the awards night, by goals and saves a game and the season each had.
+- **The Rising Cup** closes each split for the eight best amateur teams, and one more open is held after the last split.
+
+### Changed
+- The night of the Golden Boost calls three names, not ten.
+- The amateurs' Season Finals are on the last weekend (week 36, it was 34).
+
+### Balance
+- **The first cups pay little again.** Winning one: Community 1v1 $40, Local $50, Community $140, Open $300, Rising $400, Contender $500, Season Finals $1,500 for each player.
+
+### Fixed
+- An amateur could spend nine weeks without a tournament around the turn of the year. Root cause: every cup sat inside a split, so weeks 31 to 36 held only the finals, for who had the points. It is five weeks at most now for who plays the cups.
+
+---
+
 ## [2.4.5] - 2026-12-29 - A career with risk, ambitions and the Golden Boost (Player Career)
 
 Decisions PC104 to PC109. No BALANCE_VERSION bump: the mode's numbers live in `config/playerCareer.ts`. The save only gains optional fields.

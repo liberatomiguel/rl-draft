@@ -554,7 +554,8 @@ export type MailKind =
   | "noRenewal"
   | "released"
   | "promise"
-  | "promiseOff";
+  | "promiseOff"
+  | "shortlist";
 
 /** A letter in his inbox: facts only, its words are the copy's (`engine/player/mail.ts`). */
 export interface Mail {
@@ -594,6 +595,7 @@ export type WireKind =
   | "rivalWin"
   | "duel"
   | "award"
+  | "shortlist"
   | "mateMove"
   | "poached"
   | "meResult"
@@ -605,6 +607,7 @@ export type WireKind =
   | "meLadder"
   | "meEligible"
   | "meAward"
+  | "meShortlist"
   | "meRecord"
   | "meTryout"
   | "meName"
@@ -718,7 +721,7 @@ export interface SeasonLine {
   mates?: string[];
 }
 
-export type AwardId = "rookie" | "mvp" | "dream" | "regionalMvp" | "prospect";
+export type AwardId = "rookie" | "mvp" | "attacker" | "defender" | "dream" | "regionalMvp" | "prospect";
 
 export interface Nominee {
   n: string;
@@ -731,6 +734,8 @@ export interface Nominee {
   titles: number;
   /** Events of the season he was the MVP of, when any. */
   mvps?: number;
+  /** Goals or saves a game, for the best attacker and the best defender. */
+  per?: number;
 }
 export interface GalaAward {
   id: AwardId;
@@ -980,6 +985,8 @@ export interface PlayerSave {
   proRegional: boolean;
   nominated: boolean;
   golden?: GoldenYear[];
+  /** The nominees for the Golden Boost of season `s`, by name; `ME` for him. Announced before Worlds. */
+  shortlist?: { s: number; names: string[] };
   ambition?: Ambition | null;
   /** Legacy points of the ambitions met. */
   drive?: number;

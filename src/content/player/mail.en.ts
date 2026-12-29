@@ -45,6 +45,10 @@ const K: Record<MailKind, Letter> = {
   released: { t: () => "The end of your contract", d: (p) => `Two seasons went by without the goal we set. ${p.team} is ending your contract at the end of this one.\n\nThe ${p.money} of the settlement is in your account.` },
   promise: { t: (p) => `See you next season, ${p.team}`, d: (p) => `The contract is signed. You join ${p.team} at the start of the season you turn 15.\n\nUntil then, keep playing with your team. Your signing bonus has been paid.` },
   promiseOff: { t: () => "About your contract", d: (p) => `${p.team} has closed its Rocket League roster, so your contract no longer stands. The signing bonus is yours to keep.\n\nGood luck out there.` },
+  shortlist: {
+    t: (p) => (p.mine ? "You are nominated for the Golden Boost" : "The nominees for the Golden Boost"),
+    d: (p) => (p.mine ? "Congratulations. You are one of the ten nominees for the best player of the season.\n\nThe vote closes after Worlds, and the winner is called on the awards night." : "These are the ten nominees for the best player of the season.\n\nThe vote closes after Worlds, and the winner is called on the awards night."),
+  },
   award: { t: (p) => String(p.awardName), d: (p) => `Congratulations. You won an award of the season: ${p.awardName}.` },
 };
 

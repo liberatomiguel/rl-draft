@@ -78,7 +78,7 @@ function thisWeek(s: PlayerSave): Draft[] {
     const field = fieldOf(s, info.official);
     add("eve", { kind: info.official, split, region, team: field[0].n, vs: field[1].n, n: field.length }, field.slice(0, 8).map(sideRef), W.stage[info.official]);
   }
-  const cup = cupsOpen(s).find((c) => c === "open" || c === "finals" || c === "invite");
+  const cup = cupsOpen(s).find((c) => c === "open" || c === "rising" || c === "finals" || c === "invite");
   if (cup) add("cupEve", { kind: cup }, [], W.stage[cup]);
   const big = calledOff(s) ? null : nextWeek(w + 1, s.clock.s, (i) => i.official === "major" || i.official === "worlds");
   if (big?.official && big.w - w <= 3) {
@@ -213,6 +213,8 @@ function isBreaking(s: PlayerSave, x: WireStory): boolean {
   const stage = p.kind === "major" || p.kind === "worlds";
   switch (x.k) {
     case "worldsOff":
+    case "shortlist":
+    case "meShortlist":
       return true;
     case "move":
     case "lineup":
