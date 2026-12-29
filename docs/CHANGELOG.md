@@ -10,6 +10,11 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.12] - 2026-12-29 - The Player Career's peak rank is measured
+
+### Added
+- **`player_played` carries `peakRank`**: the highest rank the career has stood at in any queue, read from the save, so careers that reached Supersonic Legend before this release are counted the next day they are opened.
+
 ## [2.4.11] - 2026-12-29 - One careers screen, and the car's items on the pitch
 
 Decisions PC114, PC115, #454. No save changes.

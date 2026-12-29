@@ -3,6 +3,7 @@
  * and the store sending them to a fake sink on the production host.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PC_RANK_MIN, PC_RANKS } from "@/config/playerCareer";
 import { botSeason } from "@/engine/player/bot";
 import { createSave } from "@/engine/player/create";
 import { endTalk } from "@/engine/player/early";
@@ -72,6 +73,9 @@ describe("the events of a career, read off its writes", () => {
 
   it("the day and the visit are in the catalogue", () => {
     expect(catalogProblems("player_played", playedEvent(was, 0))).toEqual([]);
+    const top = structuredClone(was);
+    top.me.q["2v2"].peak = PC_RANK_MIN["2v2"][PC_RANKS.length - 1];
+    expect(playedEvent(top, 0).peakRank).toBe("ssl");
     const n = { actions: 4, ...drillCounts("beat", "ended", 0.7), ...drillCounts("dash", "left") };
     const v = visitEvent(was, n, "compete", 0);
     expect(catalogProblems("player_visit", v)).toEqual([]);

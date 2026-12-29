@@ -9,10 +9,11 @@
  * No names: ids, enums and numbers only.
  */
 
-import type { DrillId, GearId, QueueId } from "@/config/playerCareer";
+import { PC_RANKS, type DrillId, type GearId, type QueueId } from "@/config/playerCareer";
 import { ageAt, weekNo } from "@/engine/player/calendar";
 import { overallOf } from "@/engine/player/growth";
 import { legacyOf, legacyTier } from "@/engine/player/legacy";
+import { peakRank } from "@/engine/player/ranked";
 import type { IdleReport, PlayerSave } from "@/engine/player/types";
 import { deriveSeed } from "@/engine/career/seeds";
 import type { GameEvents, OnboardingStep, TrackedEvent } from "@/lib/analytics";
@@ -80,6 +81,7 @@ export function playedEvent(s: PlayerSave, now: number): GameEvents["player_play
     region: s.me.region,
     phase: s.phase,
     overall: ovr(s),
+    peakRank: PC_RANKS[peakRank(s)].id,
     careerDays: days(s, now),
     idleOn: s.idle.on,
     idleMix: s.idle.mix,
