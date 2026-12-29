@@ -300,6 +300,9 @@ export const playerActions = {
   closeStory: () => act((s) => void (s.story.last = null)),
   readNews: () => act((s) => void (s.readNews = s.nextNews - 1)),
 
+  /** The breaking story on screen was read, and with it whatever else happened by then. */
+  readBreaking: () => act((s) => void (s.view.told = s.nextNews - 1)),
+
   startSeason: (trait: TraitId | null) => act((s) => startSeason(s, trait)),
   retire: () => act((s) => (canRetire(s) ? retireNow(s) : undefined)),
   /** The job of manager: taken (the career it opened), passed on, or open again. */

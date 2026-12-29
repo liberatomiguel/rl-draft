@@ -3,18 +3,18 @@
 /** Player Career: the pieces every screen shares (docs/PLAYER-CAREER.md). */
 
 import { useSyncExternalStore, type ReactNode } from "react";
-import { BRANDS, PC_RANKS, STATS, type ActivityId, type BrandId, type QueueId } from "@/config/playerCareer";
+import { BRANDS, PC_RANKED, PC_RANKS, STATS, type ActivityId, type BrandId, type QueueId } from "@/config/playerCareer";
 import { usePlayerCopy, type PlayerCopy } from "@/content/playerCopy";
 import { orgById } from "@/data";
 import { seasonLabel } from "@/engine/player/calendar";
 import { overallOf } from "@/engine/player/growth";
-import { rankView } from "@/engine/player/ranked";
+import { rankView, type RankView } from "@/engine/player/ranked";
 import type { Attrs, EventKind, NewsItem, PcPlayer, PlayerSave, RecordId } from "@/engine/player/types";
 import { UserCrest } from "@/components/career/UserCrest";
 import { CountryChip } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { TeamLogo } from "@/components/ui/TeamLogo";
-import { ChatIcon, ChevronRightIcon, HandshakeIcon, HeartPulseIcon, SwordsIcon, TargetIcon, TentIcon, WhistleIcon } from "@/components/ui/icons";
+import { ChatIcon, CheckIcon, ChevronRightIcon, HandshakeIcon, HeartPulseIcon, SwordsIcon, TargetIcon, TentIcon, WhistleIcon } from "@/components/ui/icons";
 import { formatMoney } from "@/lib/format";
 import { clubColorOf, type ClubColor } from "@/lib/orgColor";
 import { cx } from "@/lib/util";
@@ -290,6 +290,38 @@ export const rankOf = (q: QueueId, mmr: number) => {
   const v = rankView(q, mmr);
   return { ...v, badge: { id: v.art, label: v.art } };
 };
+
+/** The rank with its division, as the game writes it. */
+export const rankFull = (C: PlayerCopy, r: RankView): string => (r.sub ? `${rankText(C, r.index)}, ${C.divisionShort(r.sub)}` : rankText(C, r.index));
+/** What comes next on the ladder, and the MMR to it: the next division, or the next rank from the last one. Null at the top. */
+export const nextStep = (C: PlayerCopy, r: RankView, mmr: number): { v: number; to: string } | null =>
+  r.subNext === null ? null : { v: Math.max(1, Math.ceil(r.subNext - mmr - 1e-6)), to: r.sub < PC_RANKED.divisions ? C.divisionShort(r.sub + 1) : rankText(C, r.index + 1) };
+
+/** The way through a rank, cut in its divisions. `from`: where he was before the games that just went by; what they added is green. */
+export function RankBar({ C, r, from, ink, className }: { C: PlayerCopy; r: RankView; from?: number; /** On the field of his colour. */ ink?: boolean; className?: string }) {
+  const parts = r.sub ? PC_RANKED.divisions : 1;
+  const part = (v: number, i: number) => `scaleX(${Math.min(1, Math.max(0, v * parts - i))})`;
+  const fill = "absolute inset-0 origin-left transition-transform duration-700 motion-reduce:transition-none";
+  return (
+    <span role="progressbar" aria-label={rankFull(C, r)} aria-valuenow={Math.round(r.progress * 100)} aria-valuemin={0} aria-valuemax={100} className={cx("flex h-2 gap-[3px] overflow-hidden rounded-full", className)}>
+      {Array.from({ length: parts }, (_, i) => (
+        <span key={i} className={cx("relative min-w-0 flex-1 overflow-hidden", ink ? "bg-[color-mix(in_srgb,var(--club-ink)_18%,transparent)]" : "bg-white/[0.1]")}>
+          {from === undefined ? null : <span className={cx(fill, "bg-good")} style={{ transform: part(r.progress, i) }} />}
+          <span className={cx(fill, ink ? "bg-[var(--club-ink)]" : "bg-blue-bright")} style={{ transform: part(from === undefined ? r.progress : Math.min(from, r.progress), i) }} />
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** The mark of a choice where more than one may be on. */
+export function Tick({ on, ink }: { on: boolean; ink?: boolean }) {
+  return (
+    <span aria-hidden className={cx("grid size-5 shrink-0 place-items-center rounded", ink ? (on ? "bg-[var(--club-ink)] text-[var(--club)]" : "shadow-[inset_0_0_0_2px_color-mix(in_srgb,var(--club-ink)_50%,transparent)]") : on ? "bg-ink text-bg" : "shadow-[inset_0_0_0_2px_rgba(255,255,255,0.35)]")}>
+      {on ? <CheckIcon className="size-4" /> : null}
+    </span>
+  );
+}
 
 /** A choice among a few: one picked, the ground says which. */
 export function Choice({ on, onClick, title, desc, right, disabled, className }: { on: boolean; onClick: () => void; title: ReactNode; desc?: ReactNode; right?: ReactNode; disabled?: boolean; className?: string }) {

@@ -10,6 +10,22 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.23] - 2026-12-28 - Divisions, breaking news and a home that stays (Player Career, staging)
+
+Decisions PC78 to PC80.
+
+### Added
+- **Four divisions in every rank**, as in the game (PC78). The rank's bar is cut in four, the number under it goes to the next division, and a night or the autopilot says when he goes up one. Supersonic Legend has none.
+- **Breaking news** (PC80), in the manager's own frame: the stories that change his career, and the Worlds' champion. A run of days waits for it to close.
+- **News pictures in the manager's style**: two teams split the frame on their colours with the score between them; a story about him has his car in it.
+
+### Changed
+- **An event takes only the lead card of the home** (PC79): the weeks, the news, his card and the goals stay. The same for the first trio, the offers and the sponsors.
+- **Picking more than one queue is plain**: a check on each queue, "Pick one or more queues to search" and an "All queues" shortcut. The home and the Ranked page share the one choice.
+
+### Fixed
+- A car's picture could stay empty on a phone. Root cause: his card, behind a closed tab, counted as a stage that was drawing, and pictures wait for stages. A stage without a box on the page is none now.
+
 ## [2.4.0-rc.22] - 2026-12-28 - The first event of a takeover, three ways to start, and a 3D match that plays better (staging)
 
 Decisions R480 and R481, DESIGN-DECISIONS #442 to #445. The PostHog review of 28/12.

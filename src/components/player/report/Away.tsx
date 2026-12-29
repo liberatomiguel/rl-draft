@@ -16,7 +16,7 @@ import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
 import { Nights } from "../compete/Nights";
-import { Gains, compact, num, rankOf, rankText, signed } from "../shared";
+import { Gains, compact, num, rankOf, rankFull, signed } from "../shared";
 
 const COUNT_MS = 900;
 
@@ -43,7 +43,7 @@ function Rank({ C, q, mmr }: { C: PlayerCopy; q: QueueId; mmr: number }) {
   return (
     <span className="flex min-w-0 flex-col items-center gap-1 text-center text-[13px] leading-tight text-sub">
       <RankBadge rank={r.badge} variant="menu" size="md" className="!size-14" />
-      {rankText(C, r.index)}
+      {rankFull(C, r)}
     </span>
   );
 }

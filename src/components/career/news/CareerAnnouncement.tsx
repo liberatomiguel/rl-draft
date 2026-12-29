@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { createPortal } from "react-dom";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import type { CareerSave, NewsItem } from "@/engine/career/types";
 import { ladderOf } from "@/engine/career/ladder";
@@ -14,15 +13,13 @@ import { pendingMandateOf } from "@/store/boardFlow";
 import { trainingReportOf } from "@/store/careerTraining";
 import { useSettings } from "@/store/settingsStore";
 import { selectHeld, useOverlayHolds, useSettled } from "@/store/overlayHoldStore";
-import { useDialogFocus, usePageScrollLock } from "@/components/ui/dialog";
-import { useMounted } from "@/store/useMounted";
 import { useProfileStore } from "@/store/profileStore";
 import { careerTourId, tourSeen } from "@/lib/tours";
 import { cx } from "@/lib/util";
 import { dateOfDay } from "../careerUi";
 import { formatDateShort } from "../dateText";
 import { Button } from "@/components/ui/Button";
-import { CloseIcon } from "@/components/ui/icons";
+import { AnnouncementShell } from "@/components/ui/AnnouncementShell";
 import { RungIcon } from "../ladder/LadderParts";
 import { resolveNews } from "./newsText";
 import { BrandMark, outletOf, OutletTag } from "./newsMarks";
@@ -122,6 +119,7 @@ export function CareerAnnouncement() {
     return (
       <AnnouncementShell
         label={title}
+        closeLabel={C.common.close}
         onClose={close}
         wide
         hero={
@@ -161,6 +159,7 @@ export function CareerAnnouncement() {
   const rung = notice.rung;
   return (
     <AnnouncementShell
+      closeLabel={C.common.close}
       label={C.ladder.rung[rung.id]}
       onClose={close}
       hero={
@@ -180,35 +179,5 @@ export function CareerAnnouncement() {
       <h2 className="display mt-1 text-[1.75rem] font-bold leading-[1.1] text-ink">{C.ladder.rung[rung.id]}</h2>
       <p className="mt-2 text-[15px] leading-normal text-sub">{C.ladder.hint[rung.id]}</p>
     </AnnouncementShell>
-  );
-}
-
-/**
- * The announcement's own dialog: a picture to the edges, the story, one action.
- * Same portal, scroll lock and focus contract as ui/Modal; the backdrop keeps
- * Modal's exact classes so the lite-fx fallbacks still match.
- */
-function AnnouncementShell({ label, onClose, wide, hero, action, children }: { label: string; onClose: () => void; wide?: boolean; hero: React.ReactNode; action: React.ReactNode; children: React.ReactNode }) {
-  const C = useActiveCareerCopy();
-  const host = useMounted() ? document.body : null;
-  const panelRef = useRef<HTMLDivElement>(null);
-  usePageScrollLock(host !== null);
-  useDialogFocus(panelRef, host !== null, { onEscape: onClose });
-  if (!host) return null;
-  return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={label}>
-      <button aria-label={C.common.close} tabIndex={-1} className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
-      <div ref={panelRef} tabIndex={-1} style={{ outline: "none" }} className={cx("pop-in relative z-10 flex max-h-[calc(100dvh-2rem)] w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-line-strong bg-panel-strong shadow-2xl", wide ? "max-w-2xl" : "max-w-md")}>
-        <button type="button" aria-label={C.common.close} onClick={onClose} className="absolute right-2 top-2 z-10 flex size-11 items-center justify-center rounded-lg bg-black/45 text-white transition-colors hover:bg-black/65">
-          <CloseIcon className="size-4" />
-        </button>
-        <div className="min-h-0 overflow-y-auto overscroll-contain">
-          {hero}
-          <div className={cx("px-5 py-5 empty:hidden", wide && "sm:px-8 sm:py-6")}>{children}</div>
-        </div>
-        <div className={cx("flex shrink-0 justify-end gap-2 border-t border-line px-5 py-3.5", wide && "sm:px-8")}>{action}</div>
-      </div>
-    </div>,
-    host,
   );
 }

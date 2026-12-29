@@ -813,7 +813,7 @@ export interface PlayerSave {
   /** What he has done once by hand: the routine may do it from then on. */
   known: { act: ActivityId[]; prog: Partial<Record<ProgramId, { n: number; best: number }>> };
   /** How games are shown: which ones, and how each is played on the stage. */
-  view: { ranked: WatchId; scrim: WatchId; cup: WatchId; official: WatchId; pace: Record<"ranked" | "scrim" | "cup" | "official", PaceId>; speed: number; replays: boolean; /** The day straight to its result, without playing it. */ auto?: boolean; /** The queues he searches at once. */ queues?: QueueId[]; /** The clock of the ranked scoreboard: 1, 2 or 4 times. */ clock?: number; /** The camera of the 3D stage; behind his own car until he picks another. */ camera?: "player" | "director" | "3d" | "tactical" };
+  view: { ranked: WatchId; scrim: WatchId; cup: WatchId; official: WatchId; pace: Record<"ranked" | "scrim" | "cup" | "official", PaceId>; speed: number; replays: boolean; /** The day straight to its result, without playing it. */ auto?: boolean; /** The queues he searches at once. */ queues?: QueueId[]; /** The clock of the ranked scoreboard: 1, 2 or 4 times. */ clock?: number; /** The camera of the 3D stage; behind his own car until he picks another. */ camera?: "player" | "director" | "3d" | "tactical"; /** The last thing that happened when a breaking story was shown to him (`breakingOf`). */ told?: number };
   team: PcTeam | null;
   offers: Offer[];
   contacts: Contact[];

@@ -145,6 +145,9 @@ export const PLAYER_EN = {
 
   QUEUE: { "1v1": "1v1", "2v2": "2v2", "3v3": "3v3" },
 
+  division: (v: number) => `Division ${v}`,
+  divisionShort: (v: number) => `Div. ${v}`,
+
   rankName: (art: string, div: number) => {
     const names: Record<string, string> = { gold: "Gold", platinum: "Platinum", diamond: "Diamond", champion: "Champion", "grand-champion": "Grand Champion", "supersonic-legend": "Supersonic Legend" };
     return `${names[art] ?? art}${div ? ` ${"I".repeat(div)}` : ""}`;
@@ -444,6 +447,7 @@ export const PLAYER_EN = {
     learned: "Your routine can do this now",
     level: (x: number) => `Programme at level ${x}`,
     promoted: (r: string) => `New rank: ${r}`,
+    divUp: (r: string) => `Up to ${r}`,
     met: (who: string) => `You got on well with ${who}`,
     report: "What the scrims showed",
     fix: (f: string) => `Work on ${f} next: it is worth 35% more`,

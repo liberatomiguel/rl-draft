@@ -17,7 +17,7 @@ import { CountryChip } from "@/components/ui/Badge";
 import { RankBadge } from "@/components/ui/RankBadge";
 import { cx } from "@/lib/util";
 import { CarStage } from "../garage/CarStage";
-import { TeamMark, colorOf, go, num, ovrText, rankOf, rankText } from "../shared";
+import { TeamMark, colorOf, go, num, ovrText, rankOf, rankFull } from "../shared";
 
 export function MyCard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const D = C.DAY;
@@ -57,7 +57,7 @@ export function MyCard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         <span className="relative mt-3 flex items-center gap-2.5 border-t border-white/10 pt-3">
           <RankBadge rank={r.badge} variant="menu" size="sm" className="!size-10 shrink-0" />
           <span className="min-w-0 flex-1 leading-tight">
-            <span className="block truncate text-[15px] font-semibold text-ink">{rankText(C, r.index)}</span>
+            <span className="block truncate text-[15px] font-semibold text-ink">{rankFull(C, r)}</span>
             <span className="block truncate text-[13px] tabular-nums text-sub">
               {C.QUEUE[q]}, {num(C, s.me.q[q].mmr)} MMR
             </span>

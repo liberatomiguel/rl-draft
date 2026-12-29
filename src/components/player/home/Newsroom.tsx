@@ -6,42 +6,24 @@ import { useState } from "react";
 
 import { wireText } from "@/content/player/wireText";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { PC_RANKS } from "@/config/playerCareer";
 import { leadStory, wireOf, type WireStory } from "@/engine/player/wire";
 import type { PlayerSave } from "@/engine/player/types";
-import { TrophyIcon } from "@/components/ui/icons";
-import { RankBadge } from "@/components/ui/RankBadge";
 import { AppLink } from "@/components/ui/AppLink";
 import { SITE } from "@/config/site";
 import { partnerLogoSrc } from "@/lib/assets";
 import { cx } from "@/lib/util";
-import { colorOfTeam } from "../compete/bits";
-import { Head, TeamMark } from "../shared";
+import { NewsArt } from "../NewsArt";
+import { Head } from "../shared";
 
-/** The ground of a story: the colour of the team it is about; about no team, the blue of the stage. */
-function groundOf(x: WireStory): { background: string; color: string } {
-  const r = x.refs[0];
-  if (!r) return { background: "#1f52e0", color: "#ffffff" };
-  const c = colorOfTeam(r);
-  return { background: c.field, color: c.ink };
-}
-
-export function Story({ C, x, className }: { C: PlayerCopy; x: WireStory; className?: string }) {
+/** The story that is open: its picture, and the words under it. */
+export function Story({ C, s, x, className }: { C: PlayerCopy; s: PlayerSave; x: WireStory; className?: string }) {
   const t = wireText(C, x);
-  const rank = x.refs.length || x.p.rank === undefined ? null : PC_RANKS[Number(x.p.rank)];
   return (
-    <article className={cx("flex min-h-36 items-stretch overflow-hidden rounded-lg bg-white/[0.04]", className)}>
-      <div className="grid w-24 shrink-0 place-items-center content-center gap-2 p-3 sm:w-36" style={groundOf(x)}>
-        {rank ? <RankBadge rank={{ id: rank.art, label: rank.art }} variant="menu" size="lg" className="!size-20 sm:!size-24" /> : x.refs.length ? null : <TrophyIcon className="size-12 sm:size-16" />}
-        {x.refs.slice(0, 2).map((r) => (
-          <span key={r.n} className={cx("grid place-items-center rounded-lg bg-[#0b1020]", x.refs.length > 1 ? "size-12" : "size-16 sm:size-20")}>
-            <TeamMark id={r.id} name={r.n} size={x.refs.length > 1 ? "sm" : "lg"} />
-          </span>
-        ))}
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col justify-center p-4">
-        <h3 className="display text-balance text-xl font-bold leading-[1.1] text-ink sm:text-2xl">{t.title}</h3>
-        <p className="mt-2 text-[15px] leading-snug text-sub">{t.body}</p>
+    <article className={cx("overflow-hidden rounded-lg bg-white/[0.04]", className)}>
+      <NewsArt C={C} s={s} x={x} size="lead" className="h-36 w-full sm:h-52" />
+      <div className="p-4">
+        <h3 className="display text-balance text-xl font-bold leading-[1.1] text-ink sm:text-[1.75rem]">{t.title}</h3>
+        <p className="mt-1.5 text-[15px] leading-snug text-sub">{t.body}</p>
       </div>
     </article>
   );
@@ -79,11 +61,11 @@ export function Newsroom({ C, s, className }: { C: PlayerCopy; s: PlayerSave; cl
           {list.map((x) => (
             <li key={x.id}>
               {x.id === open.id ? (
-                <Story C={C} x={x} className="rise-in" />
+                <Story C={C} s={s} x={x} className="rise-in" />
               ) : (
-                <button type="button" aria-expanded={false} onClick={() => setPicked(x.id)} className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left text-[15px] leading-snug text-ink transition-colors hover:bg-white/[0.05]">
-                  <span className="grid size-7 shrink-0 place-items-center">{x.refs[0] ? <TeamMark id={x.refs[0].id} name={x.refs[0].n} size="sm" /> : <TrophyIcon className="size-5 text-faint" />}</span>
-                  <span className="min-w-0 flex-1 truncate font-semibold">{wireText(C, x).title}</span>
+                <button type="button" aria-expanded={false} onClick={() => setPicked(x.id)} className="flex min-h-14 w-full items-center gap-3 rounded-lg p-1.5 text-left text-[15px] leading-snug text-ink transition-colors hover:bg-white/[0.05]">
+                  <NewsArt C={C} s={s} x={x} size="thumb" />
+                  <span className="line-clamp-2 min-w-0 flex-1 font-semibold">{wireText(C, x).title}</span>
                 </button>
               )}
             </li>

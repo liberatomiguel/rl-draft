@@ -15,10 +15,9 @@ import { RankBadge } from "@/components/ui/RankBadge";
 import { cx } from "@/lib/util";
 import { sfx } from "@/lib/sfx";
 import { playerActions } from "@/store/playerStore";
-import { InkBar } from "../compete/bits";
 import { queuesText } from "./queues";
 import { REGULATION, endOf } from "../match/script";
-import { TeamMark, num, rankOf, rankText, signed } from "../shared";
+import { TeamMark, nextStep, num, RankBar, rankFull, rankOf, signed } from "../shared";
 
 export interface Goal {
   t: number;
@@ -180,6 +179,7 @@ export function ScoreRun({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const start = s.sessionFrom?.all?.[q] ?? s.sessionFrom?.mmr ?? s.me.q[q].mmr;
   const mmr = start + done.filter((k) => (k.q ?? x.q) === q).reduce((a, k) => a + (k.mmr ?? 0), 0);
   const r = rankOf(q, mmr);
+  const step = nextStep(C, r, mmr);
   const org = x.org ? s.scene.orgs[x.org] : null;
   const wins = done.filter((k) => k.line.score[0] > k.line.score[1]).length;
   const sides = g?.sides ?? x.games[x.games.length - 1]?.sides;
@@ -201,13 +201,13 @@ export function ScoreRun({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-              <span className="text-[15px] font-semibold">{x.also ? `${C.QUEUE[q]}, ` : ""}{rankText(C, r.index)}</span>
+              <span className="text-[15px] font-semibold">{x.also ? `${C.QUEUE[q]}, ` : ""}{rankFull(C, r)}</span>
               <span className="display text-2xl font-bold tabular-nums leading-none">
                 {num(C, mmr)} <span className="text-base">{mmr === start ? "MMR" : signed(C, mmr - start)}</span>
               </span>
             </div>
-            <InkBar value={r.progress} label={rankText(C, r.index)} className="mt-2" />
-            <p className="mt-1.5 text-[13px]">{r.next === null ? D.top : D.toNext(Math.max(1, Math.ceil(r.next - mmr)), rankText(C, r.index + 1))}</p>
+            <RankBar C={C} r={r} ink className="mt-2" />
+            <p className="mt-1.5 text-[13px]">{step ? D.toNext(step.v, step.to) : D.top}</p>
           </div>
         </div>
       ) : (

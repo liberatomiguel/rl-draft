@@ -14,7 +14,6 @@ export const ARENA_PT: typeof ARENA_EN = {
   // Ranked
   play: (q) => `Jogar ${q}`,
   toWeekend: "Ir para o fim de semana",
-  also: "Buscar também",
   lock: { out: "Você está fora esta semana", weekend: "A semana acabou: agora é o fim de semana" },
   cost: (v) => `Gasta ${v} de energia`,
   nights: (v) => `Suas últimas ${v} noites`,

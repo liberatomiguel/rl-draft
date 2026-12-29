@@ -11,6 +11,7 @@ export const WIRE_PT: typeof WIRE_EN = {
   lead: "A manchete da semana",
   empty: "Ainda não há notícias.",
   you: "Você",
+  breaking: "Urgente",
   weeksAgo: (n) => (n <= 0 ? "Esta semana" : n === 1 ? "Semana passada" : `Há ${n} semanas`),
 
   region: {

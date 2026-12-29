@@ -17,7 +17,8 @@ import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
 import { InkBar } from "../compete/bits";
 import { Field } from "../profile/Field";
-import { colorOf, compact, num, rankOf, rankText, signed } from "../shared";
+import { divisionsUp } from "@/engine/player/ranked";
+import { colorOf, compact, num, RankBar, rankFull, rankOf, rankText, signed } from "../shared";
 import { queuesText, searchRanked } from "./queues";
 
 const TOLD: readonly BlockDone["kind"][] = ["ranked", "train", "scrim", "tryout"];
@@ -31,6 +32,7 @@ function Ladder({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: { q: QueueId; ga
   const now = s.me.q[x.q].mmr;
   const r = rankOf(x.q, now);
   const up = x.rank && x.rank[1] > x.rank[0];
+  const div = divisionsUp(x.q, now - x.mmr, now) > 0 && r.sub > 0;
   return (
     <li className="flex items-center gap-4">
       <span className="grid size-16 shrink-0 place-items-center rounded-lg bg-[#0b1020]">
@@ -39,13 +41,13 @@ function Ladder({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: { q: QueueId; ga
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-3">
           <span className="min-w-0 truncate text-[15px] font-semibold">
-            {C.QUEUE[x.q]}, {rankText(C, r.index)}
+            {C.QUEUE[x.q]}, {rankFull(C, r)}
           </span>
           <span className="display shrink-0 text-2xl font-bold tabular-nums leading-none">{signed(C, x.mmr)}</span>
         </div>
-        <InkBar value={r.progress} label={rankText(C, r.index)} className="mt-2" />
+        <RankBar C={C} r={r} ink className="mt-2" />
         <p className="mt-1.5 flex justify-between gap-3 text-[13px] tabular-nums">
-          <span>{up ? C.DONE.promoted(rankText(C, x.rank![1])) : C.DAY.record(x.wins, x.games - x.wins)}</span>
+          <span>{up ? C.DONE.promoted(rankText(C, x.rank![1])) : div ? C.DONE.divUp(C.division(r.sub)) : C.DAY.record(x.wins, x.games - x.wins)}</span>
           <span>{num(C, now)} MMR</span>
         </p>
       </div>

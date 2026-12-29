@@ -1,8 +1,7 @@
 "use client";
 
 /**
- * Player Career: the home screen (PC57). When something waits for his answer the page is that and nothing else. Any
- * other day: on the left the day, with all he can do in it one press away, the weeks ahead and the newsroom; on the
+ * Player Career: the home screen (PC57). On the left the day, with all he can do in it one press away, the weeks ahead and the newsroom; on the
  * right his card, the goals of the chapter and what his player does by himself. A phone has them as three views: the
  * day, the week and the chapter.
  */
@@ -53,7 +52,8 @@ export function HomeArea({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   // A game on takes the page.
   const only = (v: "day" | "week" | "chapter") => (s.session || resultOf(s) ? (v === "day" ? undefined : "max-sm:hidden") : phone.only(v));
   const told = resultOf(s);
-  if (asks(s) && !s.session && !told) return <Ask C={C} s={s} />;
+  // What waits for his answer takes the lead, as in the manager's HQ; the rest of the page stays (PC79).
+  const asked = asks(s) && !s.session && !told;
   const move = nextMove(s);
   // While he plays by himself it comes first, beside a result left open too.
   const dock = s.session || (told && !alone) ? null : (
@@ -61,7 +61,7 @@ export function HomeArea({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
       <LiveDock C={C} s={s} />
     </div>
   );
-  const canSkip = routineOpen(s) && !s.session && !told && move.k === "block";
+  const canSkip = !asked && routineOpen(s) && !s.session && !told && move.k === "block";
   return (
     <>
     {s.session || told ? null : (
@@ -78,7 +78,7 @@ export function HomeArea({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     )}
     <div className="flex flex-col gap-4 max-sm:gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_20.5rem] lg:items-start">
       <div className="contents lg:block lg:min-w-0 lg:space-y-4">
-        <div className={cx("empty:hidden", only("day"))}>{told ? <Results key={`${s.clock.w}:${s.clock.step}`} C={C} s={s} d={told} /> : move.k === "weekend" && !s.session ? <WeekendMove C={C} s={s} /> : <Day C={C} s={s} skip={canSkip ? skip : null} move={move.k === "block" ? move : null} />}</div>
+        <div className={cx("empty:hidden", only("day"))}>{told ? <Results key={`${s.clock.w}:${s.clock.step}`} C={C} s={s} d={told} /> : asked ? <Ask C={C} s={s} /> : move.k === "weekend" && !s.session ? <WeekendMove C={C} s={s} /> : <Day C={C} s={s} skip={canSkip ? skip : null} move={move.k === "block" ? move : null} />}</div>
         <div className={cx("max-lg:order-2", only("week"))}>
           <Weeks C={C} s={s} open={canSkip} skip={skip} />
         </div>

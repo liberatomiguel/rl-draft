@@ -139,6 +139,9 @@ export const PLAYER_PT: PlayerCopy = {
 
   QUEUE: { "1v1": "1v1", "2v2": "2v2", "3v3": "3v3" },
 
+  division: (v) => `Divisão ${v}`,
+  divisionShort: (v) => `Div. ${v}`,
+
   rankName: (art, div) => {
     const names: Record<string, string> = { gold: "Ouro", platinum: "Platina", diamond: "Diamante", champion: "Campeão", "grand-champion": "Grande Campeão", "supersonic-legend": "Lenda Supersônica" };
     return `${names[art] ?? art}${div ? ` ${"I".repeat(div)}` : ""}`;
@@ -438,6 +441,7 @@ export const PLAYER_PT: PlayerCopy = {
     learned: "Sua rotina já pode fazer isto",
     level: (x) => `Programa no nível ${x}`,
     promoted: (r) => `Rank novo: ${r}`,
+    divUp: (r) => `Subiu para a ${r}`,
     met: (who) => `Você se deu bem com ${who}`,
     report: "O que as scrims mostraram",
     fix: (f) => `Treine ${low(f)} em seguida: vale 35% mais`,

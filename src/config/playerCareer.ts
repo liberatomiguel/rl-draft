@@ -262,6 +262,8 @@ export const PC_RANK_MIN: Record<QueueId, readonly number[]> = {
 };
 
 export const PC_RANKED = {
+  /** Divisions in every rank but the last, each the same share of it. */
+  divisions: 4,
   /** Games in a session. */
   full: 6,
   /** Points a game moves. The 1v1 ladder is narrower, so its games move less. */
@@ -1049,6 +1051,8 @@ export const PC_WIRE = {
   home: 4,
   /** A story about him weighs `min` of its weight when nobody knows him, all of it at the top. */
   fame: { min: 0.4, star: 45 },
+  /** The stories that stop the day on screen: the ranks worth it by index, the week they are still news, and the cups whose title is one every time. */
+  breaking: { ranks: [7, 10, 13] as readonly number[], weeks: 1, cups: ["open", "contender", "finals", "invite"] as readonly string[] },
   /** What a week takes from a story when the front page is picked. */
   fade: 14,
   weight: {

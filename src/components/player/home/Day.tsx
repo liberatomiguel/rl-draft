@@ -17,7 +17,7 @@ import type { Block, PlayerSave } from "@/engine/player/types";
 import { activityLock, blockCost, campPrice, teamFocusOf } from "@/engine/player/week";
 import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
-import { ProgressBar } from "@/components/ui/ProgressBar";
+
 import { RankBadge } from "@/components/ui/RankBadge";
 import { Tabs } from "@/components/ui/Tabs";
 import { ChevronRightIcon } from "@/components/ui/icons";
@@ -28,12 +28,12 @@ import { playerActions } from "@/store/playerStore";
 import { DrillInline } from "../Drills";
 import { Field } from "../profile/Field";
 import { Result, blockName } from "../Result";
-import { ActIcon, colorOf, go, num, rankOf, rankText } from "../shared";
+import { ActIcon, colorOf, go, nextStep, num, RankBar, rankFull, rankOf, rankText, Tick } from "../shared";
 import { useHandsOn } from "./hands";
 import { StoryResult } from "./Ask";
 import { Days } from "./Lead";
 import { LeaveAt } from "./LiveDock";
-import { queuesOf, queuesText, searchRanked, toggleQueue } from "./queues";
+import { queuesOf, queuesText, pickAllQueues, searchRanked, toggleQueue } from "./queues";
 import { resultOf } from "./Results";
 import { ScoreRun } from "./Score";
 import type { Skip } from "./useSkip";
@@ -52,20 +52,25 @@ function Queue({ C, s, q, on }: { C: PlayerCopy; s: PlayerSave; q: QueueId; on: 
   const m = s.me.q[q];
   const r = rankOf(q, m.mmr);
   const place = boardPlace(s, q);
+  const step = nextStep(C, r, m.mmr);
   return (
-    <button type="button" role="checkbox" aria-checked={on} onClick={() => toggleQueue(s, q)} aria-label={`${C.QUEUE[q]}. ${rankText(C, r.index)}, ${num(C, m.mmr)} MMR`} className={cx("relative flex min-w-0 flex-col rounded-lg p-3 text-left transition-colors max-sm:p-2", on ? "picked" : "bg-white/[0.04] hover:bg-white/[0.08]")}>
+    <button type="button" role="checkbox" aria-checked={on} onClick={() => toggleQueue(s, q)} aria-label={`${C.QUEUE[q]}. ${rankFull(C, r)}, ${num(C, m.mmr)} MMR`} className={cx("relative flex min-w-0 flex-col rounded-lg p-3 text-left transition-colors max-sm:p-2", on ? "picked" : "bg-white/[0.04] hover:bg-white/[0.08]")}>
       <span className="flex items-center gap-3 max-sm:flex-col max-sm:items-stretch max-sm:gap-1.5">
         <RankBadge rank={r.badge} variant="menu" size="sm" className="!size-14 shrink-0 max-sm:mx-auto max-sm:!size-10" />
         <span className="min-w-0 flex-1">
-          <span className="flex items-baseline justify-between gap-2">
+          <span className="flex items-center justify-between gap-2">
             <span className="display text-2xl font-bold leading-none text-ink max-sm:text-lg">{C.QUEUE[q]}</span>
-            <span className="display text-xl font-bold tabular-nums leading-none text-ink max-sm:text-base">{num(C, m.mmr)}</span>
+            <Tick on={on} />
           </span>
           <span className="mt-1.5 block text-[15px] font-semibold leading-tight text-ink max-sm:mt-1 max-sm:line-clamp-2 max-sm:min-h-[2.5em] max-sm:text-xs sm:truncate">{rankText(C, r.index)}</span>
         </span>
       </span>
-      <ProgressBar value={r.progress} label={rankText(C, r.index)} className="mt-3 max-sm:mt-1.5" />
-      <span className="mt-1.5 block truncate text-[13px] tabular-nums leading-tight text-sub max-sm:hidden">{place ? D.place(place) : r.next === null ? D.top : D.toNext(Math.max(1, Math.ceil(r.next - m.mmr)), rankText(C, r.index + 1))}</span>
+      <span className="mt-2 flex items-baseline justify-between gap-2 text-[13px] leading-tight tabular-nums text-sub max-sm:mt-1 max-sm:text-xs">
+        <span className="truncate">{r.sub ? C.divisionShort(r.sub) : D.top}</span>
+        <span className="font-semibold text-ink">{num(C, m.mmr)}</span>
+      </span>
+      <RankBar C={C} r={r} className="mt-1.5" />
+      <span className="mt-1.5 block truncate text-[13px] tabular-nums leading-tight text-sub max-sm:hidden">{place ? D.place(place) : step ? D.toNext(step.v, step.to) : D.top}</span>
     </button>
   );
 }
@@ -224,7 +229,7 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
   ];
   const at = kinds.find((x) => x.value === kind) ?? kinds[0];
   const rank = b.a === "ranked" ? rankOf(b.q ?? "3v3", s.me.q[b.q ?? "3v3"].mmr) : null;
-  const facts = rank ? `${rankText(C, rank.index)}, ${num(C, s.me.q[b.q ?? "3v3"].mmr)} MMR` : b.a === "train" ? `${D.grows} ${teaches(C, b.p ?? "freeplay")}` : b.a === "team" ? C.TEAM.focus[teamFocusOf(s)] : null;
+  const facts = rank ? `${rankFull(C, rank)}, ${num(C, s.me.q[b.q ?? "3v3"].mmr)} MMR` : b.a === "train" ? `${D.grows} ${teaches(C, b.p ?? "freeplay")}` : b.a === "team" ? C.TEAM.focus[teamFocusOf(s)] : null;
   return (
     <div className="space-y-4 max-sm:space-y-3">
       <Field c={c}>
@@ -283,7 +288,15 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
             {at.cost ? <span className="shrink-0 text-[13px] tabular-nums text-sub max-sm:hidden">{at.cost}</span> : null}
           </div>
           {at.value === "ranked" ? (
-            <div className="grid grid-cols-3 gap-2 max-sm:gap-1.5">
+            <div role="group" aria-label={D.pickQueues} className="grid grid-cols-3 gap-2 max-sm:gap-1.5">
+              <div className="col-span-3 flex min-h-9 flex-wrap items-center justify-between gap-x-4">
+                <p className="text-[15px] text-sub">{D.pickQueues}</p>
+                {queues.length < QUEUES.length ? (
+                  <Button size="sm" variant="ghost" onClick={pickAllQueues}>
+                    {D.allQueues}
+                  </Button>
+                ) : null}
+              </div>
               {QUEUES.map((q) => (
                 <Queue key={q} C={C} s={s} q={q} on={queues.includes(q)} />
               ))}

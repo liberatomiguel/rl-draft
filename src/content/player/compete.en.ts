@@ -12,7 +12,6 @@ export const ARENA_EN = {
   // Ranked
   play: (q: string) => `Play ${q}`,
   toWeekend: "Go to the weekend",
-  also: "Search as well",
   lock: { out: "You are out this week", weekend: "The week is over: the weekend comes first" },
   cost: (v: number) => `Takes ${v} energy`,
   nights: (v: number) => `Your last ${v} nights`,

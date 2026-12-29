@@ -43,7 +43,27 @@ export function LookStage({ look, className, spin = "sway", interactive = false 
   const [id] = useState(() => Symbol("car"));
   const [ready, setReady] = useState(false);
   const draws = useSyncExternalStore(watchGarage, () => drawsNow(id), () => false);
-  useEffect(() => enterStage(id), [id]);
+  // Behind a phone's closed tab it has no box: there it is no stage, and keeps nobody from drawing.
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    let leave: (() => void) | null = null;
+    const look = () => {
+      const shown = el.offsetWidth > 0;
+      if (shown && !leave) leave = enterStage(id);
+      else if (!shown && leave) {
+        leave();
+        leave = null;
+      }
+    };
+    look();
+    const watch = new ResizeObserver(look);
+    watch.observe(el);
+    return () => {
+      watch.disconnect();
+      leave?.();
+    };
+  }, [id]);
 
   const latest = useRef({ look, reduced, spin });
   useEffect(() => {

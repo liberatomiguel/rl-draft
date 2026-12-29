@@ -21,7 +21,7 @@ import { gameNow } from "@/lib/gameClock";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { playerActions, usePlayerStore } from "@/store/playerStore";
-import { Gains, go, num, rankOf, rankText, signed } from "../shared";
+import { Gains, go, nextStep, num, RankBar, rankFull, rankOf, signed } from "../shared";
 import { Board, gameTime } from "./Score";
 
 /** The time on the career's clock, a few times a second. */
@@ -156,6 +156,7 @@ function Climbs({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId | null }
   const r = q ? rankOf(q, s.me.q[q].mmr) : null;
   const climb = q ? climbOf(s, q) : null;
   const mmr = q ? (x?.mmr[q] ?? 0) : 0;
+  const step = q && r ? nextStep(C, r, s.me.q[q].mmr) : null;
   const mark = "display shrink-0 text-xl font-bold tabular-nums leading-none";
   return (
     <div className="mt-3 space-y-3">
@@ -164,11 +165,14 @@ function Climbs({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId | null }
           <RankBadge key={r.index} rank={r.badge} variant="menu" size="sm" className={cx("!size-12 shrink-0", climb.ups > 0 && "pop-in")} />
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline justify-between gap-3">
-              <span className="min-w-0 truncate text-[15px] font-semibold text-ink">{rankText(C, r.index)}</span>
+              <span className="min-w-0 truncate text-[15px] font-semibold text-ink">{rankFull(C, r)}</span>
               <span key={mmr} className={cx(mark, "pop-in", mmr > 0 ? "text-good" : mmr < 0 ? "text-bad" : "text-ink")}>{signed(C, mmr)}</span>
             </div>
-            <Fill from={climb.from} to={climb.to} label={rankText(C, r.index)} />
-            <p className="mt-1 text-[13px] tabular-nums text-sub">{climb.ups > 0 ? <span className="font-semibold text-good">{D.rankUp}</span> : r.next === null ? `${num(C, s.me.q[q].mmr)} MMR` : D.toRank(num(C, Math.max(1, Math.ceil(r.next - s.me.q[q].mmr))), rankText(C, r.index + 1))}</p>
+            <RankBar C={C} r={r} from={climb.from} className="mt-1.5 !h-2.5" />
+            <p className="mt-1 text-[13px] tabular-nums text-sub">
+              {climb.divs > 0 ? <span className="mr-3 font-semibold text-good">{climb.ups > 0 ? D.rankUp : D.divUp}</span> : null}
+              {step ? D.toRank(num(C, step.v), step.to) : `${num(C, s.me.q[q].mmr)} MMR`}
+            </p>
           </div>
         </div>
       ) : null}
@@ -311,7 +315,7 @@ export function AloneReport({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
                 <span className="min-w-0 flex-1 leading-tight">
                   <span className="block text-[15px] font-semibold text-ink">{C.QUEUE[q]}</span>
                   <span className="block truncate text-[13px] text-sub">
-                    {rankText(C, r.index)}, {num(C, s.me.q[q].mmr)} MMR
+                    {rankFull(C, r)}, {num(C, s.me.q[q].mmr)} MMR
                   </span>
                 </span>
                 <span className={cx("display text-2xl font-bold tabular-nums leading-none", v > 0 ? "text-good" : v < 0 ? "text-bad" : "text-ink")}>{signed(C, v)}</span>

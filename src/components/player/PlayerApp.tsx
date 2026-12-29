@@ -20,6 +20,7 @@ import { Rail } from "./Rail";
 import { useLiveRun } from "./home/hands";
 import { AloneBar, AloneReport } from "./home/LiveDock";
 import { resultOf } from "./home/Results";
+import { Breaking } from "./home/Breaking";
 import { AwayModal } from "./report/Away";
 import { Report as EventReportPage } from "./report/EventReport";
 import { RetiredScreen } from "./RetiredScreen";
@@ -150,6 +151,7 @@ function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
       {away}
       <AloneBar C={C} s={s} home={at.key === "home"} />
       <AloneReport C={C} s={s} />
+      <Breaking C={C} s={s} busy={away !== null} />
     </div>
   );
 }

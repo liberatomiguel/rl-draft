@@ -21,7 +21,7 @@ import { type ClubColor } from "@/lib/orgColor";
 import { cx } from "@/lib/util";
 import { CardsBoard, NumbersBoard, RecordsBoard } from "../Record";
 import { colorOfTeam } from "../compete/bits";
-import { TeamMark, colorOf, eventName, num, placeText, rankOf, rankText } from "../shared";
+import { TeamMark, colorOf, eventName, num, placeText, rankOf, rankFull } from "../shared";
 import { Cup } from "./art";
 import { Field } from "./Field";
 
@@ -176,7 +176,7 @@ function AwardsBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         <RankBadge rank={r.badge} variant="menu" size="sm" />
         <span className="min-w-0 flex-1">
           <span className="block text-[13px] text-sub">{C.SELF.bestRank}</span>
-          <span className="block text-[15px] font-semibold text-ink">{rankText(C, r.index)}</span>
+          <span className="block text-[15px] font-semibold text-ink">{rankFull(C, r)}</span>
         </span>
         <span className="display text-xl font-bold tabular-nums text-ink">{num(C, peak)}</span>
       </div>

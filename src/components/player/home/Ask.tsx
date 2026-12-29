@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * Player Career: a decision (PC58). It takes the whole home: what happened, the answers side by side with what each
- * one changes, and nothing else. The week goes on when he has answered.
+ * Player Career: a decision (PC58). It is the lead of the home (PC79): what happened, and the answers side by side with
+ * what each one changes. The week goes on when he has answered.
  */
 
 import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
@@ -64,9 +64,9 @@ function Lines({ C, fx }: { C: PlayerCopy; fx: StoryFx }) {
 /** An answer: its words, then what follows from it. The whole tile is the button. */
 function Answer({ title, onPick, disabled, children }: { title: string; onPick: () => void; disabled?: boolean; children: ReactNode }) {
   return (
-    <button type="button" disabled={disabled} onClick={onPick} className="group flex min-w-0 flex-col rounded-xl bg-[#0b1020] p-4 max-sm:p-3 text-left text-ink outline-2 outline-transparent transition-[outline-color] hover:outline hover:outline-[var(--club-ink)] disabled:opacity-50 sm:p-5">
-      <span className="display text-balance text-[1.25rem] font-bold leading-[1.05] sm:text-[1.5rem]">{title}</span>
-      <span className="mt-4 block w-full flex-1 border-t border-line pt-4 max-sm:mt-2 max-sm:pt-2">{children}</span>
+    <button type="button" disabled={disabled} onClick={onPick} className="group flex min-w-0 flex-col rounded-xl bg-[#0b1020] p-4 max-sm:p-3 text-left text-ink outline-2 outline-transparent transition-[outline-color] hover:outline hover:outline-[var(--club-ink)] disabled:opacity-50">
+      <span className="display text-balance text-[1.25rem] font-bold leading-[1.05] sm:text-[1.375rem]">{title}</span>
+      <span className="mt-3 block w-full flex-1 border-t border-line pt-3 max-sm:mt-2 max-sm:pt-2">{children}</span>
     </button>
   );
 }
@@ -84,10 +84,10 @@ const Points = ({ list }: { list: readonly string[] }) => (
 /** The stage of a decision: the question large on his colour. */
 function Stage({ c, title, text, children }: { c: ClubColor; title: string; text: string; children: ReactNode }) {
   return (
-    <Field c={c} className="rise-in p-4 sm:p-8">
-      <h1 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] sm:max-w-[85%] sm:text-[3.5rem]">{title}</h1>
-      <p className="mt-3 max-w-2xl text-[17px] leading-snug max-sm:mt-2 max-sm:text-[15px]">{text}</p>
-      <div className="mt-4 sm:mt-8">{children}</div>
+    <Field c={c} className="rise-in p-4 sm:p-6">
+      <h1 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] sm:text-[2.5rem]">{title}</h1>
+      <p className="mt-3 max-w-2xl text-[15px] leading-snug max-sm:mt-2">{text}</p>
+      <div className="mt-4 sm:mt-5">{children}</div>
     </Field>
   );
 }
@@ -283,7 +283,7 @@ function OffersAsk({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   return (
     <div>
       <header className="mb-4">
-        <h1 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] text-ink sm:text-[3rem]">{D.offersTitle(s.offers.length)}</h1>
+        <h1 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] text-ink sm:text-[2.5rem]">{D.offersTitle(s.offers.length)}</h1>
       </header>
       <Offers C={C} s={s} />
     </div>

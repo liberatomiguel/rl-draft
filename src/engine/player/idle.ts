@@ -19,7 +19,7 @@ import { checkPath } from "./chapters";
 import { overallOf } from "./growth";
 import { coachList, programKnown, programOpen, runProgram } from "./programs";
 import { clampN, round2 } from "./rand";
-import { addTrail, bookRanked, peakRank, rankIndexOf, rankView } from "./ranked";
+import { addTrail, bookRanked, peakRank, divisionsUp, rankIndexOf, rankView } from "./ranked";
 import { learnRanked, meetSomebody, newSession, noteRank, playNext } from "./session";
 
 const HOUR = 3_600_000;
@@ -372,10 +372,11 @@ export interface Climb {
   /** Steps gone up since the run began. */
   ups: number;
 }
-export function climbOf(s: PlayerSave, q: QueueId): Climb {
+export function climbOf(s: PlayerSave, q: QueueId): Climb & { divs: number } {
   const mmr = s.me.q[q].mmr;
-  const [a, b] = [rankView(q, mmr - (s.idle.live?.mmr[q] ?? 0)), rankView(q, mmr)];
-  return { from: a.index < b.index ? 0 : a.index > b.index ? 1 : a.progress, to: b.progress, ups: b.index - a.index };
+  const was = mmr - (s.idle.live?.mmr[q] ?? 0);
+  const [a, b] = [rankView(q, was), rankView(q, mmr)];
+  return { from: a.index < b.index ? 0 : a.index > b.index ? 1 : a.progress, to: b.progress, ups: b.index - a.index, divs: divisionsUp(q, was, mmr) };
 }
 export function growthOf(s: PlayerSave): Climb & { ovr: number; gained: number } {
   const g = s.idle.live?.g ?? {};

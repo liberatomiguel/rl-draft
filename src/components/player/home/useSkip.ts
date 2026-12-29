@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { SkipStop } from "@/engine/player/types";
 import { useMatchReducedMotion } from "@/components/match/useMatchReducedMotion";
+import { breakingNow } from "./Breaking";
 import { playerActions } from "@/store/playerStore";
 
 /** How far it may go before it hands the career back, and how long a block stays on screen. */
@@ -26,6 +27,11 @@ export function useSkip(): Skip {
   const run = useRef(0);
   useEffect(() => () => clearTimeout(run.current), []);
   const step = (before: number) => {
+    // A breaking story is on screen: the days wait for it to close.
+    if (breakingNow()) {
+      run.current = window.setTimeout(() => step(before), BLOCK_MS);
+      return;
+    }
     const r = playerActions.routine();
     const past = before + (r?.weeks ?? 0);
     const stop = r ? r.stop : "limit";

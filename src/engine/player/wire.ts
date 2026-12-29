@@ -200,6 +200,48 @@ export const isFresh = (x: Pick<WireStory, "no">, since: number): boolean => x.n
 /** What the newsroom has for him to read, for the badge. `playerActions.readNews()` brings it to 0. */
 export const unreadNews = (s: PlayerSave): number => wireOf(s).filter((x) => isFresh(x, s.readNews)).length;
 
+/** Worth stopping the day for: what changes his career, and the two titles the whole world plays for. */
+function isBreaking(s: PlayerSave, x: WireStory): boolean {
+  const { p } = x;
+  const official = p.kind === "regional" || p.kind === "major" || p.kind === "worlds";
+  const yearly = p.kind === "regional" || W.breaking.cups.includes(String(p.kind));
+  switch (x.k) {
+    case "meResult":
+      // A Major and the Worlds always; the first of its kind in the season; a small cup, the first of his life.
+      return Number(p.place) === 1 && (p.kind === "major" || p.kind === "worlds" || s.titles.filter((t) => t.kind === p.kind && (!yearly || t.s === x.s)).length === 1);
+    case "meSigned":
+      return p.deal === "org" && !Number(p.renewal);
+    case "meRank":
+      return W.breaking.ranks.includes(Number(p.rank));
+    case "meUpset":
+    case "meMvp":
+      return official;
+    case "meAward":
+      return Number(p.won) === 1;
+    case "meEligible":
+    case "poached":
+      return true;
+    case "meSeat":
+      return Number(p.up) === 1;
+    case "result":
+      return p.kind === "worlds";
+    case "rivalWin":
+      return p.kind === "major" || p.kind === "worlds";
+    default:
+      return false;
+  }
+}
+
+/** The breaking story he has not been shown, the heaviest when there are more. */
+export function breakingOf(s: PlayerSave): WireStory | null {
+  const told = s.view.told ?? 0;
+  // Nothing new has happened: the page is not even read.
+  if (s.nextNews - 1 <= told) return null;
+  const now = weekNo(s.clock.s, s.clock.w);
+  const list = wireOf(s).filter((x) => isFresh(x, told) && now - weekNo(x.s, x.w) <= W.breaking.weeks && isBreaking(s, x));
+  return list.reduce<WireStory | null>((a, x) => (!a || x.weight > a.weight ? x : a), null);
+}
+
 /** The front page: the heaviest, each week that goes by taking some of it. */
 export function leadStory(s: PlayerSave, list: readonly WireStory[] = wireOf(s)): WireStory | null {
   const now = weekNo(s.clock.s, s.clock.w);

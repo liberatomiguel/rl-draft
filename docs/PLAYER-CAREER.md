@@ -3,7 +3,7 @@
 Written from scratch on 2026-12-22, redesigned on 2026-12-23 after Miguel's
 second design document (GDD v2: chapters, flow, calendar, training, matches,
 economy), every screen made again on 2026-12-24, and the days,
-ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC77 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
+ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC80 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
 discarded. This file is the design and the map; numbers live in
 `src/config/playerCareer.ts`.
 
@@ -156,6 +156,15 @@ presses: they do move the calendar and stop for whatever needs an answer.
   queue and the overall, with what the run added in green (`climbOf`, `growthOf`). What a game is worth did not change.
 - **PC77 The house's engine lives in this repository.** `rocket-draft-room` was out of reach, so its models were made again in `labs/room`
   (three.js, built with `npm run build:room` into `public/room`, same contract in `roomApi.ts` plus the chapter). Each home has its own shell, light and furniture; each chapter leaves something on the walls, bought or not. `public/room` is never edited by hand.
+- **PC78 Every rank has four divisions (Miguel, 28/12).** Each is a quarter of the rank (`PC_RANKED.divisions`), read from the MMR
+  (`rankView.sub`, `subNext`) and never stored: goals, news and saves go on counting ranks. SSL has none. One choice of queues
+  (`view.queues`) for the home and the Ranked page, with a check on each; with a single one picked it follows the ladder on screen.
+- **PC79 A decision is the lead of the home, not the page (Miguel, 28/12; replaces PC58's "the whole home").** The day's other blocks
+  wait, everything else stays, as in the manager's HQ.
+- **PC80 Breaking news (Miguel, 28/12).** `breakingOf` picks the heaviest story he has not been shown, at most a week old: a rank
+  (Champion, Grand Champion, SSL), a contract, a title (a Major and the Worlds always, the others the first of the season), an
+  upset, an award, a mate who leaves, the Worlds' champion. `view.told` remembers. The frame is the manager's
+  (`ui/AnnouncementShell`); the pictures are `NewsArt`.
 
 ## Loop
 

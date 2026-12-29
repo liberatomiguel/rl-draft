@@ -1,13 +1,12 @@
 "use client";
 
 /**
- * Player Career: the newsroom as a front page. One story is open on its team's colour, a few stand beside it, the rest
+ * Player Career: the newsroom as a front page. One story is open under its picture, a few stand beside it, the rest
  * go by week. Pressing any of them opens it where it stands and closes the other (PC71), as in the manager's career.
  */
 
 import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { PC_RANKS } from "@/config/playerCareer";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { wireText } from "@/content/player/wireText";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { weekNo } from "@/engine/player/calendar";
@@ -15,18 +14,9 @@ import { frontPage } from "@/engine/player/competeView";
 import type { PlayerSave } from "@/engine/player/types";
 import { isFresh, leadStory, wireOf, type WireStory } from "@/engine/player/wire";
 import { NewDot } from "@/components/ui/NewDot";
-import { TrophyIcon } from "@/components/ui/icons";
-import { RankBadge } from "@/components/ui/RankBadge";
-import { clubColorOf, type ClubColor } from "@/lib/orgColor";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
-import { TeamMark, colorOf } from "../shared";
-import { Crest, Ground, colorOfTeam } from "./bits";
-
-const STAGE: ClubColor = { ...clubColorOf({ colors: { primary: "#1f52e0" } }), field: "#1f52e0", ink: "#ffffff", tone: "light" };
-/** A story stands on the colour of the team it is about; one about him, on his; about nobody, on the stage's blue. */
-const groundOf = (s: PlayerSave, x: WireStory): ClubColor => (x.refs[0] ? colorOfTeam(x.refs[0]) : x.me ? colorOf(s) : STAGE);
-const rankOfStory = (x: WireStory) => (x.refs.length || x.p.rank === undefined ? null : PC_RANKS[Number(x.p.rank)]);
+import { NewsArt } from "../NewsArt";
 
 /** When it happened, and a mark on the ones about him. */
 function When({ C, x, now, className }: { C: PlayerCopy; x: WireStory; now: number; className?: string }) {
@@ -38,59 +28,29 @@ function When({ C, x, now, className }: { C: PlayerCopy; x: WireStory; now: numb
   );
 }
 
-/** Who is in it: the crests, a rank emblem or the trophy. */
-function Art({ x, big }: { x: WireStory; big?: boolean }): ReactNode {
-  const rank = rankOfStory(x);
-  if (rank) return <span className={cx("grid place-items-center rounded-2xl bg-[#0b1020]", big ? "size-32 sm:size-48" : "size-24")}><RankBadge rank={{ id: rank.art, label: rank.art }} variant={big ? "profile" : "menu"} size="lg" className={big ? "!size-28 sm:!size-40" : "!size-20"} /></span>;
-  if (!x.refs.length) return <TrophyIcon className={big ? "size-24 sm:size-36" : "size-14"} />;
-  const two = x.refs.length > 1;
-  if (!big) return <span className="flex gap-2">{x.refs.slice(0, 2).map((t) => <Crest key={t.n} t={t} size={two ? "md" : "lg"} />)}</span>;
-  if (x.refs.length > 4)
-    return (
-      <span className="grid w-fit grid-cols-4 gap-1.5">
-        {x.refs.slice(0, 8).map((t) => (
-          <Crest key={t.n} t={t} size="md" className="sm:!size-16" />
-        ))}
-      </span>
-    );
-  return (
-    <span className="flex items-end gap-2">
-      <Crest t={x.refs[0]} size="xl" className="sm:!size-44" />
-      {two ? <Crest t={x.refs[1]} size="lg" /> : null}
-    </span>
-  );
-}
-
 function LeadStory({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: WireStory }) {
   const t = wireText(C, x);
-  const c = groundOf(s, x);
   return (
-    <Ground c={c} className="rise-in on-club">
-      <article className="grid items-center gap-x-8 gap-y-5 p-4 sm:min-h-72 sm:grid-cols-[minmax(0,1fr)_auto] sm:p-7">
-        <div className="min-w-0 max-sm:order-2">
-          <h2 className="display text-balance text-[1.6rem] font-bold leading-[1] [overflow-wrap:anywhere] sm:text-[3.25rem]">{t.title}</h2>
-          <p className="mt-3 text-[17px] leading-snug">{t.body}</p>
-          <When C={C} x={x} now={weekNo(s.clock.s, s.clock.w)} className="mt-3" />
-        </div>
-        <Art x={x} big />
-      </article>
-    </Ground>
+    <article className="panel rise-in overflow-hidden">
+      <NewsArt C={C} s={s} x={x} size="lead" className="h-44 w-full sm:h-72" />
+      <div className="p-4 sm:p-6">
+        <h2 className="display text-balance text-[1.6rem] font-bold leading-[1] text-ink [overflow-wrap:anywhere] sm:text-[2.75rem]">{t.title}</h2>
+        <p className="mt-2 text-[17px] leading-snug text-sub">{t.body}</p>
+        <When C={C} x={x} now={weekNo(s.clock.s, s.clock.w)} className="mt-3 text-faint" />
+      </div>
+    </article>
   );
 }
 
 function MidStory({ C, s, x, onOpen }: { C: PlayerCopy; s: PlayerSave; x: WireStory; onOpen: () => void }) {
   const t = wireText(C, x);
-  const c = groundOf(s, x);
   return (
-    <button type="button" aria-expanded={false} onClick={onOpen} className="panel flex size-full min-w-0 overflow-hidden text-left transition-colors hover:border-line-strong max-sm:items-stretch sm:flex-col">
-      <span className="grid w-20 shrink-0 place-items-center sm:h-32 sm:w-full" style={{ background: c.field, color: c.ink }}>
-        <span className="max-sm:[&_span:nth-child(2)]:hidden">
-          <Art x={x} />
-        </span>
-      </span>
-      <span className="block min-w-0 flex-1 p-4 max-sm:p-3">
-        <span className="display block text-balance text-xl max-sm:text-lg font-bold leading-[1.1] text-ink">{t.title}</span>
-        <When C={C} x={x} now={weekNo(s.clock.s, s.clock.w)} className="mt-2 text-faint" />
+    <button type="button" aria-expanded={false} onClick={onOpen} className="panel flex size-full min-w-0 overflow-hidden text-left transition-colors hover:border-line-strong max-sm:items-center max-sm:gap-3 max-sm:p-3 sm:flex-col">
+      <NewsArt C={C} s={s} x={x} size="thumb" className="sm:hidden" />
+      <NewsArt C={C} s={s} x={x} size="card" className="h-32 w-full max-sm:hidden" />
+      <span className="block min-w-0 flex-1 sm:p-4">
+        <span className="display block text-balance text-xl font-bold leading-[1.1] text-ink max-sm:text-lg">{t.title}</span>
+        <When C={C} x={x} now={weekNo(s.clock.s, s.clock.w)} className="mt-2 text-faint max-sm:mt-1" />
       </span>
     </button>
   );
@@ -155,7 +115,6 @@ export function News({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
                 <ul>
                   {k.list.map((x) => {
                     const t = wireText(C, x);
-                    const rank = rankOfStory(x);
                     if (x.id === open.id)
                       return (
                         <li key={x.id} data-story={x.id} className="py-1.5">
@@ -165,7 +124,7 @@ export function News({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
                     return (
                       <li key={x.id} data-story={x.id}>
                        <button type="button" aria-expanded={false} onClick={() => show(x.id)} className="-mx-2 flex min-h-11 w-[calc(100%+1rem)] items-start gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-white/[0.04]">
-                        <span className="grid size-8 shrink-0 place-items-center">{rank ? <RankBadge rank={{ id: rank.art, label: rank.art }} variant="menu" size="sm" className="!size-8" /> : x.refs[0] ? <TeamMark id={x.refs[0].id} name={x.refs[0].n} size="sm" /> : <TrophyIcon className="size-5 text-faint" />}</span>
+                        <NewsArt C={C} s={s} x={x} size="thumb" />
                         <span className="min-w-0 flex-1">
                           <span className={cx("text-[15px] leading-snug", x.me ? "font-semibold text-ink" : "text-ink")}>{t.title}</span>
                           <span className="block text-[13px] leading-snug text-sub">{t.body}</span>

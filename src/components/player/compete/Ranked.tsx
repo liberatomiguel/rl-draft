@@ -16,10 +16,10 @@ import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
 import { RankBadge } from "@/components/ui/RankBadge";
 import { cx } from "@/lib/util";
-import { colorOf, go, num, rankOf, rankText, TeamMark, turn } from "../shared";
+import { colorOf, go, nextStep, num, RankBar, rankFull, rankOf, rankText, TeamMark, Tick, turn } from "../shared";
 import { Ground, InkBar } from "./bits";
 import { LeaveAt } from "../home/LiveDock";
-import { queuesText, searchRanked } from "../home/queues";
+import { lookAt, queuesOf, queuesText, searchRanked, toggleQueue } from "../home/queues";
 import { Nights } from "./Nights";
 
 /** The night is played on the home, where the scoreboard is. */
@@ -37,14 +37,14 @@ function Queues({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId }) {
       {QUEUES.map((x) => {
         const r = rankOf(x, s.me.q[x].mmr);
         return (
-          <button key={x} type="button" role="tab" aria-selected={x === q} onClick={() => turn("compete", x)} className={cx("club-day flex min-h-14 min-w-0 items-center gap-2 rounded-lg px-2 py-2 text-left sm:gap-3 sm:px-3", x === q && "club-picked")}>
+          <button key={x} type="button" role="tab" aria-selected={x === q} onClick={() => (lookAt(s, x), turn("compete", x))} className={cx("club-day flex min-h-14 min-w-0 items-center gap-2 rounded-lg px-2 py-2 text-left sm:gap-3 sm:px-3", x === q && "club-picked")}>
             <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#0b1020] max-[359px]:size-8">
               <RankBadge rank={r.badge} variant="menu" size="sm" className="!size-9 max-[359px]:!size-7" />
             </span>
             <span className="min-w-0">
               <span className="display block text-xl font-bold leading-none max-[359px]:text-lg">{x}</span>
               <span className="mt-1 block truncate text-[13px] leading-tight tabular-nums max-sm:hidden">
-                {rankText(C, r.index)}, {num(C, s.me.q[x].mmr)}
+                {rankFull(C, r)}
               </span>
               <span className="mt-1 block text-[13px] leading-tight tabular-nums sm:hidden">{num(C, s.me.q[x].mmr)}</span>
             </span>
@@ -84,21 +84,21 @@ function QueueLead({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId }) {
   const r = rankOf(q, m.mmr);
   const place = boardPlace(s, q);
   const lock = lockOf(s);
-  // The one on screen, and the others he searches with it.
-  const [also, setAlso] = useState<readonly QueueId[]>([]);
-  const list = QUEUES.filter((x) => x === q || also.includes(x));
+  const list = queuesOf(s);
+  const step = nextStep(C, r, m.mmr);
   const next = r.next === null ? null : rankOf(q, r.next);
   const nights = m.trail.length >= 3;
   return (
     <Ground c={colorOf(s)} className="rise-in">
       <Queues C={C} s={s} q={q} />
-      <div className="grid gap-x-7 gap-y-5 px-4 pb-4 pt-1 max-sm:gap-y-3 sm:px-6 sm:pb-6 xl:grid-cols-[minmax(0,1fr)_15rem]">
+      <div className="grid gap-x-7 gap-y-5 px-4 pb-4 pt-1 max-sm:gap-y-3 sm:px-6 sm:pb-6 xl:grid-cols-[minmax(0,1fr)_17rem]">
         <div className="flex min-w-0 items-center gap-4 sm:gap-7">
           <span className="grid size-20 shrink-0 place-items-center rounded-2xl bg-[#0b1020] sm:size-40">
             <RankBadge rank={r.badge} variant="menu" size="lg" className="!size-16 sm:!size-36" />
           </span>
           <div className="min-w-0 flex-1">
             <h2 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{rankText(C, r.index)}</h2>
+            {r.sub ? <p className="mt-1.5 text-lg font-semibold leading-none sm:text-xl">{C.division(r.sub)}</p> : null}
             <p className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
               <span className="display text-2xl font-bold tabular-nums leading-none sm:text-[2rem]">
                 {num(C, m.mmr)} <span className="text-base font-semibold">MMR</span>
@@ -107,7 +107,18 @@ function QueueLead({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId }) {
             </p>
           </div>
         </div>
-        <div className="flex flex-col justify-center gap-3 sm:max-xl:flex-row sm:max-xl:items-center">
+        <div className="flex flex-col justify-center gap-3">
+          <div role="group" aria-label={C.DAY.pickQueues}>
+            <p className="mb-1.5 text-[13px]">{C.DAY.pickQueues}</p>
+            <div className="grid grid-cols-3 gap-1.5">
+              {QUEUES.map((x) => (
+                <button key={x} type="button" role="checkbox" aria-checked={list.includes(x)} onClick={() => toggleQueue(s, x)} className={cx("club-day flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 text-[15px] font-semibold", list.includes(x) && "club-picked")}>
+                  <Tick on={list.includes(x)} ink />
+                  {C.QUEUE[x]}
+                </button>
+              ))}
+            </div>
+          </div>
           {lock === "weekend" ? (
             <button type="button" className="club-button w-full" onClick={() => go("home")}>
               {A.toWeekend}
@@ -117,20 +128,12 @@ function QueueLead({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId }) {
               {A.play(queuesText(C, list))}
             </button>
           )}
-          <div role="group" aria-label={A.also} className="flex items-center gap-1.5">
-            <span className="mr-auto text-[13px]">{A.also}</span>
-            {QUEUES.filter((x) => x !== q).map((x) => (
-              <button key={x} type="button" role="checkbox" aria-checked={list.includes(x)} onClick={() => setAlso(also.includes(x) ? also.filter((k) => k !== x) : [...also, x])} className={cx("club-day min-h-10 rounded-lg px-3 text-[15px] font-semibold", list.includes(x) && "club-picked")}>
-                {C.QUEUE[x]}
-              </button>
-            ))}
-          </div>
-          <LeaveAt C={C} s={s} what={list.length > 1 ? "all" : q} onField className="w-full" />
-          <p className="text-center text-[13px] leading-snug sm:max-xl:shrink-0">{lock ? A.lock[lock] : A.cost(Math.round(blockCost(s, { a: "ranked", q })))}</p>
+          <LeaveAt C={C} s={s} what={list.length > 1 ? "all" : list[0]} onField className="w-full" />
+          <p className="text-center text-[13px] leading-snug sm:max-xl:shrink-0">{lock ? A.lock[lock] : A.cost(Math.round(blockCost(s, { a: "ranked", q: list[0] })))}</p>
         </div>
         <div className="min-w-0 xl:col-span-2">
           <div className="flex items-center gap-3">
-            <InkBar value={r.progress} label={rankText(C, r.index)} className="flex-1" />
+            <RankBar C={C} r={r} ink className="flex-1 !h-2.5" />
             {next ? (
               <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#0b1020]">
                 <RankBadge rank={next.badge} variant="menu" size="sm" className="!size-8" />
@@ -138,7 +141,7 @@ function QueueLead({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId }) {
             ) : null}
           </div>
           <p className="mt-2 flex flex-wrap justify-between gap-x-6 gap-y-1 text-[15px]">
-            <span className="font-semibold">{r.next === null ? T.top : T.toNext(Math.max(1, Math.ceil(r.next - m.mmr)), rankText(C, r.index + 1))}</span>
+            <span className="font-semibold">{step ? T.toNext(step.v, step.to) : T.top}</span>
             <span className="flex flex-wrap gap-x-5 tabular-nums">
               <span>{m.w + m.l ? T.record(m.w, m.l) : T.noGames}</span>
               {Math.abs(m.streak) >= 3 ? <span className="font-semibold">{T.streak(m.streak)}</span> : null}

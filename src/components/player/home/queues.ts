@@ -20,6 +20,16 @@ export function toggleQueue(s: PlayerSave, q: QueueId): void {
   playerActions.setView({ queues: next });
 }
 
+export function pickAllQueues(): void {
+  sfx.click();
+  playerActions.setView({ queues: [...QUEUES] });
+}
+
+/** Another ladder on screen: one queue picked follows it, more than one stay as they are. */
+export function lookAt(s: PlayerSave, q: QueueId): void {
+  if (queuesOf(s).length === 1) playerActions.setView({ queues: [q] });
+}
+
 export const queuesText = (C: PlayerCopy, list: readonly QueueId[]): string => (list.length === QUEUES.length ? C.DAY.allQueues : list.map((q) => C.QUEUE[q]).join(" + "));
 
 /** Sit down for a night in those queues, or straight to how it went. */

@@ -43,12 +43,25 @@ export interface RankView {
   /** 0..1 to the next rank; 1 at the top. */
   progress: number;
   next: number | null;
+  /** His division in the rank, 1 to 4; 0 at the top, which has none. */
+  sub: number;
+  /** The MMR where the next division starts, or the next rank from the last one. */
+  subNext: number | null;
 }
 
 export function rankView(q: QueueId, mmr: number): RankView {
   const index = rankIndexOf(q, mmr);
   const now = PC_RANKS[index];
-  return { index, id: now.id, art: now.art, div: now.div, progress: index === TOP ? 1 : posOf(q, mmr) - index, next: PC_RANK_MIN[q][index + 1] ?? null };
+  const next = PC_RANK_MIN[q][index + 1] ?? null;
+  const progress = index === TOP ? 1 : posOf(q, mmr) - index;
+  const sub = next === null ? 0 : Math.min(R.divisions, Math.floor(progress * R.divisions + 1e-9) + 1);
+  return { index, id: now.id, art: now.art, div: now.div, progress, next, sub, subNext: next === null ? null : mmrAt(q, index + sub / R.divisions) };
+}
+
+/** Divisions between two places on a ladder: up is positive. */
+export function divisionsUp(q: QueueId, from: number, to: number): number {
+  const at = (v: RankView) => v.index * R.divisions + Math.max(1, v.sub);
+  return at(rankView(q, to)) - at(rankView(q, from));
 }
 
 export const newQueue = (mmr: number): QueueLine => ({ mmr, peak: mmr, w: 0, l: 0, streak: 0, trail: [mmr] });

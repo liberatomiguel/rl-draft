@@ -22,7 +22,7 @@ import { news, wireNote } from "./news";
 import { acceptOffer, dressTeam, formTrio, indieOffer, passMeet, trioOffers } from "./offers";
 import { coachProgram, mechLevel, programLock, programOpen } from "./programs";
 import { boardPlace, worldBoard } from "./board";
-import { heldMmr, mmrAt, modernMmr, nightQueue, peakPos, peakRank, rankIndexOf, rankView, teamRating } from "./ranked";
+import { divisionsUp, heldMmr, mmrAt, modernMmr, nightQueue, peakPos, peakRank, rankIndexOf, rankView, teamRating } from "./ranked";
 import { startSeason } from "./season";
 import { newSession, noteRank, playOut } from "./session";
 import { answerStory, storyOf, STORIES } from "./story";
@@ -30,7 +30,7 @@ import type { IdleReport, PlayerSave, Side, WireKind } from "./types";
 import { ME } from "./types";
 import { orgStrength } from "./scene";
 import { hasCoach, mySide, myTeamStrength, rivalOn } from "./team";
-import { leadStory, unreadNews, wireOf } from "./wire";
+import { breakingOf, leadStory, unreadNews, wireOf } from "./wire";
 
 const HOUR = 3_600_000;
 const make = (over: Partial<CreateInput> = {}): PlayerSave =>
@@ -292,6 +292,24 @@ describe("the week on screen", () => {
 });
 
 describe("the newsroom and the awards", () => {
+  it("breaks a story once, and never one that only says how the week stands", { timeout: 30000 }, () => {
+    const s = make({ region: "SAM", seed: 77 });
+    const list: string[] = [];
+    for (let i = 0; i < 2; i++)
+      botSeason(s, "good", undefined, (x) => {
+        if (x.phase !== "week") return;
+        const b = breakingOf(x);
+        if (!b) return;
+        expect(b.no).toBeDefined();
+        expect(list).not.toContain(b.id);
+        list.push(b.id);
+        x.view.told = x.nextNews - 1;
+        expect(breakingOf(x)).toBeNull();
+      });
+    expect(list.length).toBeGreaterThanOrEqual(2);
+    expect(list.length).toBeLessThanOrEqual(20);
+  });
+
   it("has a front page every week, true to the save, in both languages", { timeout: 60000 }, () => {
     const s = make({ region: "EU", seed: 21 });
     const kinds = new Set<string>();
@@ -973,6 +991,23 @@ describe("the third pass", () => {
     expect([at("1v1", 1340).id, at("1v1", 1341).id, at("2v2", 1860).id, at("3v3", 1861).id, at("3v3", 1862).id]).toEqual(["grand-champion-3", "ssl", "ssl", "grand-champion-3", "ssl"]);
     expect([at("2v2", 1194).div, at("2v2", 1195).div, at("3v3", 1711).div, at("3v3", 1712).div]).toEqual([1, 2, 2, 3]);
     for (const q of QUEUES) for (let i = 1; i < PC_RANKS.length; i++) expect(rankView(q, mmrAt(q, i)).index).toBe(i);
+  });
+
+  it("cuts every rank but the last in four divisions", () => {
+    for (const q of QUEUES) {
+      for (let i = 1; i < PC_RANKS.length - 1; i++) {
+        const [from, to] = [mmrAt(q, i), mmrAt(q, i + 1)];
+        expect([0, 0.3, 0.5, 0.8].map((v) => rankView(q, from + (to - from) * v).sub)).toEqual([1, 2, 3, 4]);
+        // The number under the bar takes him there: a division at a time, then the next rank.
+        let v = rankView(q, from);
+        for (const sub of [2, 3, 4]) expect((v = rankView(q, v.subNext!)).sub).toBe(sub);
+        expect(rankView(q, v.subNext!)).toMatchObject({ index: i + 1, sub: i + 1 === PC_RANKS.length - 1 ? 0 : 1 });
+      }
+      expect(rankView(q, 3000)).toMatchObject({ sub: 0, subNext: null });
+      expect(divisionsUp(q, mmrAt(q, 4.1), mmrAt(q, 5.1))).toBe(4);
+      expect(divisionsUp(q, mmrAt(q, 4.3), mmrAt(q, 4.1))).toBe(-1);
+      expect(divisionsUp(q, mmrAt(q, 12.9), 3000)).toBe(1);
+    }
   });
 
   it("a save from before keeps its ranks, on the new numbers", () => {

@@ -155,6 +155,7 @@ function RankMove({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
       </div>
       <p className="mt-2 text-center">
         <span className="display block text-2xl font-bold leading-tight text-ink">{rankText(C, b.index)}</span>
+        {b.sub ? <span className="block text-[15px] font-semibold text-ink">{C.division(b.sub)}</span> : null}
         <span className="block text-[15px] tabular-nums text-sub">{S.peak(num(C, s.review!.line.mmr))}</span>
         {before !== undefined ? (
           <span className="block text-[15px] font-semibold">
