@@ -3,7 +3,7 @@
 import { AppLink } from "@/components/ui/AppLink";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { FEATURES } from "@/config/balance";
 import { useCopy, useUiLocale } from "@/content/copy";
 import { UI_LOCALES, type UiLocale } from "@/lib/locale";
@@ -20,7 +20,8 @@ import { useMounted } from "@/store/useMounted";
 import { useNewDots, useProfileNew, useNewTab } from "@/store/useNewItems";
 import { rankForXp } from "@/engine/progression";
 import { SITE } from "@/config/site";
-import { CollectionIcon, DiscordIcon, ProfileIcon } from "@/components/ui/icons";
+import { BriefcaseIcon, CollectionIcon, DiscordIcon, GearIcon, MoreIcon, ProfileIcon, StarIcon } from "@/components/ui/icons";
+import { MoreGroup, MoreSheet, MoreTile } from "@/components/ui/MoreSheet";
 import { NewDot } from "@/components/ui/NewDot";
 import { RankBadge } from "@/components/ui/RankBadge";
 import { AchievementToaster } from "@/components/AchievementToaster";
@@ -56,12 +57,22 @@ const BASE_NAV_ITEMS: {
 const NAV_ITEMS: typeof BASE_NAV_ITEMS = [
   BASE_NAV_ITEMS[0],
   BASE_NAV_ITEMS[1],
-  ...(FEATURES.careerMode ? [{ href: "/career", key: "career" as const, icon: CareerIcon, also: ["/player"] }] : []),
+  ...(FEATURES.careerMode ? [{ href: "/career", key: "career" as const, icon: BriefcaseIcon, also: ["/player"] }] : []),
   ...(FEATURES.friendsLeague ? [{ href: "/league", key: "online" as const, icon: OnlineIcon, also: ["/duel"] }] : []),
   ...BASE_NAV_ITEMS.slice(2),
 ];
+/** What a phone keeps in its bar (Miguel, 29/12: seven were too many); the rest and the header's two icons sit under "More". */
+const PHONE_KEYS: readonly NavKey[] = ["home", "play", "career", "online"];
+const PHONE_ITEMS = NAV_ITEMS.filter((x) => PHONE_KEYS.includes(x.key));
+const MORE_ITEMS = NAV_ITEMS.filter((x) => !PHONE_KEYS.includes(x.key));
+const MORE_PATHS = [...MORE_ITEMS.flatMap((x) => [x.href, ...(x.also ?? [])]), "/achievements", "/leaderboards", "/settings"];
 const isActive = (item: (typeof NAV_ITEMS)[number], pathname: string): boolean =>
   item.href === "/" ? pathname === "/" : [item.href, ...(item.also ?? [])].some((h) => pathname === h || pathname.startsWith(`${h}/`));
+
+/** Line, like the others in the sheet. */
+const OpenStar = (p: { className?: string }) => <StarIcon {...p} filled={false} />;
+const BAR_ITEM = "relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 transition-colors";
+const BAR_ON = "text-orange-bright after:absolute after:inset-x-3 after:top-[-1px] after:h-0.5 after:bg-orange";
 
 export function Logo({ className }: { className?: string }) {
   return (
@@ -88,6 +99,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useNewTab("nav:profile", Object.keys(cosmeticArrivals.owned), pathname.startsWith("/profile"));
   const hasDot = (key: NavKey): boolean =>
     (key === "collection" || key === "challenges" || key === "profile") && dots[key];
+  const [more, setMore] = useState(false);
+  const moreOn = MORE_PATHS.some((h) => pathname === h || pathname.startsWith(`${h}/`));
   const signInOpen = useSignInDialog((s) => s.open);
 
   // Leaving the run (any page that isn't /play) RESETS it automatically
@@ -284,8 +297,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 );
               })}
             </nav>
-            {/* Mobile (design/mobile-redesign): the bar carries four things a
-                thumb can hit (language, rankings, settings, account), each 44px.
+            {/* Mobile: the bar carries the language and the account, each 44px; the
+                rankings and the settings are under "More" (`header-more`, globals.css).
                 Discord leaves the phone header: it is on the Home and in the
                 footer, and the bar had six controls in 343px. v2.3.9: it shows from
                 1024 px (the tablet bar had no room beside the six destinations). */}
@@ -309,7 +322,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 title={t.NAV.leaderboards}
                 onClick={() => sfx.click()}
                 className={cx(
-                  "flex h-11 w-11 items-center justify-center rounded-lg transition-colors md:h-9 md:w-9",
+                  "header-more flex h-11 w-11 items-center justify-center rounded-lg transition-colors md:h-9 md:w-9",
                   pathname.startsWith("/leaderboards")
                     ? "bg-orange/12 text-orange-bright"
                     : "text-sub hover:bg-white/5 hover:text-ink",
@@ -323,7 +336,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 title={t.NAV.settings}
                 onClick={() => sfx.click()}
                 className={cx(
-                  "flex h-11 w-11 items-center justify-center rounded-lg transition-colors md:h-9 md:w-9",
+                  "header-more flex h-11 w-11 items-center justify-center rounded-lg transition-colors md:h-9 md:w-9",
                   pathname.startsWith("/settings")
                     ? "bg-orange/12 text-orange-bright"
                     : "text-sub hover:bg-white/5 hover:text-ink",
@@ -371,43 +384,46 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           aria-label={t.NAV_UI.ariaMain}
           className="app-bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-line bg-raised pb-[env(safe-area-inset-bottom)] md:hidden"
         >
-          <div
-            className={cx(
-              "mx-auto grid max-w-md",
-              NAV_ITEMS.length === 7
-                ? "grid-cols-7 max-[400px]:[grid-template-columns:0.85fr_0.75fr_1fr_0.95fr_1.1fr_1fr_0.85fr]"
-                : NAV_ITEMS.length === 6
-                  ? "grid-cols-6 max-[360px]:[grid-template-columns:0.9fr_0.7fr_0.95fr_1.35fr_1.3fr_0.95fr]"
-                  : "grid-cols-5",
-            )}
-          >
-            {NAV_ITEMS.map((item) => {
+          <div className={cx("mx-auto grid max-w-md", PHONE_ITEMS.length === 4 ? "grid-cols-5" : PHONE_ITEMS.length === 3 ? "grid-cols-4" : "grid-cols-3")}>
+            {PHONE_ITEMS.map((item) => {
               const active = isActive(item, pathname);
               const Icon = item.icon;
               return (
-                <NavLink
-                  key={item.href}
-                  item={item}
-                  className={cx(
-                    "relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 transition-colors",
-                    active
-                      ? "text-orange-bright after:absolute after:inset-x-3 after:top-[-1px] after:h-0.5 after:bg-orange"
-                      : "text-sub",
-                  )}
-                  aria-current={active ? "page" : undefined}
-                >
-                  <span className="relative">
-                    <Icon className="h-[22px] w-[22px]" />
-                    {hasDot(item.key) ? (
-                      <NewDot className="absolute -right-1 -top-0.5" label={t.NAV_UI.newHere} />
-                    ) : null}
-                  </span>
-                  <span className="display max-w-full truncate text-[11px] font-semibold leading-tight">{t.NAV[item.key]}</span>
+                <NavLink key={item.href} item={item} className={cx(BAR_ITEM, active ? BAR_ON : "text-sub")} aria-current={active ? "page" : undefined}>
+                  <Icon className="h-[22px] w-[22px]" />
+                  <span className="display max-w-full truncate text-xs font-semibold leading-tight">{t.NAV[item.key]}</span>
                 </NavLink>
               );
             })}
+            <button type="button" aria-haspopup="dialog" aria-expanded={more} onClick={() => { sfx.click(); setMore(true); }} className={cx(BAR_ITEM, moreOn ? BAR_ON : "text-sub")}>
+              <span className="relative">
+                <MoreIcon className="h-[22px] w-[22px]" />
+                {MORE_ITEMS.some((x) => hasDot(x.key)) ? <NewDot className="absolute -right-1 -top-0.5" label={t.NAV_UI.newHere} /> : null}
+              </span>
+              <span className="display max-w-full truncate text-xs font-semibold leading-tight">{t.NAV_UI.more}</span>
+            </button>
           </div>
         </nav>
+        <MoreSheet open={more} title={t.NAV_UI.more} onClose={() => setMore(false)}>
+          <MoreGroup>
+            {[
+              ...MORE_ITEMS.map((x) => ({ href: x.href, label: t.NAV[x.key], icon: x.icon, dot: hasDot(x.key), on: isActive(x, pathname) })),
+              { href: "/achievements", label: t.HOME.achievements, icon: OpenStar },
+              { href: "/leaderboards", label: t.NAV.leaderboards, icon: TrophyIcon },
+              { href: "/settings", label: t.NAV.settings, icon: GearIcon },
+            ].map((x) => (
+              <MoreTile
+                key={x.href}
+                href={x.href}
+                icon={x.icon}
+                label={x.label}
+                on={"on" in x ? x.on : pathname.startsWith(x.href)}
+                mark={"dot" in x && x.dot ? <NewDot label={t.NAV_UI.newHere} /> : null}
+                onClick={() => { sfx.click(); setMore(false); }}
+              />
+            ))}
+          </MoreGroup>
+        </MoreSheet>
       </div>
     </LeaveRunProvider>
   );
@@ -541,35 +557,6 @@ function ChallengesIcon({ className }: { className?: string }) {
       <circle cx="12" cy="12" r="8.5" />
       <circle cx="12" cy="12" r="4" />
       <circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-function GearIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden
-    >
-      <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
-  );
-}
-
-function CareerIcon({ className }: { className?: string }) {
-  // A road to the summit — Road to Worlds (v1.5).
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className={className} aria-hidden>
-      <path d="M4 20c3-6 5.5-9 8-12l4-4" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M16 4h4v4" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M4 20h6" strokeLinecap="round" />
     </svg>
   );
 }

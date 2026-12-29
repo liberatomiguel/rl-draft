@@ -37,7 +37,7 @@ const nextBreachFr = (p: Record<string, string | number | undefined>): string =>
 export const FR_CAREER_HQ: DeepPartial<CareerCopy> = {
   hub: {
     tabTeam: "Votre équipe",
-    tabMail: "Courrier et actus",
+    tabMail: "Actus",
     title: "QG",
     continue: "Continuer",
     continueTo: (label: string) => `Avancer : ${label}`,

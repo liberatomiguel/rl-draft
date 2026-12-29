@@ -2956,6 +2956,8 @@ html.reduce-fx .card-float {
    bottom edge. Same breakpoint as the nav itself (md:hidden). */
 @media (max-width: 767px) {
   html[data-immersive] .app-bottom-nav { display: none; }
+  /* The rankings and the settings are in the bar's "More"; an open career has no such bar. */
+  html:not([data-career]) .header-more { display: none; }
   html[data-immersive] .app-main { padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
   /* The site footer and the "play" strip are not part of a run in play. */
   html[data-immersive] .app-footer { display: none; }

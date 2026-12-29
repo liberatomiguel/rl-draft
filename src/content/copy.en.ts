@@ -190,6 +190,7 @@ export const HOME_SEO = {
 };
 
 export const NAV_UI = {
+    more: "More",
   close: "Close",
   logIn: "Log in",
   backToMenu: "Back to menu",

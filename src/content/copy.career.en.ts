@@ -449,7 +449,7 @@ export const CAREER_EN = {
     title: "HQ",
     /** The two views of HQ on a phone. */
     tabTeam: "Your team",
-    tabMail: "Mail and news",
+    tabMail: "News",
     continue: "Continue",
     continueTo: (label: string) => `Advance: ${label}`,
     advanceDay: "Advance one day",
@@ -3528,7 +3528,7 @@ export const CAREER_EN = {
       },
       tabs: {
         title: "The career's screens",
-        body: "They are all in this bar. On a phone, the rest are under More.",
+        body: "They are all in this bar. On a phone, the inbox is the envelope on top and the rest are under More.",
         items: {
           hub: "Today and decisions",
           calendar: "Events and cups",

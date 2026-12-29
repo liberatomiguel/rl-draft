@@ -16,9 +16,11 @@ interface ModalProps {
   wide?: boolean;
   className?: string;
   summary?: React.ReactNode;
+  /** On a phone it stands at the bottom, by the thumb. */
+  sheet?: boolean;
 }
 
-export function Modal({ open, title, children, actions, onClose, wide, className, summary }: ModalProps) {
+export function Modal({ open, title, children, actions, onClose, wide, className, summary, sheet }: ModalProps) {
   // Portal target — animated ancestors create transform containing blocks
   // that would re-anchor position:fixed, so the dialog must live on <body>.
   const host = useMounted() ? document.body : null;
@@ -36,7 +38,7 @@ export function Modal({ open, title, children, actions, onClose, wide, className
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
+      className={cx("fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4", sheet && "max-md:items-end max-md:pb-[calc(0.75rem+env(safe-area-inset-bottom))]")}
       role="dialog"
       aria-modal="true"
       aria-label={title}

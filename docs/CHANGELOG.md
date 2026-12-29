@@ -10,6 +10,20 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.31] - 2026-12-29 - Menus that are easy to read on a phone (staging)
+
+Decisions #450, R483 and PC93. Menus only: no rule, number or save changed. The new icons show on every width; the rest is for phones.
+
+### Changed
+- **The site's bar has five items, from seven** (Home, Play, Career, Online, More). Challenges, Collection, Profile, Achievements, Leaderboards and Settings are in "More"; the last two left the phone's top bar.
+- **"More" is one sheet by the thumb**, in the site and both careers, with the saves, the settings and the way out in its foot.
+- **The manager's inbox is an envelope in the top bar**, with its count, on every screen. It left "More" and HQ's second tab, now "News". A long page name takes the balance's place.
+- **Player Career's "More"** is in the rail's three groups, and unread news is a quiet dot instead of a count.
+- **Icons**: Career is a briefcase, Training a dumbbell in both careers, History a clock, People an address book, House a sofa.
+
+### Fixed
+- "Challenges" and "Collection" in the site's bar, and "Entraînement" in the career's, were cut at 320 px. Root cause: seven equal columns of 45 px, and five equal ones for names of different lengths.
+
 ## [2.4.0-rc.30] - 2026-12-29 - The climb from 50 shows on the field (staging)
 
 ### Changed

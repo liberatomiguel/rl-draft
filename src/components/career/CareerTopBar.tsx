@@ -18,7 +18,7 @@ import { useCareerStore } from "@/store/careerStore";
 import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
 import { NewDot } from "@/components/ui/NewDot";
-import { SaveIcon } from "@/components/ui/icons";
+import { MailIcon, SaveIcon } from "@/components/ui/icons";
 import { PauseGlyph, PlayGlyph, SkipGlyph, StopGlyph } from "@/components/career/clockGlyphs";
 import { UserOrgMark } from "@/components/career/OrgMark";
 import { ClubField } from "@/components/career/ClubField";
@@ -31,6 +31,9 @@ import { feedPostSurfacedToday } from "@/store/fanFeedFlow"; // rc9 STORIES
 import { clockLabel, dateOfDay, nextSkipStop, useCareerSave, useRevealHeldEventId, visibleContinueKind } from "@/components/career/careerUi";
 import { eventNameOf } from "@/components/career/clubEraUi";
 import { sundayAheadOf } from "@/store/careerSunday";
+
+/** A longer page name takes the balance's place on a phone ("Entraînement"). */
+const LONG_NAME = 10;
 
 export function CareerTopBar() {
   const save = useCareerSave();
@@ -196,21 +199,22 @@ export function CareerTopBar() {
       <div className="career-bar border-b border-line bg-raised sm:hidden">
         <div className="flex h-12 items-center gap-1 pl-1 pr-2">
           {pageName ? (
-            <h1 className="display min-w-0 flex-1 truncate pl-2 text-[17px] font-bold uppercase leading-none tracking-[0.03em] text-ink">{pageName}</h1>
+            <h1 className="display min-w-0 flex-1 truncate pl-2 text-[17px] font-bold uppercase leading-none tracking-[0.03em] text-ink max-[374px]:text-[15px]">{pageName}</h1>
           ) : (
             <>
-              <AppLink href="/" aria-label={copy.nav.exit} className="flex size-11 shrink-0 items-center justify-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/icon.svg" alt="" aria-hidden className="size-6" />
-              </AppLink>
-              <AppLink href="/career/club" aria-label={save.identity.orgName} className={cx("flex min-h-11 min-w-0 flex-1 items-center gap-2", isHq ? undefined : "max-[374px]:invisible")}>
+              <AppLink href="/career/club" aria-label={save.identity.orgName} className={cx("flex min-h-11 min-w-0 flex-1 items-center gap-2 pl-2", isHq ? undefined : "max-[374px]:invisible")}>
                 <UserOrgMark identity={save.identity} seasonIndex={save.clock.seasonIndex} size="sm" />
                 {isHq ? <span className="display truncate text-base font-bold text-ink">{save.identity.orgName}</span> : null}
               </AppLink>
             </>
           )}
-          <AppLink href="/career/calendar" className={cx(fact, "text-ink", dateGivesWay && "!hidden", pageName && controls && "max-[374px]:!hidden")}>{pageName ? formatDateTiny(copy.dates, clock.date) : date}</AppLink>
-          <AppLink href="/career/finances" className={cx(fact, save.finances.balance < 0 ? "text-bad" : "text-ink")}>{balance}</AppLink>
+          <AppLink href="/career/news" data-tour="hub-inbox" aria-label={unreadMail ? copy.mail.unread(unreadMail) : copy.nav.inboxShort} aria-current={active === "news" ? "page" : undefined} className="relative grid size-11 shrink-0 place-items-center text-ink">
+            <MailIcon className="size-[22px]" />
+            {unreadMail ? <Count n={unreadMail} label={copy.mail.unread(unreadMail)} className="absolute right-0 top-0.5" /> : null}
+          </AppLink>
+          {/* The page that is about a figure already says it: no date on the calendar, no balance on the finances. */}
+          <AppLink href="/career/calendar" className={cx(fact, "text-ink", (dateGivesWay || active === "calendar") && "!hidden", pageName && controls && "max-[374px]:!hidden")}>{pageName ? formatDateTiny(copy.dates, clock.date) : date}</AppLink>
+          <AppLink href="/career/finances" className={cx(fact, (active === "finances" || (pageName?.length ?? 0) > LONG_NAME) && "!hidden", save.finances.balance < 0 ? "text-bad" : "text-ink")}>{balance}</AppLink>
           {controls}
         </div>
       </div>
@@ -262,7 +266,7 @@ export function CareerTopBar() {
           <span className="max-lg:sr-only">{copy.nav.saves}</span>
         </AppLink>
       </aside>
-      <CareerTabBar pathname={pathname} pages={pages} hasNew={hasNew} unreadMail={unreadMail} />
+      <CareerTabBar pathname={pathname} pages={pages} hasNew={hasNew} />
     </>
   );
 }

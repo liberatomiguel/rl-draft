@@ -86,6 +86,7 @@ Tokens live at `:root` in `src/app/globals.css`.
 |---|---|
 | `PageTitle` / `CareerPageTitle` | the page's title; on its paper slab; on the site, siblings are the navigation ("PROFILE ACHIEVEMENTS") |
 | `CareerTopBar` / `CareerTabBar` | the career's rail on the left, in groups, with the club, the date, the balance and the clock; on a phone four pages and "More" at the bottom |
+| `MoreSheet` | what a phone's bar opens under "More", in the site and both careers: tiles three to a row, the way out in the foot; five items at most in a bar |
 | `ClockHero` | HQ's main card: the calendar, and every decision answered inside it |
 | `SquadPlayerCard` | a player of the club: his name on a band in its colour |
 | `PlayerCardTile`, `PlayerSlab`, `DealRow` | the market and offers: the overall on a slab in his club's colour, over its logo |
