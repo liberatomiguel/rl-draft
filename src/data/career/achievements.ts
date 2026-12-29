@@ -40,10 +40,10 @@ export const CAREER_ACHIEVEMENTS: readonly CareerAchievementDef[] = [
   { id: "car-worlds-qualified", tier: "epic", xp: 200, condition: { kind: "stat", stat: "worldsQualified", min: 1 } },
   { id: "car-rep-100", tier: "epic", xp: 250, condition: { kind: "reputation", min: 100 } },
   { id: "car-first-major", tier: "epic", xp: 300, condition: { kind: "stat", stat: "titlesMajor", min: 1 } },
-  { id: "car-first-worlds", tier: "legend", xp: 600, condition: { kind: "stat", stat: "titlesWorlds", min: 1 } },
-  { id: "car-worlds-underdog", tier: "legend", xp: 500, condition: { kind: "titleUnderdog", margin: 3 } },
+  { id: "car-first-worlds", tier: "epic", xp: 600, condition: { kind: "stat", stat: "titlesWorlds", min: 1 } },
+  { id: "car-worlds-underdog", tier: "epic", xp: 500, condition: { kind: "titleUnderdog", margin: 3 } },
   { id: "car-worlds-homegrown", tier: "legend", xp: 500, condition: { kind: "worldsHomegrown" } },
-  { id: "car-three-worlds", tier: "legend", xp: 800, condition: { kind: "stat", stat: "titlesWorlds", min: 3 } },
+  { id: "car-three-worlds", tier: "epic", xp: 800, condition: { kind: "stat", stat: "titlesWorlds", min: 3 } },
   { id: "car-all-difficulties", tier: "legend", xp: 400, condition: { kind: "allDifficulties" } },
   // E1 (Season 1 achievements review): depth past the first titles. Every
   // condition reuses a stat or a flag the flows ALREADY record (the two flags
@@ -54,9 +54,9 @@ export const CAREER_ACHIEVEMENTS: readonly CareerAchievementDef[] = [
   { id: "car-worlds-regular", tier: "epic", xp: 200, condition: { kind: "stat", stat: "worldsQualified", min: 3 } },
   { id: "car-five-regionals", tier: "epic", xp: 250, condition: { kind: "stat", stat: "titlesRegional", min: 5 } },
   { id: "car-three-majors", tier: "epic", xp: 300, condition: { kind: "stat", stat: "titlesMajor", min: 3 } },
-  { id: "car-two-worlds", tier: "legend", xp: 500, condition: { kind: "stat", stat: "titlesWorlds", min: 2 } },
-  { id: "car-worlds-unchanged", tier: "legend", xp: 400, condition: { kind: "flag", flag: "cosDayOne" } },
-  { id: "car-perfect-season", tier: "legend", xp: 600, condition: { kind: "flag", flag: "cosRegionalDynasty" } },
+  { id: "car-two-worlds", tier: "epic", xp: 500, condition: { kind: "stat", stat: "titlesWorlds", min: 2 } },
+  { id: "car-worlds-unchanged", tier: "epic", xp: 400, condition: { kind: "flag", flag: "cosDayOne" } },
+  { id: "car-perfect-season", tier: "epic", xp: 600, condition: { kind: "flag", flag: "cosRegionalDynasty" } },
 ];
 
 export const careerAchievementById = new Map(CAREER_ACHIEVEMENTS.map((a) => [a.id, a]));

@@ -54,7 +54,9 @@
  *
  * RARITY = HOW FEW PLAYERS HAVE IT (rc.27, DESIGN-DECISIONS #447), measured on
  * the accounts with 10+ runs (quiz items: on the accounts that play the quiz):
- * under 2 % legendary, 2 to 8 % epic, 8 to 20 % rare, 20 to 50 % uncommon.
+ * under 8 % epic, 8 to 20 % rare, 20 to 50 % uncommon. LEGENDARY is only for the
+ * very hard (#448): about 2 % or fewer AND a feat of skill or of 1,000 wins, never
+ * just turning up; plus the top rank and the podium.
  * Items that share a requirement share a rarity.
  *
  * `exclusive: true` items (pre-season legacy, manual grants) are hidden until
@@ -289,21 +291,21 @@ const PRESEASON_BOARD_TITLES: [id: string, tier: CosmeticTier, min: number, max:
 const BADGES: CosmeticDef[] = [
   // --- Login streak -------------------------------------------------------------
   badge("spark", "rare", 22, { type: "login-streak", days: 7 }),
-  badge("wildfire", "legend", 52, { type: "login-streak", days: 30 }),
+  badge("wildfire", "epic", 52, { type: "login-streak", days: 30 }),
   // --- Challenge stars ----------------------------------------------------------
   badge("rising-star", "uncommon", 23, { type: "challenge-stars", stars: 25 }),
   badge("constellation", "rare", 43, { type: "challenge-stars", stars: 50 }),
   badge("supernova", "epic", 63, { type: "challenge-stars", stars: 90 }),
-  badge("hypernova", "legend", 83, { type: "challenge-stars", stars: 120 }),
+  badge("hypernova", "epic", 83, { type: "challenge-stars", stars: 120 }),
   // --- Runs won (lifetime) ------------------------------------------------------
   badge("veteran-drafter-1", "rare", 24, { type: "runs-won", count: 50 }),
   badge("veteran-drafter-2", "epic", 44, { type: "runs-won", count: 250 }),
-  badge("veteran-drafter-3", "legend", 64, { type: "runs-won", count: 500 }),
+  badge("veteran-drafter-3", "epic", 64, { type: "runs-won", count: 500 }),
   badge("veteran-drafter-4", "legend", 84, { type: "runs-won", count: 1000 }),
   // --- Daily quiz (days solved) -------------------------------------------------
   badge("scholar-1", "rare", 25, { type: "quiz-solved", count: 10 }),
   badge("scholar-2", "epic", 45, { type: "quiz-solved", count: 25 }),
-  badge("scholar-3", "legend", 65, { type: "quiz-solved", count: 50 }),
+  badge("scholar-3", "epic", 65, { type: "quiz-solved", count: 50 }),
   // --- Missions -----------------------------------------------------------------
   badge("on-target", "epic", 46, { type: "missions-completed", count: 50 }),
   // --- Pre-season participation -------------------------------------------------
@@ -343,8 +345,8 @@ const LOGIN: CosmeticDef[] = [
   banner("login-banner-solar-flare", "epic", 12, { type: "login-streak", days: 21 }, { art: "solar-flare", glow: "#ff5a2a", frame: ["#ff5a2a", "#ff2e7e", "#ffd9a8"] }),
   soft(title("login-title-on-fire", "epic", 12, { type: "login-streak", days: 21 }, ["#ff7a2f", "#ffb347", "#ffe3a0"])),
   soft(title("login-title-cant-stop", "epic", 13, { type: "login-streak", days: 25 }, ["#3ee0ff", "#5b9dff", "#c7dcff"])),
-  banner("login-banner-wildfire", "legend", 14, { type: "login-streak", days: 30 }, { art: "wildfire", glow: "#ff3a1a", frame: ["#ff3a1a", "#ffb020", "#fff0c0"] }),
-  title("login-title-daily-driver", "legend", 14, { type: "login-streak", days: 30 }, WHITE_GOLD),
+  banner("login-banner-wildfire", "epic", 14, { type: "login-streak", days: 30 }, { art: "wildfire", glow: "#ff3a1a", frame: ["#ff3a1a", "#ffb020", "#fff0c0"] }),
+  soft(title("login-title-daily-driver", "epic", 14, { type: "login-streak", days: 30 }, ["#ff5f6d", "#ffc371", "#fff0a8"])),
   // Christmas 2026 (v2.3.16): a gift for logging in from 24 to 26 December.
   festive(title("xmas-title-north-pole-mvp", "epic", 15, XMAS_2026, ["#ff5263", "#fff3d0", "#3ee88a"], true, "#ff3347")),
   banner("xmas-banner-snow-day", "epic", 15, XMAS_2026, { art: "snow-day", glow: "#ff3347", frame: ["#ff3347", "#1fd172", "#fff3d0"] }, true),
@@ -378,7 +380,7 @@ const PLAY: CosmeticDef[] = [
   banner("specials-banner-the-vault", "rare", 36, { type: "specials-owned", count: 10 }, { art: "the-vault", glow: "#4f7fd6", frame: ["#4f7fd6", "#e0b050", "#eaf2ff"] }),
   banner("missions-banner-target-practice", "rare", 37, { type: "missions-completed", count: 25 }, { art: "target-practice", glow: "#c8d2de", frame: ["#3a3f4a", "#c8d2de", "#ffffff"] }),
   title("quiz-title-rl-nerd", "rare", 38, { type: "quiz-solved", count: 10 }, ["#a3adbd"]),
-  banner("quiz-banner-playbook", "legend", 39, { type: "quiz-solved", count: 50 }, { art: "playbook", glow: "#4fd3ee", frame: ["#4fd3ee", "#2a6fb0", "#e6fbff"] }),
+  banner("quiz-banner-playbook", "epic", 39, { type: "quiz-solved", count: 50 }, { art: "playbook", glow: "#4fd3ee", frame: ["#4fd3ee", "#2a6fb0", "#e6fbff"] }),
   title("career-title-rtw-champion", "epic", 40, { type: "career-worlds", count: 1 }, GOLD, undefined, GOLD_GLOW),
   // --- rc.51: Classic feats (run marks, `src/engine/runMarks.ts`) -----------------
   soft(title("run-title-technician", "epic", 41, { type: "run-mark", markId: "run-one-flag" }, ["#7ddc9a", "#c4f5b8", "#f2ffe0"])),
@@ -410,8 +412,8 @@ const CHALLENGES: CosmeticDef[] = [
   banner("challenge-banner-against-all-odds", "epic", 53, { type: "challenge-perfect", challengeId: "ch-topple-the-titans" }, { art: "against-all-odds", glow: "#c8ff3a", frame: ["#c8ff3a", "#1fd8c0", "#f6ffd6"] }),
   banner("challenge-banner-eye-of-the-storm", "epic", 54, { type: "challenge-perfect", challengeId: "ch-perfect-storm" }, { art: "eye-of-the-storm", glow: "#7fa8e0", frame: ["#7fa8e0", "#b48cff", "#ffe2b0"] }),
   banner("challenge-banner-masterclass", "epic", 55, { type: "challenge-perfect", challengeId: "ch-lab-masterclass" }, { art: "masterclass", glow: "#f0a878", frame: ["#f0a878", "#3fb8c8", "#fff2e4"] }),
-  title("challenge-title-globetrotter", "legend", 56, { type: "challenge-perfect", challengeId: "ch-gauntlet-world-tour" }, WHITE_GOLD),
-  banner("challenge-banner-world-class", "legend", 57, { type: "challenge-perfect", challengeId: "ch-gauntlet-world-tour" }, { art: "world-class", glow: "#8fe9ff", frame: ["#8fe9ff", "#ffb3ec", "#fff3cf"] }),
+  soft(title("challenge-title-globetrotter", "epic", 56, { type: "challenge-perfect", challengeId: "ch-gauntlet-world-tour" }, ["#5fd6ff", "#8fe9ff", "#ffb3ec"])),
+  banner("challenge-banner-world-class", "epic", 57, { type: "challenge-perfect", challengeId: "ch-gauntlet-world-tour" }, { art: "world-class", glow: "#8fe9ff", frame: ["#8fe9ff", "#ffb3ec", "#fff3cf"] }),
 ];
 
 /** Pre-season rewards (handed out at the Season 1 turnover; exclusive). */

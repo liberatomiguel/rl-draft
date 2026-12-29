@@ -10,6 +10,18 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.28] - 2026-12-29 - Legendary is only the very hard (staging)
+
+Decision #448, corrects #447. No requirement changed.
+
+### Changed
+- **Nine cosmetics are Epic, not Legendary**: Wildfire (badge and banner), Daily Driver, Veteran Drafter III, Scholar III, Playbook, Globetrotter, Hypernova and World Class. The last two were Legendary before rc.27. Daily Driver and Globetrotter have their own colours back.
+- **Twelve achievements are Epic, not Legend**: Eternal, Immortal, Regional Legend, Flawless Legacy, Behind the Game, Iron Will, Legend of the Game, Puzzle Master, Never Miss a Kickoff, Sub-Saharan Pride, APAC Assembly, Mission Control.
+- **Six Road to Worlds achievements are Epic, not Legend**: the first, second and third Worlds, the Worlds with an unchanged lineup, the perfect season and the underdog title. Their XP is the same.
+
+### Balance
+- Those twelve achievements pay 600 XP instead of 1,500, for who earns them from now on. Nobody loses XP already earned.
+
 ## [2.4.0-rc.27] - 2026-12-29 - Rarities that match how hard an item is (staging)
 
 Decision #447. Measured on the live accounts; no requirement changed.

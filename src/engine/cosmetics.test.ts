@@ -144,6 +144,15 @@ describe("rarity follows how hard an item is (rc.27, #447)", () => {
     }
   });
 
+  it("Legendary is only the very hard (#448)", () => {
+    const legends = COSMETICS.filter((c) => c.tier === "legend").map((c) => c.id).sort();
+    expect(legends).toEqual([
+      "dynasty", "grant-title-insomniac", "legacy-title-ps-board-2", "legacy-title-ps-board-3", "legacy-title-ps-board-champion",
+      "legacy-title-ps-supersonic-legend", "pre-season-supersonic", "rank-banner-cosmic-ascension", "rank-title-rocket-demigod",
+      "season-champion-ps", "season-runner-up-ps", "season-third-place-ps", "streak-banner-heatwave", "streak-title-on-a-roll", "veteran-drafter-4",
+    ]);
+  });
+
   it("a higher count of the same feat never has a lower rarity", () => {
     const amount = (s: (typeof COSMETICS)[number]["source"]) => ("count" in s ? s.count : "days" in s ? s.days : "stars" in s ? s.stars : null);
     for (const a of COSMETICS) for (const b of COSMETICS) {
@@ -266,7 +275,7 @@ describe("deriveOwnedIds — play milestones", () => {
     expect(earned(facts({ missionsCompleted: 50 })).sort()).toEqual(["missions-banner-target-practice", "on-target"]);
     expect(earned(facts({ challengeStars: 119 }))).not.toContain("hypernova");
     expect(earned(facts({ challengeStars: 120 })).sort()).toEqual(["constellation", "hypernova", "rising-star", "supernova"]);
-    expect(cosmeticById.get("hypernova")?.tier).toBe("legend");
+    expect(cosmeticById.get("hypernova")?.tier).toBe("epic");
   });
 
   it("rc.51: Rocketeer is the Grand Champion title, no longer Champion", () => {
@@ -283,7 +292,7 @@ describe("deriveOwnedIds — play milestones", () => {
     expect(perfect("ch-gauntlet-eu-crown")).toEqual(["challenge-title-crown-taker"]);
     expect(perfect("ch-lab-masterclass")).toEqual(["challenge-banner-masterclass"]);
     expect(perfect("ch-gauntlet-world-tour")).toEqual(["challenge-banner-world-class", "challenge-title-globetrotter"]);
-    expect(cosmeticById.get("challenge-banner-world-class")?.tier).toBe("legend");
+    expect(cosmeticById.get("challenge-banner-world-class")?.tier).toBe("epic");
   });
 
   it("rc.51: Classic run marks (Technician, Clean Sweep, Trade Minister needs all five locks)", () => {

@@ -32,9 +32,13 @@ Total: **112** items — 0 avatars · 37 badges · 0 frames · 47 titles · 28 b
 | `spark` | Spark / Spark | Rare | Login streak 7 days |  | art `public/badges/spark.svg` | Seven days in a row |
 | `season-elite-ps` | Season Elite / Season Elite | Epic | Pre-season board #4–10 | yes | art `public/badges/season-elite-ps.svg` | Finished the pre-season in the top 10 of the board |
 | `season-finalist-ps` | Season Finalist / Season Finalist | Epic | Pre-season board #11–50 | yes | art `public/badges/season-finalist-ps.svg` | Finished the pre-season in the top 50 of the board |
+| `hypernova` | Hypernova / Hypernova | Epic | 120 challenge stars |  | art `public/badges/hypernova.svg` | Earn 120 challenge stars |
 | `world-champion-crowned` | Crowned World Champion / Crowned World Champion | Epic | 1 Road to Worlds Worlds title (any save) |  | art `public/badges/world-champion-crowned.svg` | Won the World Championship on the Road to Worlds |
+| `scholar-3` | Scholar III / Scholar III | Epic | 50 daily quizzes solved |  | art `public/badges/scholar-3.svg` | Fifty daily quizzes solved |
+| `veteran-drafter-3` | Veteran Drafter III / Veteran Drafter III | Epic | 500 runs won |  | art `public/badges/veteran-drafter-3.svg` | 500 runs won |
 | `supernova` | Supernova / Supernova | Epic | 90 challenge stars |  | art `public/badges/supernova.svg` | Earn 90 challenge stars |
 | `pre-season-grand-champion` | Pre-season Grand Champion / Pre-season Grand Champion | Epic | Pre-season peak rank ≥ Grand Champion | yes | art `public/badges/pre-season-grand-champion.svg` | Reached Grand Champion in the pre-season |
+| `wildfire` | Wildfire / Wildfire | Epic | Login streak 30 days |  | art `public/badges/wildfire.svg` | Thirty days in a row |
 | `on-target` | On Target / On Target | Epic | 50 missions completed |  | art `public/badges/on-target.svg` | Fifty missions completed |
 | `scholar-2` | Scholar II / Scholar II | Epic | 25 daily quizzes solved |  | art `public/badges/scholar-2.svg` | Twenty-five daily quizzes solved |
 | `veteran-drafter-2` | Veteran Drafter II / Veteran Drafter II | Epic | 250 runs won |  | art `public/badges/veteran-drafter-2.svg` | 250 runs won |
@@ -49,11 +53,7 @@ Total: **112** items — 0 avatars · 37 badges · 0 frames · 47 titles · 28 b
 | `season-runner-up-ps` | Season Runner-up / Season Runner-up | Legendary | Pre-season board #2 | yes | art `public/badges/season-runner-up-ps.svg` | Finished the pre-season 2nd on the board |
 | `season-third-place-ps` | Season Third Place / Season Third Place | Legendary | Pre-season board #3 | yes | art `public/badges/season-third-place-ps.svg` | Finished the pre-season 3rd on the board |
 | `veteran-drafter-4` | Veteran Drafter IV / Veteran Drafter IV | Legendary | 1000 runs won |  | art `public/badges/veteran-drafter-4.svg` | 1,000 runs won |
-| `hypernova` | Hypernova / Hypernova | Legendary | 120 challenge stars |  | art `public/badges/hypernova.svg` | Earn 120 challenge stars |
-| `scholar-3` | Scholar III / Scholar III | Legendary | 50 daily quizzes solved |  | art `public/badges/scholar-3.svg` | Fifty daily quizzes solved |
-| `veteran-drafter-3` | Veteran Drafter III / Veteran Drafter III | Legendary | 500 runs won |  | art `public/badges/veteran-drafter-3.svg` | 500 runs won |
 | `pre-season-supersonic` | Pre-season Supersonic / Pre-season Supersonic | Legendary | Pre-season peak rank ≥ Supersonic Legend | yes | art `public/badges/pre-season-supersonic.svg` | Supersonic Legend before the first season even started |
-| `wildfire` | Wildfire / Wildfire | Legendary | Login streak 30 days |  | art `public/badges/wildfire.svg` | Thirty days in a row |
 
 ## Frames (0)
 
@@ -88,6 +88,7 @@ Total: **112** items — 0 avatars · 37 badges · 0 frames · 47 titles · 28 b
 | `legacy-title-ps-board-elite` | Pre-Season Leaderboard Elite / Pre-Season Leaderboard Elite | Epic | Pre-season board #4–10 | yes | #ffeb5c → #fff3a0 | Finished the pre-season in the top 10 of the board |
 | `legacy-title-ps-board-finalist` | Pre-Season Leaderboard Contender / Pre-Season Leaderboard Contender | Epic | Pre-season board #11–50 | yes | #20a93e → #7be38f | Finished the pre-season in the top 50 of the board |
 | `legacy-title-ps-grand-champion` | Pre-Season Grand Champion / Pre-Season Grand Champion | Epic | Pre-season peak rank ≥ Grand Champion | yes | #ff1f1f → #ff6b6b | Reached Grand Champion in the pre-season |
+| `challenge-title-globetrotter` | Globetrotter / Globetrotter | Epic | Three stars on `ch-gauntlet-world-tour` |  | #5fd6ff → #8fe9ff → #ffb3ec | Three stars on World Tour |
 | `challenge-title-titanbreaker` | Titanbreaker / Titanbreaker | Epic | Three stars on `ch-topple-the-titans` |  | #c8ff3a → #1fd8c0 → #f6ffd6 | Three stars on Topple the Titans |
 | `career-title-day-one` | Day One / Day One | Epic | Win Worlds on the Road to Worlds with the three starters who opened the season, unchanged (mark `car-day-one`) |  | #8a5cff → #c58bff → #e9d5ff | Won Worlds with the same three starters who opened the season |
 | `run-title-technician` | Technician / Technician | Epic | Win a worldwide Classic run with three players, coach and substitute from the same country (mark `run-one-flag`) |  | #7ddc9a → #c4f5b8 → #f2ffe0 | Won a worldwide Classic run with players, coach and substitute from one country |
@@ -95,6 +96,7 @@ Total: **112** items — 0 avatars · 37 badges · 0 frames · 47 titles · 28 b
 | `runs-title-draft-veteran` | Draft Veteran / Draft Veteran | Epic | 100 runs won since the Season 1 reset |  | #d9a45b → #f3d19a → #fff1d6 | One hundred runs won |
 | `rank-title-rocketeer` | Rocketeer / Rocketeer | Epic | Season 1: reach Grand Champion |  | #ff5f6d → #ffc371 → #c9a8ff | Reached Grand Champion in Season 1 |
 | `xmas-title-north-pole-mvp` | North Pole MVP / North Pole MVP | Epic | login-window | yes | #ff5263 → #fff3d0 → #3ee88a | A Christmas gift, 2026 edition |
+| `login-title-daily-driver` | Daily Driver / Daily Driver | Epic | Login streak 30 days |  | #ff5f6d → #ffc371 → #fff0a8 | Thirty days in a row |
 | `login-title-cant-stop` | Can't Stop / Can't Stop | Epic | Login streak 25 days |  | #3ee0ff → #5b9dff → #c7dcff | Twenty-five days in a row |
 | `login-title-on-fire` | On Fire / On Fire | Epic | Login streak 21 days |  | #ff7a2f → #ffb347 → #ffe3a0 | Twenty-one days in a row |
 | `grant-title-creator` | Creator / Creator | Exclusive | Manual grant: creator | yes | #e23cff → #f6b3ff | Reserved for the creator of Rocket Draft |
@@ -107,10 +109,8 @@ Total: **112** items — 0 avatars · 37 badges · 0 frames · 47 titles · 28 b
 | `legacy-title-ps-board-3` | Pre-Season Leaderboard #3 / Pre-Season Leaderboard #3 | Legendary | Pre-season board #3 | yes | #ffeb5c → #fff3a0 | Finished the pre-season 3rd on the board |
 | `grant-title-insomniac` | Insomniac / Insomniac | Legendary | Manual grant: insomniac | yes | #ffffff → #fff4d6 → #ffe6f3 | The first to reach Supersonic Legend in Season 1 |
 | `legacy-title-ps-supersonic-legend` | Pre-Season Supersonic Legend / Pre-Season Supersonic Legend | Legendary | Pre-season peak rank ≥ Supersonic Legend | yes | #ffffff → #fff4d6 → #ffe6f3 | Supersonic Legend before the first season even started |
-| `challenge-title-globetrotter` | Globetrotter / Globetrotter | Legendary | Three stars on `ch-gauntlet-world-tour` |  | #ffffff → #fff4d6 → #ffe6f3 | Three stars on World Tour |
 | `streak-title-on-a-roll` | On a Roll / On a Roll | Legendary | 3 Legacy titles in a row |  | #ffffff → #fff4d6 → #ffe6f3 | Three Legacy runs won in a row |
 | `rank-title-rocket-demigod` | Rocket Demigod / Rocket Demigod | Legendary | Season 1: reach Supersonic Legend |  | #ffffff → #fff4d6 → #ffe6f3 | Supersonic Legend in Season 1 |
-| `login-title-daily-driver` | Daily Driver / Daily Driver | Legendary | Login streak 30 days |  | #ffffff → #fff4d6 → #ffe6f3 | Thirty days in a row |
 
 ## Banners (28)
 
@@ -130,20 +130,20 @@ Total: **112** items — 0 avatars · 37 badges · 0 frames · 47 titles · 28 b
 | `specials-banner-the-vault` | The Vault / The Vault | Rare | 10 different special cards since the Season 1 reset |  | art `public/banners/the-vault.svg` · frame #4f7fd6 / #e0b050 / #eaf2ff | Ten different special cards collected |
 | `runs-banner-victory-lane` | Victory Lane / Victory Lane | Rare | 25 runs won since the Season 1 reset |  | art `public/banners/victory-lane.svg` · frame #22e6a8 / #1aa7b8 / #eafff6 | Twenty-five runs won |
 | `rank-banner-slipstream` | Slipstream / Slipstream | Rare | Season 1: reach Platinum |  | art `public/banners/slipstream.svg` · frame #2f7bff / #36e3ff / #e6f3ff | Reached Platinum in Season 1 |
+| `challenge-banner-world-class` | World Class / World Class | Epic | Three stars on `ch-gauntlet-world-tour` |  | art `public/banners/world-class.svg` · frame #8fe9ff / #ffb3ec / #fff3cf | Three stars on World Tour: every region, no specials |
 | `challenge-banner-masterclass` | Masterclass / Masterclass | Epic | Three stars on `ch-lab-masterclass` |  | art `public/banners/masterclass.svg` · frame #f0a878 / #3fb8c8 / #fff2e4 | Three stars on Draft Masterclass |
 | `challenge-banner-eye-of-the-storm` | Eye of the Storm / Eye of the Storm | Epic | Three stars on `ch-perfect-storm` |  | art `public/banners/eye-of-the-storm.svg` · frame #7fa8e0 / #b48cff / #ffe2b0 | Three stars on Perfect Storm |
 | `challenge-banner-against-all-odds` | Against All Odds / Against All Odds | Epic | Three stars on `ch-topple-the-titans` |  | art `public/banners/against-all-odds.svg` · frame #c8ff3a / #1fd8c0 / #f6ffd6 | Three stars on Topple the Titans: the wall came down |
 | `career-banner-regional-dynasty` | Regional Dynasty / Regional Dynasty | Epic | In one Road to Worlds season: win every main regional and Worlds (mark `car-regional-dynasty`) |  | art `public/banners/regional-dynasty.svg` · frame #9a5cff / #ffc24a / #fff0c8 | Won every main regional and Worlds in one Road to Worlds season |
+| `quiz-banner-playbook` | Playbook / Playbook | Epic | 50 daily quizzes solved |  | art `public/banners/playbook.svg` · frame #4fd3ee / #2a6fb0 / #e6fbff | Fifty daily quizzes solved |
 | `rank-banner-overdrive` | Overdrive / Overdrive | Epic | Season 1: reach Grand Champion |  | art `public/banners/overdrive.svg` · frame #ff2a4a / #ff9a2a / #ffe08a | Reached Grand Champion in Season 1 |
 | `rank-banner-singularity` | Singularity / Singularity | Epic | Season 1: reach Champion |  | art `public/banners/singularity.svg` · frame #8a5cff / #ff4fd8 / #9ff4ff | Reached Champion in Season 1 |
 | `xmas-banner-snow-day` | Snow Day / Snow Day | Epic | login-window | yes | art `public/banners/snow-day.svg` · frame #ff3347 / #1fd172 / #fff3d0 | A Christmas gift, 2026 edition |
+| `login-banner-wildfire` | Wildfire / Wildfire | Epic | Login streak 30 days |  | art `public/banners/wildfire.svg` · frame #ff3a1a / #ffb020 / #fff0c0 | Thirty days in a row |
 | `login-banner-solar-flare` | Solar Flare / Solar Flare | Epic | Login streak 21 days |  | art `public/banners/solar-flare.svg` · frame #ff5a2a / #ff2e7e / #ffd9a8 | Twenty-one days in a row |
 | `login-banner-after-hours` | After Hours / After Hours | Epic | Login streak 14 days |  | art `public/banners/after-hours.svg` · frame #46c8e8 / #ffb454 / #d8f6ff | Fourteen days in a row |
-| `challenge-banner-world-class` | World Class / World Class | Legendary | Three stars on `ch-gauntlet-world-tour` |  | art `public/banners/world-class.svg` · frame #8fe9ff / #ffb3ec / #fff3cf | Three stars on World Tour: every region, no specials |
-| `quiz-banner-playbook` | Playbook / Playbook | Legendary | 50 daily quizzes solved |  | art `public/banners/playbook.svg` · frame #4fd3ee / #2a6fb0 / #e6fbff | Fifty daily quizzes solved |
 | `streak-banner-heatwave` | Heatwave / Heatwave | Legendary | 5 Legacy titles in a row |  | art `public/banners/heatwave.svg` · frame #ff4fa3 / #ffc24a / #fff1d0 | Five Legacy runs won in a row |
 | `rank-banner-cosmic-ascension` | Cosmic Ascension / Cosmic Ascension | Legendary | Season 1: reach Supersonic Legend |  | art `public/banners/cosmic-ascension.svg` · frame #8fe9ff / #ffb3ec / #fff3cf | Supersonic Legend in Season 1 |
-| `login-banner-wildfire` | Wildfire / Wildfire | Legendary | Login streak 30 days |  | art `public/banners/wildfire.svg` · frame #ff3a1a / #ffb020 / #fff0c0 | Thirty days in a row |
 
 ## Unlock sources at a glance
 
