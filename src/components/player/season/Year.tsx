@@ -5,7 +5,7 @@
 import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { STATS } from "@/config/playerCareer";
-import { ageAt } from "@/engine/player/calendar";
+import { ageAt, worldsOff } from "@/engine/player/calendar";
 import { attrsAtStart, orgNamed, titlesBy } from "@/engine/player/profileView";
 import type { EventRun, PlayerSave } from "@/engine/player/types";
 import { orgById } from "@/data";
@@ -213,6 +213,13 @@ export function Year({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
                 <TeamMark id={champion?.ref && orgById.has(champion.ref) ? champion.ref : null} name={worlds} size="lg" className="!size-20" />
               </div>
               <p className="display mt-2 text-2xl font-bold leading-tight text-ink">{worlds}</p>
+            </section>
+          ) : worldsOff(s.clock.s) ? (
+            <section className={cx("panel flex flex-col items-center p-4 text-center sm:p-5", phone.only("events"))}>
+              <h2 className="card-title self-start">{C.EVENT.worlds}</h2>
+              <Cup k="worlds" className="mt-3 h-28 w-20 opacity-40 grayscale" />
+              <p className="display mt-2 text-2xl font-bold leading-tight text-ink">{C.ARENA.off}</p>
+              <p className="mt-1 text-[15px] text-sub">{C.ARENA.offWhy}</p>
             </section>
           ) : null}
         </div>

@@ -2,7 +2,7 @@
 
 export const GARAGE_EN = {
   title: "Garage",
-  tabs: { car: "Car", paint: "Paint", decal: "Decals", team: "Teams", wheels: "Wheels", boost: "Boost", goal: "Goal" },
+  tabs: { car: "Car", paint: "Colours", decal: "Decals", wheels: "Wheels", boost: "Boost", goal: "Goal" },
   trying: "Not yours yet, only on trial.",
   stage: "3D view of your car. Drag to turn it, double-click to reset.",
   loading: "Loading the car",
@@ -23,8 +23,12 @@ export const GARAGE_EN = {
   legendary: "This item keeps its own colour.",
   each: (p: string) => `${p} each`,
   rarities: { common: "Common", uncommon: "Uncommon", rare: "Rare", epic: "Epic", legendary: "Legendary" },
-  parts: { main: "Main colour", second: "Second colour", finish: "Finish", model: "Model", color: "Colour" },
-  kinds: { club: "My team", now: "RLCS 2027", past: "Classics" },
+  targets: { primary: "Body", secondary: "Details", wheelColor: "Wheels", boostColor: "Boost", goalColor: "Goal" },
+  body: "Car",
+  items: "Items",
+  groups: { his: "Yours", sale: "For sale", earn: "To earn" },
+  finish: "Finish",
+  kinds: { plain: "General", club: "My team", now: "RLCS 2027", past: "Classics" },
   earn: {
     champion: "Reach Champion",
     gc: "Reach Grand Champion",

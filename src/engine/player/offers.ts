@@ -393,7 +393,7 @@ export function makeOffers(s: PlayerSave): void {
   if (s.offers.length || s.path.ch < 2) return;
   const { s: season, w } = s.clock;
   const rng = rngOf(s.seed, `offers:${season}:${w}`);
-  const win = weekInfo(w).window;
+  const win = weekInfo(w, s.clock.s).window;
   const list: Offer[] = [];
   const t = s.team;
   const agent = s.staff.includes("agent") ? 1 : 0;

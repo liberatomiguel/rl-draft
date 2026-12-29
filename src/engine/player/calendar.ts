@@ -27,7 +27,11 @@ export function yearLabel(s: number): string {
   return /\d/.test(t) ? t.replace("RLCS ", "") : t;
 }
 
-export function weekInfo(w: number): WeekInfo {
+/** The season whose Worlds was never played: the pandemic took the first one. */
+export const worldsOff = (s: number): boolean => (C.cancelled.seasons as readonly number[]).includes(s);
+
+/** What week `w` of season `s` holds. */
+export function weekInfo(w: number, s: number): WeekInfo {
   let split: WeekInfo["split"] = null;
   let offset = 0;
   C.splitStart.forEach((start, i) => {
@@ -38,7 +42,7 @@ export function weekInfo(w: number): WeekInfo {
   });
   const has = (list: readonly number[]) => list.includes(offset);
   const official: OfficialId | null =
-    w === C.worlds ? "worlds" : split && has(C.qualifier) ? "qualifier" : split && has(C.regional) ? "regional" : split && offset === C.major ? "major" : null;
+    w === C.worlds ? (worldsOff(s) ? null : "worlds") : split && has(C.qualifier) ? "qualifier" : split && has(C.regional) ? "regional" : split && offset === C.major ? "major" : null;
   const special: CupId | null = w === C.finals ? "finals" : split && has(C.open) ? "open" : split && offset === C.invite ? "invite" : null;
   return { w, split, offset, official, special, window: has2(C.preseason, w) || (split !== null && offset === C.window), cup: split !== null && (has(C.cup) || has(C.open)) };
 }
@@ -49,9 +53,9 @@ const has2 = (list: readonly number[], w: number) => list.includes(w);
 export const weekNo = (s: number, w: number): number => s * PC_TIME.weeks + w;
 
 /** The next week (this one included unless `after`) that satisfies `test`, or null in this season. */
-export function nextWeek(w: number, test: (i: WeekInfo) => boolean): WeekInfo | null {
+export function nextWeek(w: number, s: number, test: (i: WeekInfo) => boolean): WeekInfo | null {
   for (let x = w; x <= PC_TIME.weeks; x++) {
-    const i = weekInfo(x);
+    const i = weekInfo(x, s);
     if (test(i)) return i;
   }
   return null;

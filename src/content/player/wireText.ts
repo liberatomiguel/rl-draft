@@ -18,6 +18,9 @@ function wordsOf(C: PlayerCopy, x: WireStory): WireWords {
   }
   const r = C.WIRE.region[p.region as keyof PlayerCopy["WIRE"]["region"]];
   Object.assign(w, { reg: r?.n ?? "", regIn: r?.in ?? "", regOf: r?.of ?? "", regThe: r?.the ?? "" });
+  // The other region in it: where a club comes from, where a champion is from.
+  const a = C.WIRE.region[p.away as keyof PlayerCopy["WIRE"]["region"]];
+  Object.assign(w, { awayOf: a?.of ?? "", awayThe: a?.the ?? "" });
   if (p.rank !== undefined) w.rankName = C.rankName(PC_RANKS[Number(p.rank)].art, PC_RANKS[Number(p.rank)].div);
   if (p.award) w.awardName = C.AWARD[p.award as keyof PlayerCopy["AWARD"]];
   if (p.place) w.placeName = C.place(Number(p.place)).toLowerCase();
@@ -39,5 +42,6 @@ export function wireText(C: PlayerCopy, x: WireStory): { title: string; body: st
   // A name keeps the capitals its owner gave it: kv1 opens a line as kv1.
   const names = [...x.refs.map((r) => r.n), ...Object.values(x.p).filter((v): v is string => typeof v === "string" && v.length > 1)];
   const open = (line: string) => (names.some((n) => line.startsWith(n)) ? line : cap(line));
-  return { title: open(list[wireRoll(x) % list.length]), body: open(b(w)) };
+  // rise. and Atow. end a line with their own full stop.
+  return { title: open(list[wireRoll(x) % list.length]), body: open(b(w)).replace(/\.\.$/, ".") };
 }

@@ -4,7 +4,7 @@ import type { GARAGE_EN } from "./garage.en";
 
 export const GARAGE_PT: typeof GARAGE_EN = {
   title: "Garagem",
-  tabs: { car: "Carro", paint: "Pintura", decal: "Decals", team: "Times", wheels: "Rodas", boost: "Boost", goal: "Gol" },
+  tabs: { car: "Carro", paint: "Cores", decal: "Decals", wheels: "Rodas", boost: "Boost", goal: "Gol" },
   trying: "Ainda não é seu, só um teste.",
   stage: "Visualização 3D do seu carro. Arraste para girar, clique duas vezes para voltar.",
   loading: "Carregando o carro",
@@ -25,8 +25,12 @@ export const GARAGE_PT: typeof GARAGE_EN = {
   legendary: "Este item mantém a própria cor.",
   each: (p: string) => `${p} cada`,
   rarities: { common: "Comum", uncommon: "Incomum", rare: "Raro", epic: "Épico", legendary: "Lendário" },
-  parts: { main: "Cor principal", second: "Segunda cor", finish: "Acabamento", model: "Modelo", color: "Cor" },
-  kinds: { club: "Meu time", now: "RLCS 2027", past: "Clássicos" },
+  targets: { primary: "Principal", secondary: "Detalhes", wheelColor: "Rodas", boostColor: "Boost", goalColor: "Gol" },
+  body: "Carro",
+  items: "Itens",
+  groups: { his: "Seus", sale: "À venda", earn: "Para conquistar" },
+  finish: "Acabamento",
+  kinds: { plain: "Gerais", club: "Meu time", now: "RLCS 2027", past: "Clássicos" },
   earn: {
     champion: "Chegue a Champion",
     gc: "Chegue a Grand Champion",

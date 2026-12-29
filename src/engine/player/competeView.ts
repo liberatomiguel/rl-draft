@@ -5,6 +5,7 @@ import type { EventKind, EventReport, EventRun, IdleReport, PlayerSave, Region, 
 import { nextWeek, weekInfo, weekNo, type WeekInfo } from "./calendar";
 import { cupsOpen, isCup, isIn, prospectPlace, rlcsReady, sideOf, slotsOf } from "./events";
 import { overallOf } from "./growth";
+import { calledOff } from "./press";
 import { rankIndexOf } from "./ranked";
 import { orgStrength } from "./scene";
 import { myTeamStrength, teamId } from "./team";
@@ -27,6 +28,8 @@ export interface WeekMark {
   state: "past" | "now" | "next";
   /** The RLCS that weekend. */
   rlcs: OfficialId | null;
+  /** The league has called it off. */
+  off?: true;
   /** A cup of the amateur scene he can enter, when it is what he would play. */
   cup: CupId | null;
   window: boolean;
@@ -51,7 +54,7 @@ export function seasonTrack(s: PlayerSave): SeasonPart[] {
   const region = homeRegion(s);
   const org = s.team?.kind === "org";
   const mark = (w: number): WeekMark => {
-    const i = weekInfo(w);
+    const i = weekInfo(w, s.clock.s);
     const split = i.split ?? 0;
     const run = s.runs?.find((r) => r.w === w) ?? null;
     let won: WireRef | null = null;
@@ -62,7 +65,9 @@ export function seasonTrack(s: PlayerSave): SeasonPart[] {
     }
     // A club's calendar has the invitational; the amateur scene, everything else.
     const cup: CupId | null = org ? (i.special === "invite" ? "invite" : null) : i.special && i.special !== "invite" ? i.special : (cupsOpen(s, w).at(-1) ?? null);
-    return { w, state: w < s.clock.w ? "past" : w === s.clock.w ? "now" : "next", rlcs: i.official, cup, window: i.window, run, won };
+    // The Worlds the pandemic took stands on the calendar until the league says so.
+    const lost = w === PC_CALENDAR.worlds && !i.official;
+    return { w, state: w < s.clock.w ? "past" : w === s.clock.w ? "now" : "next", rlcs: lost ? "worlds" : i.official, ...(lost && calledOff(s) ? { off: true as const } : {}), cup, window: i.window, run, won };
   };
   const part = (id: PartId, split: SeasonPart["split"], from: number, to: number): SeasonPart => ({
     id,
@@ -81,7 +86,7 @@ export function seasonTrack(s: PlayerSave): SeasonPart[] {
 export function nextStop(s: PlayerSave): { w: number; kind: EventKind; split: number; his: boolean } | null {
   if (rlcsReady(s)) {
     let first = true;
-    const i = nextWeek(s.clock.w, (x) => {
+    const i = nextWeek(s.clock.w, s.clock.s, (x) => {
       if (!x.official) return false;
       const go = !first || isIn(s, x.official);
       first = false;
@@ -89,7 +94,7 @@ export function nextStop(s: PlayerSave): { w: number; kind: EventKind; split: nu
     });
     return i ? { w: i.w, kind: i.official!, split: i.split ?? 0, his: true } : null;
   }
-  const i = nextWeek(s.clock.w, (x) => (x.special !== null && x.special !== "invite") || Boolean(x.official));
+  const i = nextWeek(s.clock.w, s.clock.s, (x) => (x.special !== null && x.special !== "invite") || Boolean(x.official));
   return i ? { w: i.w, kind: (i.special ?? i.official)!, split: i.split ?? 0, his: s.team !== null && i.special !== null } : null;
 }
 
@@ -144,9 +149,9 @@ export function raceOf(s: PlayerSave, region: Region, by: RaceBy): Race {
   if (me && !blank && !rows.some((r) => r.me) && rlcsReady(s)) rows.push({ id: me, ref: refOfTeam(s, me), p: 0, place: rows.length + 1, in: seats.has(me), me: true });
   const mine = rows.find((r) => r.me) ?? null;
   const edge = mine && !blank ? (rows[mine.place <= slots ? slots : slots - 1]?.p ?? 0) : 0;
-  const { split } = weekInfo(s.clock.w);
+  const { split } = weekInfo(s.clock.w, s.clock.s);
   const played = (w: number) => w === s.clock.w && Boolean(s.runs?.some((r) => r.w === w && !isCup(r.k)));
-  const next = nextWeek(s.clock.w, (i) => !played(i.w) && (by === "season" ? i.official === "regional" || i.official === "major" : i.official === "regional" && i.split === split));
+  const next = nextWeek(s.clock.w, s.clock.s, (i) => !played(i.w) && (by === "season" ? i.official === "regional" || i.official === "major" : i.official === "regional" && i.split === split));
   return { by, blank, rows, slots, mine, gap: mine ? Math.abs(mine.p - edge) : 0, next };
 }
 
@@ -181,7 +186,7 @@ export function goalState(s: PlayerSave): GoalState | null {
   const { kind, place } = OBJECTIVES[g.id];
   const places = (s.runs ?? []).filter((r) => r.k === kind && r.team === s.team!.name).map((r) => r.place);
   let left = 0;
-  for (let w = s.clock.w; w <= PC_TIME.weeks; w++) if (weekInfo(w).official === kind && !(w === s.clock.w && (s.runs ?? []).some((r) => r.w === w))) left += 1;
+  for (let w = s.clock.w; w <= PC_TIME.weeks; w++) if (weekInfo(w, s.clock.s).official === kind && !(w === s.clock.w && (s.runs ?? []).some((r) => r.w === w))) left += 1;
   return { kind, place, done: Boolean(g.done), best: places.length ? Math.min(...places) : null, left };
 }
 
@@ -198,7 +203,7 @@ export type Meaning =
 export function meaningOf(s: PlayerSave, r: EventReport): Meaning | null {
   if (r.kind === "qualifier") {
     if (r.qualified) return { k: "regional" };
-    const next = nextWeek(r.w + 1, (i) => i.official === "qualifier");
+    const next = nextWeek(r.w + 1, s.clock.s, (i) => i.official === "qualifier");
     return next ? { k: "nextQualifier", weeks: next.w - r.w } : { k: "over" };
   }
   if (isCup(r.kind)) return s.team?.kind === "org" ? null : { k: "amateur", place: prospectPlace(s.prospect), next: nextCup(s) };

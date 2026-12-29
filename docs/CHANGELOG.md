@@ -10,6 +10,24 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.24] - 2026-12-29 - News the scene would write, and a garage worth looking at (staging)
+
+Decisions PC81 to PC83, DESIGN-DECISIONS #446.
+
+### Added
+- **The transfer window makes headlines** (PC81): the strongest lineup of the year, a star bought by a club, a core that changes shirt, a club that moves region or leaves, a prodigy, a rumour. All of it read from the clubs of the save.
+- **RLCS X has no Worlds** (PC81): the pandemic cancels it in week 24, as it happened. Breaking news, the calendar and the season's review say so, and nobody holds the title a year later.
+
+### Changed
+- **Breaking news is for what the whole scene talks about**: bombs of the market, a Major that breaks a pattern, the Worlds, his own big moments. Nobody reaching a rank is news any more, his own included.
+- **The random events were rewritten** (PC82): about 47 scenes from a player's real life (scrims, smurfs, old parts, co-streams, tryouts, jet lag), with real clubs and players of his region in them.
+- **Both garages were redone** (#446): one board; what is on the car, in pictures, is the way in to each list; items stand in groups (yours, for sale, to earn) at full brightness, with their price or feat. Team decals are shelves inside Decals. Every colour is on one tab, and the finish moved under the car.
+- **A player career starts with the Octane only**; the Fennec and the Dominus cost $60 each, as before rc.21 (PC83). The account's garage keeps the three.
+
+### Fixed
+- A star signed from nowhere could be told as a lineup and never as a signing. Root cause: two players with no former club compared as if they came from the same one.
+- The two tags of a breaking story could overlap. Root cause: the picture's fact and the "Breaking" flash shared a corner.
+
 ## [2.4.0-rc.23] - 2026-12-28 - Divisions, breaking news and a home that stays (Player Career, staging)
 
 Decisions PC78 to PC80.

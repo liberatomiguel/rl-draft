@@ -240,7 +240,7 @@ export function buyBiz(s: PlayerSave, id: BizId): boolean {
 }
 
 function runBiz(s: PlayerSave): void {
-  const { split, offset } = weekInfo(s.clock.w);
+  const { split, offset } = weekInfo(s.clock.w, s.clock.s);
   if (!split || offset !== 10) return;
   for (const id of BIZ_IDS) {
     if (!s.biz[id]) continue;

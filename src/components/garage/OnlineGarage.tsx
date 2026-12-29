@@ -12,7 +12,7 @@ import { useCopy, type Copy } from "@/content/copy";
 import { usePlayerCopy } from "@/content/playerCopy";
 import { orgById } from "@/data";
 import { featProgress, modeShares, newItems, onlineCar, unlocked } from "@/engine/onlineGarage";
-import { BOOST_IDS, CAR_IDS, DECAL_IDS, FINISH_IDS, GOAL_IDS, isTeamDecal, LEGENDARY, SIDE_PAINTS, WHEEL_IDS, type CarConfig, type CarLook, type GarageHandle } from "@/lib/garage/config";
+import { BOOST_IDS, CAR_IDS, FINISH_IDS, GOAL_IDS, isTeamDecal, LEGENDARY, SIDE_PAINTS, WHEEL_IDS, type CarConfig, type CarLook, type GarageHandle } from "@/lib/garage/config";
 import { onSide } from "@/lib/garage/look";
 import { rarityRank } from "@/lib/garage/rarity";
 import { sfx } from "@/lib/sfx";
@@ -25,11 +25,11 @@ import { Modal } from "@/components/ui/Modal";
 import { PageTitle } from "@/components/ui/PageTitle";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Tabs } from "@/components/ui/Tabs";
-import { COLOR_OF, Colors, GarageFrame, Items, nameOf, partsOf, RarityWord, SLOT, stageClass, TEAM_DECALS, Tile, Turntable, VIEW, type Part, type Slot, type Tab } from "./Shop";
+import { COLOR_SLOTS, Colors, GarageFrame, ITEM_OF, nameOf, RarityWord, Shelves, SLOT, stageClass, Targets, DECALS_OF, Tile, Turntable, viewOf, type Slot, type Tab, type Target } from "./Shop";
 
 /** An account has no club of its own. */
-const TEAMS = ["now", "past"] as const;
-const IDS: Record<Exclude<Tab, "team">, readonly string[]> = { car: CAR_IDS, paint: FINISH_IDS, decal: DECAL_IDS, wheels: WHEEL_IDS, boost: BOOST_IDS, goal: GOAL_IDS };
+const SHELVES = ["plain", "now", "past"] as const;
+const IDS: Record<Exclude<Tab, "decal">, readonly string[]> = { car: CAR_IDS, paint: FINISH_IDS, wheels: WHEEL_IDS, boost: BOOST_IDS, goal: GOAL_IDS };
 const TOTAL = ONLINE_FEATS.size;
 const MODE_HREF: Record<GarageMode, string> = { draft: "/setup", challenges: "/challenges", manager: "/career", player: "/player", daily: "/quiz" };
 /** The next things of each mode in the list of what unlocks. */
@@ -115,13 +115,13 @@ function Count() {
 
 export function GarageEditor({ inside }: { inside?: boolean }) {
   const copy = useCopy();
-  const G = copy.GARAGE_UI;
   const S = usePlayerCopy().GARAGE;
   const p = useProfileStore();
   const { fitOnlineCar, seeOnlineGarage } = p;
   const [tab, setTab] = useState<Tab>("car");
-  const [part, setPart] = useState<Part>("main");
-  const [team, setTeam] = useState<(typeof TEAMS)[number]>("now");
+  /** What the palette paints. */
+  const [target, setTarget] = useState<Exclude<Target, "orange" | "orangeSecond">>("primary");
+  const [shelf, setShelf] = useState<(typeof SHELVES)[number]>("plain");
   /** Something on the car that is still locked. */
   const [trial, setTrial] = useState<{ slot: Slot; id: string } | null>(null);
   const [handle, setHandle] = useState<GarageHandle | null>(null);
@@ -136,22 +136,31 @@ export function GarageEditor({ inside }: { inside?: boolean }) {
   const look = useLook(config);
 
   const slot = SLOT[tab];
-  const has = (id: string) => unlocked(p, `${slot}:${id}`);
-  const list = [...(tab === "team" ? TEAM_DECALS[team] : IDS[tab])].sort((a, b) => Number(has(b)) - Number(has(a)) || rarityRank(`${slot}:${a}`) - rarityRank(`${slot}:${b}`));
-  const pick = (id: string) => {
+  const has = (at: Slot, id: string) => unlocked(p, `${at}:${id}`);
+  const pick = (at: Slot, id: string) => {
     sfx.pick();
-    if (has(id)) {
-      fitOnlineCar({ [slot]: id });
+    if (has(at, id)) {
+      fitOnlineCar({ [at]: id });
       setTrial(null);
-    } else setTrial({ slot, id });
+    } else setTrial({ slot: at, id });
+  };
+  /** A long list in groups: his, to be earned. */
+  const shelves = (at: Slot, ids: readonly string[]) => {
+    const sorted = [...ids].sort((a, b) => Number(has(at, b)) - Number(has(at, a)) || rarityRank(`${at}:${a}`) - rarityRank(`${at}:${b}`));
+    const tile = (id: string) => <Tile key={id} G={S} slot={at} id={id} on={config[at] === id} his={has(at, id)} how={featText(copy, ONLINE_FEATS.get(`${at}:${id}`) ?? null)} fresh={fresh.includes(`${at}:${id}`)} handle={handle} look={look} onPick={() => pick(at, id)} />;
+    const groups = ids.length > 6 ? [{ title: S.groups.his, items: sorted.filter((id) => has(at, id)) }, { title: S.groups.earn, items: sorted.filter((id) => !has(at, id)) }] : [{ title: S.tabs[tab], items: sorted }];
+    return <Shelves four={at === "wheels" || at === "finish"} groups={groups.map((g) => ({ title: g.title, items: g.items.map(tile) }))} />;
   };
   const paint = (patch: Partial<CarConfig>) => {
     sfx.pick();
     fitOnlineCar(patch);
   };
-  const parts = partsOf(tab);
-  const at = parts.includes(part) ? part : parts[0];
-  const colorSlot = COLOR_OF[tab];
+  const item = target in ITEM_OF ? ITEM_OF[target as keyof typeof ITEM_OF] : null;
+  const groups = [
+    { label: S.body, list: (["primary", "secondary"] as const).map((k) => ({ id: k, label: S.targets[k], value: config[k] })) },
+    { label: S.items, list: COLOR_SLOTS.map((k) => ({ id: k, label: S.targets[k], value: config[k] })) },
+  ];
+  const at = trial?.slot ?? slot;
   const shown = trial?.id ?? own[slot];
   const feat = trial ? (ONLINE_FEATS.get(`${trial.slot}:${trial.id}`) ?? null) : null;
   const [now, need] = featProgress(p, feat);
@@ -161,18 +170,20 @@ export function GarageEditor({ inside }: { inside?: boolean }) {
       G={S}
       tab={tab}
       inside={inside}
+      look={look}
+      handle={handle}
       onTab={(x) => {
         setTab(x);
         setTrial(null);
       }}
-      stage={<Turntable G={S} look={look} view={VIEW[tab]} onHandle={setHandle} className={stageClass(inside)} />}
+      stage={<Turntable G={S} look={look} view={viewOf(tab, target)} onHandle={setHandle} className={stageClass(inside)} />}
       info={
         <>
           {trial ? <LockIcon className="size-5 shrink-0 text-sub" /> : null}
           <div className="min-w-0 flex-1">
             <p className="flex items-baseline gap-2">
-              <span className="truncate text-[17px] font-semibold leading-snug text-ink">{nameOf(S, slot, shown)}</span>
-              <RarityWord G={S} id={`${slot}:${shown}`} />
+              <span className="truncate text-[17px] font-semibold leading-snug text-ink">{tab === "paint" ? S.targets[target] : nameOf(S, at, shown)}</span>
+              {tab === "paint" ? null : <RarityWord G={S} id={`${at}:${shown}`} />}
             </p>
             <p className="text-[13px] leading-snug text-sub">{trial ? featText(copy, feat) : S.on}</p>
             {trial && need > 1 ? (
@@ -190,30 +201,30 @@ export function GarageEditor({ inside }: { inside?: boolean }) {
         </>
       }
       sub={
-        parts.length ? (
-          <Tabs size="sm" label={S.tabs[tab]} items={parts.map((x) => ({ value: x, label: S.parts[x] }))} value={at} onChange={setPart} />
-        ) : tab === "team" ? (
-          <Tabs size="sm" label={S.tabs.team} items={TEAMS.map((x) => ({ value: x, label: S.kinds[x] }))} value={team} onChange={setTeam} />
+        tab === "paint" ? (
+          <Targets G={S} look={look} handle={handle} groups={groups} on={target} onPick={(x) => setTarget(x as typeof target)} />
+        ) : tab === "decal" ? (
+          <Tabs size="sm" label={S.tabs.decal} items={SHELVES.map((x) => ({ value: x, label: S.kinds[x] }))} value={shelf} onChange={setShelf} />
         ) : null
       }
     >
-      {at === "main" || at === "second" ? (
+      {tab !== "paint" ? (
         <>
-          <Colors G={S} label={S.parts[at]} of={at === "main" ? SIDE_PAINTS.blue : undefined} value={at === "main" ? config.primary : config.secondary} onPick={(v) => paint(at === "main" ? { primary: v! } : { secondary: v! })} />
-          {isTeamDecal(config.decal) ? <p className="mt-2 text-[13px] leading-snug text-sub">{S.fixed}</p> : null}
+          {shelves(slot, tab === "decal" ? DECALS_OF[shelf] : IDS[tab])}
+          {tab === "car" ? (
+            <>
+              <h3 className="mb-1.5 mt-4 text-[15px] font-semibold text-ink">{S.finish}</h3>
+              {shelves("finish", FINISH_IDS)}
+            </>
+          ) : null}
         </>
-      ) : at === "color" && colorSlot ? (
-        LEGENDARY.has(config[slot]) ? (
-          <p className="text-[13px] text-sub">{S.legendary}</p>
-        ) : (
-          <Colors key={colorSlot} G={S} label={S.parts.color} original value={config[colorSlot]} onPick={(v) => paint({ [colorSlot]: v })} />
-        )
+      ) : item && LEGENDARY.has(config[item]) ? (
+        <p className="text-[15px] text-sub">{S.legendary}</p>
       ) : (
-        <Items square={slot === "wheels"}>
-          {list.map((id) => (
-            <Tile key={id} G={S} slot={slot} id={id} on={config[slot] === id} his={has(id)} fresh={fresh.includes(`${slot}:${id}`)} handle={handle} look={look} onPick={() => pick(id)} />
-          ))}
-        </Items>
+        <>
+          <Colors key={target} G={S} label={S.targets[target]} original={item !== null} of={target === "primary" ? SIDE_PAINTS.blue : undefined} value={config[target]} onPick={(v) => paint({ [target]: v })} />
+          {!item && isTeamDecal(config.decal) ? <p className="mt-2 text-[13px] leading-snug text-sub">{S.fixed}</p> : null}
+        </>
       )}
     </GarageFrame>
   );

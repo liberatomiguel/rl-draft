@@ -8,12 +8,10 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { orgById } from "@/data";
-import { PC_RANKS } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import type { PlayerSave, WireRef } from "@/engine/player/types";
 import type { WireStory } from "@/engine/player/wire";
-import { ArrowLeftIcon, TrophyIcon } from "@/components/ui/icons";
-import { RankBadge } from "@/components/ui/RankBadge";
+import { ArrowLeftIcon, QuestionIcon, TrophyIcon } from "@/components/ui/icons";
 import { clubColorOf, type ClubColor } from "@/lib/orgColor";
 import { cx } from "@/lib/util";
 import { colorOfTeam, pairOf } from "./compete/bits";
@@ -27,7 +25,6 @@ const REST: CSSProperties = { width: "calc(50% + 1.5rem)", paddingLeft: "1.5rem"
 
 /** A story stands on the colour of the team it is about; one about him, on his; about nobody, on the stage's blue. */
 export const storyGround = (s: PlayerSave, x: WireStory): ClubColor => (x.refs[0] ? colorOfTeam(x.refs[0]) : x.me ? colorOf(s) : STAGE);
-export const storyRank = (x: WireStory) => (x.p.rank === undefined ? null : PC_RANKS[Number(x.p.rank)]);
 
 type Size = "lead" | "card" | "thumb";
 const MARK: Record<Size, string> = { lead: "!size-16 sm:!size-28", card: "!size-14", thumb: "!size-8" };
@@ -50,6 +47,9 @@ function Tile({ t, size, beside, className, style }: { t: WireRef; size: Size; /
   );
 }
 
+/** What stands for a story without a team: the cup, or a name nobody knows yet. */
+const Sign = ({ x, className }: { x: WireStory; className?: string }) => (x.k === "prodigy" ? <QuestionIcon className={className} /> : <TrophyIcon className={className} />);
+
 /** What happened, in a word or a figure: the series, the place, the rating. */
 function factOf(C: PlayerCopy, x: WireStory): string | null {
   const { p } = x;
@@ -58,6 +58,9 @@ function factOf(C: PlayerCopy, x: WireStory): string | null {
   if (x.k === "mvp" || x.k === "meMvp") return `MVP, ${num(C, Number(p.rating), 1)}`;
   if (x.k === "ladder") return `${num(C, Number(p.mmr))} MMR`;
   if (x.k === "meLadder" || x.k === "meBoard" || x.k === "meName") return `#${p.place}`;
+  if (x.k === "worldsOff") return C.ARENA.off;
+  if (x.k === "prodigy") return String(p.region);
+  if (x.k === "relocate") return `${p.away} > ${p.region}`;
   if (x.k === "soon" || x.k === "eve" || x.k === "cupEve") return C.EVENT[p.kind as keyof PlayerCopy["EVENT"]];
   return null;
 }
@@ -66,15 +69,13 @@ const SLAB = "display absolute -skew-x-[10deg] whitespace-nowrap rounded-[3px] b
 
 /** `enter`: the two sides slide in (the breaking story). The caller sets the box. */
 export function NewsArt({ C, s, x, size, enter, className }: { C: PlayerCopy; s: PlayerSave; x: WireStory; size: Size; enter?: boolean; className?: string }) {
-  const rank = storyRank(x);
   const { refs } = x;
   const c = storyGround(s, x);
   const lead = size === "lead";
-  const emblem = rank ? <RankBadge rank={{ id: rank.art, label: rank.art }} variant="menu" size="lg" className={cx("relative", size === "thumb" ? "!size-10" : lead ? "!size-24 sm:!size-40" : "!size-20")} /> : null;
   if (size === "thumb")
     return (
       <span aria-hidden className={cx("relative grid h-12 w-16 shrink-0 place-items-center overflow-hidden rounded-lg", className)} style={{ background: c.field, color: c.ink }}>
-        {refs[0] ? <Tile t={refs[0]} size="thumb" className="size-full" /> : (emblem ?? (x.me ? <CarStill s={s} className="h-10 w-16" /> : <TrophyIcon className="size-6" />))}
+        {refs[0] ? <Tile t={refs[0]} size="thumb" className="size-full" /> : x.me ? <CarStill s={s} className="h-10 w-16" /> : <Sign x={x} className="size-6" />}
       </span>
     );
   const two = refs.length > 1 && !x.me;
@@ -87,7 +88,7 @@ export function NewsArt({ C, s, x, size, enter, className }: { C: PlayerCopy; s:
       </>
     );
   else if (x.me)
-    // Him: the crest or the emblem on one side, his car on the other.
+    // Him: the crest or the cup on one side, his car on the other.
     picture = (
       <>
         <span className={cx("absolute inset-y-0 right-0 flex w-[58%] items-center justify-center", enter && "brk-right")}>
@@ -96,7 +97,7 @@ export function NewsArt({ C, s, x, size, enter, className }: { C: PlayerCopy; s:
         {refs[0] ? (
           <Tile t={refs[0]} size={size} className={cx("!absolute inset-0 -z-10 !justify-start pl-[12%] sm:pl-[14%]", enter && "brk-left")} />
         ) : (
-          <span className={cx("absolute inset-y-0 left-0 flex w-[48%] items-center justify-center", enter && "brk-left")}>{emblem ?? <TrophyIcon className={lead ? "size-20 sm:size-32" : "size-14"} />}</span>
+          <span className={cx("absolute inset-y-0 left-0 flex w-[48%] items-center justify-center", enter && "brk-left")}><TrophyIcon className={lead ? "size-20 sm:size-32" : "size-14"} /></span>
         )}
       </>
     );
@@ -104,12 +105,12 @@ export function NewsArt({ C, s, x, size, enter, className }: { C: PlayerCopy; s:
   else
     picture = (
       <span className="flex size-full items-center justify-center">
-        <TrophyIcon className={cx("absolute -right-6 top-1/2 -translate-y-1/2 opacity-15", lead ? "size-72" : "size-40")} />
-        {emblem ?? <TrophyIcon className={cx("relative", lead ? "size-20 sm:size-32" : "size-14")} />}
+        <Sign x={x} className={cx("absolute -right-6 top-1/2 -translate-y-1/2 opacity-15", lead ? "size-72" : "size-40")} />
+        <Sign x={x} className={cx("relative", lead ? "size-20 sm:size-32" : "size-14", x.k === "worldsOff" && "opacity-60")} />
       </span>
     );
   const fact = factOf(C, x);
-  const move = x.k === "move" && refs.length > 1;
+  const move = (x.k === "move" || x.k === "lineup" || x.k === "rumour") && refs.length > 1;
   return (
     <div aria-hidden className={cx("relative isolate overflow-hidden", className)} style={{ background: c.field, color: c.ink }}>
       {picture}
@@ -117,10 +118,10 @@ export function NewsArt({ C, s, x, size, enter, className }: { C: PlayerCopy; s:
       {move ? (
         // The club he joins stands first.
         <span className={cx(SLAB, "left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2", lead ? "px-3 py-2 sm:px-4 sm:py-2.5" : "px-2.5 py-1.5")}>
-          <ArrowLeftIcon className={lead ? "size-6" : "size-4"} />
+          {x.k === "rumour" ? <span className={lead ? "text-2xl" : "text-base"}>?</span> : <ArrowLeftIcon className={lead ? "size-6" : "size-4"} />}
         </span>
       ) : fact ? (
-        <span className={cx(SLAB, "bottom-3 left-4", lead ? "px-3 py-2 text-lg sm:px-4 sm:py-2.5 sm:text-2xl" : "px-2.5 py-1.5 text-sm")}>{fact}</span>
+        <span className={cx(SLAB, "bottom-3", enter ? "right-4" : "left-4", lead ? "px-3 py-2 text-lg sm:px-4 sm:py-2.5 sm:text-2xl" : "px-2.5 py-1.5 text-sm")}>{fact}</span>
       ) : null}
     </div>
   );

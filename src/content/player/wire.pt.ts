@@ -31,7 +31,12 @@ export const WIRE_PT: typeof WIRE_EN = {
 
   k: {
     result: {
-      t: (p) => [`${p.team} vence ${p.ev}`, `O título ${p.evOf} é de ${p.team}`, p.vs ? `${p.team} bate ${p.vs} e leva ${p.ev}` : `${p.team} leva ${p.ev}`, `${p.team} levanta o troféu ${p.evOf}`],
+      t: (p) =>
+        Number(p.nth) >= 2
+          ? [`${p.team} vence outro Major`, `De novo ${p.team}: ${p.nth} Majors na mesma temporada`, `Ninguém para ${p.team}: ${p.evName} também é do time`]
+          : p.home === "1"
+            ? [`O título fica com um time ${p.awayOf}: ${p.team} vence ${p.ev}`, `${p.team} vence ${p.ev} e põe ${p.awayThe} no topo`]
+            : [`${p.team} vence ${p.ev}`, `O título ${p.evOf} é de ${p.team}`, p.vs ? `${p.team} bate ${p.vs} e leva ${p.ev}` : `${p.team} leva ${p.ev}`, `${p.team} levanta o troféu ${p.evOf}`],
       b: (p) => (p.vs ? `${p.a} a ${p.b} sobre ${p.vs} na final.` : p.regOf ? `Está definido o campeão ${p.regOf}.` : "O evento tem seu campeão."),
     },
     upset: {
@@ -64,7 +69,7 @@ export const WIRE_PT: typeof WIRE_EN = {
     },
     opening: {
       t: (p) => [`Começa a temporada: ${p.season}`, `${p.season} dá a largada`, `${p.season} começa com todo mundo zerado`],
-      b: (p) => (p.team ? `${p.team} defende o título mundial.` : "Sete regiões, três splits e um Mundial."),
+      b: (p) => (p.back === "1" ? "O Mundial volta depois de um ano cancelado pela pandemia." : p.team ? `${p.team} defende o título mundial.` : "Sete regiões, três splits e um Mundial."),
     },
     race: {
       t: (p) =>
@@ -93,12 +98,55 @@ export const WIRE_PT: typeof WIRE_EN = {
       b: (p) => `São ${p.mmr} de MMR${p.team ? ` para o nome de ${p.team}` : ""}.`,
     },
     move: {
-      t: (p) => [`${p.name} assina com ${p.team}`, `${p.team} contrata ${p.name}`, `${p.name} troca ${p.from} por ${p.team}`],
-      b: (p) => `${p.name} jogou por ${p.from} na temporada passada.`,
+      t: (p) =>
+        !p.from
+          ? [`${p.team} contrata ${p.name}`, p.first === "1" ? `${p.team} vence a corrida por ${p.name}` : `${p.name} volta à RLCS por ${p.team}`]
+          : p.big === "1"
+            ? [`${p.team} compra ${p.name}`, `Bomba no mercado: ${p.name} deixa ${p.from} por ${p.team}`, `${p.team} tira ${p.name} de ${p.from}`]
+            : [`${p.name} assina com ${p.team}`, `${p.team} contrata ${p.name}`, `${p.name} troca ${p.from} por ${p.team}`],
+      b: (p) =>
+        !p.from
+          ? p.first === "1"
+            ? `O nome que os clubes queriam estreia na RLCS ao lado de ${p.x} e ${p.y}.`
+            : `${p.name} fecha o trio com ${p.x} e ${p.y}.`
+          : p.big === "1"
+            ? `Uma das maiores contratações da janela: ${p.name} joga esta temporada com ${p.x} e ${p.y}.`
+            : `${p.name} jogou por ${p.from} na temporada passada.`,
     },
     lineup: {
-      t: (p) => [`${p.team} apresenta elenco novo`, `${p.team} recomeça com ${p.x}`, `Caras novas em ${p.team}`],
-      b: (p) => `${p.x}, ${p.y} e ${p.z} formam o time nesta temporada.`,
+      t: (p) =>
+        p.from
+          ? p.whole === "1"
+            ? [`${p.team} contrata o elenco inteiro de ${p.from}`, `${p.team} leva os três jogadores de ${p.from}`]
+            : [`${p.team} contrata a base de ${p.from}`, `A base de ${p.from} agora é de ${p.team}`]
+          : p.enters === "1"
+            ? [`${p.team} entra na RLCS com ${p.x}`, p.big === "1" ? `${p.team} chega à RLCS com um supertime` : `${p.team} monta um time e entra na RLCS`]
+            : p.enters === "2"
+              ? [`${p.team} está de volta à RLCS`, `${p.team} volta à RLCS com ${p.x}`]
+              : p.big === "1"
+                ? [`${p.team} contrata um elenco bombástico`, `Supertime: ${p.team} reúne ${p.x}, ${p.y} e ${p.z}`]
+                : [`${p.team} apresenta elenco novo`, `${p.team} recomeça com ${p.x}`, `Caras novas em ${p.team}`],
+      b: (p) => (p.big === "1" ? `${p.x}, ${p.y} e ${p.z}: no papel, ${p.place === "1" ? "o elenco mais forte do mundo" : `o ${p.place}º elenco mais forte do mundo`}.` : `${p.x}, ${p.y} e ${p.z} formam o time nesta temporada.`),
+    },
+    relocate: {
+      t: (p) => [`${p.team} troca ${p.awayThe} pel${p.regThe}`, `${p.team} leva o projeto para ${p.regThe}`, `${p.team} vai jogar ${p.regIn}`],
+      b: (p) => (Number(p.kept) >= 2 ? `O clube se inscreve ${p.regIn} nesta temporada e mantém a base do elenco.` : `O clube se inscreve ${p.regIn} nesta temporada com um elenco novo.`),
+    },
+    exit: {
+      t: (p) => [`${p.team} está fora da RLCS`, `${p.team} não joga a RLCS nesta temporada`, `A RLCS perde um gigante ${p.regIn}: ${p.team}`],
+      b: (p) => `O clube não inscreveu um elenco ${p.regIn} para esta temporada.`,
+    },
+    prodigy: {
+      t: (p) => [`Quem é ${p.name}?`, `Todo mundo ${p.regIn} fala de ${p.name}`, `Os clubes já anotaram o nome: ${p.name}`],
+      b: (p) => ["Ainda não joga a RLCS e já ganha de profissionais na ranked.", "Sem clube na RLCS, por enquanto: os olheiros estão de olho.", "Os melhores da região já querem o nome no mesmo time."][Number(p.turn ?? 0)],
+    },
+    rumour: {
+      t: (p) => [`Rumor: ${p.team} quer ${p.name}`, `${p.team} de olho em ${p.name}`, `${p.name} pode trocar ${p.from} por ${p.team}`],
+      b: (p) => `A temporada está no fim, e ${p.name} ainda joga por ${p.from}.`,
+    },
+    worldsOff: {
+      t: (p) => [`Mundial da ${p.season} é cancelado por causa da pandemia`, `Pandemia cancela o Mundial da ${p.season}`],
+      b: () => "O Split 3 e o Major dele estão mantidos, e a temporada termina ali. Ninguém será campeão mundial neste ano.",
     },
     rivalMove: {
       t: (p) => [`${p.name} chega a ${p.team}`, `${p.team} aposta em ${p.name}`, `${p.name} tem casa nova: ${p.team}`],
@@ -174,10 +222,6 @@ export const WIRE_PT: typeof WIRE_EN = {
     meSeat: {
       t: (p) => (p.up === "1" ? [`${p.me} vira titular em ${p.team}`, `${p.team} promove ${p.me}`, `Do banco para o campo: ${p.me}`] : [`${p.me} perde a vaga de titular em ${p.team}`, `${p.team} põe ${p.me} no banco`, `${p.me} vai para o banco`]),
       b: (p) => (p.up === "1" ? `${p.me} agora começa jogando em ${p.team}.` : `${p.team} muda o trio titular.`),
-    },
-    meRank: {
-      t: (p) => (p.star === "1" ? [`${p.me} chega ao ${p.rankName}`, `${p.rankName} para ${p.me}`, `A subida continua: ${p.me} é ${p.rankName}`] : [`Um nome desconhecido no ${p.rankName}: ${p.me}`, `Quem é ${p.me}? Novidade no ${p.rankName}`, `${p.me} sobe para o ${p.rankName}`]),
-      b: (p) => `Pela primeira vez, no ${p.q}.`,
     },
     meLadder: {
       t: (p) => [`${p.me} é número ${p.place} do mundo no ${p.q}`, `${p.me} está no ranking de ${p.q}`, `Top 100 no ${p.q}: ${p.me} em ${p.place}º`],

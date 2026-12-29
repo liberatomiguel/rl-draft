@@ -75,7 +75,7 @@ export function weekDays(s: PlayerSave): WeekView {
     log: s.log[at] ?? null,
   }));
   const next = weekendOf(s);
-  const { official, split } = weekInfo(w);
+  const { official, split } = weekInfo(w, s.clock.s);
   const shown = next.kind ?? official;
   // Once the event is open its own field is the truth.
   const teams = s.event && s.phase === "event" ? s.event.teams : shown ? fieldOf(s, shown) : [];
@@ -106,7 +106,7 @@ export function ahead(s: PlayerSave, n: number): WeekAhead[] {
     const at = s.clock.w - 1 + i;
     const season = s.clock.s + Math.floor(at / PC_TIME.weeks);
     const w = (at % PC_TIME.weeks) + 1;
-    const info = weekInfo(w);
+    const info = weekInfo(w, season);
     const then = season === s.clock.s ? s : { ...s, clock: { ...s.clock, s: season, w } };
     return {
       s: season,

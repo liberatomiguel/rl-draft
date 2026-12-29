@@ -23,6 +23,7 @@ import { note } from "./records";
 import { closeTryout, radar, tryoutLock } from "./scouts";
 import { endSeason } from "./season";
 import { mmrNow, newSession, noteGames, playNext, settleSession } from "./session";
+import { press } from "./press";
 import { rollStory } from "./story";
 import { activityOpen, autoBlock, beforeOf, closeBlock, outBlock, restWeek, runBlock } from "./week";
 
@@ -172,6 +173,7 @@ export function closeWeek(s: PlayerSave): void {
   }
   s.clock.w += 1;
   if ((PC_CALENDAR.splitStart as readonly number[]).includes(s.clock.w)) s.table.split = {};
+  press(s);
   arrive(s);
   rollStory(s);
   if (s.path.ch >= 4) rollDeals(s);
@@ -182,8 +184,8 @@ export function closeWeek(s: PlayerSave): void {
 /** Monday: the market and the phone. */
 export function arrive(s: PlayerSave): void {
   expireOffers(s);
-  if (weekInfo(s.clock.w).window) reviewSeat(s);
-  if (weekInfo(s.clock.w).window || !s.team) makeOffers(s);
+  if (weekInfo(s.clock.w, s.clock.s).window) reviewSeat(s);
+  if (weekInfo(s.clock.w, s.clock.s).window || !s.team) makeOffers(s);
   callIndie(s);
   callPartner(s);
 }

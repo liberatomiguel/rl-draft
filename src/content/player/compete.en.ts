@@ -50,6 +50,8 @@ export const ARENA_EN = {
   waitTeam: "You need a team to play the RLCS",
   waitTeamD: "The Open Qualifier takes teams of three.",
   findTeam: "Look for a team",
+  off: "Cancelled",
+  offWhy: "Over the pandemic",
   raceOpen: (to: To) => `Every seat ${at(to)} is open`,
   raceOpenD: "The first Regional hands out the points.",
   inside: (to: To) => `Today, you go to ${THE[to]}`,

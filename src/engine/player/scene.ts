@@ -31,6 +31,18 @@ function lineupsOf(s: number): Lineup[] {
 
 const realId = (playerId: string) => `r:${playerId}`;
 
+/** Where the real players of a season are, best first: what the market and the scouts already know. */
+export function realSeats(s: number): { id: string; n: string; o: number; org: string; r: Region }[] {
+  return lineupsOf(s)
+    .flatMap((l) =>
+      l.playerCardIds.flatMap((c) => {
+        const card = playerCardById.get(c);
+        return card ? [{ id: realId(card.playerId), n: playerById.get(card.playerId)?.nickname ?? card.playerId, o: finalOverall(card), org: l.orgId, r: l.region }] : [];
+      }),
+    )
+    .sort((a, b) => b.o - a.o || a.id.localeCompare(b.id));
+}
+
 function putReal(scene: Scene, seed: number, cardId: string, region: Region, s: number): string | null {
   const card = playerCardById.get(cardId);
   if (!card) return null;

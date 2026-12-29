@@ -3,7 +3,7 @@
 Written from scratch on 2026-12-22, redesigned on 2026-12-23 after Miguel's
 second design document (GDD v2: chapters, flow, calendar, training, matches,
 economy), every screen made again on 2026-12-24, and the days,
-ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC80 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
+ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC83 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
 discarded. This file is the design and the map; numbers live in
 `src/config/playerCareer.ts`.
 
@@ -164,7 +164,17 @@ presses: they do move the calendar and stop for whatever needs an answer.
 - **PC80 Breaking news (Miguel, 28/12).** `breakingOf` picks the heaviest story he has not been shown, at most a week old: a rank
   (Champion, Grand Champion, SSL), a contract, a title (a Major and the Worlds always, the others the first of the season), an
   upset, an award, a mate who leaves, the Worlds' champion. `view.told` remembers. The frame is the manager's
-  (`ui/AnnouncementShell`); the pictures are `NewsArt`.
+  (`ui/AnnouncementShell`); the pictures are `NewsArt`. What breaks is PC81's now.
+- **PC81 News is what the scene would write (Miguel, 29/12: "não é notícia que um player aleatório virou champion").** `press.ts`
+  reads the market of each new season from the save (`noteMarket`) and spreads it over the first weeks (`press`, `PC_WIRE.market`).
+  Rank stories are gone. Breaking (`isBreaking`): the window's bombs, the Worlds, a Major for the home region or a repeat winner, his
+  own contract, titles, award, and his upsets at a Major or the Worlds. RLCS X's Worlds is called off at week 24
+  (`PC_CALENDAR.cancelled`, `calledOff`); a save that already crowned one keeps it. Copy rule: only facts of the save, never
+  words in a real player's mouth.
+- **PC82 The scenes come from a player's life (Miguel, 29/12).** `story.ts` casts a real club and a real player of his region
+  (`sceneCast`) where a scene names one. A pending scene that no longer exists leaves the save (`refit`).
+- **PC83 The career starts with the Octane (Miguel, 29/12).** The three open cars of rc.21 were meant for the account's garage only.
+  A Fennec or a Dominus already on the car since then stays his.
 
 ## Loop
 

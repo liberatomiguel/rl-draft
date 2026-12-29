@@ -8,10 +8,11 @@ import { PC_WIRE as W, QUEUES } from "@/config/playerCareer";
 import { deriveSeed } from "@/engine/career/seeds";
 import type { EventKind, NewsItem, PlayerSave, SceneOrg, Side, WireKind, WireRef } from "./types";
 import { ME } from "./types";
-import { nextWeek, seasonYearOf, weekInfo, weekNo } from "./calendar";
+import { nextWeek, seasonYearOf, weekInfo, weekNo, worldsOff } from "./calendar";
 import { cupsOpen, fieldOf, prospectPlace, rivalTeam, rlcsReady, slotsOf } from "./events";
 import { overallOf } from "./growth";
 import { topPlace, worldBoard } from "./board";
+import { calledOff } from "./press";
 import { teamId } from "./team";
 
 export interface WireStory {
@@ -62,14 +63,16 @@ function race(s: PlayerSave, table: Readonly<Record<string, number>>, keep: (id:
 function thisWeek(s: PlayerSave): Draft[] {
   const { w } = s.clock;
   const region = regionOf(s);
-  const info = weekInfo(w);
+  const info = weekInfo(w, s.clock.s);
   const split = info.split ?? 0;
   const out: Draft[] = [];
   const add = (k: WireKind, p: WireStory["p"], refs: WireRef[], x = 1, key?: string | number) => out.push({ k, p, refs, x, key });
 
   if (w === 1) {
     const last = s.worldsWinners[0];
-    add("opening", { season: s.clock.s, team: last?.n ?? "" }, last ? myRef(s, last.n) : []);
+    // After a year without a Worlds nobody holds the title.
+    const back = s.clock.s > 0 && worldsOff(s.clock.s - 1) && last?.s !== s.clock.s - 1;
+    add("opening", { season: s.clock.s, team: back ? "" : (last?.n ?? ""), back: back ? 1 : 0 }, last && !back ? myRef(s, last.n) : []);
   }
   if (info.official) {
     const field = fieldOf(s, info.official);
@@ -77,7 +80,7 @@ function thisWeek(s: PlayerSave): Draft[] {
   }
   const cup = cupsOpen(s).find((c) => c === "open" || c === "finals" || c === "invite");
   if (cup) add("cupEve", { kind: cup }, [], W.stage[cup]);
-  const big = nextWeek(w + 1, (i) => i.official === "major" || i.official === "worlds");
+  const big = calledOff(s) ? null : nextWeek(w + 1, s.clock.s, (i) => i.official === "major" || i.official === "worlds");
   if (big?.official && big.w - w <= 3) {
     const through = slotsOf(s, big.official === "major" ? "split" : "season")[region].map((id) => byId(s, id)).filter((t): t is WireRef => t !== null);
     if (through.length) add("soon", { kind: big.official, split: big.split ?? 0, weeks: big.w - w, region, team: through[0].n, vs: through[1]?.n ?? "", n: through.length }, through, W.stage[big.official]);
@@ -103,7 +106,7 @@ function thisWeek(s: PlayerSave): Draft[] {
     },
     () => {
       const r = race(s, s.table.season, () => true);
-      if (r) add("world", r.p, r.refs);
+      if (r && !calledOff(s)) add("world", r.p, r.refs);
     },
     () => {
       const q = QUEUES[w % QUEUES.length];
@@ -146,9 +149,8 @@ function fromNews(s: PlayerSave, n: NewsItem): Draft | null {
   if (n.k === "signed") return { k: "meSigned", p: { ...p, deal: p.kind }, refs, x: Number(p.renewal) ? 0.7 : p.kind === "org" ? 1.25 : 0.8 };
   if (n.k === "left") return { k: "meLeft", p, refs };
   if (n.k === "promoted" || n.k === "benched") return { k: "meSeat", p: { ...p, up: n.k === "promoted" ? 1 : 0 }, refs };
-  // Below Champion nobody writes about a rank.
-  if (n.k === "rank") return Number(p.rank) >= 7 ? { k: "meRank", p, refs: [], x: 0.6 + (Number(p.rank) - 7) * 0.12 } : null;
-  if (n.k === "eligible") return { k: "meEligible", p, refs: s.team ? myRef(s, s.team.name) : [] };
+  // Nobody writes about a rank, nor about the birthday of a stranger (PC81).
+  if (n.k === "eligible") return s.me.rep < W.fame.star ? null : { k: "meEligible", p, refs: s.team ? myRef(s, s.team.name) : [] };
   if (n.k === "award" || n.k === "nominee") return { k: "meAward", p: { ...p, won: n.k === "award" ? 1 : 0 }, refs: s.team ? myRef(s, s.team.name) : [], x: n.k === "award" ? 1 : 0.6 };
   if (n.k === "record") return { k: "meRecord", p, refs: [] };
   if (n.k === "tryout") return { k: "meTryout", p, refs };
@@ -186,7 +188,7 @@ export function wireOf(s: PlayerSave): WireStory[] {
   };
   const recent = (x: { s: number; w: number }) => now - weekNo(x.s, x.w) <= W.weeks;
   const week = thisWeek(s).map((d) => make(d, `${d.k}:${s.clock.s}:${d.key ?? s.clock.w}`, s.clock));
-  const notes = (s.wire ?? []).filter(recent).map((n) => make({ ...n, x: n.p.kind ? W.stage[n.p.kind as EventKind] : 1 }, `n:${n.no}`, n, n.no));
+  const notes = (s.wire ?? []).filter(recent).map((n) => make({ ...n, x: n.p.big ? W.big : n.p.kind ? W.stage[n.p.kind as EventKind] : 1 }, `n:${n.no}`, n, n.no));
   const his = s.news.filter(recent).flatMap((n) => {
     const d = fromNews(s, n);
     return d ? [make(d, `n:${n.id}`, n, n.id)] : [];
@@ -200,33 +202,36 @@ export const isFresh = (x: Pick<WireStory, "no">, since: number): boolean => x.n
 /** What the newsroom has for him to read, for the badge. `playerActions.readNews()` brings it to 0. */
 export const unreadNews = (s: PlayerSave): number => wireOf(s).filter((x) => isFresh(x, s.readNews)).length;
 
-/** Worth stopping the day for: what changes his career, and the two titles the whole world plays for. */
+/**
+ * Worth stopping the day for (PC81): what the whole scene talks about. A bomb of
+ * the market, Worlds and its cancellation, a Major that makes history; and him,
+ * once it is a club's signing, a title of the RLCS or a prize, never a rank.
+ */
 function isBreaking(s: PlayerSave, x: WireStory): boolean {
   const { p } = x;
-  const official = p.kind === "regional" || p.kind === "major" || p.kind === "worlds";
-  const yearly = p.kind === "regional" || W.breaking.cups.includes(String(p.kind));
+  const stage = p.kind === "major" || p.kind === "worlds";
   switch (x.k) {
+    case "worldsOff":
+      return true;
+    case "move":
+    case "lineup":
+    case "relocate":
+    case "exit":
+      return Number(p.big) === 1;
+    case "result":
+      // Every Worlds; a Major when his region wins it, or the same team wins another.
+      return p.kind === "worlds" || (p.kind === "major" && (Number(p.home) === 1 || Number(p.nth) >= 2));
     case "meResult":
-      // A Major and the Worlds always; the first of its kind in the season; a small cup, the first of his life.
-      return Number(p.place) === 1 && (p.kind === "major" || p.kind === "worlds" || s.titles.filter((t) => t.kind === p.kind && (!yearly || t.s === x.s)).length === 1);
+      // A Major and the Worlds always; the others, the first of the season.
+      return Number(p.place) === 1 && (stage || ((p.kind === "regional" || W.breaking.cups.includes(String(p.kind))) && s.titles.filter((t) => t.kind === p.kind && t.s === x.s).length === 1));
     case "meSigned":
       return p.deal === "org" && !Number(p.renewal);
-    case "meRank":
-      return W.breaking.ranks.includes(Number(p.rank));
     case "meUpset":
     case "meMvp":
-      return official;
+    case "rivalWin":
+      return stage;
     case "meAward":
       return Number(p.won) === 1;
-    case "meEligible":
-    case "poached":
-      return true;
-    case "meSeat":
-      return Number(p.up) === 1;
-    case "result":
-      return p.kind === "worlds";
-    case "rivalWin":
-      return p.kind === "major" || p.kind === "worlds";
     default:
       return false;
   }

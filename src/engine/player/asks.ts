@@ -32,7 +32,7 @@ function drawAsks(s: PlayerSave, key: string): Ask[] {
 /** The stretch of the season the asks belong to, or null (no club, or between splits). */
 export function askKey(s: PlayerSave): string | null {
   if (s.team?.kind !== "org" || s.path.ch < 4) return null;
-  const { split } = weekInfo(s.clock.w);
+  const { split } = weekInfo(s.clock.w, s.clock.s);
   return split ? `${s.clock.s}-${split}-${s.team.org}` : null;
 }
 

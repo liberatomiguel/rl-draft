@@ -174,5 +174,7 @@ export function healGarage(s: PlayerSave): void {
   s.garage.orangeSecond = paint(s.garage.orangeSecond ?? secondOn(s.garage.orange, c.secondary), c.secondary);
   // Colours were free before rc.20: the ones he has on are his (PC73).
   for (const k of ITEM_COLORS) if (c[k] !== null && !owns(s, `${k}:${c[k]}`)) s.garage.owned.push(`${k}:${c[k]}`);
+  // The Fennec and the Dominus were free from rc.21 to rc.23: the one he drives stays his (PC83).
+  if (!owns(s, `car:${c.car}`)) s.garage.owned.push(`car:${c.car}`);
   clubGift(s);
 }

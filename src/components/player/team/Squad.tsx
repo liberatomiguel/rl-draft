@@ -33,7 +33,7 @@ import { Fact, Seat, identityOf, refOfOrg, roomOf } from "./parts";
 /** Nobody beside him: who may call, and when. */
 function Alone({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const K = C.CLUB;
-  const win = nextWeek(s.clock.w + 1, (i) => i.window);
+  const win = nextWeek(s.clock.w + 1, s.clock.s, (i) => i.window);
   const weeks = win ? win.w - s.clock.w : 0;
   const title = s.meet ? C.DESK.meetTitle(s.meet.partner.n) : s.offers.length ? C.MOVE.offers(s.offers.length) : K.alone;
   const text = s.meet ? C.DESK.meetD : s.offers.length ? C.MOVE.offersD : win ? K.aloneD(dayText(C, s, win.w)) : C.TEAM.window;

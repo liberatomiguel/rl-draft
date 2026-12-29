@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MECHS, PC_IDLE, PC_MATCH, PC_MVP, PC_ORG, PC_RANKED, PC_RANKS, PC_TIME, PC_WIRE, PLAY_IDS, PROGRAMS, QUEUES, QUEUE_SIZE, REGIONS_PC, STANCES, STATS, STYLES, TRAITS } from "@/config/playerCareer";
+import { MECHS, PC_CALENDAR, PC_IDLE, PC_MATCH, PC_MVP, PC_ORG, PC_RANKED, PC_RANKS, PC_TIME, PC_WIRE, PLAY_IDS, PROGRAMS, QUEUES, QUEUE_SIZE, REGIONS_PC, STANCES, STATS, STYLES, TRAITS } from "@/config/playerCareer";
 import { orgById } from "@/data";
 import { PLAYER_EN } from "@/content/copy.player.en";
 import { PLAYER_PT } from "@/content/copy.player.pt";
@@ -14,6 +14,7 @@ import { ahead, weekDays } from "./days";
 import { overallOf } from "./growth";
 import { nextMove } from "./guide";
 import { isCup, studied } from "./events";
+import { wayOf } from "./garage";
 import { heal } from "./heal";
 import { catchUp, climbOf, growthOf, idleShare, idleWhat, liveStep, nightOf, routineOpen, setIdleWhat } from "./idle";
 import { buyGear, gearLevel, lentLevel } from "./life";
@@ -23,6 +24,7 @@ import { acceptOffer, dressTeam, formTrio, indieOffer, passMeet, trioOffers } fr
 import { coachProgram, mechLevel, programLock, programOpen } from "./programs";
 import { boardPlace, worldBoard } from "./board";
 import { divisionsUp, heldMmr, mmrAt, modernMmr, nightQueue, peakPos, peakRank, rankIndexOf, rankView, teamRating } from "./ranked";
+import { calledOff, press } from "./press";
 import { startSeason } from "./season";
 import { newSession, noteRank, playOut } from "./session";
 import { answerStory, storyOf, STORIES } from "./story";
@@ -241,11 +243,14 @@ describe("the week on screen", () => {
   it("looks ahead over the end of the season", () => {
     const s = withTrio();
     s.clock.w = 30;
+    // RLCS X has no Worlds.
+    expect(ahead(s, 6).some((x) => x.rlcs === "worlds")).toBe(false);
+    s.clock.s = 1;
     const list = ahead(s, 12);
     expect(list).toHaveLength(12);
     expect(list.filter((x) => x.now)).toHaveLength(1);
     expect(list.find((x) => x.rlcs === "worlds")!.mine).not.toBe("worlds");
-    expect(list.find((x) => x.opens === "season")).toMatchObject({ s: 1, w: 1, window: true });
+    expect(list.find((x) => x.opens === "season")).toMatchObject({ s: 2, w: 1, window: true });
     for (let i = 1; i < list.length; i++) expect(list[i].date.getTime()).toBeGreaterThan(list[i - 1].date.getTime());
   });
 
@@ -310,6 +315,38 @@ describe("the newsroom and the awards", () => {
     expect(list.length).toBeLessThanOrEqual(20);
   });
 
+  it("breaks what the scene talks about: the bombs of the market and the Worlds the pandemic took, never a rank", { timeout: 30000 }, () => {
+    const s = make({ region: "EU", seed: 9 });
+    const told: { k: string; s: number; w: number; en: string; pt: string }[] = [];
+    for (let i = 0; i < 3; i++)
+      botSeason(s, "careless", undefined, (x) => {
+        const b = x.phase === "week" ? breakingOf(x) : null;
+        if (!b) return;
+        x.view.told = x.nextNews - 1;
+        told.push({ k: b.k, s: b.s, w: b.w, en: wireText(PLAYER_EN, b).title, pt: wireText(PLAYER_PT, b).title });
+      });
+    // RLCS X: the lineup everybody fears, then no Worlds; nobody holds the title a year later.
+    expect(told.find((x) => x.s === 0 && x.w === PC_WIRE.market.first)).toMatchObject({ k: "lineup" });
+    expect(told.filter((x) => x.k === "worldsOff")).toEqual([expect.objectContaining({ s: 0, w: PC_CALENDAR.cancelled.week })]);
+    expect(told.find((x) => x.k === "worldsOff")!.pt).toMatch(/RLCS X.*pandemia|Pandemia.*RLCS X/);
+    expect(s.worldsWinners.map((x) => x.s)).toEqual([2, 1]);
+    // The market opens each season after it, with names and clubs that are really there.
+    for (const y of [1, 2]) expect(told.filter((x) => x.s === y && x.w <= 2 && (x.k === "move" || x.k === "lineup")).length).toBeGreaterThanOrEqual(1);
+    expect(told.some((x) => /Vitality.*zen/.test(x.en))).toBe(true);
+  });
+
+  it("an old save in RLCS X that already crowned a champion keeps it, and hears nothing of a cancellation", () => {
+    const s = make();
+    s.clock.w = 35;
+    s.worldsWinners = [{ s: 0, n: "Team BDS", ref: "team-bds" }];
+    expect(calledOff(s)).toBe(false);
+    s.worldsWinners = [];
+    expect(calledOff(s)).toBe(true);
+    press(s);
+    press(s);
+    expect(s.wire!.filter((x) => x.k === "worldsOff")).toHaveLength(1);
+  });
+
   it("has a front page every week, true to the save, in both languages", { timeout: 60000 }, () => {
     const s = make({ region: "EU", seed: 21 });
     const kinds = new Set<string>();
@@ -332,7 +369,7 @@ describe("the newsroom and the awards", () => {
           for (const r of w.refs) if (r.id) expect(orgById.has(r.id)).toBe(true);
         }
       });
-    for (const k of ["result", "upset", "mvp", "through", "eve", "soon", "race", "world", "rising", "ladder", "move", "lineup", "opening", "award", "meResult", "meSigned", "meRank"]) expect(kinds, k).toContain(k);
+    for (const k of ["result", "upset", "mvp", "through", "eve", "soon", "race", "world", "rising", "ladder", "move", "lineup", "opening", "award", "meResult", "meSigned", "worldsOff", "prodigy", "rumour", "relocate"]) expect(kinds, k).toContain(k);
     // The same story keeps its headline, and the front page changes.
     expect(new Set(titles).size).toBeGreaterThan(60);
   });
@@ -453,7 +490,8 @@ describe("careers", () => {
   it("outlives the real rosters", { timeout: 60000 }, () => {
     const s = make({ region: "EU", seed: 3 });
     for (let i = 0; i < 11; i++) botSeason(s, "coach", sane);
-    expect(s.worldsWinners).toHaveLength(11);
+    // Eleven seasons, and nobody won the one the pandemic took.
+    expect(s.worldsWinners.map((w) => w.s)).toEqual([10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
     const top = Math.max(...Object.values(s.scene.orgs).map((o) => orgStrength(s.scene, o, 80)));
     expect(top).toBeGreaterThan(88);
     // The awards night always has names, reasons and a winner.
@@ -977,6 +1015,14 @@ describe("the tables", () => {
   it("every scene has at least two ways out, and a club of any size can call", () => {
     for (const d of STORIES) expect(storyOf(d.id)!.choices.length).toBeGreaterThanOrEqual(2);
     expect(new Set(STORIES.map((d) => d.id)).size).toBe(STORIES.length);
+    // Every scene has its words, an answer for each choice, with or without somebody to name.
+    for (const C of [PLAYER_EN, PLAYER_PT]) {
+      expect(Object.keys(C.STORY.s).sort()).toEqual(STORIES.map((d) => d.id).sort());
+      for (const d of STORIES) {
+        expect(C.STORY.s[d.id].c, d.id).toHaveLength(d.choices.length);
+        for (const p of [{ mate: "Ana", team: "Trio", rival: "Leo", club: "FURIA", pro: "yanxnz" }, { mate: "", team: "", rival: "Leo", club: "", pro: "" }]) expect(C.STORY.s[d.id].d(p), d.id).not.toMatch(/undefined|\u2014| {2}|^ | [.,]/);
+      }
+    }
     expect(new Set(TRAITS).size).toBe(TRAITS.length);
     expect(PC_ORG.rep).toHaveLength(PC_ORG.tiers.length);
     expect(PC_ORG.gear).toHaveLength(PC_ORG.tiers.length);
@@ -1091,6 +1137,16 @@ describe("the third pass", () => {
     g.story.pending = { id: "birthday", p: { mate: "", team: "", rival: "" } };
     answerStory(g, 0);
     expect([g.gear.controller, g.me.money]).toEqual([1, 0]);
+  });
+
+  it("a scene nobody tells any more leaves the save, and the car he drives stays his", () => {
+    const s = ready();
+    s.story.pending = { id: "grandma", p: { mate: "", team: "", rival: "" } };
+    s.garage.config.car = "fennec";
+    const h = heal(clone(s));
+    expect(h.story.pending).toBeNull();
+    expect(h.garage.owned).toContain("car:fennec");
+    expect(["octane", "fennec", "dominus"].map((id) => wayOf(`car:${id}`))).toEqual([0, 60, 60]);
   });
 
   it("no rival before a championship, and no coach before a club", () => {

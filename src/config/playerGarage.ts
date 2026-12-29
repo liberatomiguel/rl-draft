@@ -28,7 +28,7 @@ export const COLOR_PRICE = 10;
 /** The things that take a colour of their own. */
 export const ITEM_COLORS = ["wheelColor", "boostColor", "goalColor"] as const;
 
-const CARS: Record<CarId, Way> = { octane: 0, fennec: 0, dominus: 0 };
+const CARS: Record<CarId, Way> = { octane: 0, fennec: 60, dominus: 60 };
 const FINISHES: Record<FinishId, Way> = { gloss: 0, matte: 80, metallic: 900, pearl: 12_000 };
 
 const DECALS: Record<PlainDecalId, Way> = {

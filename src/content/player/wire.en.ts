@@ -44,7 +44,12 @@ export const WIRE_EN = {
 
   k: {
     result: {
-      t: (p) => [`${p.team} win ${p.ev}`, `${p.Ev} belongs to ${p.team}`, `${p.team} take ${p.ev}${p.vs ? ` past ${p.vs}` : ""}`, `${p.team} lift the trophy ${p.evAt}`],
+      t: (p) =>
+        Number(p.nth) >= 2
+          ? [`${p.team} win another Major`, `${p.team} again: ${p.nth} Majors in one season`, `Nobody can stop ${p.team}: ${p.evName} is theirs too`]
+          : p.home === "1"
+            ? [`The title goes to a team ${p.awayOf}: ${p.team} win ${p.ev}`, `${p.team} win ${p.ev} and put ${p.awayThe} on top`]
+            : [`${p.team} win ${p.ev}`, `${p.Ev} belongs to ${p.team}`, `${p.team} take ${p.ev}${p.vs ? ` past ${p.vs}` : ""}`, `${p.team} lift the trophy ${p.evAt}`],
       b: (p) => (p.vs ? `${p.a}-${p.b} over ${p.vs} in the final.` : `The champions ${p.regOf || "of the event"} are decided.`),
     },
     upset: {
@@ -77,7 +82,7 @@ export const WIRE_EN = {
     },
     opening: {
       t: (p) => [`${p.season} begins`, `A new season: ${p.season}`, `${p.season} opens with every team on zero`],
-      b: (p) => (p.team ? `${p.team} are the reigning world champions.` : "Seven regions, three splits and one Worlds."),
+      b: (p) => (p.back === "1" ? "Worlds is back after a year lost to the pandemic." : p.team ? `${p.team} are the reigning world champions.` : "Seven regions, three splits and one Worlds."),
     },
     race: {
       t: (p) =>
@@ -106,12 +111,55 @@ export const WIRE_EN = {
       b: (p) => `${p.mmr} MMR${p.team ? `, from ${p.team}` : ""}.`,
     },
     move: {
-      t: (p) => [`${p.name} signs for ${p.team}`, `${p.team} land ${p.name}`, `${p.name} swaps ${p.from} for ${p.team}`],
-      b: (p) => `${p.name} played for ${p.from} last season.`,
+      t: (p) =>
+        !p.from
+          ? [`${p.team} sign ${p.name}`, p.first === "1" ? `${p.team} win the race for ${p.name}` : `${p.name} is back in the RLCS with ${p.team}`]
+          : p.big === "1"
+            ? [`${p.team} buy ${p.name}`, `Market bombshell: ${p.name} leaves ${p.from} for ${p.team}`, `${p.team} take ${p.name} from ${p.from}`]
+            : [`${p.name} signs for ${p.team}`, `${p.team} land ${p.name}`, `${p.name} swaps ${p.from} for ${p.team}`],
+      b: (p) =>
+        !p.from
+          ? p.first === "1"
+            ? `The name every club wanted makes an RLCS debut next to ${p.x} and ${p.y}.`
+            : `${p.name} completes the trio with ${p.x} and ${p.y}.`
+          : p.big === "1"
+            ? `One of the biggest signings of the window: ${p.name} plays this season with ${p.x} and ${p.y}.`
+            : `${p.name} played for ${p.from} last season.`,
     },
     lineup: {
-      t: (p) => [`${p.team} show a new lineup`, `${p.team} start over with ${p.x}`, `New faces at ${p.team}`],
-      b: (p) => `${p.x}, ${p.y} and ${p.z} play for the team this season.`,
+      t: (p) =>
+        p.from
+          ? p.whole === "1"
+            ? [`${p.team} sign the whole ${p.from} lineup`, `${p.team} take all three players from ${p.from}`]
+            : [`${p.team} sign the core of ${p.from}`, `The core of ${p.from} now plays for ${p.team}`]
+          : p.enters === "1"
+            ? [`${p.team} enter the RLCS with ${p.x}`, p.big === "1" ? `${p.team} arrive in the RLCS with a superteam` : `${p.team} build a team and enter the RLCS`]
+            : p.enters === "2"
+              ? [`${p.team} are back in the RLCS`, `${p.team} return to the RLCS with ${p.x}`]
+              : p.big === "1"
+                ? [`${p.team} sign a blockbuster lineup`, `Superteam: ${p.team} bring together ${p.x}, ${p.y} and ${p.z}`]
+                : [`${p.team} show off a new lineup`, `${p.team} start over with ${p.x}`, `New faces at ${p.team}`],
+      b: (p) => (p.big === "1" ? `${p.x}, ${p.y} and ${p.z}: on paper, ${p.place === "1" ? "the strongest lineup in the world" : `number ${p.place} in the world`}.` : `${p.x}, ${p.y} and ${p.z} are the team this season.`),
+    },
+    relocate: {
+      t: (p) => [`${p.team} swap ${p.awayThe} for ${p.regThe}`, `${p.team} take their project to ${p.regThe}`, `${p.team} will play ${p.regIn}`],
+      b: (p) => (Number(p.kept) >= 2 ? `The club enters this season ${p.regIn} and keeps the core of its lineup.` : `The club enters this season ${p.regIn} with a new lineup.`),
+    },
+    exit: {
+      t: (p) => [`${p.team} are out of the RLCS`, `${p.team} will not play the RLCS this season`, `The RLCS loses a giant ${p.regIn}: ${p.team}`],
+      b: (p) => `The club has entered no lineup ${p.regIn} for this season.`,
+    },
+    prodigy: {
+      t: (p) => [`Who is ${p.name}?`, `Everybody ${p.regIn} is talking about ${p.name}`, `The clubs have written the name down: ${p.name}`],
+      b: (p) => ["Not in the RLCS yet, and already beating professionals in ranked.", "No RLCS club, for now: the scouts are watching.", "The best in the region already want that name on their team."][Number(p.turn ?? 0)],
+    },
+    rumour: {
+      t: (p) => [`Rumour: ${p.team} want ${p.name}`, `${p.team} have an eye on ${p.name}`, `${p.name} could swap ${p.from} for ${p.team}`],
+      b: (p) => `The season is almost over, and ${p.name} still plays for ${p.from}.`,
+    },
+    worldsOff: {
+      t: (p) => [`The ${p.season} World Championship is cancelled over the pandemic`, `The pandemic cancels the ${p.season} World Championship`],
+      b: () => "Split 3 and its Major go ahead, and the season ends there. There will be no world champion this year.",
     },
     rivalMove: {
       t: (p) => [`${p.name} joins ${p.team}`, `${p.team} bet on ${p.name}`, `${p.name} has a new home: ${p.team}`],
@@ -187,10 +235,6 @@ export const WIRE_EN = {
     meSeat: {
       t: (p) => (p.up === "1" ? [`${p.me} wins a starting place at ${p.team}`, `${p.team} promote ${p.me}`, `From the bench to the pitch: ${p.me}`] : [`${p.me} loses the starting place at ${p.team}`, `${p.team} put ${p.me} on the bench`, `${p.me} drops to the bench`]),
       b: (p) => (p.up === "1" ? `${p.me} now starts for ${p.team}.` : `${p.team} change their starting three.`),
-    },
-    meRank: {
-      t: (p) => (p.star === "1" ? [`${p.me} reaches ${p.rankName}`, `${p.rankName} for ${p.me}`, `The climb goes on: ${p.me} is ${p.rankName}`] : [`An unknown reaches ${p.rankName}: ${p.me}`, `Who is ${p.me}? A new ${p.rankName}`, `${p.me} climbs to ${p.rankName}`]),
-      b: (p) => `For the first time, in ${p.q}.`,
     },
     meLadder: {
       t: (p) => [`${p.me} is number ${p.place} in the world in ${p.q}`, `${p.me} is on the ${p.q} leaderboard`, `Top 100 in ${p.q}: ${p.me} is ${p.place}`],

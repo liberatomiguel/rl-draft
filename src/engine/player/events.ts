@@ -134,7 +134,7 @@ export function slotsOf(s: PlayerSave, by: "split" | "season"): Record<Region, s
 /** The cups the user can enter this weekend, the lowest first. */
 export function cupsOpen(s: PlayerSave, w = s.clock.w): CupId[] {
   if (!s.team) return [];
-  const { special, cup } = weekInfo(w);
+  const { special, cup } = weekInfo(w, s.clock.s);
   if (s.team.kind === "org") return special === "invite" && s.team.role === "starter" ? ["invite"] : [];
   const list: CupId[] = cup ? (["local", "community", "contender"] as CupId[]).filter((id) => s.prospect >= PC_CUPS.need[id]) : [];
   if (special === "open") list.push("open");
@@ -159,7 +159,7 @@ export function bestCup(s: PlayerSave, w = s.clock.w): CupId | null {
 
 /** What this weekend holds for the user. An RLCS event comes before everything. */
 export function weekendOf(s: PlayerSave, w = s.clock.w): { kind: EventKind | null; official: boolean; bench: boolean } {
-  const { official } = weekInfo(w);
+  const { official } = weekInfo(w, s.clock.s);
   // Further ahead nobody knows who gets through, so the event is taken as his.
   if (official && rlcsReady(s) && (w !== s.clock.w || isIn(s, official))) return { kind: official, official: true, bench: s.team!.role === "sub" };
   if (s.plan.weekend === "rest") return { kind: null, official: false, bench: false };
@@ -228,7 +228,7 @@ function officialEvent(s: PlayerSave, kind: OfficialId, region: Region | null, m
   return createEvent({
     key: officialKey(s, kind, region ?? undefined),
     kind,
-    split: weekInfo(s.clock.w).split ?? 0,
+    split: weekInfo(s.clock.w, s.clock.s).split ?? 0,
     lan: kind === "major" || kind === "worlds",
     format: kind === "qualifier" ? "swissOnly" : "swiss",
     bo: O.bo[kind],
@@ -261,7 +261,10 @@ function noteEvent(s: PlayerSave, ev: EventState, region: Region | null, race: r
   const best = race[0];
   if (best) wireNote(s, best.me ? "meMvp" : "mvp", { ...about, name: best.n, team: best.team, rating: best.rating }, [{ id: best.id, n: best.team }]);
   // His own title is told with his result.
-  if (ev.mine < 0 || won !== ev.teams[ev.mine]) wireNote(s, "result", { ...about, team: won.n, vs: lost.n, ...score }, [refOf(won), refOf(lost)]);
+  // `nth`: how many Majors that is for them this season; `home`: a team of his region won it.
+  const nth = ev.kind === "major" ? s.champions.filter((c) => c.k === "major" && c.ref === won.id).length : 0;
+  const home = region === null && won.r === (s.team?.region ?? s.me.region) && won.r !== WIRE.usual ? 1 : 0;
+  if (ev.mine < 0 || won !== ev.teams[ev.mine]) wireNote(s, "result", { ...about, team: won.n, vs: lost.n, ...score, ...(region === null ? { away: won.r, home, nth } : {}) }, [refOf(won), refOf(lost)]);
 }
 
 /** What an RLCS event writes in the world: seats, points, the champion. `race`: when it is known already. */
@@ -298,7 +301,7 @@ function bookOfficial(s: PlayerSave, ev: EventState, region: Region | null, race
 
 /** Play this week's RLCS for everyone but the event the user is about to play. */
 export function runWorld(s: PlayerSave, mine: OfficialId | null): void {
-  const { official } = weekInfo(s.clock.w);
+  const { official } = weekInfo(s.clock.w, s.clock.s);
   if (!official) return;
   const single = official === "major" || official === "worlds";
   for (const region of single ? [null] : REGIONS_PC) {
@@ -345,7 +348,7 @@ export function openWeekend(s: PlayerSave): boolean {
     s.event = createEvent({
       key,
       kind,
-      split: weekInfo(s.clock.w).split ?? 0,
+      split: weekInfo(s.clock.w, s.clock.s).split ?? 0,
       lan: kind === "finals",
       format: "single",
       bo: [def.bo, def.bo],
@@ -371,7 +374,7 @@ export function studied(s: PlayerSave, kind: EventKind, theirs?: number): number
   const mine = myTeamStrength(s);
   const [even, clear] = O.studyLead;
   const full = clampN((mine - O.studyFrom) / (O.studyFull - O.studyFrom), 0, 1) * clampN((mine - opp - even) / (clear - even), 0, 1);
-  const won = s.titles.filter((t) => !isCup(t.kind) && t.s >= s.clock.s - 1 && (t.s === s.clock.s || t.split >= (weekInfo(s.clock.w).split ?? 1))).length;
+  const won = s.titles.filter((t) => !isCup(t.kind) && t.s >= s.clock.s - 1 && (t.s === s.clock.s || t.split >= (weekInfo(s.clock.w, s.clock.s).split ?? 1))).length;
   return round2(full * (O.study[kind as OfficialId] + Math.min(O.studyTitles, won * O.studyTitle)));
 }
 
@@ -590,7 +593,7 @@ export const prospectPlace = (points: number): number => Math.max(1, Math.round(
 /** The next RLCS week from here (this season), for the calendar. */
 export function nextOfficial(s: PlayerSave): { w: number; kind: OfficialId } | null {
   for (let w = s.clock.w; w <= PC_CALENDAR.worlds; w++) {
-    const { official } = weekInfo(w);
+    const { official } = weekInfo(w, s.clock.s);
     if (official) return { w, kind: official };
   }
   return null;

@@ -107,11 +107,11 @@ function Finals({ C, s, part }: { C: PlayerCopy; s: PlayerSave; part: SeasonPart
   const region = homeRegion(s);
   return (
     <div className={cx("flex items-center gap-4 rounded-lg p-4 max-sm:p-3 xl:flex-col xl:justify-center xl:text-center", part.now ? "picked" : "bg-white/[0.04]")}>
-      {worlds.won ? <Crest t={worlds.won} size="lg" /> : <TrophyIcon className="size-10 shrink-0 text-amber-300 sm:size-14 xl:size-20" />}
+      {worlds.won ? <Crest t={worlds.won} size="lg" /> : <TrophyIcon className={cx("size-10 shrink-0 sm:size-14 xl:size-20", worlds.off ? "text-faint" : "text-amber-300")} />}
       <div className="min-w-0">
         <p className="display text-xl font-bold leading-none text-ink">{C.EVENT.worlds}</p>
-        <p className="mt-1.5 text-[13px] leading-snug text-sub">{worlds.won ? worlds.won.n : dayText(C, s, worlds.w)}</p>
-        <p className="mt-0.5 text-[13px] font-semibold leading-snug text-ink">{his ? C.place(his.place) : A.seats(PC_OFFICIAL.slots[region], C.WIRE.region[region].the)}</p>
+        <p className="mt-1.5 text-[13px] leading-snug text-sub">{worlds.off ? A.offWhy : worlds.won ? worlds.won.n : dayText(C, s, worlds.w)}</p>
+        <p className="mt-0.5 text-[13px] font-semibold leading-snug text-ink">{worlds.off ? A.off : his ? C.place(his.place) : A.seats(PC_OFFICIAL.slots[region], C.WIRE.region[region].the)}</p>
       </div>
     </div>
   );

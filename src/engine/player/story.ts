@@ -5,12 +5,15 @@
  */
 
 import { GEAR, PC_STORY as P, PC_TIME } from "@/config/playerCareer";
+import type { Rng } from "@/lib/rng";
 import type { Attrs, PlayerSave, StatKey, StoryFx } from "./types";
-import { ageAt } from "./calendar";
+import { ageAt, weekInfo, worldsOff } from "./calendar";
+import { isIn } from "./events";
 import { overallOf } from "./growth";
 import { addFans, addMood, pay } from "./life";
 import { clampN, rngOf, round2 } from "./rand";
 import { peakPos, topPos } from "./ranked";
+import { orgStrength } from "./scene";
 import { matesOf, rivalOn } from "./team";
 
 /** An effect before it meets the save: money also in weeks of wage, fans also as a share. */
@@ -39,29 +42,43 @@ const home = (s: PlayerSave) => age(s) <= 17 && !(s.team && s.team.wage > 0);
 /** The first of the weeks around his birthday, worked out from the seed: one a year. */
 const birthday = (s: PlayerSave) => s.clock.w >= 6 + (s.seed % 24);
 
+/** The league is on this week, at its biggest, with him in it or watching. */
+const major = (s: PlayerSave) => weekInfo(s.clock.w, s.clock.s).official === "major";
+const abroad = (s: PlayerSave) => major(s) && isIn(s, "major");
+/** The first season is played from home: no LAN, no trips, classes on a screen. */
+const lockdown = (s: PlayerSave) => worldsOff(s.clock.s);
+
 /**
- * Each scene has a reason in the save: tired, he is told to sleep; with a trio
- * there are friends to fall out with; nobody asks a stranger for an interview.
- * MMR is never one of the effects: it is won in the queue.
+ * What happens to somebody trying to be a pro (PC82): the house, the ladder, the
+ * scene, the club. Each scene has a reason in the save: tired, he is told to
+ * sleep; a club short of a player calls who is at the top of the ladder; nobody
+ * asks a stranger for an interview. MMR is never one of the effects: it is won
+ * in the queue.
  */
 export const STORIES: readonly StoryDef[] = [
   // At home, while his parents pay for everything.
   { id: "birthday", when: (s) => home(s) && birthday(s), weight: 6, choices: [{ fx: { gear: "controller" } }, { fx: { money: 90 } }] },
-  { id: "grandma", when: (s) => home(s) && s.me.money < 200, weight: 1.4, choices: [{ fx: { money: 60 } }, { fx: { money: 20, mood: 10 } }] },
-  { id: "chores", when: (s) => home(s) && s.me.money < 300 && s.me.energy >= 45, weight: 1.4, choices: [{ fx: { money: 45, energy: -10 } }, { fx: { mech: 1 } }] },
+  { id: "onlineClass", when: (s) => lockdown(s) && age(s) <= 17, once: true, weight: 5, choices: [{ fx: { mood: 4, attr: up("experience", 0.3) } }, { fx: {}, risk: { p: 0.55, win: { mech: 1, form: 1 }, lose: { mood: -10, energy: -6 } } }] },
+  { id: "oldParts", when: (s) => home(s) && s.me.money < 200, weight: 1.4, choices: [{ fx: { money: 60 } }, { fx: { form: 1.2, mood: 5 } }] },
+  { id: "sellCoaching", when: (s) => home(s) && s.me.money < 300 && s.me.energy >= 45 && peakPos(s) >= 4, weight: 1.4, choices: [{ fx: { money: 45, energy: -10 } }, { fx: { mech: 1 } }] },
   { id: "schoolTest", when: (s) => age(s) <= 17, choices: [{ fx: { energy: -8, attr: up("experience", 0.3) } }, { fx: {}, risk: { p: 0.45, win: { form: 1.5, mood: 4 }, lose: { mood: -10, energy: -8 } } }] },
   { id: "curfew", when: (s) => age(s) <= 15 && s.me.energy < 65, weight: 2, choices: [{ fx: { energy: 18, mood: -2 } }, { fx: {}, risk: { p: 0.5, win: { mood: 8, form: 1 }, lose: { mood: -10, energy: 8 } } }] },
-  { id: "lanParty", when: (s) => age(s) <= 17, choices: [{ fx: { energy: -10, mood: 10, attr: up("clutch", 0.25) } }, { fx: { energy: 10 } }] },
+  { id: "netDown", when: (s) => home(s) && s.me.money >= 20, choices: [{ fx: { money: -20, form: 1.2 } }, { fx: { energy: -10, mech: 1 } }] },
+  { id: "lanParty", when: (s) => age(s) <= 17 && !lockdown(s), choices: [{ fx: { energy: -10, mood: 10, attr: up("clutch", 0.25) } }, { fx: { energy: 10 } }] },
   { id: "controllerDrift", when: (s) => s.gear.controller < 3 && s.me.money >= 35, choices: [{ fx: { money: -35, mech: 1 } }, { fx: { form: -1.4 } }] },
   { id: "fakeAgent", when: (s) => s.me.fans >= 300 && age(s) <= 18, once: true, choices: [{ fx: { attr: up("experience", 0.3) } }, { fx: {}, risk: { p: 0.25, win: { money: 400 }, lose: { money: -120, form: -1.5 } } }] },
   { id: "schoolOrPro", when: (s) => age(s) >= 16 && age(s) <= 17 && pro(s), once: true, weight: 4, choices: [{ fx: { energy: -10, attr: up("experience", 0.5) } }, { fx: { energy: 15, trust: 6 } }] },
-  // How he is playing.
+  // The ladder, and how he is playing.
   { id: "slump", when: (s) => s.me.form <= -3.5, weight: 4, choices: [{ fx: { energy: 20, form: 2, mood: 6 } }, { fx: { energy: -14 }, risk: { p: 0.5, win: { form: 5 }, lose: { form: -1.5 } } }, { fx: { form: 2.5, attr: up("experience", 0.2), energy: -4 } }] },
   { id: "hotStreak", when: (s) => s.me.form >= 4.5, weight: 2, choices: [{ fx: { form: 1.5 } }, { fx: { fans: 5, fansPct: 0.06, energy: -6 } }] },
   { id: "lateNights", when: (s) => s.me.energy < 40, weight: 2.4, choices: [{ fx: { energy: 22, mood: 4 } }, { fx: { energy: 9, form: -1.5 } }] },
   { id: "newMeta", when: (s) => peakPos(s) >= 7, choices: [{ fx: { mech: 1, energy: -8 } }, { fx: { attr: up("experience", 0.3), energy: -4 } }, { fx: { attr: up("consistency", 0.2) } }] },
+  { id: "smurf", when: (s) => peakPos(s) >= 7 && !pro(s), choices: [{ fx: { fans: 12, fansPct: 0.04, energy: -5 } }, { fx: { form: 1.2 } }] },
+  { id: "botLobby", when: (s) => s.clock.s >= 2 && topPos(s) >= 9, once: true, weight: 1.6, choices: [{ fx: { fans: 10, fansPct: 0.03, energy: -4 } }, { fx: {}, risk: { p: 0.4, win: { form: 2.5, attr: up("defense", 0.25) }, lose: { form: -1.5 } } }] },
   { id: "wrist", when: (s) => age(s) >= 17 && s.me.energy < 60, choices: [{ fx: { money: -90, moneyW: -0.15, energy: 12 } }, { fx: {}, risk: { p: 0.45, win: { form: 1 }, lose: { energy: -20, form: -2 } } }] },
   { id: "proDuo", when: (s) => topPos(s) >= 11.5, choices: [{ fx: { energy: -14, attr: { offense: 0.2, experience: 0.24 } } }, { fx: { energy: -4, attr: up("experience", 0.14) } }] },
+  { id: "scrimSub", when: (s) => topPos(s) >= 11 && !pro(s), weight: 1.6, choices: [{ fx: { energy: -12, attr: { experience: 0.35, consistency: 0.15 } } }, { fx: { energy: 6, form: 1 } }] },
+  { id: "watchMajor", when: (s) => major(s) && !abroad(s), weight: 3, choices: [{ fx: { energy: -4, attr: up("experience", 0.3) } }, { fx: { mech: 1 } }] },
   // People who watch him.
   { id: "firstFan", when: (s) => s.me.fans >= 60, once: true, weight: 3, choices: [{ fx: { fans: 6 } }, { fx: { form: 1.5 } }] },
   { id: "clip", when: (s) => peakPos(s) >= 10, choices: [{ fx: { energy: -7, fans: 15, fansPct: 0.07 } }, { fx: { attr: up("mechanics", 0.3) } }] },
@@ -70,23 +87,41 @@ export const STORIES: readonly StoryDef[] = [
   { id: "smallSponsor", when: (s) => s.me.fans >= 700, choices: [{ fx: { money: 90, moneyW: 0.3, energy: -7 } }, { fx: { mech: 1 } }, { fx: { form: 1, trust: 2 } }] },
   { id: "interview", when: (s) => s.me.fans >= 1500 && team(s), choices: [{ fx: { trust: 3, chem: 3 } }, { fx: {}, risk: { p: 0.5, win: { fansPct: 0.09, form: 1.5 }, lose: { form: -2, trust: -4 } } }] },
   { id: "charity", when: (s) => s.me.fans >= 5000, choices: [{ fx: { energy: -10, fansPct: 0.06, form: 1.5 } }, { fx: { money: -150, moneyW: -0.3, form: 2 } }] },
-  { id: "documentary", when: (s) => s.me.fans >= 20000 && team(s), choices: [{ fx: { fansPct: 0.08, chem: -5 } }, { fx: { trust: 4, chem: 4 } }] },
+  { id: "coStream", when: (s) => s.me.fans >= 5000 && major(s) && !abroad(s), weight: 4, choices: [{ fx: { fansPct: 0.08, energy: -12 } }, { fx: { attr: up("experience", 0.3) } }] },
   { id: "showmatch", when: (s) => overallOf(s.me.attrs) >= 78, choices: [{ fx: { energy: -9, fansPct: 0.05, money: 200, moneyW: 0.2 } }, { fx: { energy: 8 } }] },
   // The team.
   { id: "argument", when: (s) => team(s) && s.team!.chem < 65, weight: 1.6, choices: [{ fx: { energy: -6, chem: 11 } }, { fx: { chem: 6, form: -1 } }, { fx: { chem: -5, form: 1.5 } }] },
-  { id: "mateBirthday", when: team, choices: [{ fx: { money: -25, moneyW: -0.03, chem: 8, energy: 5 } }, { fx: { chem: 2, attr: up("consistency", 0.16) } }] },
-  { id: "bootcamp", when: team, choices: [{ fx: { money: -80, moneyW: -0.2, energy: -10, chem: 14 } }, { fx: { chem: 5, energy: -4 } }] },
+  { id: "mateLate", when: team, choices: [{ fx: { energy: -6, attr: up("experience", 0.2) } }, { fx: {}, risk: { p: 0.6, win: { chem: 9 }, lose: { chem: -7 } } }] },
+  { id: "bootcamp", when: (s) => team(s) && !lockdown(s), choices: [{ fx: { money: -80, moneyW: -0.2, energy: -10, chem: 14 } }, { fx: { chem: 5, energy: -4 } }] },
   { id: "mateRumour", when: pro, choices: [{ fx: { chem: 8, energy: -4 } }, { fx: { form: 1, chem: -3 } }] },
+  { id: "myRumour", when: (s) => pro(s) && s.me.fans >= 1500, choices: [{ fx: { trust: 6 } }, { fx: { trust: -5, fans: 15, fansPct: 0.05 } }] },
   { id: "coachIdea", when: pro, choices: [{ fx: { trust: 6, attr: up("consistency", 0.3) } }, { fx: { trust: -5, attr: up("mechanics", 0.32) } }] },
+  { id: "scrimLeak", when: pro, choices: [{ fx: { energy: -6, attr: up("consistency", 0.25) } }, { fx: {}, risk: { p: 0.5, win: { form: 2.5 }, lose: { form: -2, trust: -2 } } }] },
+  { id: "streamHours", when: (s) => pro(s) && s.me.fans >= 3000, choices: [{ fx: { energy: -12, trust: 6, fansPct: 0.04 } }, { fx: { trust: -4, mech: 1 } }] },
+  { id: "psychologist", when: pro, choices: [{ fx: { energy: -4, mood: 10, attr: up("clutch", 0.3) } }, { fx: { form: 1.2 } }] },
+  { id: "jetLag", when: abroad, weight: 5, choices: [{ fx: { energy: -8, form: 2 } }, { fx: { energy: 14, form: -1 } }] },
   { id: "veteran", when: (s) => pro(s) && age(s) <= 19, weight: 1.4, choices: [{ fx: { attr: up("clutch", 0.36) } }, { fx: { attr: up("experience", 0.36) } }, { fx: { attr: up("defense", 0.3) } }] },
-  // The rival, once he has met him.
-  { id: "rivalPost", when: (s) => rivalOn(s) && s.me.fans >= 150, choices: [{ fx: { form: 1.6 } }, { fx: { fans: 15, fansPct: 0.05, trust: -4 } }, { fx: { energy: 5 } }] },
+  // The rival, once they have played.
+  { id: "rivalPost", when: (s) => rivalOn(s) && s.me.fans >= 150 && s.rival.w + s.rival.l >= 1, choices: [{ fx: { form: 1.6 } }, { fx: { fans: 15, fansPct: 0.05, trust: -4 } }, { fx: { energy: 5 } }] },
   { id: "rivalMessage", when: (s) => s.rival.w + s.rival.l >= 2, choices: [{ fx: { attr: { mechanics: 0.18, clutch: 0.14 }, energy: -8 } }, { fx: { form: 1.5 } }] },
   // Grown up.
-  { id: "familyDinner", when: (s) => (s.team?.wage ?? 0) > 0 && s.me.money >= 200, choices: [{ fx: { money: -60, moneyW: -0.1, energy: 14, mood: 8 } }, { fx: { energy: 4 } }] },
-  { id: "kidAsks", when: (s) => age(s) >= 21, choices: [{ fx: { energy: -5, attr: up("experience", 0.2), fansPct: 0.02 } }, { fx: { energy: 6 } }] },
-  { id: "whyPlay", when: (s) => age(s) >= 24, once: true, weight: 3, choices: [{ fx: { attr: up("clutch", 0.6) } }, { fx: { form: 4, energy: 15 } }, { fx: { fansPct: 0.08 } }] },
+  { id: "familyDinner", when: (s) => (s.team?.wage ?? 0) > 0 && s.me.money >= 200, once: true, choices: [{ fx: { money: -60, moneyW: -0.1, energy: 14, mood: 8 } }, { fx: { energy: 4 } }] },
+  { id: "tryoutDay", when: (s) => age(s) >= 20 && pro(s), choices: [{ fx: { energy: -8, trust: 4, attr: up("experience", 0.25), fansPct: 0.02 } }, { fx: { energy: 6 } }] },
+  { id: "howLong", when: (s) => age(s) >= 24, once: true, weight: 3, choices: [{ fx: { attr: up("clutch", 0.6) } }, { fx: { form: 4, energy: 15 } }, { fx: { fansPct: 0.08 } }] },
 ];
+
+/** Who is in the scene around him: a strong real club of the region and its best player. Never his own. */
+function sceneCast(s: PlayerSave, rng: Rng): { club: string; pro: string } {
+  const region = s.team?.region ?? s.me.region;
+  const clubs = Object.values(s.scene.orgs)
+    .filter((o) => o.real && o.r === region && o.ref !== s.team?.org && !o.ids.includes(s.rival.id))
+    .sort((a, b) => orgStrength(s.scene, b) - orgStrength(s.scene, a) || a.ref.localeCompare(b.ref))
+    .slice(0, P.cast);
+  if (!clubs.length) return { club: "", pro: "" };
+  const club = rng.pick(clubs);
+  const best = club.ids.map((id) => s.scene.players[id]).filter(Boolean).sort((a, b) => b.o - a.o)[0];
+  return { club: club.n, pro: best?.n ?? "" };
+}
 
 export const storyOf = (id: string): StoryDef | undefined => STORIES.find((x) => x.id === id);
 
@@ -106,7 +141,7 @@ export function rollStory(s: PlayerSave): void {
   if (!list.length) return;
   const d = rng.weightedPick(list, (x) => x.weight ?? 1);
   const mates = matesOf(s);
-  s.story.pending = { id: d.id, p: { mate: mates.length ? rng.pick(mates).n : "", team: s.team?.name ?? "", rival: s.rival.name } };
+  s.story.pending = { id: d.id, p: { mate: mates.length ? rng.pick(mates).n : "", team: s.team?.name ?? "", rival: s.rival.name, ...sceneCast(s, rng) } };
   s.story.seen[d.id] = now;
 }
 

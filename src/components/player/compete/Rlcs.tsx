@@ -9,6 +9,7 @@ import { ageAt, seasonLabel, weekInfo } from "@/engine/player/calendar";
 import { homeRegion, raceOf, type Race, type RaceBy, type RaceRow } from "@/engine/player/competeView";
 import { rivalTeam, rlcsReady } from "@/engine/player/events";
 import { overallOf } from "@/engine/player/growth";
+import { calledOff } from "@/engine/player/press";
 import { rivalOn } from "@/engine/player/team";
 import type { PlayerSave, Region } from "@/engine/player/types";
 import { CountryChip } from "@/components/ui/Badge";
@@ -21,8 +22,8 @@ import { Crest, Ground, barOf, colorOfTeam } from "./bits";
 
 /** The race that matters now: the Major while its split is on, Worlds from the last one on. */
 const raceNow = (s: PlayerSave): RaceBy => {
-  const i = weekInfo(s.clock.w);
-  return i.split && i.offset <= 9 ? "split" : "season";
+  const i = weekInfo(s.clock.w, s.clock.s);
+  return calledOff(s) || (i.split && i.offset <= 9) ? "split" : "season";
 };
 
 function RaceLead({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
@@ -89,9 +90,12 @@ export function Row({ C, r, top, blank }: { C: PlayerCopy; r: RaceRow; top: numb
 
 const SHOWN = 12;
 
-function Table({ C, s, region, by, show }: { C: PlayerCopy; s: PlayerSave; region: Region; by: RaceBy; show: (r: Region, by: RaceBy) => void }) {
+function Table({ C, s, region, by: asked, show }: { C: PlayerCopy; s: PlayerSave; region: Region; by: RaceBy; show: (r: Region, by: RaceBy) => void }) {
   const T = C.COMPETE;
   const A = C.ARENA;
+  // Nobody races for a Worlds that will not be played.
+  const off = calledOff(s);
+  const by: RaceBy = off ? "split" : asked;
   const race: Race = raceOf(s, region, by);
   const shown = race.rows.slice(0, SHOWN);
   const out = race.mine && race.mine.place > SHOWN ? race.mine : null;
@@ -104,8 +108,8 @@ function Table({ C, s, region, by, show }: { C: PlayerCopy; s: PlayerSave; regio
           size="sm"
           label={A.raceLabel}
           items={[
-            { value: "split", label: C.EVENT.major },
-            { value: "season", label: C.EVENT.worlds },
+            { value: "split" as const, label: C.EVENT.major },
+            ...(off ? [] : [{ value: "season" as const, label: C.EVENT.worlds }]),
           ]}
           value={by}
           onChange={(x) => show(region, x)}

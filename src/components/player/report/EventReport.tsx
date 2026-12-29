@@ -105,11 +105,11 @@ const verdict = (C: PlayerCopy, s: PlayerSave, m: Meaning, r: EventReport): { ti
   const D = C.DEBRIEF;
   const A = C.ARENA;
   if (m.k === "regional") {
-    const at = nextWeek(r.w + 1, (i) => i.official === "regional");
+    const at = nextWeek(r.w + 1, s.clock.s, (i) => i.official === "regional");
     return { title: D.regional, text: at ? D.regionalD(dayText(C, s, at.w)) : "" };
   }
   if (m.k === "nextQualifier") {
-    const at = nextWeek(r.w + 1, (i) => i.official === "qualifier");
+    const at = nextWeek(r.w + 1, s.clock.s, (i) => i.official === "qualifier");
     return { title: D.nextQualifier, text: at ? D.nextQualifierD(dayText(C, s, at.w)) : "" };
   }
   if (m.k === "amateur") return { title: D.amateur(A.nth(m.place)), text: m.next ? A.toCup(m.next.need, C.EVENT[m.next.cup]) : D.amateurTop };

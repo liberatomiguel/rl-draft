@@ -4,20 +4,20 @@
  * Player Career: the garage. The car on its turntable; every item is a render of
  * the thing, his first, then for sale, then to be earned (PC65, PC75).
  * What he owns goes on with a tap; what he does not is tried on the car first,
- * and one button buys all of it. The car's own colours are free, an item's are
- * bought one by one (PC73).
+ * and one button buys all of it. Every colour is on one tab (#446): the car's own
+ * are free, an item's are bought one by one (PC73).
  */
 
 import { useEffect, useState } from "react";
 import { COLOR_PRICE, GARAGE_WAYS, type Milestone } from "@/config/playerGarage";
-import { COLOR_OF, Colors, GarageFrame, Items, KINDS, nameOf, partsOf, RarityWord, SLOT, stageClass, TEAM_DECALS, Tile, Turntable, VIEW, type Kind, type Part, type Slot, type Tab } from "@/components/garage/Shop";
+import { COLOR_SLOTS, Colors, GarageFrame, ITEM_OF, KINDS, nameOf, RarityWord, Shelves, SLOT, stageClass, Targets, DECALS_OF, Tile, Turntable, viewOf, type Kind, type Slot, type Tab, type Target } from "@/components/garage/Shop";
 import { Button } from "@/components/ui/Button";
 import { Tabs } from "@/components/ui/Tabs";
 import { CloseIcon } from "@/components/ui/icons";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { carOn, costOf, freshInGarage, itemOf, owns, wayOf } from "@/engine/player/garage";
 import type { PlayerSave } from "@/engine/player/types";
-import { BOOST_IDS, CAR_IDS, DECAL_IDS, FINISH_IDS, GOAL_IDS, isTeamDecal, LEGENDARY, SIDE_PAINTS, WHEEL_IDS, type CarConfig, type GarageHandle } from "@/lib/garage/config";
+import { BOOST_IDS, CAR_IDS, FINISH_IDS, GOAL_IDS, isTeamDecal, LEGENDARY, SIDE_PAINTS, WHEEL_IDS, type CarConfig, type GarageHandle } from "@/lib/garage/config";
 import { rarityRank } from "@/lib/garage/rarity";
 import { formatMoney } from "@/lib/format";
 import { sfx } from "@/lib/sfx";
@@ -36,15 +36,14 @@ const priced = (s: PlayerSave, slot: Slot, ids: readonly string[]): string[] => 
   const by = (id: string) => rank(s, `${slot}:${id}`);
   return [...ids].sort((a, b) => (by(a) === by(b) ? rarityRank(`${slot}:${a}`) - rarityRank(`${slot}:${b}`) : by(a) - by(b)));
 };
-const IDS: Record<Exclude<Tab, "team">, readonly string[]> = { car: CAR_IDS, paint: FINISH_IDS, decal: DECAL_IDS, wheels: WHEEL_IDS, boost: BOOST_IDS, goal: GOAL_IDS };
+const IDS: Record<Exclude<Tab, "decal">, readonly string[]> = { car: CAR_IDS, paint: FINISH_IDS, wheels: WHEEL_IDS, boost: BOOST_IDS, goal: GOAL_IDS };
 
 export function GarageScreen({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const G = C.GARAGE;
   const [tab, setTab] = useState<Tab>("car");
-  const [part, setPart] = useState<Part>("main");
-  const [kind, setKind] = useState<Kind>(s.team ? "club" : "now");
-  /** The side of the pitch the car is seen on. */
-  const [side, setSide] = useState<"blue" | "orange">("blue");
+  /** What the palette paints. */
+  const [target, setTarget] = useState<Target>("primary");
+  const [kind, setKind] = useState<Kind>("plain");
   /** On the car and not his: items, and colours of items. */
   const [trial, setTrial] = useState<Partial<Record<Slot | ColorSlot, string>>>({});
   const [handle, setHandle] = useState<GarageHandle | null>(null);
@@ -54,6 +53,8 @@ export function GarageScreen({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     if (fresh.length) playerActions.seeGarage();
   }, [fresh]);
 
+  /** The side of the pitch the car is seen on: orange while its colours there are being picked. */
+  const side = tab === "paint" && (target === "orange" || target === "orangeSecond") ? "orange" : "blue";
   const own = carOn(s.garage, side);
   const config = { ...own, ...trial } as CarConfig;
   const look = useCarLook(s, side, config);
@@ -81,22 +82,50 @@ export function GarageScreen({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const colorNames: Partial<Record<string, string>> = { wheelColor: G.rim, boostColor: G.flame, goalColor: G.blast };
   const names = tried.map(([k, v]) => colorNames[k] ?? nameOf(G, k as Slot, v));
 
-  const list = priced(s, slot, tab === "team" ? TEAM_DECALS[kind] : IDS[tab]);
-  const parts = partsOf(tab);
-  const at = parts.includes(part) ? part : parts[0];
-  const colorSlot = COLOR_OF[tab];
-  const shown = tried.length === 1 && !colorNames[tried[0][0]] ? `${tried[0][0]}:${tried[0][1]}` : tried.length ? null : `${slot}:${own[slot]}`;
+  const list = priced(s, slot, tab === "decal" ? DECALS_OF[kind] : IDS[tab]);
+  /** The part of the car the palette paints, on the side it is on. */
+  const spot: ColorSlot = target === "orange" ? "primary" : target === "orangeSecond" ? "secondary" : target;
+  const item = target in ITEM_OF ? ITEM_OF[target as keyof typeof ITEM_OF] : null;
+  const orange = carOn(s.garage, "orange");
+  const blue = carOn(s.garage, "blue");
+  const T = G.targets;
+  const groups = [
+    { label: C.DAY.sideBlue, list: [{ id: "primary" as const, label: T.primary, value: blue.primary }, { id: "secondary" as const, label: T.secondary, value: blue.secondary }] },
+    { label: C.DAY.sideOrange, list: [{ id: "orange" as const, label: T.primary, value: orange.primary }, { id: "orangeSecond" as const, label: T.secondary, value: orange.secondary }] },
+    { label: G.items, list: COLOR_SLOTS.map((k) => ({ id: k, label: T[k], value: config[k] })) },
+  ];
+  const tile = (at: Slot, id: string) => {
+    const key = `${at}:${id}`;
+    const way = wayOf(key);
+    const his = owns(s, key);
+    return (
+      <Tile
+        key={id} G={G} slot={at} id={id} on={config[at] === id} his={his} fresh={his && fresh.includes(way as Milestone)} handle={handle} look={look} onPick={() => pick(at, id)}
+        price={!his && typeof way === "number" ? { text: formatMoney(way, { compact: true }), can: way <= s.me.money } : undefined}
+        how={typeof way === "string" ? G.earn[way] : undefined}
+      />
+    );
+  };
+  /** A long list in groups: his, for sale, to be earned. */
+  const shelves = (at: Slot, ids: readonly string[]) => {
+    const kindOf = (id: string) => (owns(s, `${at}:${id}`) ? "his" : typeof wayOf(`${at}:${id}`) === "number" ? "sale" : "earn");
+    const groups = ids.length > 6 ? (["his", "sale", "earn"] as const).map((k) => ({ title: G.groups[k], items: ids.filter((id) => kindOf(id) === k) })) : [{ title: G.tabs[tab], items: ids }];
+    return <Shelves four={at === "wheels" || at === "finish"} groups={groups.map((g) => ({ title: g.title, items: g.items.map((id) => tile(at, id)) }))} />;
+  };
+  const shown = tab === "paint" && !tried.length ? null : tried.length === 1 && !colorNames[tried[0][0]] ? `${tried[0][0]}:${tried[0][1]}` : tried.length ? null : `${slot}:${own[slot]}`;
   return (
     <GarageFrame
       G={G}
       tab={tab}
       onTab={setTab}
-      stage={<Turntable G={G} look={look} view={VIEW[tab]} onHandle={setHandle} className={stageClass()} />}
+      look={look}
+      handle={handle}
+      stage={<Turntable G={G} look={look} view={viewOf(tab, target)} onHandle={setHandle} className={stageClass()} />}
       info={
         <>
           <div className="min-w-0 flex-1">
             <p className="flex items-baseline gap-2">
-              <span className="truncate text-[17px] font-semibold leading-snug text-ink">{tried.length ? names.join(", ") : nameOf(G, slot, own[slot])}</span>
+              <span className="truncate text-[17px] font-semibold leading-snug text-ink">{tried.length ? names.join(", ") : tab === "paint" ? T[spot] : nameOf(G, slot, own[slot])}</span>
               {shown ? <RarityWord G={G} id={shown} /> : null}
             </p>
             <p className="text-[13px] leading-snug text-sub">
@@ -129,39 +158,32 @@ export function GarageScreen({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         </>
       }
       sub={
-        parts.length ? (
-          <Tabs size="sm" label={G.tabs[tab]} items={parts.map((x) => ({ value: x, label: G.parts[x] }))} value={at} onChange={setPart} />
-        ) : tab === "team" ? (
-          <Tabs size="sm" label={G.tabs.team} items={KINDS.map((k) => ({ value: k, label: G.kinds[k] }))} value={kind} onChange={setKind} />
+        tab === "paint" ? (
+          <Targets G={G} look={look} handle={handle} groups={groups} on={target} onPick={setTarget} />
+        ) : tab === "decal" ? (
+          <Tabs size="sm" label={G.tabs.decal} items={KINDS.map((k) => ({ value: k, label: G.kinds[k] }))} value={kind} onChange={setKind} />
         ) : null
       }
     >
-      {at === "main" || at === "second" ? (
-        <div className="space-y-2">
-          <Tabs size="sm" label={G.tabs.paint} items={[{ value: "blue", label: C.DAY.sideBlue }, { value: "orange", label: C.DAY.sideOrange }]} value={side} onChange={setSide} />
-          <Colors key={at} G={G} label={G.parts[at]} of={at === "main" ? SIDE_PAINTS[side] : undefined} value={at === "main" ? config.primary : config.secondary} onPick={(v) => pick(at === "main" ? "primary" : "secondary", v)} />
-          <p className="text-[13px] leading-snug text-sub">{isTeamDecal(config.decal) ? G.fixed : C.DAY.sideHint}</p>
-        </div>
-      ) : at === "color" && colorSlot ? (
-        LEGENDARY.has(config[slot]) ? (
-          <p className="text-[13px] text-sub">{G.legendary}</p>
-        ) : (
-          <Colors key={colorSlot} G={G} label={G.parts.color} original sold={{ price: money(COLOR_PRICE), has: (c) => owns(s, `${colorSlot}:${c}`) }} value={config[colorSlot]} onPick={(v) => pick(colorSlot, v)} />
-        )
+      {tab !== "paint" ? (
+        <>
+          {shelves(slot, list)}
+          {tab === "car" ? (
+            <>
+              <h3 className="mb-1.5 mt-4 text-[15px] font-semibold text-ink">{G.finish}</h3>
+              {shelves("finish", priced(s, "finish", FINISH_IDS))}
+            </>
+          ) : null}
+        </>
+      ) : item && LEGENDARY.has(config[item]) ? (
+        <p className="text-[15px] text-sub">{G.legendary}</p>
+      ) : item ? (
+        <Colors key={target} G={G} label={T[spot]} original sold={{ price: money(COLOR_PRICE), has: (c) => owns(s, `${spot}:${c}`) }} value={config[spot]} onPick={(v) => pick(spot, v)} />
       ) : (
-        <Items square={slot === "wheels"}>
-          {list.map((id) => {
-            const key = `${slot}:${id}`;
-            const way = wayOf(key);
-            const his = owns(s, key);
-            return (
-              <Tile
-                key={id} G={G} slot={slot} id={id} on={config[slot] === id} his={his} fresh={his && fresh.includes(way as Milestone)} handle={handle} look={look} onPick={() => pick(slot, id)}
-                price={!his && typeof way === "number" ? { text: formatMoney(way, { compact: true }), can: way <= s.me.money } : undefined}
-              />
-            );
-          })}
-        </Items>
+        <>
+          <Colors key={target} G={G} label={T[spot]} of={spot === "primary" ? SIDE_PAINTS[side] : undefined} value={config[spot]} onPick={(v) => pick(spot, v)} />
+          {isTeamDecal(config.decal) ? <p className="mt-2 text-[13px] leading-snug text-sub">{G.fixed}</p> : null}
+        </>
       )}
     </GarageFrame>
   );

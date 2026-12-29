@@ -45,6 +45,8 @@ export const PC_CALENDAR = {
   window: 10,
   finals: 34,
   worlds: 35,
+  /** Seasons without a Worlds (RLCS X, over the pandemic) and the week the league says so, as in the manager's career. */
+  cancelled: { seasons: [0], week: 24 },
   /** Weeks with the market open, besides each split's `window`. */
   preseason: [1, 2],
 } as const;
@@ -1005,6 +1007,8 @@ export const PC_STORY = {
   gap: 3,
   /** Weeks before the same one may come back. */
   again: 44,
+  /** The clubs of his region a story may be about: the best ones. */
+  cast: 5,
 } as const;
 
 export const PC_SEASON = {
@@ -1051,14 +1055,24 @@ export const PC_WIRE = {
   home: 4,
   /** A story about him weighs `min` of its weight when nobody knows him, all of it at the top. */
   fame: { min: 0.4, star: 45 },
-  /** The stories that stop the day on screen: the ranks worth it by index, the week they are still news, and the cups whose title is one every time. */
-  breaking: { ranks: [7, 10, 13] as readonly number[], weeks: 1, cups: ["open", "contender", "finals", "invite"] as readonly string[] },
+  /** The stories that stop the day on screen: for how many weeks one is still news, and the cups whose title is one. */
+  breaking: { weeks: 1, cups: ["finals"] as readonly string[] },
+  /**
+   * The market and the talk of the scene (`press.ts`). `stars`: the players and `places` the clubs whose moves shake
+   * it; `solo`: the players who are the story by themselves; `top`: the clubs whose exit does. The rest are weeks: the two bombs, what comes after them, RLCS X's
+   * favourite (`first`), the name everybody is after (`gift`: the overall it will arrive with) and the rumour.
+   */
+  market: { stars: 10, solo: 3, places: 10, top: 4, weeks: [1, 2] as readonly number[], later: [3, 4] as readonly number[], first: 2, prodigy: 14, gift: 88, rumour: 32 },
+  /** A Major is news at home for every region but the one that wins most of them. */
+  usual: "EU",
+  /** What a bomb weighs over the same story about somebody else. */
+  big: 2.2,
   /** What a week takes from a story when the front page is picked. */
   fade: 14,
   weight: {
     result: 34, upset: 27, mvp: 20, through: 20, eve: 32, soon: 24, cupEve: 16, window: 14, opening: 34, race: 18, world: 16, rising: 13, ladder: 10,
-    move: 16, lineup: 22, rivalMove: 24, rivalWin: 30, duel: 28, award: 26, mateMove: 26, poached: 28,
-    meResult: 44, meUpset: 40, meMvp: 46, meSigned: 44, meLeft: 26, meSeat: 28, meRank: 30, meLadder: 26, meEligible: 36, meAward: 54, meRecord: 18, meTryout: 24, meName: 30, meBoard: 24,
+    move: 16, lineup: 22, relocate: 24, exit: 24, prodigy: 30, rumour: 28, worldsOff: 90, rivalMove: 24, rivalWin: 30, duel: 28, award: 26, mateMove: 26, poached: 28,
+    meResult: 44, meUpset: 40, meMvp: 46, meSigned: 44, meLeft: 26, meSeat: 28, meLadder: 26, meEligible: 36, meAward: 54, meRecord: 18, meTryout: 24, meName: 30, meBoard: 24,
   } satisfies Record<WireKind, number>,
   /** The bigger the stage, the bigger the story. */
   stage: { local: 0.5, community: 0.6, contender: 0.8, open: 0.9, invite: 1, finals: 1.05, qualifier: 0.85, regional: 1.1, major: 1.4, worlds: 1.8 } as Record<CupId | OfficialId, number>,

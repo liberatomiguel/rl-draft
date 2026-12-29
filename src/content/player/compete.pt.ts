@@ -52,6 +52,8 @@ export const ARENA_PT: typeof ARENA_EN = {
   waitTeam: "Falta um time para jogar a RLCS",
   waitTeamD: "A Qualificatória Aberta é para times de três.",
   findTeam: "Procurar um time",
+  off: "Cancelado",
+  offWhy: "Por causa da pandemia",
   raceOpen: (to) => `As vagas do ${TO[to]} estão abertas`,
   raceOpenD: "O primeiro Regional distribui os pontos.",
   inside: (to) => `Hoje, você vai ao ${TO[to]}`,

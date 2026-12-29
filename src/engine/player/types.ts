@@ -514,6 +514,11 @@ export type WireKind =
   | "ladder"
   | "move"
   | "lineup"
+  | "relocate"
+  | "exit"
+  | "prodigy"
+  | "rumour"
+  | "worldsOff"
   | "rivalMove"
   | "rivalWin"
   | "duel"
@@ -526,7 +531,6 @@ export type WireKind =
   | "meSigned"
   | "meLeft"
   | "meSeat"
-  | "meRank"
   | "meLadder"
   | "meEligible"
   | "meAward"
@@ -850,6 +854,8 @@ export interface PlayerSave {
   news: NewsItem[];
   /** The newsroom's own notes, newest first (`wire.ts`). Absent until something happens. */
   wire?: WireItem[];
+  /** What the newsroom holds for a later week, and whether it has told that Worlds is off (`press.ts`). */
+  press?: { wait: { w: number; k: WireKind; p: WireItem["p"]; refs: WireRef[] }[]; off?: true };
   nextNews: number;
   readNews: number;
   ledger: MoneyLine[];
