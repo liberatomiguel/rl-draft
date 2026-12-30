@@ -5,12 +5,13 @@ Open items that are not current work: `BACKLOG.md`. Every doc: `README.md` (this
 
 ## Production
 
-**v2.4.16** (2026-12-30), BALANCE_VERSION **85**, on https://rocketdraft.app. What each version brought: `CHANGELOG.md`.
+**v2.4.19** (2026-12-30), BALANCE_VERSION **85**, on https://rocketdraft.app. What each version brought: `CHANGELOG.md`.
+2.4.17 and 2.4.18 went out inside it. "Continue" is the career played last on any device, and a full device is told what was left out (#459).
 Christmas gift live: a login from 24 to 26/12 (UTC) keeps the title North Pole MVP and the banner Snow Day (#409).
 
 - **Draft, Daily, Quiz, Challenges, Missions, Season 1** (since 12/11), accounts and boards.
 - **Road to Worlds**: 2027 Club Championship, established orgs, the 3D match viewer
-  (bundle 0.20.0, built from `rocket-draft-match-viewer`; never run `patch-match-viewer.mjs` on 0.7.6 or later).
+  (bundle 0.21.0, built from `rocket-draft-match-viewer`; never run `patch-match-viewer.mjs` on 0.7.6 or later).
 - **Friends League** (v2.3.0 to v2.3.10): rooms on the `rocket-draft-rooms` Worker,
   deployed apart from the site with `npm run rooms:deploy`. `FRIENDS-LEAGUE.md`.
 - **v8 special cards**: Hall of Fame, Contender, Legacy Org +5.
@@ -23,7 +24,7 @@ in PostHog (dashboard 1226778).
 
 **Player Career** (`/player`), a new mode: live since 2.4.0 (on in every build but the
 playtest). Latest pass:
-**v2.4.18, on its branch and not published** (PC125 to PC145: chats and guide, goals that close chapters, week's
+**v2.4.18, live with 2.4.19** (PC125 to PC145: chats and guide, goals that close chapters, week's
 rhythm, brackets, Majors and Worlds, feed, studio). To try by hand: the training games on a phone, the pace of chapters 2 and 3. `PLAYER-CAREER.md`.
 
 **Career: game plan and training week** (R470 to R472, BALANCE_VERSION 83): live

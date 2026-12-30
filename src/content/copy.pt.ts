@@ -92,6 +92,7 @@ export const PT: Copy = {
     review: "Ver",
     careerContinue: "Continuar",
     careerNew: "Nova carreira",
+    careerWaiting: (n) => `Sem espaço livre: ${n === 1 ? "1 carreira da sua conta ficou" : `${n} carreiras da sua conta ficaram`} de fora. Apague uma em Carreiras`,
     careerSaves: "Escolher save",
     leagueLine: "Até 12 amigos em uma liga.",
     duelLine: "Um amigo, melhor de 7.",

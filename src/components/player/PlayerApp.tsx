@@ -6,7 +6,7 @@
  * of a season), then the page he is on beside the rail.
  */
 
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { usePlayerCopy, type PlayerCopy } from "@/content/playerCopy";
 import { talkOf } from "@/engine/player/early";
 import { rankNews } from "@/engine/player/ranked";
@@ -213,7 +213,10 @@ export function PlayerApp() {
   const s = usePlayerSave();
   // The account copy, both ways: a career played on another device shows up here.
   useEffect(() => usePlayerCloudStore.getState().start(), []);
-  if (!mounted) return <Skeleton />;
+  // With no career open, the account speaks first: on a new device it may be about to bring one.
+  const [asked, setAsked] = useState(false);
+  useEffect(() => void usePlayerCloudStore.getState().ready().then(() => setAsked(true)), []);
+  if (!mounted || (!s && !asked)) return <Skeleton />;
   return (
     <>
       {s ? <Career key={s.seed} C={C} s={s} /> : <CreateScreen />}

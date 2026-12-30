@@ -83,6 +83,7 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
     review: "Voir",
     careerContinue: "Continuer",
     careerNew: "Nouvelle carrière",
+    careerWaiting: (n: number) => `Aucun emplacement libre : ${n === 1 ? "1 carrière" : `${n} carrières`} de votre compte en attente. Supprimez-en une dans Carrières`,
     careerSaves: "Choisir une partie",
     leagueLine: "Jusqu'à 12 amis dans une ligue.",
     duelLine: "Un ami, au meilleur des 7.",

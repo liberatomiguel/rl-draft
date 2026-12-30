@@ -71,7 +71,7 @@ export function HomeModes({ onClassic, onQuick, warm }: { onClassic: () => void;
   const mounted = useMounted();
   const careerOn = FEATURES.careerMode;
   // A career from the account lands on this device: the card reads them again.
-  const careers = useCloudCareers();
+  const cloud = useCloudCareers();
   return (
     <section aria-label={HOME.modes} className={cx("grid grid-cols-1 gap-2.5 sm:gap-4", careerOn && "lg:grid-cols-2")}>
       <div className="solid solid-orange">
@@ -88,7 +88,7 @@ export function HomeModes({ onClassic, onQuick, warm }: { onClassic: () => void;
           }
         />
       </div>
-      {careerOn ? mounted && hasStoredCareer() ? <HomeCareer key={careers} /> : <CareerDoor guess={!mounted} /> : null}
+      {careerOn ? mounted && hasStoredCareer() ? <HomeCareer key={cloud.version} waiting={cloud.waiting} /> : <CareerDoor guess={!mounted} /> : null}
     </section>
   );
 }

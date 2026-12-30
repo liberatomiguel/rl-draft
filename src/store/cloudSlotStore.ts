@@ -153,6 +153,8 @@ export interface CloudKind<S> {
 
 /** How long a page waits for the account before playing on without it. */
 const CLOUD_READY_MS = 4000;
+/** Play that never pauses goes up this often: the quiet period alone would hold it until it stopped. */
+export const CLOUD_MAX_WAIT_MS = 90_000;
 
 const EMPTY_SLOT: SlotCloud = { status: "none", cloud: null };
 const emptySlots = (): SlotCloud[] => Array.from({ length: CAREER_CLOUD_ROWS }, () => EMPTY_SLOT);
@@ -235,6 +237,8 @@ const ownRows = (metas: readonly CloudSlotMeta[]): (CloudSlotMeta | null)[] =>
  *  the career store: that write is the sync's own, not the player's. */
 let applying = false;
 let pushTimer: ReturnType<typeof setTimeout> | undefined;
+/** When the oldest change still waiting to go up was made (0: none waiting). */
+let waitingSince = 0;
 /** The account's rows as last seen (listed, or written by this tab). */
 let rows = noRows();
 /** Slots whose last step failed: shown as such until one goes through. */
@@ -656,13 +660,16 @@ const store = create<CareerCloudState>((set, get) => {
     pushTimer = undefined;
     if (!userId()) return;
     if (now) {
+      waitingSince = 0;
       kickNow();
       return;
     }
+    waitingSince ||= Date.now();
     pushTimer = setTimeout(() => {
       pushTimer = undefined;
+      waitingSince = 0;
       kickNow();
-    }, CLOUD_SYNC.careerPushDebounceMs);
+    }, Math.max(0, Math.min(CLOUD_SYNC.careerPushDebounceMs, waitingSince + CLOUD_MAX_WAIT_MS - Date.now())));
   }
 
   const flushPending = (): void => {
@@ -672,6 +679,7 @@ const store = create<CareerCloudState>((set, get) => {
   const clearTimers = (): void => {
     if (pushTimer !== undefined) clearTimeout(pushTimer);
     pushTimer = undefined;
+    waitingSince = 0;
     hardFails.clear();
     broken.clear();
     rows = noRows();

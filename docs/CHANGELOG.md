@@ -10,6 +10,21 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.19] - 2026-12-30 - Continue is the career played last, on every device
+
+Decisions #459. No save, key or database changes.
+
+### Added
+- With every place taken, the Home says how many careers of the account were left out and leads to the Careers screen (which now says it above the cards).
+
+### Fixed
+- "Continue" could lead with a player career that was only opened. Root cause: the Home ordered it by the clock of the time away (`idle.anchor`), not by the last time it was played (`savedAt`).
+- A Home left open on a phone did not show what had just been played on the PC. Root cause: it asked the account once, on load. It asks again when the tab returns, and "Continue" and the Career tab wait for the answer.
+- Long play without a pause did not reach the account until it stopped. Root cause: every action restarted the 30 s quiet period. A change now goes up after 90 s at most.
+- A new device could be offered a new career before the account had brought the old ones.
+
+---
+
 ## [2.4.18] - 2026-12-30 - Player Career: a friend who talks, goals that count, a feed and a studio
 
 Decisions PC140 to PC145. Saves only gain fields; older saves are repaired on load (`heal`). No change to the manager career.

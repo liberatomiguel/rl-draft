@@ -15,6 +15,7 @@ import { readAllCareers, readHomeCareers, type HomeCareerInfo, type HomeClubCare
 import { garageSupported } from "@/lib/garage/engine";
 import { openCareer } from "@/lib/openCareer";
 import { playerColorOf } from "@/lib/playerColor";
+import { careersSettled } from "@/store/cloudRefresh";
 import { useSettings } from "@/store/settingsStore";
 import type { SpecialRarity } from "@/engine/types";
 import { ClubField } from "@/components/career/ClubField";
@@ -105,7 +106,8 @@ function PlayerArt({ career }: { career: HomePlayerCareer }) {
   );
 }
 
-export function HomeCareer() {
+/** `waiting`: careers of the account that do not fit on this device. */
+export function HomeCareer({ waiting = 0 }: { waiting?: number }) {
   const { HOME } = useCopy();
   const F = HOME.careerFacts;
   const lang = useSettings((s) => s.lang);
@@ -127,18 +129,24 @@ export function HomeCareer() {
   const [lead] = readHomeCareers(all);
   if (!lead) return <CareerDoor />;
 
-  const go = (career: HomeCareerInfo) => {
+  // The account speaks first: "Continue" is the career played last on any device.
+  const go = () => {
     setOpening(true);
-    void openCareer(career).then((href) => router.push(href));
+    void careersSettled()
+      .then(() => openCareer(readHomeCareers()[0] ?? lead))
+      .then((href) => router.push(href));
   };
   const quiet = leadSecond("!bg-[color-mix(in_srgb,var(--club-ink)_13%,transparent)] !text-[var(--club-ink)] hover:!bg-[color-mix(in_srgb,var(--club-ink)_20%,transparent)] !px-1 !text-[13px] !tracking-normal");
   const actions = (
     <div className="space-y-2">
-      <button type="button" disabled={opening} onClick={() => go(lead)} className={leadAction("!bg-[var(--club-ink)] !text-[var(--club)] hover:opacity-90")}>{HOME.careerContinue}</button>
+      <button type="button" disabled={opening} onClick={go} className={leadAction("!bg-[var(--club-ink)] !text-[var(--club)] hover:opacity-90")}>{HOME.careerContinue}</button>
       <div className="grid grid-cols-2 gap-2 lg:max-xl:grid-cols-1">
         <AppLink href="/career/saves" className={quiet}>{HOME.careerSaves}</AppLink>
         <AppLink href={all.length < SAVE_PLACES ? "/career/new" : "/career/saves"} className={quiet}>{HOME.careerNew}</AppLink>
       </div>
+      {waiting > 0 ? (
+        <AppLink href="/career/saves" className="block text-[13px] font-semibold leading-snug underline underline-offset-2" role="status">{HOME.careerWaiting(waiting)}</AppLink>
+      ) : null}
     </div>
   );
 
