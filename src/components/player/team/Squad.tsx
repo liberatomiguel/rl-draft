@@ -10,12 +10,11 @@ import { nextWeek, seasonLabel } from "@/engine/player/calendar";
 import { goalState, homeRegion, strengthPlace } from "@/engine/player/competeView";
 import { canLeave, wouldRenew } from "@/engine/player/offers";
 import { overallOf } from "@/engine/player/growth";
-import { chemBonus, coachOf, matesOf, myStyle, myTeamStrength, teamFacility, teamId } from "@/engine/player/team";
+import { chemBonus, coachOf, matesOf, myStyle, strengthParts, teamFacility, teamId, type StrengthParts } from "@/engine/player/team";
 import type { PcTeam, PlayerSave } from "@/engine/player/types";
 import { blockCost } from "@/engine/player/week";
 import { madeCrest } from "../crest";
 import { ClubField } from "@/components/career/ClubField";
-import { CountryChip } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
 import { Modal } from "@/components/ui/Modal";
@@ -30,8 +29,9 @@ import { dayText } from "../compete/day";
 import { colorOf, go, num, signed } from "../shared";
 import { TeamGoals } from "../Chapter";
 import { Near } from "./Near";
+import { useChatDock } from "../chat/dock";
 import { EditBadge } from "./TeamBadge";
-import { Fact, Seat, identityOf, refOfOrg, roomOf } from "./parts";
+import { CoachSeat, Fact, Seat, identityOf, refOfOrg, roomOf } from "./parts";
 
 /** Nobody beside him: who may call, and when. */
 function Alone({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
@@ -250,6 +250,30 @@ function Contract({ C, s, t }: { C: PlayerCopy; s: PlayerSave; t: PcTeam }) {
   );
 }
 
+/** What the team's number is made of (PC152): the three, his day, how they fit and what they have worked on. */
+function Power({ C, parts }: { C: PlayerCopy; parts: StrengthParts }) {
+  const K = C.CLUB;
+  const cells: [string, string][] = [
+    [K.parts.lineup, num(C, parts.lineup, 1)],
+    [K.parts.form, signed(C, parts.form, 1)],
+    [C.UI.chemistry, signed(C, parts.chem, 1)],
+    [K.parts.prep, signed(C, parts.prep, 1)],
+  ];
+  return (
+    <dl className="mx-3 mb-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:mx-4 sm:mb-4">
+      {cells.map(([k, v], i) => (
+        <div key={k} className="club-day min-w-0 rounded-lg px-2.5 py-2 sm:px-3.5">
+          <dt className="flex items-center gap-1 text-[13px] leading-tight max-sm:text-xs">
+            <span className="truncate">{k}</span>
+            {i ? null : <Hint label={k}>{K.partsHint}</Hint>}
+          </dt>
+          <dd className="display mt-1 text-xl font-bold tabular-nums leading-none">{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /** What he can do with a mate, under his name. */
 const MATE = "club-button club-button-quiet !min-h-11 !px-2 !text-[15px]";
 
@@ -263,7 +287,7 @@ export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const mates = matesOf(s);
   const free = s.phase === "week" && !s.session && s.clock.step < PC_TIME.steps - 1 && s.me.out === 0;
   const ref = refOfOrg(s, t.org, t.name);
-  const strength = myTeamStrength(s);
+  const power = strengthParts(s);
   const region = homeRegion(s);
   // A reserve plays in the place of the lowest of the three.
   const low = t.role === "sub" ? [...mates].sort((a, b) => a.o - b.o)[0]?.id : null;
@@ -280,12 +304,6 @@ export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
               <h2 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[2.25rem] xl:text-[3rem]">{t.name}</h2>
               <p className="mt-2 text-[15px] font-semibold leading-snug">{K.kind[t.kind === "org" ? "org" : "loose"]}</p>
               <p className="mt-0.5 text-[15px] leading-snug">{[K.plays(C.STYLE[myStyle(s)].n), titles ? K.titles(titles) : ""].filter(Boolean).join(" ")}</p>
-              {coach ? (
-                <p className="mt-0.5 flex items-center gap-2 text-[15px] leading-snug">
-                  {K.coach(coach.n)}
-                  {coach.c ? <CountryChip code={coach.c} /> : null}
-                </p>
-              ) : null}
               {t.kind === "org" ? null : (
                 <button type="button" className="club-button club-button-quiet mt-3" onClick={() => (sfx.click(), setDressing(true))}>
                   {C.DAY.edit}
@@ -294,16 +312,17 @@ export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
             </div>
           </div>
           <p className="flex items-end gap-4 sm:block sm:text-right">
-            <span className="display block text-[3.25rem] font-bold tabular-nums leading-[0.8] sm:text-[4.5rem]">{num(C, strength, 1)}</span>
-            <span className="block text-[15px] font-semibold sm:mt-2.5">{K.strength(C.ARENA.nth(strengthPlace(s, region, strength, teamId(s))), C.WIRE.region[region])}</span>
+            <span className="display block text-[3.25rem] font-bold tabular-nums leading-[0.8] sm:text-[4.5rem]">{num(C, power.total, 1)}</span>
+            <span className="block text-[15px] font-semibold sm:mt-2.5">{K.strength(C.ARENA.nth(strengthPlace(s, region, power.lineup, teamId(s))), C.WIRE.region[region])}</span>
           </p>
         </div>
+        <Power C={C} parts={power} />
         <ul aria-label={T.lineup} className={cx("grid gap-1.5 px-3 pb-3 sm:px-4 sm:pb-4", mates.length > 2 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3")}>
           <Seat C={C} me name={s.me.name} ovr={Math.floor(overallOf(s.me.attrs))} country={s.me.country} line={C.ARCH[s.me.archetype].n} foot={T[t.role === "sub" ? "sub" : "starter"]} />
           {mates.map((p) => (
             <Seat key={p.id} C={C} name={p.n} ovr={Math.floor(p.o)} country={p.c} line={C.ARCH[p.k].n} foot={p.id === low ? K.yourSeat : roomOf(C, p)}>
               <span className="mt-3 grid grid-cols-2 gap-1.5">
-                <button type="button" className={MATE} onClick={() => (sfx.click(), go("home", `chat-${p.id}`))}>
+                <button type="button" className={MATE} onClick={() => (sfx.click(), useChatDock.getState().open(p.id))}>
                   {K.write}
                 </button>
                 <button type="button" className={MATE} disabled={!free} onClick={() => (sfx.start(), playerActions.play({ a: "team", m: p.id }, null), go("home"))}>
@@ -312,6 +331,7 @@ export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
               </span>
             </Seat>
           ))}
+          {coach ? <CoachSeat C={C} coach={coach} /> : null}
         </ul>
       </ClubField>
       <div className={cx("grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]", t.kind === "org" ? phone.only("work") : phone.only("work", "deal"))}>

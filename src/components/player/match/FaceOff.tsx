@@ -3,16 +3,19 @@
 /** Player Career: two teams face to face, each on its own colour, the way the stage has them (his side on the right). Before a series the lineups meet; after it, the score. */
 
 import type { PlayerCopy } from "@/content/playerCopy";
+import { mix } from "@/engine/player/team";
 import type { MatchSide } from "@/engine/player/types";
+import { Hint } from "@/components/ui/Hint";
 import type { ClubColor } from "@/lib/orgColor";
 import { cx } from "@/lib/util";
 import { pairOf } from "../compete/bits";
-import { TeamMark, num } from "../shared";
+import { TeamMark, num, signed } from "../shared";
 
-export function FaceOff({ C, sides, score, line, own }: { C: PlayerCopy; /** His own colour, when he plays for himself. */ own?: ClubColor; sides: readonly [MatchSide, MatchSide]; /** Series won, his side first. */ score?: readonly [number, number]; /** Under the score or in its place: the length of the series. */ line: string }) {
+export function FaceOff({ C, sides, score, line, own, coaches }: { C: PlayerCopy; /** Who coaches each side, his first. */ coaches?: readonly [string | null, string | null]; /** His own colour, when he plays for himself. */ own?: ClubColor; sides: readonly [MatchSide, MatchSide]; /** Series won, his side first. */ score?: readonly [number, number]; /** Under the score or in its place: the length of the series. */ line: string }) {
   const order = [1, 0] as const;
   const colors = pairOf(sides[0], sides[1], own);
   const solo = sides[0].players.length === 1;
+  const lineup = (k: 0 | 1) => mix(sides[k].players.map((p) => p.o));
   return (
     <div>
       <div className="grid grid-cols-2">
@@ -28,7 +31,7 @@ export function FaceOff({ C, sides, score, line, own }: { C: PlayerCopy; /** His
               <span className="min-w-0 max-sm:order-last max-sm:basis-full sm:flex-1">
                 <span className="display line-clamp-2 break-words text-lg font-bold uppercase leading-[1.05] sm:text-2xl">{sides[k].n}</span>
                 <span className="mt-1 block text-[13px] sm:text-[15px]">
-                  {C.UI.strength} <span className="font-bold tabular-nums">{num(C, sides[k].s)}</span>
+                  {C.UI.strength} <span className="font-bold tabular-nums">{num(C, sides[k].s, 1)}</span>
                 </span>
               </span>
               {score ? <span className="display text-4xl font-bold tabular-nums leading-none sm:text-6xl">{score[k]}</span> : null}
@@ -46,9 +49,24 @@ export function FaceOff({ C, sides, score, line, own }: { C: PlayerCopy; /** His
                 <span className={cx("min-w-0 truncate text-[15px]", k === 0 && i === 0 ? "font-semibold text-ink" : "text-sub")}>{p.n}</span>
               </li>
             ))}
+            {coaches?.[k] ? <li className={cx("truncate py-1.5 text-[13px] text-sub", k === 0 && "text-right")}>{C.CLUB.coach(coaches[k]!)}</li> : null}
+            {/* What the number above is made of: the three by themselves, and what they are worth together (PC152). */}
+            <li className={cx("flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-1.5 text-[13px] text-sub", k === 0 && "justify-end")}>
+              <span className="whitespace-nowrap">
+                {C.CLUB.parts.lineup} <span className="font-semibold tabular-nums text-ink">{num(C, lineup(k), 1)}</span>
+              </span>
+              <span className="whitespace-nowrap">
+                {C.CLUB.parts.together} <span className="font-semibold tabular-nums text-ink">{signed(C, sides[k].s - lineup(k), 1)}</span>
+              </span>
+            </li>
           </ul>
         ))}
-        <span className="order-2 max-w-20 text-center text-[13px] leading-tight text-sub">{line}</span>
+        <span className="order-2 max-w-20 text-center text-[13px] leading-tight text-sub">
+          <span className="block">{line}</span>
+          <span className="mt-2 inline-block">
+            <Hint label={C.UI.strength}>{C.CLUB.togetherHint}</Hint>
+          </span>
+        </span>
       </div>
       )}
     </div>

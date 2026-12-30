@@ -125,9 +125,10 @@ export function SeriesBroadcast({
   const [chosenSpeed, setSpeed] = useState<number | null>(null);
   const speed = chosenSpeed ?? (mode === "highlights" ? MATCH_VIEWER.highlightsSpeed : MATCH_VIEWER.defaultSpeed);
   const [paused, setPaused] = useState(false);
-  const camera = viewerCameraOf(useSettings((s) => s.viewerCamera)) ?? "director";
+  // With reduced motion the calm 3D camera is the default; the choice is always there.
+  const camera = viewerCameraOf(useSettings((s) => s.viewerCamera)) ?? (reduced ? "3d" : "director");
   const setSetting = useSettings((s) => s.set);
-  const style: ViewerStyle = reduced ? "tactical" : camera;
+  const style: ViewerStyle = camera;
   // What the viewer shows, tagged with its game: a new game starts from nothing.
   const [live, setLive] = useState<{ game: number; vs: ViewerState | null; box: RlBox | null; marks: ViewerMark[]; cars: ViewerCar[] }>({
     game: gameIdx,
@@ -288,24 +289,19 @@ export function SeriesBroadcast({
   const saves = marks.length - goals;
   const rows: ChoiceRow[] = [
     watchRow(V, mode, setMatchView),
-    // Reduced motion plays the tactical view with no replays: neither is a choice then.
-    ...(reduced ? [] : [cameraRow(V, camera, (c) => setSetting("viewerCamera", c))]),
+    cameraRow(V, camera, (c) => setSetting("viewerCamera", c)),
     choiceRow({ label: D.speed, options: MATCH_VIEWER.speeds.map((id) => ({ id: id as number, text: V.speedLabel(id) })), value: speed, onChange: setSpeed }),
     // v2.2.4: from a goal straight to the next kickoff (kept in the career's prefs).
-    ...(reduced
-      ? []
-      : [
-          choiceRow({
-            main: true,
-            label: V.replays,
-            options: [
-              { id: "on", text: V.replaysOn },
-              { id: "off", text: V.replaysOff },
-            ],
-            value: skipReplays ? "off" : "on",
-            onChange: (v) => setSkipReplays(v === "off"),
-          }),
-        ]),
+    choiceRow({
+      main: true,
+      label: V.replays,
+      options: [
+        { id: "on", text: V.replaysOn },
+        { id: "off", text: V.replaysOff },
+      ],
+      value: skipReplays ? "off" : "on",
+      onChange: (v) => setSkipReplays(v === "off"),
+    }),
   ];
 
   return (

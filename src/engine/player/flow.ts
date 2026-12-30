@@ -92,7 +92,7 @@ export function playBlock(s: PlayerSave, b: Block, perf: number | null = 0): boo
   const before = beforeOf(s, overallOf(s.me.attrs));
   restRun(s);
   const log = s.me.out > 0 ? outBlock(s) : runBlock(s, b, b.a === "train" ? (perf ?? undefined) : undefined);
-  s.done = { kind: log.a === "train" || log.a === "team" || log.a === "content" || log.a === "camp" ? log.a : "rest", log, before };
+  s.done = { kind: log.a === "train" || log.a === "team" || log.a === "content" || log.a === "camp" ? log.a : "rest", log, before, ...(perf === null ? { sim: true as const } : {}) };
   afterBlock(s, log);
   quietWeekend(s);
   return true;
@@ -194,8 +194,10 @@ export function endSession(s: PlayerSave): void {
 /** The rest of the night without watching. */
 export function simSession(s: PlayerSave): void {
   if (s.phase !== "session" || !s.session) return;
+  const unseen = !s.session.games.length && (s.session.kind === "ranked" || s.session.kind === "scrim");
   while (s.session.games.length < s.session.total) playNext(s, s.session);
   endSession(s);
+  if (unseen && s.done) s.done.sim = true;
 }
 
 // ---- the week ---------------------------------------------------------------

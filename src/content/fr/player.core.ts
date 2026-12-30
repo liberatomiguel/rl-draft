@@ -484,6 +484,7 @@ export const FR_PLAYER_CORE: DeepPartial<PlayerCopy> = {
     offers: "Offres",
     window: "Les clubs appellent pendant les mercatos : avant la saison et après chaque split.",
     why: {
+      star: "Ils veulent payer pour vous avoir",
       level: "Ils aiment votre niveau",
       form: "Ils aiment votre forme",
       youth: "Ils vous veulent jeune",

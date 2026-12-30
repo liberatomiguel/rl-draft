@@ -5,6 +5,7 @@
 import { PC_SCOUT } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { strengthPlace } from "@/engine/player/competeView";
+import { clubCoach } from "@/engine/player/coaches";
 import { overallOf } from "@/engine/player/growth";
 import { orgStrength } from "@/engine/player/scene";
 import { radar, tryoutLock, type Scout } from "@/engine/player/scouts";
@@ -43,6 +44,7 @@ function Closest({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: Scout }) {
   const lock = tryoutLock(s, x);
   const ready = x.interest >= PC_SCOUT.open;
   const lack = x.lacks[0];
+  const coach = clubCoach(s, x.org);
   return (
     <Ground c={colorOfTeam(ref)} className="on-club rise-in p-4 sm:p-6">
       <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
@@ -51,6 +53,7 @@ function Closest({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: Scout }) {
           <div className="min-w-0">
             <h2 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[2.25rem] xl:text-[3rem]">{x.org.n}</h2>
             <p className="mt-2 text-[15px] leading-snug">{K.strength(C.ARENA.nth(strengthPlace(s, x.org.r, x.strength, x.org.ref)), C.WIRE.region[x.org.r])}</p>
+            {coach ? <p className="mt-0.5 text-[15px] leading-snug">{K.coach(coach.n)}</p> : null}
           </div>
         </div>
         <p className="flex items-end gap-3 sm:block sm:text-right">

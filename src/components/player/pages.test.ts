@@ -17,7 +17,7 @@ describe("the player career's pages", () => {
 
   it("keeps the links the screens use", () => {
     const go = (area: Parameters<typeof pageAt>[1], view = "") => pageAt(at(5), area, view).page.key;
-    expect([go("home"), go("player"), go("player", "mechanics"), go("player", "inspiration"), go("compete"), go("compete", "news"), go("team"), go("team", "interest"), go("life"), go("life", "home"), go("life", "business"), go("home", "chat-friend"), go("home", "mail"), go("player", "social"), go("life", "content")]).toEqual(["home", "profile", "training", "profile", "ranked", "news", "team", "clubs", "house", "house", "money", "mail", "mail", "profile", "content"]);
+    expect([go("home"), go("player"), go("player", "mechanics"), go("player", "inspiration"), go("compete"), go("compete", "news"), go("team"), go("team", "interest"), go("life"), go("life", "home"), go("life", "business"), go("home", "chat-friend"), go("home", "mail"), go("player", "social"), go("life", "content")]).toEqual(["home", "profile", "training", "profile", "ranked", "news", "team", "clubs", "house", "house", "money", "home", "mail", "profile", "content"]);
   });
 
   it("goes home from a page the career does not have yet, or an address nobody wrote", () => {

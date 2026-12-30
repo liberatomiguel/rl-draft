@@ -10,6 +10,53 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.23] - 2026-12-30 - Player Career: offers side by side, a real social network, the chat in the corner, and better late chapters
+
+Decisions PC152 to PC155. Saves: optional fields only (`clips`, `social.liked`, `social.replies`, `social.said`, a post's `art`); careers go on as they are. BALANCE_VERSION stays 85.
+
+### Offers, coaches and the team's strength (PC152)
+**Changed**
+- Club offers and sponsors are answered on the home's main card again, two offers side by side on a computer. No letter repeats them.
+- The coach is shown on the team page, on every offer, on the clubs that want him and on both sides of a match.
+- A team's number is explained: lineup, his form, chemistry and practice on the team page; lineup and teamwork on both sides before a match. Offers and "strongest teams" compare lineups only.
+- Clubs better than his own call when he has become too good for his team, all through the career.
+
+**Fixed**
+- The viewer's camera and replay choices were missing on some Macs. Root cause: the two rows were hidden whenever the system asks for less motion ("Reduce motion"). They always show; with less motion the calm camera is the starting one.
+- A team with weaker players could show a higher number than a better one. Root cause: the number added chemistry, practice, form and the difficulty's bonus of the RLCS teams, and no screen said so.
+- From about the fifth season nobody called any more. Root cause: only clubs close to his own team's strength looked at him, and the best club of a region hardly ever had a seat to give.
+
+### The chat in the corner (PC152)
+**Changed**
+- Chats float in the corner of every page, with the car of whoever wrote last. Nothing opens by itself; a new line peeks out once, for seven seconds. Messages holds the emails only.
+- At least four weeks pass between two people writing, and most weeks nobody does.
+- Lines whose answers did not fit were rewritten. Eleven new conversations, each heard once in a career.
+
+### Fewer presses, and more going on late in the career (PC153)
+**Added**
+- Fourteen new events, ten of them with a game to play: a showmatch on stage with a pro, a bet with the rival, a scrim against one of the best clubs, a 1v1 at the hotel the night before a Major, the community's bot, and others.
+- A club proposes a bootcamp the week before a Major or Worlds, when he can easily pay for it.
+- Practice games can be simulated from the home.
+
+**Changed**
+- What he simulates needs nothing to be closed: the result is a strip under the next day.
+- Events come more often from chapter 5 on, less in chapter 1, and the plain ones (stream hours, the psychologist) come less.
+
+### A social network (PC154)
+**Changed**
+- Social is a feed as people know it: his profile, a box to write in, and the posts under it. It takes the whole page, with no banner.
+- He picks an idea, changes the words, and attaches one of his last four goals or a photo (tournament, team, car, training, setup, rival). A clip goes 12% further than a photo, words alone 10% less.
+- Everybody has a profile picture. He can like posts, and answer some with one of two lines; the author writes back. One answer a week brings followers and a little reputation.
+- His friend posts too, and a computer shows what is trending.
+
+### Content and events, calmer (PC155)
+**Changed**
+- Each format has a cover of its own: a video is a poster, a live looks like the stream with its chat, a tutorial is a sheet with its steps. No rays, outlines or tilted words any more.
+- Content is one quiet board: the cover, the format, what it may bring as a short list, and one button.
+- An event of the week is a calm board too, with its answers side by side; the colour is on the figures only.
+- The new events were written again to be things that happen to a pro, with titles that say what they are.
+- A weekend cup no longer shows a row of eight equal marks when none of its teams has a crest.
+
 ## [2.4.22] - 2026-12-30 - Player Career: no more freezes, fewer chats, a real feed, simpler screens, and French
 
 Decisions PC148 to PC151. Saves: optional fields only (`clip`, `chatPop`); careers go on as they are. No balance change.

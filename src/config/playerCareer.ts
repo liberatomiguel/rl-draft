@@ -827,7 +827,8 @@ export const PC_TEAM = {
   /** A session with one mate: what he grows, the chemistry, and the share of the team's own session on the three parts. */
   duo: { grow: 0.45, chem: 5, prep: 0.35 },
   /** Another player in the place of a mate, in a team without a club: weeks between two, and the chemistry it costs. */
-  camp: { wages: 1.5, floor: 1500, gap: 8, prep: 16, chem: 9, growth: 1.7 },
+  /** `spare`: the week proposes it only when he has this many times its price. */
+  camp: { spare: 6, wages: 1.5, floor: 1500, gap: 8, prep: 16, chem: 9, growth: 1.7 },
   /** Opponents of a scrim against his own team, by the level asked for. */
   scrimGap: { even: 0, up: 3.5 },
 } as const;
@@ -896,6 +897,12 @@ export const PC_OFFERS = {
   indie: { value: 61, cups: 9, points: 60, weeks: 14, chance: 0.4, up: [1.5, 4], margin: [3, 16] },
   /** A club signs the whole lineup when its strength is this near the club's own. */
   whole: 2.5,
+  /**
+   * With a contract that goes on (PC152): a club whose three would be this much stronger with him calls `chance` of the
+   * windows. With none left to climb to, one about as good as his (`near` under it) may still try with money: `raise` times
+   * what he earns, at least.
+   */
+  move: { margin: 0.4, chance: 0.7, near: 1.2, starChance: 0.4, raise: 1.3 },
   /** The chance of a second one at the same time (PC143). */
   second: 0.4,
   agent: 0.35,
@@ -1150,14 +1157,16 @@ export const PC_SCORE = {
 export const PC_MAIL = { keep: 40 } as const;
 
 /**
- * The chats (PC126). `keep` lines and `threads` people; one new subject a week at most (`chance`), and the same one not
- * before `again` weeks. The guide: `late`, the week he shows training and ranked even to somebody who has done neither by hand; `space` blocks between two lessons, over after `guideTill`; `lead`: how many before he
- * writes about anything else; `tired` and `form`: what makes him talk about them.
+ * The chats (PC126, PC152). `keep` lines and `threads` people. On a Monday, `gap` weeks at least after the last word from
+ * anybody, a `chance` that somebody writes; `moment` when something of `big` weight has just happened. The same subject
+ * not before `again` weeks. The guide: `space` blocks between two lessons (`soon` in the first chapter), over after the
+ * chapter `guideTill`; `late`: the week he speaks of training to somebody who has done none; `lead`: how many before he
+ * writes about anything else.
  */
-export const PC_CHAT = { keep: 30, threads: 7, chance: 0.35, again: 14, soon: 2, space: 8, pops: 4, guideTill: 4, lead: 5, late: 3, tired: 45, form: 2.5 } as const;
+export const PC_CHAT = { keep: 30, threads: 7, chance: 0.2, moment: 0.5, big: 6, gap: 4, again: 60, soon: 4, space: 12, guideTill: 4, lead: 3, late: 3 } as const;
 
 /** What makes one of his goals the one to post (PC150): a mechanic, an overtime, a winner near the end. */
-export const PC_CLIP = { mech: 2, overtime: 3, winner: 2, lastSeconds: 45 } as const;
+export const PC_CLIP = { keep: 4, mech: 2, overtime: 3, winner: 2, lastSeconds: 45 } as const;
 
 /**
  * His posts (PC137), one a week at most, `shown` to pick from. `fans` + `pct` of the followers, times the `tier` it lands
@@ -1174,6 +1183,10 @@ export const PC_SOCIAL = {
   tier: [0.35, 1, 4],
   likes: 0.07,
   patience: 20,
+  /** What it reaches by what goes with the words. */
+  with: { none: 0.9, photo: 1, clip: 1.12 },
+  /** Answers under other people's posts (PC154): the kind one and the funny one, one a week that counts. `liked`: how many likes are remembered. */
+  reply: { rep: 0.2, fans: 2, pct: 0.002, mood: 1, liked: 60, keep: 20 },
   posts: {
     win: { ...POST, fans: 10, pct: 0.012, rep: 0.3, mood: 2 },
     learn: { ...POST, rep: 0.4, mood: 5 },
@@ -1226,7 +1239,7 @@ export const PC_CONTENT = {
 export type ContentTopic = "cup" | "stage" | "move" | "friend" | "team" | "rival" | "fans" | "car" | "setup";
 
 /** What other people post (PC142): how many weeks back, how many a week about the news and about nothing. */
-export const PC_FEED = { weeks: 3, news: 3, fun: 2, likes: { news: [30, 4000], fun: [2, 900] } } as const;
+export const PC_FEED = { pal: 0.45, trends: 5, weeks: 3, news: 3, fun: 2, likes: { news: [30, 4000], fun: [2, 900] } } as const;
 
 /** The tournaments kept with their bracket (PC132): Majors and Worlds, and the rest. */
 export const PC_SHOW = { big: 6, rest: 4 } as const;
@@ -1281,7 +1294,9 @@ export const PC_DUEL = {
 
 export const PC_STORY = {
   /** The first chapter has less going on, so more happens. */
-  first: { chance: 0.7, gap: 1 },
+  first: { chance: 0.55, gap: 2 },
+  /** From this chapter on practice alone would be the same week again and again (PC153). */
+  late: { from: 5, chance: 0.5, gap: 2 },
   /** Chance a week brings something, once the gap since the last one has passed. */
   chance: 0.34,
   gap: 3,

@@ -17,7 +17,8 @@ import { ActIcon, TeamMark, colorOf, eventName } from "../shared";
 
 /** The teams of an event, as a row of crests on dark tiles (a crest keeps its own colours there). */
 export function FieldRow({ teams, max = 8, size = "xs", className }: { teams: WeekendView["field"]; max?: number; size?: "xs" | "sm"; className?: string }) {
-  if (!teams.length) return null;
+  // Eight times the same plain mark says nothing: only a field with a crest in it is shown.
+  if (!teams.some((t) => t.id && !t.me)) return null;
   // His own always shows, wherever it is seeded.
   const mine = teams.findIndex((t) => t.me);
   const list = mine >= max ? [...teams.slice(0, max - 1), teams[mine]] : teams.slice(0, max);
@@ -70,7 +71,7 @@ export function Days({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
                 {act ? <ActIcon a={act} className="size-4 shrink-0 max-sm:hidden" /> : null}
                 <span className="truncate max-sm:line-clamp-2 max-sm:whitespace-normal max-sm:[overflow-wrap:anywhere]">{name}</span>
               </span>
-              {step === 3 && weekend.kind && weekend.field.length ? (
+              {step === 3 && weekend.kind && weekend.field.some((t) => t.id && !t.me) ? (
                 <FieldRow teams={weekend.field} max={5} className="mt-1.5 max-sm:hidden" />
               ) : (
                 <span className="mt-0.5 block min-h-[1.2rem] truncate text-[13px] max-sm:hidden font-semibold leading-tight tabular-nums">{fig?.t ?? (!now && !locked && c.plan?.tired ? D.rests : "")}</span>

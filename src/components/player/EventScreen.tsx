@@ -21,6 +21,8 @@ import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
 import { Opening, isBigEvent } from "./event/BigStage";
 import { Knockout, Swiss, drawnOf } from "./event/Bracket";
+import { clubCoach } from "@/engine/player/coaches";
+import { coachOf } from "@/engine/player/team";
 import { FaceOff } from "./match/FaceOff";
 import { BoxTable, GameChips } from "./match/Numbers";
 import { MatchRun } from "./MatchRun";
@@ -57,6 +59,12 @@ function EventSide({ C, s, ev }: { C: PlayerCopy; s: PlayerSave; ev: EventState 
 }
 
 /** Before the first game: who they are, how they play, and how he will. */
+/** Who is behind each side; an amateur three has nobody. */
+const coachesOf = (s: PlayerSave, x: SeriesState): [string | null, string | null] => {
+  const them = s.scene.orgs[x.sides[1].id];
+  return x.sides[0].players.length < 3 ? [null, null] : [coachOf(s)?.n ?? null, them ? (clubCoach(s, them)?.n ?? null) : null];
+};
+
 function Before({ C, s, ev, x, onStart }: { C: PlayerCopy; s: PlayerSave; ev: EventState; x: SeriesState; onStart: () => void }) {
   const M = C.MATCH;
   const [asking, setAsking] = useState(false);
@@ -79,7 +87,7 @@ function Before({ C, s, ev, x, onStart }: { C: PlayerCopy; s: PlayerSave; ev: Ev
   return (
     <div className="space-y-4">
       <section className="panel overflow-hidden">
-        <FaceOff C={C} own={x.sides[0].players.length === 1 ? colorOf(s) : undefined} sides={x.sides} line={M.bestOf(x.bo)} />
+        <FaceOff C={C} own={x.sides[0].players.length === 1 ? colorOf(s) : undefined} sides={x.sides} coaches={coachesOf(s, x)} line={M.bestOf(x.bo)} />
         <div className="border-t border-line px-4 py-4 sm:px-5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[17px] font-semibold text-ink">{style ? (solo ? C.STANCE[STYLE_AXES[style].stance].n : C.STYLE[style].n) : M.unread}</span>
@@ -144,7 +152,7 @@ function After({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: SeriesState }) {
   const mine = x.games.reduce((a, g) => a + g.rating, 0) / x.games.length;
   return (
     <section className="panel overflow-hidden">
-      <FaceOff C={C} own={x.sides[0].players.length === 1 ? colorOf(s) : undefined} sides={x.sides} score={x.wins} line={C.MATCH.bestOf(x.bo)} />
+      <FaceOff C={C} own={x.sides[0].players.length === 1 ? colorOf(s) : undefined} sides={x.sides} coaches={coachesOf(s, x)} score={x.wins} line={C.MATCH.bestOf(x.bo)} />
       <div className="border-t border-line p-4 sm:p-5">
         <h2 className={cx("section-title", won ? "text-good" : "text-bad")}>{won ? C.MATCH.seriesWon : C.MATCH.seriesLost}</h2>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4">

@@ -194,7 +194,7 @@ export interface Offer {
   seasons: number;
   strength: number;
   st: StyleId;
-  why: "level" | "form" | "youth" | "results" | "need" | "renewal" | "lineup" | "tryout";
+  why: "star" | "level" | "form" | "youth" | "results" | "need" | "renewal" | "lineup" | "tryout";
   /** The season it starts in, when that is not this one: signed at fourteen. */
   from?: number;
   /** The club takes his teammates too. */
@@ -417,8 +417,9 @@ export type SessionKind = "ranked" | "scrim" | "tryout" | "friend" | "trial" | "
 /** A game inside one of the week's events (PC134): who is on the other side, and beside him in twos and threes. */
 export interface StoryGame {
   q: QueueId;
-  vs: "friend" | "rival" | "mate" | "pro" | "fan" | "kid" | "cousin" | "bot" | "same" | "older" | "crew" | "club";
-  with?: "friend" | "rival" | "pro" | "club" | "same";
+  vs: "friend" | "rival" | "mate" | "pro" | "fan" | "kid" | "cousin" | "bot" | "same" | "older" | "crew" | "club" | "top";
+  /** `team`: his own two. `top`: the strong club the event names. */
+  with?: "friend" | "rival" | "pro" | "club" | "same" | "team";
   /** Best of. */
   bo: 1 | 3;
 }
@@ -516,6 +517,8 @@ export interface BlockDone {
   /** The event whose game it was. */
   story?: string;
   won?: boolean;
+  /** He did not play it: a line on the home says how it went, and nothing has to be closed (PC153). */
+  sim?: true;
 }
 
 export type NewsKind =
@@ -928,6 +931,8 @@ export interface Post {
   p: Record<string, string | number>;
   /** The goal in the clip he posted. */
   clip?: Clip;
+  /** The photo he chose; "none": only words. Without it, the one its subject has (PC154). */
+  art?: PhotoId | "none";
   /** Not settled yet: "week", or the count with his rival when he posted. */
   open?: string;
   end?: { won: boolean; fans: number; rep: number };
@@ -945,6 +950,14 @@ export interface Clip {
   foe?: string;
 }
 export type { PostId, ContentKind, ContentTopic };
+/** What he can take a picture of. */
+export type PhotoId = "cup" | "team" | "rival" | "setup" | "car" | "train";
+/** What he wrote under somebody else's post, and what it brought. */
+export interface Reply {
+  id: string;
+  r: 0 | 1;
+  fans?: number;
+}
 /** Something he recorded. */
 export interface Reel {
   w: number;
@@ -1073,17 +1086,17 @@ export interface PlayerSave {
   /** His posts, the newest first; `at`: the week of the last one; `fresh`: one was settled and he has not seen it. */
   /** What he recorded, newest first (PC145). */
   reels?: Reel[];
-  social?: { at: number; posts: Post[]; fresh?: true };
+  social?: { at: number; posts: Post[]; fresh?: true; liked?: string[]; replies?: Reply[]; /** The last week a reply counted. */ said?: number };
   /** The best goal of the last time he scored. */
   clip?: Clip;
+  /** The best goals of the last times, newest first (PC154). */
+  clips?: Clip[];
   chats?: ChatThread[];
   /** The last line's number. */
   chatNo?: number;
   /** When each subject was last talked about, by person. */
   said?: Record<string, number>;
   /** His friend showing him around: the pages open so far, the ones he has not seen, and the lessons given. Absent: every page is open. */
-  /** The week a chat last opened by itself, or was read (PC151). */
-  chatPop?: number;
   guide?: { open: GuidePage[]; fresh: GuidePage[]; done: string[]; at: number };
   /** The tournaments kept with their bracket, the newest first (PC132). */
   shows?: Show[];

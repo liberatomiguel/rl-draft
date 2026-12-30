@@ -18,9 +18,8 @@ import { formatMoney } from "@/lib/format";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
-import { Ground } from "../compete/bits";
 import { ItemArt } from "../room/ItemArt";
-import { colorOf, compact, eventName, go } from "../shared";
+import { compact, eventName, go } from "../shared";
 import { usePhone } from "@/lib/usePhone";
 import { Thumb } from "./Thumb";
 
@@ -98,37 +97,45 @@ export function ContentView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   ];
   return (
     <div className="space-y-4">
-      <Ground c={colorOf(s)} className="rise-in">
-        <div className="grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center">
-          <div className="p-4 sm:p-6">
-            <p className="text-[15px] font-semibold">{t.again ? K.again : t.hot ? K.hot : K.pickTopic}</p>
-            <h2 className="display mt-1.5 text-balance text-[1.75rem] font-bold uppercase leading-[0.95] sm:text-[2.5rem]">{topicText(C, s, t.id)}</h2>
-            <div role="radiogroup" aria-label={K.pickKind} className="mt-4 grid grid-cols-3 gap-1.5">
-              {KINDS.map((x) => {
-                const Art = KIND_ART[x];
-                return (
-                  <button key={x} type="button" role="radio" aria-checked={x === kind} aria-label={`${C.SOCIAL.record[x]}. ${K.good[x]}`} onClick={() => (sfx.click(), setKind(x))} className={cx("club-day flex min-h-[4.5rem] min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-center", x === kind && "club-picked")}>
-                    <span className="flex items-center gap-1.5 text-[15px] font-semibold leading-tight">
-                      <Art className="size-4 shrink-0" />
-                      {K.noun[x]}
-                    </span>
-                    <span className="text-xs leading-tight">{K.good[x]}</span>
-                  </button>
-                );
-              })}
-            </div>
-            <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3.5" aria-label={K.forecast}>
-              {facts.map(([k, v]) => (
-                <div key={k}>
-                  <dd className="display text-[1.375rem] font-bold tabular-nums leading-none sm:text-2xl">{v}</dd>
-                  <dt className="mt-1 text-[13px]">{k}</dt>
-                </div>
-              ))}
-            </dl>
-            <button
-              type="button"
+      <section className="rise-in panel grid text-ink lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <div className="p-3 sm:p-5 lg:pr-0">
+          <Thumb key={`${t.id}:${kind}`} C={C} s={s} t={t.id} c={kind} className="w-full rounded-xl" />
+          <div role="radiogroup" aria-label={K.pickTopic} className="mt-2 grid grid-cols-3 gap-2 sm:mt-3 sm:gap-3">
+            {topics.map((x) => (
+              <button key={x.id} type="button" role="radio" aria-checked={x.id === t.id} aria-label={topicText(C, s, x.id)} onClick={() => (sfx.click(), setTopic(x.id))} className={cx("min-w-0 rounded-lg transition-opacity", x.id === t.id ? "outline-2 outline-offset-2 outline-ink" : "opacity-60 hover:opacity-100")}>
+                <Thumb C={C} s={s} t={x.id} c={kind} className="w-full" />
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-col p-4 pt-1 sm:p-5 lg:pl-6">
+          {t.again || t.hot ? <p className={cx("text-[15px]", t.hot && !t.again ? "text-good" : "text-sub")}>{t.again ? K.again : K.hot}</p> : null}
+          <h2 className="display mt-1 text-balance text-[1.5rem] font-bold uppercase leading-[1] sm:text-[1.875rem]">{topicText(C, s, t.id)}</h2>
+          <div role="radiogroup" aria-label={K.pickKind} className="mt-4 grid grid-cols-3 gap-1 rounded-lg bg-white/[0.04] p-1">
+            {KINDS.map((x) => {
+              const Art = KIND_ART[x];
+              return (
+                <button key={x} type="button" role="radio" aria-checked={x === kind} aria-label={`${C.SOCIAL.record[x]}. ${K.good[x]}`} onClick={() => (sfx.click(), setKind(x))} className={cx("flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-md px-1 text-[15px] font-semibold transition-colors", x === kind ? "bg-picked text-ink" : "text-sub hover:text-ink")}>
+                  <Art className="size-4 shrink-0" />
+                  {K.noun[x]}
+                </button>
+              );
+            })}
+          </div>
+          <dl className="mt-3 divide-y divide-line" aria-label={K.forecast}>
+            {facts.map(([k, v]) => (
+              <div key={k} className="flex items-baseline justify-between gap-4 py-2.5">
+                <dt className="text-[15px] text-sub first-letter:uppercase">{k}</dt>
+                <dd className="text-right text-[17px] font-semibold tabular-nums">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-auto pt-3">
+            <Button
+              variant="primary"
+              size="lg"
+              full
               disabled={!free}
-              className="club-button mt-5 !min-h-14 !justify-between !px-5 !text-xl max-sm:w-full sm:min-w-72"
               onClick={() => {
                 sfx.start();
                 playerActions.play({ a: "content", c: kind, t: t.id }, null);
@@ -136,23 +143,16 @@ export function ContentView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
               }}
             >
               {free ? K.go : C.SOCIAL.noDay}
-              {free ? <span className="font-sans text-[13px] font-semibold tabular-nums">{C.DAY.cost(-Math.round(blockCost(s, { a: "content" })))}</span> : null}
-            </button>
-            {free ? <p className="mt-2.5 text-[15px]">{K.when(reelDay(C, blockNo(s) + PC_CONTENT.wait))}</p> : null}
-          </div>
-          <div className="p-3 max-lg:order-first max-lg:pb-0 sm:p-4 lg:pl-0">
-            <Thumb key={t.id} C={C} s={s} t={t.id} c={kind} className="w-full rounded-xl" />
-            <div role="radiogroup" aria-label={K.pickTopic} className="mt-2 grid grid-cols-3 gap-2">
-              {topics.map((x) => (
-                <button key={x.id} type="button" role="radio" aria-checked={x.id === t.id} aria-label={topicText(C, s, x.id)} onClick={() => (sfx.click(), setTopic(x.id))} className="min-w-0 rounded-lg text-left">
-                  <Thumb C={C} s={s} t={x.id} c={kind} className={cx("w-full rounded-lg", x.id === t.id ? "outline-[3px] outline-offset-[-1px] outline-[var(--club-ink)] outline" : undefined)} />
-                  <span className="mt-1.5 block text-xs font-semibold tabular-nums leading-tight">{K.views(rangeOf(C, forecastOf(s, kind, x.id).views, (v) => compact(C, v)))}</span>
-                </button>
-              ))}
-            </div>
+            </Button>
+            {free ? (
+              <p className="mt-2.5 flex flex-wrap justify-between gap-x-4 text-[15px] text-sub">
+                <span>{K.when(reelDay(C, blockNo(s) + PC_CONTENT.wait))}</span>
+                <span className="tabular-nums">{C.DAY.cost(-Math.round(blockCost(s, { a: "content" })))}</span>
+              </p>
+            ) : null}
           </div>
         </div>
-      </Ground>
+      </section>
       {reels.length ? (
         <section className="panel p-4 sm:p-5">
           <div className="card-head">

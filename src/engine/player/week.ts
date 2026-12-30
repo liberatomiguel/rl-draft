@@ -77,6 +77,11 @@ export function planWeek(s: PlayerSave): void {
   const n = weekNo(s.clock.s, s.clock.w);
   // The team day that closes a week is with one of them alone, in turn.
   s.plan.blocks = rhythmOf(s).map((b, i) => ({ ...b, ...(b.a === "team" && i === 2 && mates.length ? { m: mates[(n >> 2) % Math.min(2, mates.length)].id } : {}) })) as unknown as PlayerSave["plan"]["blocks"];
+  // The week before a Major or Worlds a club goes away to train, when he can pay for it many times over (PC153).
+  if (s.team?.kind === "org" && s.clock.w < PC_TIME.weeks && activityOpen(s, "camp") && s.me.money >= campPrice(s) * T.camp.spare) {
+    const { official } = weekInfo(s.clock.w + 1, s.clock.s);
+    if (official === "major" || official === "worlds") return void (s.plan.blocks[0] = { a: "camp" });
+  }
   // With a studio, one training of the week is a day to record (PC139); never in the week of something big.
   const every = PC_CONTENT.every[gearLevel(s, "studio")];
   const at = s.plan.blocks.findIndex((b) => b.a === "train");

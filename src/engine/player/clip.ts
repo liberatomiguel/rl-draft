@@ -22,10 +22,17 @@ function goalsOf(g: GameLine): { clip: Pick<Clip, "t" | "score" | "m">; worth: n
 /** The games are over: the best of his goals takes the place of the one he had. With none, the old one stays. */
 export function noteClip(s: PlayerSave, games: readonly { line: GameLine; at: Omit<Clip, "t" | "score" | "m"> }[]): void {
   let best = 0;
+  let top: Clip | null = null;
   for (const { line, at } of games)
     for (const x of goalsOf(line))
       if (x.worth >= best) {
         best = x.worth;
-        s.clip = { ...x.clip, ...at };
+        top = { ...x.clip, ...at };
       }
+  if (!top) return;
+  s.clip = top;
+  s.clips = [top, ...(s.clips ?? [])].slice(0, K.keep);
 }
+
+/** The goals he can post, newest first. A save from before has the one it kept. */
+export const clipsOf = (s: PlayerSave): Clip[] => s.clips ?? (s.clip ? [s.clip] : []);

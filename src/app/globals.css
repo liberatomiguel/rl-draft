@@ -761,6 +761,18 @@ html[data-has-career] .home-door-wait { visibility: hidden; }
 @keyframes chat-dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.45; } 30% { transform: translateY(-3px); opacity: 1; } }
 .reduce-fx .chat-dot { animation: none; }
 @media (prefers-reduced-motion: reduce) { .chat-dot { animation: none; } }
+/* The box where he writes his posts. */
+.write-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -0.18em; background: var(--color-blue-bright, #5aa9ff); animation: write-caret 1.1s steps(1) infinite; }
+@keyframes write-caret { 50% { opacity: 0; } }
+.reduce-fx .write-caret { animation: none; }
+@media (prefers-reduced-motion: reduce) { .write-caret { animation: none; } }
+/* The chat in the corner: the window opens from its button, and a new line peeks out of it. */
+.chat-window { animation: chat-window 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards; transform-origin: bottom right; }
+.chat-peek { animation: chat-peek 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; transform-origin: right center; }
+@keyframes chat-window { from { opacity: 0; transform: translateY(12px) scale(0.96); } }
+@keyframes chat-peek { from { opacity: 0; transform: translateX(10px) scale(0.92); } }
+.reduce-fx .chat-window, .reduce-fx .chat-peek { animation: none; }
+@media (prefers-reduced-motion: reduce) { .chat-window, .chat-peek { animation: none; } }
 
 /* A player's level, flat: the figure's tile and the edge of his card. */
 .tier-common { --tier: #55607d; --tier-ink: #ffffff; }

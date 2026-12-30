@@ -79,6 +79,10 @@ export const ARENA_PT: typeof ARENA_EN = {
 
 export const CLUB_PT: typeof CLUB_EN = {
   coach: (n) => `Coach: ${n}`,
+  coachTag: "Coach",
+  parts: { lineup: "Elenco", form: "Sua forma", prep: "Treino", together: "Conjunto" },
+  partsHint: "Elenco é a média dos três, com mais peso para os melhores. Forma, entrosamento e treino somam ou tiram. O coach não entra nesta conta.",
+  togetherHint: "Elenco é a média dos três, com mais peso para os melhores. Conjunto é o entrosamento e o preparo: um trio bem treinado pode valer mais que nomes maiores. Quanto maior a dificuldade, mais preparados os times da RLCS.",
   askedBy: (n) => `Os pedidos são de ${n}, o coach.`,
   write: "Mensagem",
   trainTwo: "Treinar juntos",

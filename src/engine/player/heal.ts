@@ -18,7 +18,6 @@ import { clubName, isClubName } from "./names";
 import { mechDef, mechLevel } from "./programs";
 import { clampN, round2 } from "./rand";
 import { modernMmr, newQueue, oldRank, peakRank, rankIndexOf } from "./ranked";
-import { postOpen } from "./mail";
 import { newView, noGear } from "./create";
 import { planWeek } from "./week";
 
@@ -113,11 +112,7 @@ function refit(s: PlayerSave): PlayerSave {
   healGarage(s);
   // The house goes with the chapter (PC135).
   moveHome(s);
-  // What waits when the inbox comes (PC90) gets its letter.
-  if (!s.mail) {
-    s.mail = [];
-    postOpen(s);
-  }
+  s.mail ??= [];
   const { plan } = s;
   // The week plans itself unless he had changed it (PC125).
   if (plan.own === undefined) {

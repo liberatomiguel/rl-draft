@@ -1,7 +1,7 @@
 /** Player Career: the user's team, its strength and his seat in it. Pure (a draft save is changed). */
 
 import { PC_FORM, PC_MATCH as M, PC_ORG, PC_TEAM as T, TEAM_FOCUS, TRAIT_FX, type StyleId } from "@/config/playerCareer";
-import type { PcTeam, PlayerSave, ScenePlayer, Side } from "./types";
+import type { PcTeam, PlayerSave, SceneOrg, ScenePlayer, Side } from "./types";
 import { ME, MY_TEAM } from "./types";
 import { overallOf } from "./growth";
 import { orgStrength, styleOf } from "./scene";
@@ -63,12 +63,31 @@ export function mix(list: readonly number[]): number {
   return M.weights[Math.min(3, Math.max(1, o.length))].reduce((sum, x, i) => sum + (o[i] ?? 0) * x, 0);
 }
 
+/** What the team's strength is made of (PC152): the three by their overall, his day, how well they know each other and what they have worked on. */
+export interface StrengthParts {
+  lineup: number;
+  form: number;
+  chem: number;
+  prep: number;
+  total: number;
+}
+export function strengthParts(s: PlayerSave): StrengthParts {
+  if (!s.team) return { lineup: 0, form: 0, chem: 0, prep: 0, total: 0 };
+  const mates = matesOf(s).map((p) => p.o).sort((a, b) => b - a);
+  const beside = s.team.kind === "org" && s.team.role === "sub" ? mates.slice(0, 2) : mates;
+  const lineup = mix([overallOf(s.me.attrs), ...beside]);
+  const today = mix([liveOverall(s), ...beside]);
+  const [chem, prep] = [chemBonus(s), prepBonus(s)];
+  return { lineup: round2(lineup), form: round2(today - lineup), chem: round2(chem), prep: round2(prep), total: round2(today + chem + prep) };
+}
+
 /** Strength with the user on the pitch (0 without a team). */
-export function myTeamStrength(s: PlayerSave): number {
-  if (!s.team) return 0;
-  const mates = matesOf(s);
-  const three = s.team.kind === "org" && s.team.role === "sub" ? [liveOverall(s), ...mates.map((p) => p.o).sort((a, b) => b - a).slice(0, 2)] : [liveOverall(s), ...mates.map((p) => p.o)];
-  return round2(mix(three) + chemBonus(s) + prepBonus(s));
+export const myTeamStrength = (s: PlayerSave): number => strengthParts(s).total;
+
+/** An org's three with him among them, by overall alone: what two clubs are compared by when he may play for either (PC152). */
+export function lineupWith(s: PlayerSave, org: SceneOrg): number {
+  const others = org.ids.filter((id) => id !== ME).map((id) => s.scene.players[id]?.o ?? 60).sort((a, b) => b - a);
+  return round2(mix([overallOf(s.me.attrs), ...others.slice(0, 2)]));
 }
 
 export function myStyle(s: PlayerSave): StyleId {

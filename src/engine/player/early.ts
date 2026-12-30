@@ -8,7 +8,7 @@ import { looseNames } from "./names";
 import type { PlayerSave, Region, ScenePlayer, Side, TalkId } from "./types";
 import { ageAt, weekNo } from "./calendar";
 import { overallOf } from "./growth";
-import { post, postOpen } from "./mail";
+import { post } from "./mail";
 import { news } from "./news";
 import { clampN, rngOf, round2 } from "./rand";
 import { peakPos } from "./ranked";
@@ -106,7 +106,6 @@ export function callTrial(s: PlayerSave): void {
   });
   const names = looseNames(s.me.region, s.seed).filter((n) => n !== s.friend?.team && !done.some((t) => t.team === n));
   s.invite = { team: rng.pick(names), mates };
-  postOpen(s);
 }
 
 export function passTrial(s: PlayerSave): void {

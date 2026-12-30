@@ -17,7 +17,7 @@ import { Social } from "./social/Social";
 import { ContentView } from "./social/Content";
 import { Calendar } from "./compete/Calendar";
 import { News } from "./compete/News";
-import { MessageTabs, Messages } from "./mail/Messages";
+import { Inbox } from "./mail/Inbox";
 import { Ranked } from "./compete/Ranked";
 import { Rlcs } from "./compete/Rlcs";
 import { GarageScreen } from "./garage/GarageScreen";
@@ -171,9 +171,9 @@ export function PlayerPage(props: Props) {
       return <House {...props} />;
     default:
       return (
-        <Page title={title} right={page.key === "news" ? <NewsBy C={C} /> : page.key === "mail" ? <MessageTabs C={C} s={s} chat={view.startsWith("chat")} /> : undefined}>
+        <Page title={title} right={page.key === "news" ? <NewsBy C={C} /> : undefined}>
           {page.key === "mail" ? (
-            <Messages C={C} s={s} view={view} />
+            <Inbox C={C} s={s} />
           ) : page.key === "content" ? (
             <ContentView C={C} s={s} />
           ) : page.key === "news" ? (

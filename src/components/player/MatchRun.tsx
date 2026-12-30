@@ -130,7 +130,8 @@ export function MatchRun({
   const [ended, setEnded] = useState(false);
   const [paused, setPaused] = useState(false);
   const reduced = useMatchReducedMotion();
-  const camera = v.camera ?? "player";
+  // Reduced motion picks the calm camera to begin with; the choice is still his (PC152).
+  const camera = v.camera ?? (reduced ? "3d" : "player");
   const [flat, setFlat] = useState(() => !FEATURES.matchViewer || !viewerSupported());
   const api = useRef<MatchStageApi | null>(null);
   const clips = useClipShare();
@@ -226,9 +227,9 @@ export function MatchRun({
       ? []
       : [
           choiceRow({ main: true, label: L.how, options: (["quick", "full"] as const).map((id) => ({ id, text: L.hows[id] })), value: mode === "full" ? "full" : "quick", onChange: (x) => (setEntire(false), playerActions.setView({ [view]: x })) }),
-          ...(flat || reduced ? [] : [choiceRow({ label: L.camera, options: VIEWS.map((id) => ({ id, text: L.cameras[id] })), value: camera, onChange: (c) => playerActions.setView({ camera: c }) })]),
+          ...(flat ? [] : [choiceRow({ label: L.camera, options: VIEWS.map((id) => ({ id, text: L.cameras[id] })), value: camera, onChange: (c) => playerActions.setView({ camera: c }) })]),
           choiceRow({ label: L.speed, options: MATCH_VIEWER.speeds.map((id) => ({ id: id as number, text: L.x(id) })), value: v.speed, onChange: (speed) => playerActions.setView({ speed }) }),
-          ...(flat || reduced
+          ...(flat
             ? []
             : [
                 choiceRow({
@@ -295,7 +296,7 @@ export function MatchRun({
               mode={mode}
               speed={v.speed}
               replays={v.replays}
-              camera={reduced ? "tactical" : camera}
+              camera={camera}
               paused={paused}
               arena={viewerArenaOf((onStage?.no ?? no) - 1)}
               theme={theme}

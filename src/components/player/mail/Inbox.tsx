@@ -2,32 +2,25 @@
 
 /** Player Career: his inbox (PC90): the list and the open letter, side by side on a desktop, one at a time on a phone. */
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { BRANDS, type BrandId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { dateOfWeek, seasonLabel } from "@/engine/player/calendar";
-import { MAIL_FROM, mailAsks, mailOf, mailWaits } from "@/engine/player/mail";
+import { MAIL_FROM, mailOf } from "@/engine/player/mail";
 import type { EventKind, Mail, PlayerSave } from "@/engine/player/types";
 import { MailCategoryIcon } from "@/components/career/news/MailCategoryIcon";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Tabs } from "@/components/ui/Tabs";
 import { ArrowLeftIcon } from "@/components/ui/icons";
 import { formatMoney } from "@/lib/format";
-import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
 import { FriendCar } from "../friend/FriendCar";
 import { ItemArt } from "../room/ItemArt";
-import { Field } from "../profile/Field";
-import { TeamMark, colorOf, eventName, go } from "../shared";
-import { Answer as OfferAnswer, offerLeft } from "../team/Offers";
+import { TeamMark, eventName } from "../shared";
 
 const FIRST = 12;
 /** Of those, the ones a phone opens with. */
 const PHONE_FIRST = 7;
-const SHOW = ["all", "reply"] as const;
-type Show = (typeof SHOW)[number];
 const beside = (): boolean => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
 
 /** The letter's facts in words. */
@@ -62,10 +55,7 @@ function wordsOf(C: PlayerCopy, s: PlayerSave, m: Mail): { from: string; title: 
 }
 
 /** Who writes: the crest, the brand, the friend himself. */
-/** Whose name is on a letter. */
-export const senderOf = (C: PlayerCopy, s: PlayerSave, m: Mail): string => wordsOf(C, s, m).from;
-
-export function Sender({ m, name, big }: { m: Mail; name: string; big?: boolean }) {
+function Sender({ m, name, big }: { m: Mail; name: string; big?: boolean }) {
   const kind = MAIL_FROM[m.k];
   const box = cx("grid shrink-0 place-items-center overflow-hidden rounded-full bg-white/[0.06]", big ? "size-14" : "size-10");
   if (kind === "friend")
@@ -112,11 +102,6 @@ function Row({ C, s, m, on, late, onOpen }: { C: PlayerCopy; s: PlayerSave; m: M
             <span className="shrink-0 tabular-nums text-sub">{stamp(C, s, m)}</span>
           </span>
           <span className={cx("mt-0.5 block truncate text-[15px] leading-snug", fresh || on ? "font-semibold text-ink" : "text-sub")}>{w.title}</span>
-          {mailWaits(s, m) ? (
-            <Badge tone="orange" className="mt-1.5">
-              {C.MAIL.reply}
-            </Badge>
-          ) : null}
         </span>
       </button>
     </li>
@@ -126,9 +111,6 @@ function Row({ C, s, m, on, late, onOpen }: { C: PlayerCopy; s: PlayerSave; m: M
 function Letter({ C, s, m }: { C: PlayerCopy; s: PlayerSave; m: Mail }) {
   const M = C.MAIL;
   const w = wordsOf(C, s, m);
-  const waits = mailWaits(s, m);
-  const offer = waits ? s.offers.find((o) => o.id === m.ref) : undefined;
-  const deal = waits ? s.deals.offers.find((d) => d.id === m.ref) : undefined;
   return (
     <article className="panel overflow-hidden">
       <header className="flex items-center gap-3.5 border-b border-line px-4 py-4 sm:px-7 sm:py-5">
@@ -156,35 +138,6 @@ function Letter({ C, s, m }: { C: PlayerCopy; s: PlayerSave; m: Mail }) {
             ))}
           </dl>
         ) : null}
-        {waits ? (
-          <Field c={colorOf(s)} as="div" className="mt-5 p-3 sm:p-4">
-            {offer ? (
-              <>
-                <OfferAnswer C={C} s={s} o={offer} left={offerLeft(s, offer)} />
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {/* More than one is easier side by side. */}
-                  <button type="button" className="club-button club-button-quiet flex-1" onClick={() => go("team", "offers")}>
-                    {s.offers.length > 1 ? M.compare(s.offers.length) : M.details}
-                  </button>
-                  <button type="button" className="club-button club-button-quiet flex-1" onClick={() => (sfx.click(), playerActions.decline(offer.id))}>
-                    {C.LIFE.pass(1)}
-                  </button>
-                </div>
-              </>
-            ) : deal ? (
-              <div className="flex flex-wrap gap-2">
-                <button type="button" className="club-button flex-1" onClick={() => (sfx.pick(), playerActions.signDeal(deal.id))}>
-                  {C.LIFE.sign}
-                </button>
-                <button type="button" className="club-button club-button-quiet flex-1" onClick={() => (sfx.click(), playerActions.passDeals(deal.id))}>
-                  {C.LIFE.pass(1)}
-                </button>
-              </div>
-            ) : null}
-          </Field>
-        ) : mailAsks(m) ? (
-          <p className="mt-5 text-[15px] text-sub">{M.closed}</p>
-        ) : null}
       </div>
     </article>
   );
@@ -193,33 +146,27 @@ function Letter({ C, s, m }: { C: PlayerCopy; s: PlayerSave; m: Mail }) {
 export function Inbox({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const M = C.MAIL;
   const list = mailOf(s);
-  const [show, setShow] = useState<Show>("all");
   const [more, setMore] = useState(false);
-  // Beside the list a letter is always open: what waits, else the first unread, else the latest.
-  const [picked, setPicked] = useState<number | null>(() => (beside() ? ((list.find((m) => mailWaits(s, m)) ?? list.find((m) => !m.read) ?? list[0])?.id ?? null) : null));
+  // Beside the list a letter is always open: the first unread, else the latest.
+  const [picked, setPicked] = useState<number | null>(() => (beside() ? ((list.find((m) => !m.read) ?? list[0])?.id ?? null) : null));
   const open = list.find((m) => m.id === picked) ?? null;
   const unread = open && !open.read ? open.id : null;
   useEffect(() => {
     if (unread !== null) playerActions.readMail(unread);
   }, [unread]);
   if (!list.length) return <section className="panel p-5 text-[15px] text-sub">{M.empty}</section>;
-  // The open letter stays in the list it was opened from.
-  const items = list.filter((m) => show === "all" || m.id === picked || mailWaits(s, m));
-  const shown = more ? items : items.slice(0, FIRST);
-  const none: ReactNode = show === "all" || items.length ? null : <p className="px-3 py-8 text-center text-[15px] text-sub">{M.none[show]}</p>;
+  const shown = more ? list : list.slice(0, FIRST);
   return (
     <div className="grid items-start gap-4 lg:grid-cols-5">
       <section className={cx("panel min-w-0 p-2 lg:col-span-2", open && "max-lg:hidden")}>
-        <Tabs size="sm" label={M.title} value={show} onChange={(v) => (setShow(v), setMore(false))} items={SHOW.map((v) => ({ value: v, label: M.filter[v] }))} className="mb-1" />
-        {none}
         <ul>
           {shown.map((m, i) => (
             <Row key={m.id} C={C} s={s} m={m} on={m.id === picked} late={!more && i >= PHONE_FIRST} onOpen={() => (setPicked(m.id), beside() ? undefined : window.scrollTo({ top: 0 }))} />
           ))}
         </ul>
         <div className="max-sm:mt-1 max-sm:flex max-sm:gap-1.5">
-          {!more && items.length > PHONE_FIRST ? (
-            <Button full className={cx("sm:mt-2 max-sm:!w-auto max-sm:flex-auto max-sm:!px-2 max-sm:!text-[11px] max-sm:!tracking-normal", items.length <= shown.length && "sm:hidden")} onClick={() => setMore(true)}>
+          {!more && list.length > PHONE_FIRST ? (
+            <Button full className={cx("sm:mt-2 max-sm:!w-auto max-sm:flex-auto max-sm:!px-2 max-sm:!text-[11px] max-sm:!tracking-normal", list.length <= shown.length && "sm:hidden")} onClick={() => setMore(true)}>
               {M.more}
             </Button>
           ) : null}

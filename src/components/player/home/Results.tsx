@@ -24,8 +24,8 @@ import { colorOf, compact, num, RankBar, rankFull, rankOf, rankText, signed } fr
 import { queuesText, searchRanked } from "./queues";
 
 const TOLD: readonly BlockDone["kind"][] = ["ranked", "train", "scrim", "tryout", "friend", "trial", "story"];
-/** A result waits to be read. */
-export const resultOf = (s: PlayerSave): BlockDone | null => (s.done && !s.session && TOLD.includes(s.done.kind) ? s.done : null);
+/** A result waits to be read: only of what he played (PC153). */
+export const resultOf = (s: PlayerSave): BlockDone | null => (s.done && !s.done.sim && !s.session && TOLD.includes(s.done.kind) ? s.done : null);
 
 const LINE = "border-t border-[color-mix(in_srgb,var(--club-ink)_18%,transparent)]";
 

@@ -9,7 +9,7 @@ import { coachProgram, programKnown } from "./programs";
 import { nightQueue } from "./ranked";
 import { actKnown, activityOpen, settledBlock } from "./week";
 
-export type MoveWhy = "firstTrain" | "firstRanked" | "climb" | "tired" | "teamFirst" | "scrimFirst" | "teamDay" | "duoDay" | "scrims" | "scrimUp" | "report" | "plan" | "newProgram" | "firstContent" | "content" | "out";
+export type MoveWhy = "firstTrain" | "firstRanked" | "climb" | "tired" | "teamFirst" | "scrimFirst" | "teamDay" | "duoDay" | "scrims" | "scrimUp" | "report" | "plan" | "newProgram" | "firstContent" | "content" | "camp" | "out";
 export type Move =
   | { k: "chapter" }
   | { k: "story" }
@@ -25,6 +25,7 @@ export type Move =
 const whyOf = (s: PlayerSave, b: Block): MoveWhy => {
   if (b.a === "scrim") return b.up ? "scrimUp" : "scrims";
   if (b.a === "content") return "content";
+  if (b.a === "camp") return "camp";
   if (b.a !== "team") return "plan";
   return b.m ? "duoDay" : s.team?.report && !s.team.report.used ? "report" : "teamDay";
 };
@@ -54,6 +55,6 @@ export function nextMove(s: PlayerSave): Move {
   if (plan.a === "train" && !plan.p && !programKnown(s, fresh)) return b({ a: "train", p: fresh }, "newProgram");
   if (plan.a === "ranked") return b({ ...plan, q: plan.q ?? nightQueue(s) }, "plan");
   // By hand he may do what the routine cannot yet.
-  if (activityOpen(s, plan.a) && plan.a !== "camp") return b(plan.a === "train" && !plan.p ? { a: "train", p: fresh } : plan, whyOf(s, plan));
+  if (activityOpen(s, plan.a)) return b(plan.a === "train" && !plan.p ? { a: "train", p: fresh } : plan, whyOf(s, plan));
   return b(settledBlock(s, plan).b, "plan");
 }

@@ -5,7 +5,6 @@ import type { PlayerSave, SceneOrg } from "./types";
 import { ageAt, weekNo } from "./calendar";
 import { overallOf } from "./growth";
 import { addFans } from "./life";
-import { postOpen } from "./mail";
 import { news } from "./news";
 import { lowestOf, orgOffer, seatAt, valueOf } from "./offers";
 import { clampN } from "./rand";
@@ -68,7 +67,6 @@ export function closeTryout(s: PlayerSave, ref: string, rating: number): boolean
   const won = rating >= P.need;
   news(s, "tryout", { team: org.n, won: won ? 1 : 0 });
   if (won) s.offers = [{ ...orgOffer(s, org, seatAt(s, org) ?? "sub", `t${s.clock.s}-${s.clock.w}`), why: "tryout" }];
-  postOpen(s);
   return won;
 }
 

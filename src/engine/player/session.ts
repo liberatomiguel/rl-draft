@@ -154,6 +154,7 @@ function storySides(s: PlayerSave, x: SessionState, { g, p }: NonNullable<Sessio
   // His own side.
   let us: MatchPlayer[] = [me];
   if (g.with === "club" && club) us = [me, ...clubSide(club, orgStrength(s.scene, club)).slice(0, size - 1)];
+  else if (g.with === "team") us.push(...matesOf(s).slice(0, size - 1).map((m) => ({ ...npc(m.n, m.o, m.k), ...(m.id.startsWith("r:") ? { real: m.id } : {}) })));
   else if (g.with && known(g.with)) us.push(known(g.with)!);
   if (us.length < size) us.push(...strangers(s, `mates:${x.key}`, s.me.region, me.o, size - us.length, us.map((m) => m.n)));
   const ours = mix(us.map((m) => m.o));
@@ -169,6 +170,10 @@ function storySides(s: PlayerSave, x: SessionState, { g, p }: NonNullable<Sessio
       const str = orgStrength(s.scene, other);
       return [{ ...named(club?.n ?? "", ours, us), ...(club ? { id: club.ref, ...(club.real ? { real: 1 as const } : {}) } : {}) }, { ...named(other.n, str, clubSide(other, str), other.st), id: other.ref, ...(other.real ? { real: 1 as const } : {}) }];
     }
+  }
+  if (g.vs === "top" && club) {
+    const str = orgStrength(s.scene, club);
+    return [named(s.team?.name ?? "", ours, us), { ...named(club.n, str, clubSide(club, str), club.st), id: club.ref, ...(club.real ? { real: 1 as const } : {}) }];
   }
   const off = SG[g.vs as keyof typeof SG] ?? 0;
   const str = Math.max(35, ours + off);

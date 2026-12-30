@@ -311,6 +311,10 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
     if (ranked) {
       searchRanked(s, queues);
       if (!auto) playerActions.simSession();
+    } else if (b.a === "scrim") {
+      sfx.start();
+      playerActions.sit("scrim", { up: b.up });
+      playerActions.simSession();
     } else {
       sfx.start();
       playerActions.play({ a: "train", p: b.p }, null);
@@ -334,6 +338,7 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
     newProgram: D.why.newProgram,
     firstContent: D.why.firstContent,
     content: D.why.content,
+    camp: D.why.camp,
     plan: null,
   };
   // The other things he may do, one kind at a time.
@@ -365,8 +370,8 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
         {ranked ? D.plays(queuesText(C, queues)) : training ? D.trainAt(C.PROGRAM[b.p!].n) : D.go[b.a as Exclude<ActivityId, "ranked">]}
         <span className={small}>{b.a === "camp" ? formatMoney(campPrice(s)) : cost(b)}</span>
       </button>
-      {wide && !auto && (ranked ? s.known.act.includes("ranked") : canSim(s)) ? (
-        <button type="button" onClick={sim} className={cx(quiet, half, "sm:!min-h-14 sm:flex-1")}>
+      {!auto && (ranked || b.a === "scrim" ? s.known.act.includes(b.a) : training && canSim(s)) ? (
+        <button type="button" onClick={sim} className={cx(quiet, half, wide ? "sm:!min-h-14 sm:flex-1" : "w-full")}>
           {D.sim}
         </button>
       ) : null}

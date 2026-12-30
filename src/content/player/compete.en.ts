@@ -77,6 +77,10 @@ export const ARENA_EN = {
 
 export const CLUB_EN = {
   coach: (n: string) => `Coach: ${n}`,
+  coachTag: "Coach",
+  parts: { lineup: "Lineup", form: "Your form", prep: "Practice", together: "Teamwork" },
+  partsHint: "Lineup is the average of the three, with more weight on the best. Form, chemistry and practice add or take away. The coach is not part of this number.",
+  togetherHint: "Lineup is the average of the three, with more weight on the best. Teamwork is chemistry and practice: a well drilled trio can be worth more than bigger names. The higher the difficulty, the better prepared RLCS teams are.",
   askedBy: (n: string) => `The asks come from ${n}, the coach.`,
   write: "Message",
   trainTwo: "Train together",

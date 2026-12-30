@@ -8,7 +8,7 @@
 import { PC_CHAT as K, PC_RANKED } from "@/config/playerCareer";
 import type { ChatLine, ChatThread, ChatWho, GuidePage, PlayerSave, ScenePlayer, StoryFx } from "./types";
 import { weekInfo, weekNo } from "./calendar";
-import { isCup, isSmall, sideCup, weekendOf } from "./events";
+import { isCup, isSmall, weekendOf } from "./events";
 import { applyFx, callStory } from "./story";
 import { friendOf, talkOf } from "./early";
 import { addPrep } from "./session";
@@ -74,8 +74,8 @@ export const LESSONS: readonly Lesson[] = (
     { id: "gFormDown", when: never },
     { id: "gTeam", when: (s) => yes(s.team !== null, { team: s.team?.name ?? "" }), picks: [{ chem: 2 }, { mood: 3 }] },
     { id: "gHouse", opens: ["house"], when: (s) => yes(s.path.ch >= 2) },
-    { id: "gScrim", when: (s) => yes(s.known.act.includes("scrim")) },
-    { id: "gSide", when: (s) => yes(s.team !== null && s.clock.step < 2 && sideCup(s) !== null, { event: sideCup(s) ?? "duel" }) },
+    { id: "gScrim", when: never },
+    { id: "gSide", when: never },
     { id: "gRlcs", opens: ["rlcs", "career"], when: (s) => yes(s.path.ch >= 2 && s.team !== null) },
     { id: "gClubs", opens: ["clubs"], when: (s) => yes(s.path.ch >= 3) },
     { id: "gMoney", opens: ["money"], when: (s) => yes(s.path.ch >= 3) },
@@ -84,7 +84,7 @@ export const LESSONS: readonly Lesson[] = (
   ] as Lesson[]
 ).map((l) => ({ picks: TALKS, ...l }));
 
-/** All he says in the first chapter, and each opens by itself (PC151). */
+/** All he says in the first chapter (PC151). */
 const FIRST: readonly string[] = ["gRanked", "gTrain", "gGarage"];
 
 export const newGuide = (): NonNullable<PlayerSave["guide"]> => ({ open: [], done: [], fresh: [], at: -99 });
@@ -171,6 +171,11 @@ TOPIC_OF.friend = [
   { id: "fDream", once: true, when: (s) => yes(now(s) > 14), picks: [{ mood: 4 }, { mood: 4 }] },
   { id: "fBet", once: true, when: (s) => yes(s.path.ch >= 2 && now(s) > 22), picks: [{ mood: 4 }, { form: 0.6 }] },
   { id: "fFar", once: true, weight: 2, when: (s) => yes(s.path.ch >= 4), picks: [{ mood: 6 }, { mood: 4, form: 0.5 }] },
+  { id: "fDog", once: true, weight: 1.5, when: (s) => yes(now(s) > 30), picks: [{ mood: 4 }, { mood: 4 }] },
+  { id: "fJob", once: true, weight: 1.5, when: (s) => yes(s.path.ch >= 3), picks: [{ mood: 4 }, { mood: 4 }] },
+  { id: "fMove", once: true, weight: 1.5, when: (s) => yes(s.path.ch >= 4), picks: [{ mood: 4 }, { mood: 5 }] },
+  { id: "fKid", once: true, weight: 2, when: (s) => yes(s.path.ch >= 5), picks: [{ mood: 6 }, { mood: 4 }] },
+  { id: "fOld", once: true, weight: 2, when: (s) => yes(s.path.ch >= 6), picks: [{ mood: 5 }, { mood: 6 }] },
   { id: "fWorlds", once: true, weight: 6, when: (s) => yes(weekInfo(s.clock.w, s.clock.s).official === "worlds" && weekendOf(s).kind === "worlds"), picks: [{ mood: 6 }, { form: 1 }] },
 ];
 
@@ -186,6 +191,10 @@ TOPIC_OF.mate = [
   { id: "mRanked", weight: 1.5, when: () => ({}), picks: [{ energy: -5, chem: 4 }, { energy: 3, chem: 1 }] },
   { id: "mName", once: true, weight: 1.5, when: (s) => yes(together(s) >= 6, { team: s.team!.name }), picks: [{ mood: 3, chem: 1 }, { chem: 2 }] },
   { id: "mQuiet", once: true, weight: 1.5, when: (s) => yes(together(s) >= 3), picks: [{ chem: 3 }, { form: 0.5 }] },
+  { id: "mFood", once: true, own: true, weight: 1.5, when: (s) => yes(together(s) >= 4), picks: [{ chem: 2 }, { mood: 4, chem: 3 }] },
+  { id: "mMusic", once: true, own: true, weight: 1.5, when: (s) => yes(together(s) >= 8), picks: [{ mood: 3 }, { chem: 2 }] },
+  { id: "mBoost", once: true, weight: 1.5, when: (s) => yes(together(s) >= 6), picks: [{ chem: 1, prep: { rotation: 3 } }, { mood: 3, chem: 1 }] },
+  { id: "mKick", once: true, weight: 1.5, when: (s) => yes(together(s) >= 10), picks: [{ energy: -4, chem: 4 }, { prep: { attack: 2, defence: 2, rotation: 2 } }] },
   { id: "mHalf", once: true, weight: 3, when: (s) => yes(together(s) >= 16, { team: s.team!.name }), picks: [{ chem: 4 }, { chem: 2, form: 0.6 }] },
 ];
 
@@ -202,6 +211,8 @@ TOPIC_OF.rival = [
   { id: "rPost", when: () => null, picks: [{ form: 0.6 }, { mood: 3 }] },
   { id: "rRank", weight: 1.5, when: (s) => yes(met(s) && peakRank(s) >= 10), picks: [{ form: 0.6 }, { mood: 3 }] },
   { id: "rTeam", once: true, weight: 3, when: (s) => yes(met(s) && s.team?.kind === "org", { team: s.team?.name ?? "" }), picks: [{ mood: 3 }, { form: 0.6 }] },
+  { id: "rPress", once: true, weight: 2, when: (s) => yes(s.rival.w + s.rival.l >= 3 && s.path.ch >= 4), picks: [{ mood: 4 }, { mood: 3, form: 0.4 }] },
+  { id: "rNight", once: true, weight: 1.5, when: (s) => yes(s.rival.w + s.rival.l >= 5), picks: [{ form: 0.6 }, { mood: 4 }] },
   { id: "rOld", once: true, weight: 3, when: (s) => yes(s.rival.w + s.rival.l >= 8, { w: s.rival.w, l: s.rival.l }), picks: [{ mood: 6 }, { form: 0.8 }] },
 ];
 
@@ -253,35 +264,19 @@ export function chatsNow(s: PlayerSave): ChatThread[] {
   const here = new Set(matesOf(s).map((m) => m.id));
   return (s.chats ?? []).filter((t) => t.who !== "mate" || here.has(t.id));
 }
-export const unreadChats = (s: PlayerSave): number => chatsNow(s).filter((t) => t.read < t.lines.length || waiting(t)).length;
-/**
- * The one that opens by itself: written this week and not seen yet. His friend's first three do; of everything else,
- * whoever says it, one every few weeks. The rest is a number on his messages (PC151).
- */
-export function freshChat(s: PlayerSave): ChatThread | null {
-  const room = now(s) - (s.chatPop ?? -99) >= K.pops;
-  const opens = (t: ChatThread): boolean => {
-    const x = t.lines.at(-1);
-    if (!x || x.mine || x.w !== now(s) || t.read >= t.lines.length) return false;
-    return room || FIRST.includes(x.k);
-  };
-  return chatsNow(s).filter(opens).sort((a, b) => b.lines.at(-1)!.no - a.lines.at(-1)!.no)[0] ?? null;
-}
-/** One was read or answered: the next does not open by itself for a while. */
-const seen = (s: PlayerSave, t: ChatThread): void => {
-  if (t.lines.at(-1)?.w === now(s)) s.chatPop = now(s);
-};
+export const unreadChats = (s: PlayerSave): number => chatsNow(s).filter((t) => t.read < t.lines.length).length;
+/** Weeks since anybody said anything to him. */
+const silence = (s: PlayerSave): number => now(s) - Math.max(-99, ...(s.chats ?? []).flatMap((t) => t.lines.filter((x) => !x.mine).map((x) => x.w)));
 
-/** Monday: at most one of the people around him has something to say. */
+/** Monday, now and then (PC152): somebody around him has something to say. Something that has just happened is likelier to be talked about. */
 export function rollChat(s: PlayerSave): void {
-  if (s.phase !== "week") return;
+  if (s.phase !== "week" || silence(s) < K.gap) return;
   const people: { who: ChatWho; id: string; p?: ScenePlayer; n: string }[] = [
     ...(friendOf(s) ? [{ who: "friend" as const, id: "friend", p: friendOf(s)!, n: s.friend!.name }] : []),
     ...matesOf(s).filter((p) => p.id !== s.rival.id).map((p) => ({ who: "mate" as const, id: p.id, p, n: p.n })),
     ...(isReal(s.rival.id) ? [] : [{ who: "rival" as const, id: "rival", p: s.scene.players[s.rival.id], n: s.rival.name }]),
   ];
   const rng = rngOf(s.seed, `chat:${s.clock.s}:${s.clock.w}`);
-  if (!rng.chance(K.chance)) return;
   const list = people.flatMap((x) => {
     const t = thread(s, x.id);
     // He does not talk over a question of his own.
@@ -296,7 +291,7 @@ export function rollChat(s: PlayerSave): void {
       return about ? [{ x, d, about, weight: d.weight ?? 1 }] : [];
     });
   });
-  if (!list.length) return;
+  if (!list.length || !rng.chance(list.some((y) => y.weight >= K.big) ? K.moment : K.chance)) return;
   const { x, d, about } = rng.weightedPick(list, (y) => y.weight);
   const t = threadOf(s, x.who, { id: x.p?.id ?? x.id, n: x.n });
   (s.said ??= {})[`${x.id}:${d.id}`] = now(s);
@@ -308,7 +303,7 @@ export function rollChat(s: PlayerSave): void {
 export function nudgeRival(s: PlayerSave): void {
   const p = s.scene.players[s.rival.id];
   const t = thread(s, "rival");
-  if (!p || isReal(p.id) || (t && waiting(t))) return;
+  if (!p || isReal(p.id) || (t && (waiting(t) || now(s) - (t.lines.at(-1)?.w ?? -99) < K.gap * 2))) return;
   say(s, threadOf(s, "rival", { id: p.id, n: s.rival.name }), "rPost", { v: now(s) % 6 });
 }
 
@@ -328,14 +323,12 @@ export function answerChat(s: PlayerSave, id: string, pick: number): boolean {
   if (!t || !x || !fx) return false;
   x.pick = pick;
   t.read = t.lines.length;
-  seen(s, t);
   feel(s, t, fx);
   return true;
 }
 export function readChat(s: PlayerSave, id: string): void {
   const t = thread(s, id);
   if (!t) return;
-  if (t.read < t.lines.length) seen(s, t);
   t.read = t.lines.length;
 }
 

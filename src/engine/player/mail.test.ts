@@ -6,48 +6,31 @@ import { createSave } from "./create";
 import { endLesson, endTalk, talkOf } from "./early";
 import { endSession, openSession, sessionGame } from "./flow";
 import { heal } from "./heal";
-import { MAIL_FROM, mailAsks, mailOf, mailWaits, post, postOpen, unreadMail, waitingMail } from "./mail";
-import { declineOffers, trioOffers } from "./offers";
+import { MAIL_FROM, mailOf, post, unreadMail } from "./mail";
 import type { Mail, MailKind, PlayerSave } from "./types";
 
 const fresh = (seed = 9): PlayerSave => createSave({ seed, now: 0, name: "Tag", country: "br", region: "SAM", archetype: "mechanical", origin: "grinder", color: "#f97316", diff: "normal", mentor: null });
 const today = (s: PlayerSave) => ((s.path.fresh = null), s);
 
 describe("the inbox (PC90)", () => {
-  it("writes every letter once, and an unanswered decision always has one", () => {
+  it("writes every letter once, and never about what the home asks", () => {
     const seen = new Map<number, Mail>();
     const s = today(fresh());
     endTalk(s, 0);
     for (let i = 0; i < 4; i++)
       botSeason(s, "good", undefined, (x) => {
         for (const m of mailOf(x)) seen.set(m.id, structuredClone(m));
-        for (const o of x.offers) expect(mailOf(x).some((m) => m.ref === o.id && mailWaits(x, m))).toBe(true);
-        for (const d of x.deals.offers) expect(mailOf(x).some((m) => m.ref === d.id && mailWaits(x, m))).toBe(true);
       });
     const all = [...seen.values()];
     const about = all.filter((m) => m.ref !== undefined).map((m) => `${m.k}:${m.ref}`);
     expect(new Set(about).size).toBe(about.length);
-    for (const k of ["hello", "signed", "offer", "deal"] as MailKind[]) expect(all.some((m) => m.k === k), k).toBe(true);
-    // What is answered on the home is not written about again (PC143).
-    for (const k of ["trial", "meet"]) expect(all.some((m) => m.k === k), k).toBe(false);
+    for (const k of ["hello", "signed"] as MailKind[]) expect(all.some((m) => m.k === k), k).toBe(true);
+    // What is answered on the home is not written about again (PC152).
+    for (const k of ["trial", "meet", "offer", "renewal", "deal"]) expect(all.some((m) => m.k === k), k).toBe(false);
     // Only facts of the save: a letter reads the same from the disk.
     for (const m of all) expect(JSON.parse(JSON.stringify(m))).toEqual(m);
     for (const m of all)
       for (const M of [MAIL_EN, MAIL_PT]) expect(`${M.k[m.k].t({ ...m.p, whyText: "", event: "", payText: "", roleName: "", goalName: "", money: "", brandName: "", awardName: "" })} ${M.k[m.k].d({ ...m.p, whyText: "", roleName: "", goalName: "", money: "", brandName: "", awardName: "" })}`).not.toMatch(/undefined|NaN|—/);
-  });
-
-  it("a letter stops waiting when he has answered", () => {
-    const s = today(fresh());
-    s.path.ch = 2;
-    s.offers = trioOffers(s, 1);
-    postOpen(s);
-    postOpen(s);
-    expect(mailOf(s)).toHaveLength(1);
-    expect(mailWaits(s, mailOf(s)[0])).toBe(true);
-    declineOffers(s, s.offers[0].id);
-    const m = mailOf(s).find((x) => x.k === "offer")!;
-    expect(mailWaits(s, m)).toBe(false);
-    expect(mailAsks(m)).toBe(true);
   });
 
   it("keeps a full box to its size, the newest first", () => {
@@ -56,15 +39,12 @@ describe("the inbox (PC90)", () => {
     expect(mailOf(s).length).toBeLessThanOrEqual(40);
     expect(mailOf(s)[0].id).toBeGreaterThan(mailOf(s)[1].id);
     expect(unreadMail(s)).toBe(mailOf(s).length);
-    expect(waitingMail(s)).toBe(mailOf(s).filter((m) => mailWaits(s, m)).length);
   });
 
-  it("a save from before gets a box, with what waits in it", () => {
+  it("a save from before gets a box", () => {
     const s = fresh();
     delete s.mail;
-    s.path.ch = 2;
-    s.offers = trioOffers(s, 1);
-    expect(mailOf(heal(s)).map((m) => m.k)).toEqual(["offer"]);
+    expect(mailOf(heal(s))).toEqual([]);
   });
 
   it("knows who writes each letter", () => {

@@ -1,6 +1,6 @@
 "use client";
 
-/** Player Career: who writes and what was said, for the chats page and the card on the home (PC126). */
+/** Player Career: who writes and what was said, for the chats (PC126). */
 
 import type { CSSProperties, ReactNode } from "react";
 import type { PlayerCopy } from "@/content/playerCopy";
@@ -38,7 +38,7 @@ export function Said({ s, x, last }: { s: PlayerSave; x: Bubble; last?: boolean 
 export function Answers({ C, s, t, x, children }: { C: PlayerCopy; s: PlayerSave; t: ChatThread; x: ChatLine; children?: ReactNode }) {
   const c = colorOf(s);
   return (
-    <div role="group" aria-label={C.CHAT.you} className="grid gap-2 sm:grid-cols-2">
+    <div role="group" aria-label={C.CHAT.you} className="grid gap-2">
       {answersOf(C, x).map((a, i) => (
         <button
           key={a}

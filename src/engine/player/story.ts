@@ -89,7 +89,7 @@ export const STORIES: readonly StoryDef[] = [
   { id: "slump", when: (s) => s.me.form <= -3.5, weight: 4, choices: [{ fx: { energy: 20, form: 2, mood: 6 } }, { fx: { energy: -14 }, risk: { p: 0.5, win: { form: 5 }, lose: { form: -1.5 } } }, { fx: { form: 2.5, attr: up("experience", 0.2), energy: -4 } }] },
   { id: "hotStreak", when: (s) => s.me.form >= 4.5, weight: 2, choices: [{ fx: { form: 1.5 } }, { fx: { fans: 5, fansPct: 0.06, energy: -6 } }] },
   { id: "lateNights", when: (s) => s.me.energy < 40, weight: 2.4, choices: [{ fx: { energy: 22, mood: 4 } }, { fx: { energy: 9, form: -1.5 } }] },
-  { id: "newMeta", when: (s) => peakPos(s) >= 7, choices: [{ fx: { mech: 1, energy: -8 } }, { fx: { attr: up("experience", 0.3), energy: -4 } }, { fx: { attr: up("consistency", 0.2) } }] },
+  { id: "newMeta", when: (s) => peakPos(s) >= 7, weight: 0.6, choices: [{ fx: { mech: 1, energy: -8 } }, { fx: { attr: up("experience", 0.3), energy: -4 } }, { fx: { attr: up("consistency", 0.2) } }] },
   { id: "smurf", when: (s) => peakPos(s) >= 7 && !pro(s), choices: [{ fx: { fans: 12, fansPct: 0.04, energy: -5 } }, { fx: { form: 1.2 } }] },
   { id: "botLobby", when: (s) => s.clock.s >= 2 && topPos(s) >= 9, once: true, weight: 1.6, choices: [{ fx: { fans: 10, fansPct: 0.03, energy: -4 } }, { fx: { energy: -4 }, game: { q: "1v1", vs: "bot", bo: 1 }, win: { form: 2.5, attr: up("defense", 0.25), fansPct: 0.03 }, lose: { form: -1 } }] },
   { id: "wrist", when: (s) => age(s) >= 17 && s.me.energy < 60, choices: [{ fx: { money: -90, moneyW: -0.15, energy: 12 } }, { fx: {}, risk: { p: 0.45, win: { form: 1 }, lose: { energy: -20, form: -2 } } }] },
@@ -101,7 +101,7 @@ export const STORIES: readonly StoryDef[] = [
   { id: "clip", when: (s) => peakPos(s) >= 10, choices: [{ fx: { energy: -7, fans: 15, fansPct: 0.07 } }, { fx: { attr: up("mechanics", 0.3) } }] },
   { id: "comments", when: (s) => s.me.form < -0.5 && s.me.fans >= 700, weight: 2, choices: [{ fx: { energy: 9, mood: 5 } }, { fx: { mood: -6, attr: up("clutch", 0.4) } }] },
   { id: "fanLetter", when: (s) => s.me.fans >= 2500, choices: [{ fx: { form: 1.5, fansPct: 0.02 } }, { fx: { money: -40, fansPct: 0.045 } }] },
-  { id: "smallSponsor", when: (s) => s.me.fans >= 700, choices: [{ fx: { money: 90, moneyW: 0.3, energy: -7 } }, { fx: { mech: 1 } }, { fx: { form: 1, trust: 2 } }] },
+  { id: "smallSponsor", when: (s) => s.me.fans >= 700, weight: 0.6, choices: [{ fx: { money: 90, moneyW: 0.3, energy: -7 } }, { fx: { mech: 1 } }, { fx: { form: 1, trust: 2 } }] },
   { id: "interview", when: (s) => s.me.fans >= 1500 && team(s), choices: [{ fx: { trust: 3, chem: 3 } }, { fx: {}, risk: { p: 0.5, win: { fansPct: 0.09, form: 1.5 }, lose: { form: -2, trust: -4 } } }] },
   { id: "charity", when: (s) => s.me.fans >= 5000, choices: [{ fx: { energy: -10, fansPct: 0.06, form: 1.5 } }, { fx: { money: -150, moneyW: -0.3, form: 2 } }] },
   { id: "coStream", when: (s) => s.me.fans >= 5000 && major(s) && !abroad(s), weight: 4, choices: [{ fx: { fansPct: 0.08, energy: -12 } }, { fx: { attr: up("experience", 0.3) } }] },
@@ -110,12 +110,12 @@ export const STORIES: readonly StoryDef[] = [
   { id: "argument", when: (s) => team(s) && s.team!.chem < 65, weight: 1.6, choices: [{ fx: { energy: -6, chem: 11 } }, { fx: { chem: 6, form: -1 } }, { fx: { chem: -5, form: 1.5 } }] },
   { id: "mateLate", when: team, choices: [{ fx: { energy: -6, attr: up("experience", 0.2) } }, { fx: {}, risk: { p: 0.6, win: { chem: 9 }, lose: { chem: -7 } } }] },
   { id: "bootcamp", when: (s) => team(s) && !lockdown(s), choices: [{ fx: { money: -80, moneyW: -0.2, energy: -10, chem: 14 } }, { fx: { chem: 5, energy: -4 } }] },
-  { id: "mateRumour", when: pro, choices: [{ fx: { chem: 8, energy: -4 } }, { fx: { form: 1, chem: -3 } }] },
+  { id: "mateRumour", when: pro, weight: 0.6, choices: [{ fx: { chem: 8, energy: -4 } }, { fx: { form: 1, chem: -3 } }] },
   { id: "myRumour", when: (s) => pro(s) && s.me.fans >= 1500, choices: [{ fx: { trust: 6 } }, { fx: { trust: -5, fans: 15, fansPct: 0.05 } }] },
-  { id: "coachIdea", when: pro, choices: [{ fx: { trust: 6, attr: up("consistency", 0.3) } }, { fx: { trust: -5, attr: up("mechanics", 0.32) } }] },
+  { id: "coachIdea", when: pro, weight: 0.7, choices: [{ fx: { trust: 6, attr: up("consistency", 0.3) } }, { fx: { trust: -5, attr: up("mechanics", 0.32) } }] },
   { id: "scrimLeak", when: pro, choices: [{ fx: { energy: -6, attr: up("consistency", 0.25) } }, { fx: {}, risk: { p: 0.5, win: { form: 2.5 }, lose: { form: -2, trust: -2 } } }] },
-  { id: "streamHours", when: (s) => pro(s) && s.me.fans >= 3000, choices: [{ fx: { energy: -12, trust: 6, fansPct: 0.04 } }, { fx: { trust: -4, mech: 1 } }] },
-  { id: "psychologist", when: pro, choices: [{ fx: { energy: -4, mood: 10, attr: up("clutch", 0.3) } }, { fx: { form: 1.2 } }] },
+  { id: "streamHours", when: (s) => pro(s) && s.me.fans >= 3000, weight: 0.5, choices: [{ fx: { energy: -12, trust: 6, fansPct: 0.04 } }, { fx: { trust: -4, mech: 1 } }] },
+  { id: "psychologist", when: pro, weight: 0.5, choices: [{ fx: { energy: -4, mood: 10, attr: up("clutch", 0.3) } }, { fx: { form: 1.2 } }] },
   { id: "jetLag", when: abroad, weight: 5, choices: [{ fx: { energy: -8, form: 2 } }, { fx: { energy: 14, form: -1 } }] },
   { id: "veteran", when: (s) => pro(s) && age(s) <= 19, weight: 1.4, choices: [{ fx: { attr: up("clutch", 0.36) } }, { fx: { attr: up("experience", 0.36) } }, { fx: { attr: up("defense", 0.3) } }] },
   // The rival, once they have played.
@@ -130,15 +130,30 @@ export const STORIES: readonly StoryDef[] = [
   { id: "kingOfHill", when: (s) => s.me.fans >= 300, weight: 1.6, choices: [{ fx: { energy: -7, fansPct: 0.02 }, game: { q: "1v1", vs: "older", bo: 3 }, win: { fans: 20, fansPct: 0.05, form: 0.5 }, lose: { fans: 6 } }, { fx: { mech: 1, energy: -4 } }] },
   { id: "rivalDuo", when: (s) => rivalOn(s) && s.rival.w + s.rival.l >= 1, once: true, weight: 4, choices: [{ fx: { energy: -6, attr: up("experience", 0.2) }, game: { q: "2v2", vs: "older", with: "rival", bo: 3 }, win: { mood: 6, fansPct: 0.03 }, lose: { mood: -2 } }, { fx: { form: 1 } }] },
   { id: "proDuel", when: (s) => peakPos(s) >= 9, weight: 1.6, choices: [{ fx: { energy: -7, attr: { mechanics: 0.15, defense: 0.15 } }, game: { q: "1v1", vs: "pro", bo: 1 }, win: { form: 2, fansPct: 0.04, mood: 6 }, lose: { mood: 1 } }, { fx: { attr: up("experience", 0.12) } }] },
+  // Somebody the scene knows (PC153): what the last chapters have besides practice.
+  { id: "exhibition", when: (s) => s.path.ch >= 5 && s.me.fans >= 3000 && !lockdown(s), weight: 2, choices: [{ fx: { energy: -8, fansPct: 0.02 }, game: { q: "2v2", vs: "older", with: "pro", bo: 3 }, win: { fansPct: 0.03, mood: 8 }, lose: { mood: 3 } }, { fx: { fansPct: 0.02, energy: -3 } }] },
+  { id: "rivalSofa", when: (s) => s.path.ch >= 5 && rivalOn(s) && s.rival.w + s.rival.l >= 3, weight: 2.4, choices: [{ fx: { energy: -7, fansPct: 0.02 }, game: { q: "1v1", vs: "rival", bo: 3 }, win: { form: 1.5, fansPct: 0.03, mood: 6 }, lose: { mood: -3 } }, { fx: { fansPct: 0.02, energy: -4 } }] },
+  { id: "rivalBet", when: (s) => s.path.ch >= 4 && rivalOn(s) && s.rival.w + s.rival.l >= 2, weight: 2.4, choices: [{ fx: { energy: -4 }, game: { q: "1v1", vs: "rival", bo: 1 }, win: { mood: 10, fansPct: 0.03 }, lose: { mood: -5, fansPct: 0.02 } }, { fx: { form: 0.5 } }] },
+  { id: "secretScrim", when: (s) => s.path.ch >= 5 && pro(s), weight: 2.4, choices: [{ fx: { energy: -11, chem: 3, attr: up("experience", 0.25) }, game: { q: "3v3", vs: "top", with: "team", bo: 1 }, win: { form: 2, chem: 4 }, lose: { attr: up("defense", 0.2) } }, { fx: { energy: 6 } }] },
+  { id: "swapRoles", when: (s) => s.path.ch >= 4 && team(s), weight: 1.8, choices: [{ fx: { energy: -9, chem: 4, mood: 4 }, game: { q: "3v3", vs: "same", with: "team", bo: 1 }, win: { chem: 4 }, lose: { chem: 2 } }, { fx: { chem: 1, form: 0.5 } }] },
+  { id: "airport", when: abroad, weight: 5, choices: [{ fx: { energy: -6, mood: 5 }, game: { q: "1v1", vs: "pro", bo: 1 }, win: { form: 1.5, fansPct: 0.02 }, lose: { mood: 2 } }, { fx: { energy: 12 } }] },
+  { id: "youBot", when: (s) => s.path.ch >= 6 && s.me.fans >= 5000, once: true, weight: 3, choices: [{ fx: { energy: -7, fansPct: 0.02 }, game: { q: "1v1", vs: "bot", bo: 3 }, win: { form: 2, fansPct: 0.03 }, lose: { attr: up("consistency", 0.35) } }, { fx: { attr: up("experience", 0.2) } }] },
+  { id: "firstCup", when: (s) => s.path.ch >= 6 && s.friend !== undefined, once: true, weight: 4, choices: [{ fx: { energy: -8, mood: 8 }, game: { q: "2v2", vs: "older", with: "friend", bo: 3 }, win: { mood: 8, fansPct: 0.02 }, lose: { mood: 2 } }, { fx: { mood: 4, money: -50 } }] },
+  { id: "clinic", when: (s) => s.path.ch >= 5 && s.me.fans >= 2000 && !lockdown(s), weight: 1.8, choices: [{ fx: { energy: -6, mood: 6, fansPct: 0.02 }, game: { q: "1v1", vs: "kid", bo: 1 }, win: { mood: 2 }, lose: { mood: 6, fansPct: 0.02 } }, { fx: { mood: 4, attr: up("experience", 0.15) } }] },
+  { id: "uglyCar", when: (s) => s.me.fans >= 1200, weight: 1.6, choices: [{ fx: { energy: -6, fansPct: 0.03 }, game: { q: "1v1", vs: "same", bo: 3 }, win: { fansPct: 0.04, mood: 5 }, lose: { mood: 1 } }, { fx: { form: 0.8 } }] },
+  { id: "sticker", when: (s) => s.me.fans >= 800, once: true, weight: 2.4, choices: [{ fx: { fansPct: 0.06, mood: 4 } }, { fx: { form: 1 } }] },
+  { id: "luckySock", when: (s) => s.path.ch >= 3 && team(s), once: true, weight: 2.4, choices: [{ fx: { chem: 5, mood: 3 } }, { fx: {}, risk: { p: 0.5, win: { chem: 7, form: 1 }, lose: { chem: -4, mood: -3 } } }] },
+  { id: "yourMove", when: (s) => s.path.ch >= 5 && s.me.fans >= 4000, once: true, weight: 2.4, choices: [{ fx: {}, risk: { p: 0.6, win: { fansPct: 0.08, form: 1.5 }, lose: { fansPct: 0.02, mood: -5 } } }, { fx: { mood: 6, fansPct: 0.03 } }] },
+  { id: "mural", when: (s) => s.path.ch >= 6 && s.titles.length > 0 && !lockdown(s), once: true, weight: 3, choices: [{ fx: { mood: 10, fansPct: 0.05, energy: -4 } }, { fx: { mood: 7, fansPct: 0.03 } }] },
   // Grown up.
   { id: "familyDinner", when: (s) => (s.team?.wage ?? 0) > 0 && s.me.money >= 200, once: true, choices: [{ fx: { money: -60, moneyW: -0.1, energy: 14, mood: 8 } }, { fx: { energy: 4 } }] },
-  { id: "tryoutDay", when: (s) => age(s) >= 20 && pro(s), choices: [{ fx: { energy: -8, trust: 4, attr: up("experience", 0.25), fansPct: 0.02 } }, { fx: { energy: 6 } }] },
+  { id: "tryoutDay", when: (s) => age(s) >= 20 && pro(s), weight: 0.6, choices: [{ fx: { energy: -8, trust: 4, attr: up("experience", 0.25), fansPct: 0.02 } }, { fx: { energy: 6 } }] },
   { id: "howLong", when: (s) => age(s) >= 24, once: true, weight: 3, choices: [{ fx: { attr: up("clutch", 0.6) } }, { fx: { form: 4, energy: 15 } }, { fx: { fansPct: 0.08 } }] },
   // The second half (PC107): somebody who has been here for years.
   { id: "academyKid", when: (s) => age(s) >= 21 && pro(s), choices: [{ fx: { energy: -8, trust: 4, attr: up("experience", 0.3) }, game: { q: "1v1", vs: "kid", bo: 1 }, win: { form: 0.5 }, lose: { mood: 3 } }, { fx: { energy: 6 } }] },
   { id: "documentary", when: (s) => age(s) >= 21 && s.me.fans >= 20000 && s.titles.length > 0, once: true, weight: 1.6, choices: [{ fx: { fansPct: 0.12, energy: -14, form: -1 } }, { fx: { fansPct: 0.05, energy: -4 } }, { fx: { form: 1.5, trust: 3 } }] },
   { id: "ownPlace", when: (s) => age(s) >= 20 && s.me.money >= 20000, once: true, weight: 1.6, choices: [{ fx: { moneyW: -0.5, mood: 8, attr: up("consistency", 0.3) } }, { fx: { energy: 10, mood: 3 } }] },
-  { id: "fitness", when: (s) => age(s) >= 22, choices: [{ fx: { moneyW: -0.25, energy: 14, attr: up("consistency", 0.25) } }, { fx: { energy: 8 } }, { fx: { mech: 1, energy: -6 } }] },
+  { id: "fitness", when: (s) => age(s) >= 22, weight: 0.5, choices: [{ fx: { moneyW: -0.25, energy: 14, attr: up("consistency", 0.25) } }, { fx: { energy: 8 } }, { fx: { mech: 1, energy: -6 } }] },
   { id: "oldCrew", when: (s) => age(s) >= 20 && s.friend !== undefined, choices: [{ fx: { mood: 9, energy: -10 }, game: { q: "2v2", vs: "crew", with: "friend", bo: 3 }, win: { mood: 4 }, lose: { mood: 2 } }, { fx: { mood: 5, energy: 3 } }] },
   { id: "lostSeries", when: (s) => age(s) >= 20 && s.me.form < 0 && team(s), weight: 1.4, choices: [{ fx: { mood: -5, attr: up("clutch", 0.4) } }, { fx: { mood: 6, form: 1.5 } }] },
   { id: "roomLeader", when: (s) => age(s) >= 21 && pro(s), choices: [{ fx: {}, risk: { p: 0.65, win: { chem: 8, trust: 4 }, lose: { chem: -5, mood: -4 } } }, { fx: { chem: 3, energy: 8 } }, { fx: { trust: -2, form: 1 } }] },
@@ -165,6 +180,8 @@ function sceneCast(s: PlayerSave, rng: Rng): { club: string; pro: string } {
 export const storyOf = (id: string): StoryDef | undefined => STORIES.find((x) => x.id === id);
 
 const weekNo = (s: PlayerSave) => s.clock.s * PC_TIME.weeks + s.clock.w;
+/** How often something happens, by how far he is (PC153): the last chapters have more of it. */
+const paceOf = (s: PlayerSave) => (early(s) ? P.first : s.path.ch >= P.late.from ? P.late : P);
 
 /** Once a week: something may happen. Nothing new comes while one waits. */
 export function rollStory(s: PlayerSave): void {
@@ -180,7 +197,7 @@ export function rollStory(s: PlayerSave): void {
   }
   if (s.story.pending || s.invite) return;
   const rng = rngOf(s.seed, `story:${s.clock.s}:${s.clock.w}`);
-  if (!rng.chance(early(s) ? P.first.chance : P.chance)) return;
+  if (!rng.chance(paceOf(s).chance)) return;
   const now = weekNo(s);
   const list = STORIES.filter((d) => d.when(s) && (s.story.seen[d.id] === undefined || (!d.once && now - s.story.seen[d.id] >= P.again)));
   if (!list.length) return;
@@ -241,7 +258,7 @@ export function settleStoryGame(s: PlayerSave, choice: number, won: boolean): vo
   for (const raw of [c.fx, won ? c.win : c.lose]) if (raw) applyFx(s, settleFx(s, raw));
   s.story.last = { id: now.id, choice, fx: gameFx(s, c, won), won };
   s.story.pending = null;
-  s.story.cd = early(s) ? P.first.gap : P.gap;
+  s.story.cd = paceOf(s).gap;
 }
 /** Both halves of a game's effects as one. */
 export function gameFx(s: PlayerSave, c: StoryChoice, won: boolean): StoryFx {
@@ -277,5 +294,5 @@ export function answerStory(s: PlayerSave, choice: number): void {
   applyFx(s, fx);
   s.story.last = { id: now.id, choice, fx, ...(won === undefined ? {} : { won }) };
   s.story.pending = null;
-  s.story.cd = early(s) ? P.first.gap : P.gap;
+  s.story.cd = paceOf(s).gap;
 }

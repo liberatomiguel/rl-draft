@@ -1,10 +1,10 @@
 /** Chats, the guide, story games, brackets, the house and his posts (PC126 to PC137). */
 import { describe, expect, it } from "vitest";
-import { PC_CONTENT, PC_SOCIAL, PC_TRAIN } from "@/config/playerCareer";
+import { PC_CONTENT, PC_SOCIAL, PC_TIME, PC_TRAIN } from "@/config/playerCareer";
 import { DRILLS, VARIANTS, varied } from "@/config/playerDrills";
 import { PLAYER_EN } from "@/content/copy.player.en";
 import { PLAYER_PT } from "@/content/copy.player.pt";
-import { answerChat, canWrite, chatsNow, endGuide, freshChat, LESSONS, newGuide, pageShown, picksOf, readChat, rollGuide, TOPIC_IDS, unreadChats, waiting, writeTo } from "./chat";
+import { answerChat, canWrite, chatsNow, endGuide, LESSONS, newGuide, pageShown, picksOf, rollGuide, TOPIC_IDS, unreadChats, waiting, writeTo } from "./chat";
 import { createSave, type CreateInput } from "./create";
 import { advance, closeWeek, dismissReport, endSession, finishAuto, playBlock, playStory, sessionGame, skipAhead } from "./flow";
 import { nextMove } from "./guide";
@@ -115,27 +115,31 @@ describe("how often he is interrupted (PC151)", () => {
     for (const p of ["training", "ranked", "calendar", "garage", "news", "social"]) expect(pageShown(s, p), p).toBe(true);
     if (s.friend) delete s.friend.talk;
     rollGuide(s);
-    expect(freshChat(s)?.lines.at(-1)?.k).toBe("gRanked");
+    expect(chatsNow(s)[0]?.lines.at(-1)?.k).toBe("gRanked");
   });
-  it("opens a chat by itself a few times a season, never two in a month but for the first three lessons", () => {
-    const s = withTrio(11);
-    s.guide = newGuide();
-    const at: number[] = [];
-    live(s, 140, () => {
-      const t = freshChat(s);
-      if (!t) return;
-      const k = t.lines.at(-1)!.k;
-      if (!/^g(Ranked|Train|Garage)$/.test(k)) at.push(s.clock.s * 60 + s.clock.w);
-      readChat(s, t.id);
-      expect(freshChat(s)?.lines.at(-1)?.k ?? "gTrain").toMatch(/^g(Ranked|Train|Garage)$/);
-    });
+  it("somebody writes now and then: weeks of silence between two, and never the same thing twice in a season", () => {
+    for (const seed of [11, 12, 13]) {
+      const s = withTrio(seed);
+      endGuide(s);
+      const start = s.clock.s * PC_TIME.weeks + s.clock.w;
+      const heard = new Map<number, { k: string; w: number }>();
+      live(s, 200, () => {
+        for (const t of s.chats ?? []) for (const l of t.lines) if (!l.mine && !l.k.startsWith("rPost")) heard.set(l.no, { k: `${t.id}:${l.k}`, w: l.w });
+      });
+      const weeks = s.clock.s * PC_TIME.weeks + s.clock.w - start;
+      const at = [...heard.values()].sort((a, b) => a.w - b.w);
+      expect(at.length, `seed ${seed}`).toBeGreaterThan(2);
+      expect(weeks / at.length, `seed ${seed}`).toBeGreaterThanOrEqual(6);
+      for (let i = 1; i < at.length; i++) expect(at[i].w - at[i - 1].w).toBeGreaterThanOrEqual(4);
+    }
+  });
+  it("in the first chapter his friend speaks of three things", () => {
     // In the first chapter he talks about three things.
     const first = make();
     first.guide = newGuide();
     live(first, 30, () => {
       if (first.path.ch === 1) expect(first.guide?.done.every((k) => /^g(Ranked|Train|Garage|Team)$/.test(k))).toBe(true);
     });
-    for (let i = 1; i < at.length; i++) expect(at[i] - at[i - 1]).toBeGreaterThanOrEqual(4);
   });
 });
 

@@ -9,8 +9,6 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { usePlayerCopy, type PlayerCopy } from "@/content/playerCopy";
 import { talkOf } from "@/engine/player/early";
-import { rankNews } from "@/engine/player/ranked";
-import { breakingOf } from "@/engine/player/wire";
 import { watchOf } from "@/engine/player/show";
 import type { PlayerSave, SessionState } from "@/engine/player/types";
 import { whenClockSettled } from "@/lib/gameClock";
@@ -25,7 +23,7 @@ import { useLiveRun } from "./home/hands";
 import { Autopilot } from "./home/LiveDock";
 import { AloneReport } from "./report/RunResult";
 import { RankUp } from "./home/RankUp";
-import { ChatPop } from "./chat/ChatPop";
+import { ChatDock } from "./chat/ChatDock";
 import { resultOf } from "./home/Results";
 import { Breaking } from "./home/Breaking";
 import { AwayModal } from "./report/Away";
@@ -202,7 +200,7 @@ function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
       <AloneReport C={C} s={s} />
       <RankUp C={C} s={s} busy={away !== null || told} alone={alone} />
       <Breaking C={C} s={s} busy={away !== null || alone} />
-      {at.key === "home" ? <ChatPop C={C} s={s} busy={away !== null || told || alone || s.phase !== "week" || resultOf(s) !== null || rankNews(s).length > 0 || breakingOf(s) !== null} /> : null}
+      {s.session || resultOf(s) ? null : <ChatDock key={at.key} C={C} s={s} quiet={at.key !== "home" && at.key !== "team"} />}
     </div>
   );
 }

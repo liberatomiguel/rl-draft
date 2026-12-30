@@ -10,7 +10,8 @@ import { seasonLabel } from "@/engine/player/calendar";
 import { strengthPlace } from "@/engine/player/competeView";
 import { overallOf } from "@/engine/player/growth";
 import { counterChance } from "@/engine/player/offers";
-import { myTeamStrength, teamFacility } from "@/engine/player/team";
+import { clubCoach } from "@/engine/player/coaches";
+import { strengthParts, teamFacility } from "@/engine/player/team";
 import { ME, type Offer, type PlayerSave } from "@/engine/player/types";
 import { Button } from "@/components/ui/Button";
 import { CheckIcon } from "@/components/ui/icons";
@@ -20,7 +21,7 @@ import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
 import { Crest, Ground, colorOfTeam } from "../compete/bits";
 import { go, num, signed } from "../shared";
-import { Fact, Seat, refOfOrg, roomOf } from "./parts";
+import { CoachIcon, CoachSeat, Fact, Seat, refOfOrg, roomOf } from "./parts";
 
 type Best = Record<"strength" | "wage" | "seasons" | "tier", string | null>;
 /** Which offer has the most of each thing; nobody, when they are level or there is only one. */
@@ -52,7 +53,8 @@ function offerView(s: PlayerSave, o: Offer) {
     ref: refOfOrg(s, o.org, o.name),
     team: mates.filter((p) => p.id !== out),
     left: offerLeft(s, o),
-    against: s.team && o.why !== "renewal" ? o.strength - myTeamStrength(s) : null,
+    against: s.team && o.why !== "renewal" ? o.strength - strengthParts(s).lineup : null,
+    coach: org ? clubCoach(s, org) : null,
     place: o.kind === "org" ? strengthPlace(s, o.region, o.strength, o.org) : null,
     training: o.tier ? Math.round(PC_ORG.facility[o.tier - 1] * 100) : 0,
   };
@@ -95,7 +97,7 @@ export function Answer({ C, s, o, left, className }: { C: PlayerCopy; s: PlayerS
 function Solo({ C, s, o }: { C: PlayerCopy; s: PlayerSave; o: Offer }) {
   const T = C.TEAM;
   const K = C.CLUB;
-  const { ref, team, left, against, place, training } = offerView(s, o);
+  const { ref, team, left, against, place, training, coach } = offerView(s, o);
   return (
     <Ground c={colorOfTeam(ref)} className="on-club rise-in">
       <div className="flex flex-wrap items-center gap-x-8 gap-y-4 p-4 sm:p-6">
@@ -123,6 +125,7 @@ function Solo({ C, s, o }: { C: PlayerCopy; s: PlayerSave; o: Offer }) {
         {team.map((p) => (
           <Seat key={p.id} C={C} name={p.n} ovr={Math.floor(p.o)} country={p.c} line={C.ARCH[p.k].n} foot={roomOf(C, p)} />
         ))}
+        {coach ? <CoachSeat C={C} coach={coach} /> : null}
       </ul>
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5 p-4 sm:p-6">
         <dl className="flex min-w-0 flex-1 basis-80 flex-wrap gap-x-10 gap-y-4">
@@ -146,7 +149,7 @@ function Solo({ C, s, o }: { C: PlayerCopy; s: PlayerSave; o: Offer }) {
 function OfferCard({ C, s, o, best, className }: { C: PlayerCopy; s: PlayerSave; o: Offer; best: Best; className?: string }) {
   const T = C.TEAM;
   const K = C.CLUB;
-  const { ref, team, left, against, place, training } = offerView(s, o);
+  const { ref, team, left, against, place, training, coach } = offerView(s, o);
   const row = "flex min-h-9 max-sm:min-h-7 items-center gap-2.5 text-[15px]";
   return (
     // Side by side, the cards share their eight lines: head, strength, lineup, wage, term, goal, training, answer.
@@ -184,6 +187,16 @@ function OfferCard({ C, s, o, best, className }: { C: PlayerCopy; s: PlayerSave;
               <span className="ml-auto shrink-0 text-[13px]">{roomOf(C, p)}</span>
             </li>
           ))}
+          {coach ? (
+            <li className={row}>
+              <span className="grid w-7 place-items-center">
+                <CoachIcon className="size-5" />
+              </span>
+              <span className="min-w-0 truncate font-semibold">{coach.n}</span>
+              {coach.c ? <CountryChip code={coach.c} /> : null}
+              <span className="ml-auto shrink-0 text-[13px]">{K.coachTag}</span>
+            </li>
+          ) : null}
           {o.whole ? (
             <li className="mt-1.5 flex items-center gap-2 text-[15px] font-semibold">
               <CheckIcon className="size-4 shrink-0" /> {T.whole}
@@ -215,7 +228,7 @@ function Today({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   if (!t) return null;
   const facility = Math.round(teamFacility(s) * 100);
   const facts: [string, string][] = [
-    [T.level, num(C, myTeamStrength(s), 1)],
+    [C.CLUB.parts.lineup, num(C, strengthParts(s).lineup, 1)],
     [T.lines.role, t.role === "sub" ? T.sub : T.starter],
     [T.lines.wage, t.wage ? `$${num(C, t.wage)}` : C.UI.none],
     ...(t.endSeason === null ? [] : ([[T.lines.term, seasonLabel(t.endSeason)]] as [string, string][])),

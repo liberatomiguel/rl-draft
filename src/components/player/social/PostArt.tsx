@@ -4,20 +4,35 @@
 
 import type { PlayerCopy } from "@/content/playerCopy";
 import type { FeedPost } from "@/engine/player/feed";
-import type { ContentTopic, EventKind, PlayerSave, Post, PostId } from "@/engine/player/types";
+import type { EventKind, PhotoId, PlayerSave, Post, PostId } from "@/engine/player/types";
+import { cx } from "@/lib/util";
+import { CarStill } from "../garage/CarStage";
 import { DrillArt } from "../profile/DrillArt";
 import { TeamMark, colorOf } from "../shared";
 import { Goal } from "./Goal";
 import { Thumb } from "./Thumb";
 
-const COVER: Partial<Record<PostId, ContentTopic>> = { win: "cup", call: "cup", rival: "rival", team: "team", setup: "setup" };
+const OWN: Partial<Record<PostId, PhotoId>> = { win: "cup", call: "cup", rival: "rival", team: "team", setup: "setup", clip: "train", day: "train" };
 
-export function PostArt({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: Pick<Post, "k" | "p" | "clip"> }) {
+/** One of his photos, small or in a post. */
+export function Photo({ C, s, a, run, className }: { C: PlayerCopy; s: PlayerSave; a: PhotoId; run?: { k: EventKind; place: number }; className?: string }) {
+  const c = colorOf(s);
+  if (a === "train") return <DrillArt p="freeplay" tone={c.accent} className={cx("aspect-video", className)} />;
+  if (a === "car")
+    return (
+      <span aria-hidden className={cx("relative grid aspect-video place-items-center overflow-hidden", className)} style={{ background: `radial-gradient(90% 120% at 50% 10%, color-mix(in srgb, ${c.field} 80%, white), ${c.field} 55%, color-mix(in srgb, ${c.field} 55%, black))` }}>
+        <span className="absolute inset-x-[14%] bottom-[14%] h-[12%] rounded-[50%] bg-black/35 blur-md" />
+        <CarStill s={s} className="relative w-[74%]" />
+      </span>
+    );
+  return <Thumb C={C} s={s} t={a} plain run={run} className={className} />;
+}
+
+export function PostArt({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: Pick<Post, "k" | "p" | "clip" | "art"> }) {
   if (x.clip) return <Goal C={C} s={s} x={x.clip} className="mt-3" />;
-  const t = COVER[x.k];
-  if (t) return <Thumb C={C} s={s} t={t} plain run={x.p.event ? { k: x.p.event as EventKind, place: Number(x.p.place ?? 1) } : undefined} className="mt-3 w-full rounded-xl" />;
-  if (x.k === "clip" || x.k === "day") return <DrillArt p={x.k === "clip" ? "aerial" : "freeplay"} tone={colorOf(s).accent} className="mt-3 aspect-video w-full rounded-xl" />;
-  return null;
+  const a = x.art ?? OWN[x.k] ?? "none";
+  if (a === "none") return null;
+  return <Photo C={C} s={s} a={a} run={x.p.event ? { k: x.p.event as EventKind, place: Number(x.p.place ?? 1) } : undefined} className="mt-3 w-full rounded-xl" />;
 }
 
 /** The crest of who it is about, on the kinds that are about one team; his own cup when he won it. */

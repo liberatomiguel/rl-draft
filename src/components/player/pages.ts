@@ -26,7 +26,7 @@ export interface PageDef {
 
 export const PAGES: readonly PageDef[] = [
   { key: "home", area: "home", views: [""], from: 1 },
-  { key: "mail", area: "home", views: ["mail", "chat"], from: 1 },
+  { key: "mail", area: "home", views: ["mail"], from: 1 },
   { key: "news", area: "compete", views: ["news"], from: 1 },
   { key: "profile", area: "player", views: ["", "overview", "skills", "social", "inspiration"], group: "player", from: 1 },
   { key: "training", area: "player", views: ["training", "mechanics"], group: "player", from: 1 },

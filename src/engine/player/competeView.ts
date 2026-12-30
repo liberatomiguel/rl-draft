@@ -8,7 +8,7 @@ import { overallOf } from "./growth";
 import { calledOff } from "./press";
 import { rankIndexOf } from "./ranked";
 import { orgStrength } from "./scene";
-import { myTeamStrength, teamId } from "./team";
+import { strengthParts, teamId } from "./team";
 import type { WireStory } from "./wire";
 
 export const homeRegion = (s: PlayerSave): Region => s.team?.region ?? s.me.region;
@@ -164,14 +164,14 @@ export function raceOf(s: PlayerSave, region: Region, by: RaceBy): Race {
   return { by, blank, rows, slots, mine, gap: mine ? Math.abs(mine.p - edge) : 0, next };
 }
 
-/** The teams of a region by strength today, his with him in it. */
+/** The teams of a region by the three they have today, his with him in it: lineups against lineups (PC152). */
 export function strongest(s: PlayerSave, region: Region): [string, number][] {
   const me = s.team && s.team.region === region ? teamId(s) : null;
   const ovr = overallOf(s.me.attrs);
   const list = Object.values(s.scene.orgs)
     .filter((o) => o.r === region)
-    .map((o): [string, number] => [o.ref, o.ref === me ? myTeamStrength(s) : orgStrength(s.scene, o, ovr)]);
-  if (me && !s.scene.orgs[me]) list.push([me, myTeamStrength(s)]);
+    .map((o): [string, number] => [o.ref, o.ref === me ? strengthParts(s).lineup : orgStrength(s.scene, o, ovr)]);
+  if (me && !s.scene.orgs[me]) list.push([me, strengthParts(s).lineup]);
   return list.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
 

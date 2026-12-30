@@ -46,7 +46,7 @@ import { acceptOffer, counter, declineOffers, dressTeam, formTrio, passMeet } fr
 import { planWeek } from "@/engine/player/week";
 import { answerChat, endGuide, readChat, rollGuide, seePage, writeTo, type Write } from "@/engine/player/chat";
 import { openSide, passSide } from "@/engine/player/events";
-import { post, seeSocial } from "@/engine/player/social";
+import { likePost, post, replyTo, seeSocial, type PostExtra } from "@/engine/player/social";
 import { seeReels } from "@/engine/player/studio";
 import type { PostId } from "@/config/playerCareer";
 import { endWatch } from "@/engine/player/show";
@@ -399,7 +399,9 @@ export const playerActions = {
   answerChat: (id: string, pick: number) => act((s) => answerChat(s, id, pick)),
   readChat: (id: string) => act((s) => readChat(s, id)),
   writeTo: (mate: string, what: Write) => act((s) => writeTo(s, mate, what)),
-  post: (k: PostId) => act((s) => post(s, k)),
+  post: (k: PostId, extra?: PostExtra) => act((s) => post(s, k, extra)),
+  like: (id: string) => act((s) => likePost(s, id)),
+  reply: (id: string, r: 0 | 1) => act((s) => replyTo(s, id, r)),
   seeSocial: () => act(seeSocial),
   seeReels: () => act(seeReels),
   seePage: (page: string) => act((s) => seePage(s, page)),
