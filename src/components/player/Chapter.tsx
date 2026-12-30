@@ -4,12 +4,15 @@
 
 import type { PlayerCopy } from "@/content/playerCopy";
 import { askAt } from "@/engine/player/asks";
-import { chapterGoals, type GoalId } from "@/engine/player/chapters";
+import { chapterGoals, moveCost, type GoalId } from "@/engine/player/chapters";
+import { goalState } from "@/engine/player/competeView";
+import { coachOf } from "@/engine/player/team";
 import { waitingTeam } from "@/engine/player/early";
 import type { PlayerSave } from "@/engine/player/types";
 import { Hint } from "@/components/ui/Hint";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { CheckIcon } from "@/components/ui/icons";
+import { formatMoney } from "@/lib/format";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
@@ -42,25 +45,51 @@ function Row({ done, text, tail, at, note }: { done: boolean; text: string; tail
   );
 }
 
-/** `mark` says which goal closes the chapter; `plain` leaves out how far each one is. */
-export function GoalList({ C, s, n, mark, plain }: { C: PlayerCopy; s: PlayerSave; n?: number; mark?: boolean; plain?: boolean }) {
+/** A goal in words; the move says its price. */
+export const goalText = (C: PlayerCopy, id: GoalId, n: number): string => (id === "move" ? C.CHAPTER.move[n - 1](formatMoney(moveCost(n) ?? 0)) : C.GOAL[id]);
+
+/** `plain` leaves out how far each one is. */
+export function GoalList({ C, s, n = s.path.ch, plain }: { C: PlayerCopy; s: PlayerSave; n?: number; plain?: boolean }) {
   return (
     <ul className="divide-y divide-line">
       {chapterGoals(s, n).map((g) => (
         <Row
           key={g.id}
           done={g.done}
-          text={C.GOAL[g.id]}
-          tail={!plain && COUNTED.has(g.id) && g.of > 1 ? C.UI.of(Math.floor(g.v), g.of) : undefined}
+          text={goalText(C, g.id, n)}
+          tail={!plain && g.id === "move" ? formatMoney(Math.floor(g.v)) : !plain && COUNTED.has(g.id) && g.of > 1 ? C.UI.of(Math.floor(g.v), g.of) : undefined}
           at={!plain && g.of > 1 && g.v > 0 ? g.v / g.of : undefined}
-          note={mark && g.exit && !g.done ? C.CHAPTER.closes : undefined}
         />
       ))}
     </ul>
   );
 }
 
-/** The goals of the chapter, and what the coach asks this split. */
+/** What the club wants this season, and what its coach asks this split. */
+export function TeamGoals({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
+  const goal = goalState(s);
+  if (!goal && !s.asks) return null;
+  const K = C.CLUB;
+  const coach = coachOf(s);
+  return (
+    <>
+      <h3 className="flex items-center gap-1.5 text-[15px] font-semibold text-ink">
+        {C.CHAPTER.team}
+        <Hint label={C.CHAPTER.team}>{C.ASK.pay}</Hint>
+      </h3>
+      <ul className="mt-2.5 divide-y divide-line">
+        {goal ? <Row done={goal.done} text={C.OBJECTIVE[s.team!.goal!.id]} note={[goal.best === null ? K.goalNone : K.goalBest(C.place(goal.best)), K.goalLeft(goal.left)].join(" ")} /> : null}
+        {s.asks?.list.map((a, i) => {
+          const v = askAt(s, a);
+          return <Row key={i} done={Boolean(a.done)} text={C.ASK.k[a.k](a.to)} tail={a.to > 1 ? (a.k === "rating" ? C.UI.of(num(C, v, 1), num(C, a.to, 1)) : C.UI.of(Math.floor(v), a.to)) : undefined} at={a.to > 1 && v > 0 ? v / a.to : undefined} />;
+        })}
+      </ul>
+      {coach && s.asks ? <p className="mt-2 text-[13px] text-sub">{C.CLUB.askedBy(coach)}</p> : null}
+    </>
+  );
+}
+
+/** The goals of the chapter, and those of his team. */
 export function ChapterBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const t = C.CHAPTER.list[s.path.ch - 1];
   const waits = waitingTeam(s);
@@ -86,18 +115,9 @@ export function ChapterBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         </div>
       ) : null}
       {waits ? <p className="mt-4 border-t border-line pt-4 text-[15px] text-ink">{C.EARLY.waits(waits.team)}</p> : null}
-      {s.asks ? (
+      {s.asks || goalState(s) ? (
         <div className="mt-4 border-t border-line pt-4">
-          <h3 className="flex items-center gap-1.5 text-[15px] font-semibold text-ink">
-            {C.ASK.title}
-            <Hint label={C.ASK.title}>{C.ASK.pay}</Hint>
-          </h3>
-          <ul className="mt-2.5 divide-y divide-line">
-            {s.asks.list.map((a, i) => {
-              const v = askAt(s, a);
-              return <Row key={i} done={Boolean(a.done)} text={C.ASK.k[a.k](a.to)} tail={a.to > 1 ? a.k === "rating" ? C.UI.of(num(C, v, 1), num(C, a.to, 1)) : C.UI.of(Math.floor(v), a.to) : undefined} at={a.to > 1 && v > 0 ? v / a.to : undefined} />;
-            })}
-          </ul>
+          <TeamGoals C={C} s={s} />
         </div>
       ) : null}
     </section>
@@ -124,8 +144,9 @@ export function ChapterOpening({ C, s, n }: { C: PlayerCopy; s: PlayerSave; n: n
           <p className="mt-4 text-[17px] leading-snug max-sm:mt-3 max-sm:text-[15px]">{t.d}</p>
           <section className="mt-5 rounded-xl bg-[#0b1020] p-4 max-sm:mt-3 max-sm:py-3 text-ink sm:mt-6 sm:p-5">
             <h2 className="card-title">{C.CHAPTER.goals}</h2>
+            <p className="mt-1 text-[15px] text-sub">{C.CHAPTER.toClose}</p>
             <div className="mt-3">
-              <GoalList C={C} s={s} n={n} mark plain />
+              <GoalList C={C} s={s} n={n} plain />
             </div>
           </section>
           <div className="mt-5 flex flex-wrap gap-2 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:-mb-4 max-sm:mt-2 max-sm:bg-[var(--club)] max-sm:px-4 max-sm:py-3 sm:mt-6">

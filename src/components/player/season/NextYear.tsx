@@ -43,7 +43,7 @@ export function NextYear({ C, s, trait, onTrait, ambition, onAmbition }: { C: Pl
   const ends = t?.kind === "org" && t.endSeason !== null && t.endSeason < next;
   const off = declineAt(s, age);
   const loss = overallOf(s.me.attrs) - overallOf(Object.fromEntries(Object.entries(s.me.attrs).map(([k, v]) => [k, v - off[k as keyof typeof off]])) as typeof s.me.attrs);
-  const exit = chapterGoals(s).find((g) => g.exit && !g.done);
+  const exit = chapterGoals(s).find((g) => !g.done && g.id !== "move");
   const { traits, ambitions, ambition: was } = s.review!;
   const joins = s.promise?.from === next ? s.promise : null;
   return (
@@ -98,7 +98,7 @@ export function NextYear({ C, s, trait, onTrait, ambition, onAmbition }: { C: Pl
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <section className="panel p-4 sm:p-5">
             <h2 className="card-title mb-3">{C.CHAPTER.list[s.path.ch - 1].n}</h2>
-            <GoalList C={C} s={s} mark />
+            <GoalList C={C} s={s} />
           </section>
           <LegacyBoard C={C} s={s} />
         </div>

@@ -4,6 +4,7 @@ import type { PHONE_EN } from "./phone.en";
 export const PHONE_PT: typeof PHONE_EN = {
   me: "Você",
   attrs: "Atributos",
+  social: "Rede",
   style: "Estilo",
   inspiration: "Inspiração",
   years: "Temporadas",

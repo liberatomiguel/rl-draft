@@ -1,11 +1,10 @@
 /** Chats, the guide, story games, brackets, the house and his posts (PC126 to PC137). */
 import { describe, expect, it } from "vitest";
-import { PC_SOCIAL, PC_TRAIN } from "@/config/playerCareer";
+import { PC_CONTENT, PC_SOCIAL, PC_TRAIN } from "@/config/playerCareer";
 import { DRILLS, VARIANTS, varied } from "@/config/playerDrills";
 import { PLAYER_EN } from "@/content/copy.player.en";
 import { PLAYER_PT } from "@/content/copy.player.pt";
 import { answerChat, canWrite, endGuide, LESSONS, newGuide, pageShown, picksOf, rollGuide, TOPIC_IDS, waiting, writeTo } from "./chat";
-import { checkPath } from "./chapters";
 import { createSave, type CreateInput } from "./create";
 import { advance, closeWeek, dismissReport, endSession, finishAuto, playBlock, playStory, sessionGame, skipAhead } from "./flow";
 import { nextMove } from "./guide";
@@ -15,6 +14,8 @@ import { isClubName, looseNames } from "./names";
 import { acceptOffer, trioOffers } from "./offers";
 import { programLevel, variantNow, variantsOf } from "./programs";
 import { startSeason } from "./season";
+import { forecastOf, freshReels, reelWaits, reelYield, seeReels, settleReels, topicsNow } from "./studio";
+import { feedOf } from "./feed";
 import { post, POST_IDS, postsNow, repLevel, settlePosts } from "./social";
 import { answerStory, callStory, STORIES } from "./story";
 import type { Block, PlayerSave } from "./types";
@@ -29,7 +30,8 @@ const withTrio = (seed = 42): PlayerSave => {
   s.path.fresh = null;
   s.offers = trioOffers(s);
   acceptOffer(s, s.offers[1].id);
-  checkPath(s);
+  s.path.ch = 2;
+  moveHome(s);
   s.path.fresh = null;
   s.meet = null;
   return s;
@@ -56,7 +58,7 @@ describe("the words", () => {
     for (const id of [...LESSONS.map((l) => l.id), ...TOPIC_IDS]) {
       const w = C.CHAT.k[id as keyof typeof C.CHAT.k];
       expect(w, id).toBeDefined();
-      expect(w.m({ me: "a", event: "duel", eventName: "x", rankName: "y", team: "t", crew: "k", w: 2, l: 1, rank: 5, n: 3, mate: "m", up: 1 } as never).join(" "), id).not.toMatch(/undefined|NaN/);
+      expect(w.m({ me: "a", event: "duel", eventName: "x", rankName: "y", team: "t", crew: "k", w: 2, l: 1, v: 1, won: 1, rank: 5, n: 3, mate: "m", up: 1 } as never).join(" "), id).not.toMatch(/undefined|NaN/);
       expect(w.c?.length ?? 0, id).toBe(picksOf(id));
       expect(w.r?.length ?? 0, id).toBe(picksOf(id));
     }
@@ -116,8 +118,8 @@ describe("the chats", () => {
       expect(answerChat(s, t.id, 0)).toBe(true);
       expect(answerChat(s, t.id, 0)).toBe(false);
     }
-    // A real player is never given a line of his own (PC81).
-    for (const x of s.chats!) if (x.real) expect(x.lines.every((l) => l.mine)).toBe(true);
+    // A real rival never speaks, nor is a real mate given a life of his own (PC141).
+    for (const x of s.chats!) if (x.id.startsWith("r:")) expect(x.lines.every((l) => l.mine || (x.who === "mate" && l.k !== "mSchool"))).toBe(true);
   });
   it("one message to each mate a week", () => {
     const s = withTrio();
@@ -300,10 +302,25 @@ describe("the week and the content (PC125, PC139)", () => {
     s.plan.blocks[0] = { a: "team" };
     const m = nextMove(s);
     expect(m.k === "block" ? m.why : m.k).toBe("firstContent");
-    const { money } = contentYield(s, "video");
+    const { money } = reelYield(s, "video");
     const had = s.me.money;
     playBlock(s, { a: "content", c: "video" });
-    expect(s.me.money - had).toBe(Math.round(money));
+    // Some days later, and not before (PC145).
+    expect(s.me.money).toBe(had);
+    expect(reelWaits(s.reels![0])).toBe(true);
+    const [low, high] = forecastOf(s, "video", s.reels![0].t).money;
+    s.clock.step += PC_CONTENT.wait - 1;
+    settleReels(s);
+    const x = s.reels![0];
+    expect(s.me.money - had).toBe(x.money);
+    expect(x.money).toBeCloseTo(money * PC_CONTENT.swing[PC_CONTENT.topics[x.t].swing][x.tier], -1);
+    expect(x.money).toBeGreaterThanOrEqual(low);
+    expect(x.money).toBeLessThanOrEqual(high);
+    expect(freshReels(s)).toHaveLength(1);
+    settleReels(s);
+    expect(s.me.money - had).toBe(x.money);
+    seeReels(s);
+    expect(freshReels(s)).toHaveLength(0);
     s.story.pending = null;
     const again = nextMove(s);
     expect(again.k === "block" && again.why === "firstContent").toBe(false);
@@ -320,5 +337,29 @@ describe("the week and the content (PC125, PC139)", () => {
     expect(madeCrest(s.team!.name, readyCrest(s.team!.name))).toBeUndefined();
     const own = readyCrest(s.team!.name, 3);
     expect(madeCrest(s.team!.name, own)).toEqual(own);
+  });
+});
+
+describe("the feed and the studio (PC142, PC145)", () => {
+  it("the same week has the same posts, and every one of them has its words", () => {
+    const s = withTrio(3);
+    live(s, 30);
+    const list = feedOf(s);
+    expect(list).toEqual(feedOf(s));
+    expect(list.length).toBeGreaterThan(5);
+    const fun = list.filter((x) => x.k === "fun").map((x) => x.v % PLAYER_EN.SOCIAL.feed.fun().length);
+    expect(new Set(fun).size).toBe(fun.length);
+    for (const C of [PLAYER_EN, PLAYER_PT]) for (const x of list) expect(C.SOCIAL.feed[x.k]({ ...x.p, eventName: "x" } as never).join(" "), x.k).not.toMatch(/undefined|NaN/);
+  });
+  it("offers three topics, and the same one twice is worth less", () => {
+    const s = withTrio(3);
+    s.gear.studio = 1;
+    const [a] = topicsNow(s);
+    expect(topicsNow(s)).toHaveLength(3);
+    const before = reelYield(s, "video", a.id).fans;
+    s.reels = [{ w: 1, c: "video", t: a.id, tier: 1, money: 0, fans: 0, views: 0 }];
+    const again = topicsNow(s).find((x) => x.id === a.id);
+    if (again) expect(reelYield(s, "video", a.id).fans).toBeLessThan(before);
+    else expect(topicsNow(s).some((x) => x.again)).toBe(false);
   });
 });

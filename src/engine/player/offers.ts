@@ -479,28 +479,28 @@ export function makeOffers(s: PlayerSave): void {
   const list: Offer[] = [];
   const t = s.team;
   const agent = s.staff.includes("agent") ? 1 : 0;
+  // One call at a time as a rule; an agent makes two more likely (PC143).
+  const two = (): number => (rng.chance(P.second + agent * P.agent) ? 2 : 1);
 
-  if (win && t) {
-    const back = renewal(s, rng);
-    if (back) list.push(back);
-  }
+  const back = win && t ? renewal(s, rng) : null;
+  if (back) list.push(back);
   if (win && t && ageAt(season) === PC_TIME.rlcsAge - 1 && !s.promise && valueOf(s) >= P.promise.value)
     list.push(
       ...orgOffers(s, rng, 4, 0)
         .filter((o) => staysNext(s, o.org!))
-        .slice(0, 1 + agent)
+        .slice(0, 1)
         .map((o) => ({ ...o, from: season + 1, why: "youth" as const })),
     );
   if (win && ageAt(season) >= PC_TIME.rlcsAge) {
     const free = t?.kind !== "org";
     const ending = t?.endSeason === season;
     const now = t?.kind === "org" && t.org ? orgStrength(s.scene, s.scene.orgs[t.org], overallOf(s.me.attrs)) : 0;
-    if (free || ending || s.wantsOut) list.push(...orgOffers(s, rng, 2 + agent, 0));
-    else if (rng.chance(0.42 + agent * 0.2)) list.push(...orgOffers(s, rng, 1 + agent, now + 1.3));
-    const whole = wholeOffer(s, rng);
+    if (free || ending || s.wantsOut) list.push(...orgOffers(s, rng, back ? 1 : two(), 0));
+    else if (rng.chance(0.42 + agent * 0.2)) list.push(...orgOffers(s, rng, 1, now + 1.3));
+    const whole = list.length > 1 ? null : wholeOffer(s, rng);
     if (whole && !list.some((o) => o.org === whole.org)) list.push(whole);
   }
-  if (!t) list.push(...trioOffers(s, list.length ? 1 : 3));
+  if (!t && !list.length) list.push(...trioOffers(s, two()));
   if (!list.length) return;
   s.offers = list;
   news(s, "offers", { n: list.length });
@@ -586,8 +586,9 @@ export function acceptOffer(s: PlayerSave, id: string, paid = false): boolean {
   return true;
 }
 
-export function declineOffers(s: PlayerSave): void {
-  s.offers = [];
+/** No to one of them, or to all. */
+export function declineOffers(s: PlayerSave, id?: string): void {
+  s.offers = id ? s.offers.filter((o) => o.id !== id) : [];
 }
 
 export function expireOffers(s: PlayerSave): void {
@@ -596,67 +597,6 @@ export function expireOffers(s: PlayerSave): void {
 
 /** Leave on his own: a trio whenever he wants; a contract only by asking for a move. */
 export const canLeave = (s: PlayerSave): boolean => s.team !== null && s.team.kind !== "org";
-
-// ---- another player in the place of a mate (PC128) ------------------------------
-
-/** Weeks until the lineup may change again; 0 when it may, null when it is not his to change. */
-export function swapWait(s: PlayerSave): number | null {
-  const t = s.team;
-  if (!t || t.kind === "org") return null;
-  const last = Math.max(t.swapAt ?? -99, weekNo(t.since.s, t.since.w));
-  return Math.max(0, last + T.swap.gap - weekNo(s.clock.s, s.clock.w));
-}
-
-export interface SwapChoice {
-  p: ScenePlayer;
-  /** He met him in ranked. */
-  met: boolean;
-}
-/** Who would come in for that mate: the people he met in ranked first, and somebody ready now or with more to grow. */
-export function swapList(s: PlayerSave, mate: string): SwapChoice[] {
-  const t = s.team;
-  const out = t && t.kind !== "org" ? t.mates.find((m) => m.id === mate) : undefined;
-  if (!t || !out) return [];
-  const o = overallOf(s.me.attrs);
-  const low = Math.min(out.o, o) - T.swap.under;
-  const met = [...s.contacts]
-    .filter((c) => !t.mates.some((m) => m.n === c.p.n))
-    .map((c): SwapChoice => ({ p: { ...c.p, o: round2(clampN(c.p.o, low, o + T.swap.under)), p: round2(Math.max(c.p.p, clampN(c.p.o, low, o + T.swap.under))) }, met: true }))
-    .sort((a, b) => b.p.o - a.p.o)
-    .slice(0, T.swap.shown - 1);
-  const rng = rngOf(s.seed, `swap:${s.clock.s}:${Math.floor(s.clock.w / T.swap.gap)}:${mate}`);
-  const also = [...knownNames(s)];
-  const kinds = [[1.4, 5], [-1.2, 15]] as const;
-  const list = [...met];
-  // Somebody real without a team this year, when his level is near.
-  if (!met.some((x) => isReal(x.p.id))) {
-    const real = freeReals(s.scene, t.region, s.clock.s, t.mates.map((m) => m.id)).filter((p) => !knownNames(s).has(p.name) && p.full >= out.o + P.indie.margin[0]);
-    const who = real.length ? rng.pick(real.slice(0, 10)) : null;
-    const at = round2(clampN(out.o + rng.range(0, 1.6), low, o + T.swap.under));
-    if (who) list.push({ p: { id: who.id, n: who.name, ...(who.country ? { c: who.country } : {}), r: t.region, b: who.born ?? seasonYearOf(s.clock.s) - ageAt(s.clock.s) - 1, o: at, k: rng.pick(["mechanical", "playmaker", "anchor", "allround"] as const), p: Math.max(who.full, at) }, met: false });
-  }
-  for (const [d, room] of kinds) {
-    const p = mateFor(s, t.region, Math.max(out.o, o - 1) + d + rng.range(-0.4, 0.4), rng, also);
-    p.p = round2(clampN(p.o + room, p.o, T.trioCeiling));
-    if (list.length < T.swap.shown) list.push({ p, met: false });
-  }
-  return list;
-}
-
-export function swapMate(s: PlayerSave, mate: string, id: string): boolean {
-  const t = s.team;
-  if (!t || swapWait(s) !== 0 || s.phase !== "week") return false;
-  const into = swapList(s, mate).find((x) => x.p.id === id)?.p;
-  const at = t.mates.findIndex((m) => m.id === mate);
-  if (!into || at < 0) return false;
-  const out = t.mates[at];
-  t.mates = t.mates.map((m, i) => (i === at ? into : m));
-  t.chem = clampN(t.chem - T.swap.chem, 0, 100);
-  t.swapAt = weekNo(s.clock.s, s.clock.w);
-  s.contacts = s.contacts.filter((c) => c.p.n !== into.n);
-  news(s, "mateSwap", { name: into.n, by: out.n, team: t.name });
-  return true;
-}
 
 /** A year for the people he plays with; a club or the real calendar takes one of them now and then. */
 export function ageMates(s: PlayerSave): void {

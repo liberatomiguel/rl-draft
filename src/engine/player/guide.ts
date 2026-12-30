@@ -35,8 +35,6 @@ export function nextMove(s: PlayerSave): Move {
   if (s.story.pending) return { k: "story" };
   if (s.meet) return { k: "meet" };
   if (s.invite) return { k: "invite" };
-  if (s.offers.length) return { k: "offers" };
-  if (s.deals.offers.length) return { k: "deals" };
   if (s.clock.step >= PC_TIME.steps - 1 && weekendOf(s).kind) return { k: "weekend" };
   const b = (block: Block, why: MoveWhy): Move => ({ k: "block", b: block, why });
   if (s.me.out > 0) return b({ a: "rest" }, "out");

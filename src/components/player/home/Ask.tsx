@@ -20,12 +20,10 @@ import type { ClubColor } from "@/lib/orgColor";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
-import { DealOffer } from "../Deals";
 import { FriendCar } from "../friend/FriendCar";
 import { Dock } from "../compete/bits";
 import { Field } from "../profile/Field";
 import { colorOf, go, num, ovrText, rankOf, rankText } from "../shared";
-import { Offers } from "../team/Offers";
 import { AGAIN, DressMark, MakeCrest, NameField, dressColor, type Dress } from "../team/TeamBadge";
 import { HeavyTap } from "@/components/ui/HeavyTap";
 
@@ -302,38 +300,6 @@ function MeetAsk({ C, s, m }: { C: PlayerCopy; s: PlayerSave; m: Meet }) {
   );
 }
 
-function OffersAsk({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
-  const D = C.DAY;
-  return (
-    <div>
-      <header className="mb-4">
-        <h1 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] text-ink sm:text-[2.5rem]">{D.offersTitle(s.offers.length)}</h1>
-      </header>
-      <Offers C={C} s={s} />
-    </div>
-  );
-}
-
-function DealsAsk({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
-  const D = C.DAY;
-  const list = s.deals.offers;
-  return (
-    <Stage c={colorOf(s)} title={D.dealsTitle(list.length)} text={D.dealsD}>
-      <ul className={cx("grid gap-3", list.length > 1 && "lg:grid-cols-2")}>
-        {list.map((d) => (
-          <DealOffer key={d.id} C={C} d={d} />
-        ))}
-      </ul>
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <button type="button" className="club-button club-button-quiet" onClick={() => playerActions.passDeals()}>
-          {C.LIFE.pass(list.length)}
-        </button>
-        <span className="text-[15px]">{D.dealsNo}</span>
-      </div>
-    </Stage>
-  );
-}
-
 /** A team one player short would like to see him play (PC84). */
 function InviteAsk({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: TrialTeam }) {
   const E = C.EARLY;
@@ -381,9 +347,7 @@ export function Ask({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   if (s.story.pending && C.STORY.s[s.story.pending.id]) return <StoryAsk key={s.story.pending.id} C={C} s={s} />;
   if (s.meet) return <MeetAsk C={C} s={s} m={s.meet} />;
   if (s.invite) return <InviteAsk C={C} s={s} x={s.invite} />;
-  if (s.offers.length) return <OffersAsk C={C} s={s} />;
-  if (s.deals.offers.length) return <DealsAsk C={C} s={s} />;
   return null;
 }
-export const asks = (s: PlayerSave): boolean => Boolean(s.story.pending || s.meet || s.invite || s.offers.length || s.deals.offers.length);
+export const asks = (s: PlayerSave): boolean => Boolean(s.story.pending || s.meet || s.invite);
 

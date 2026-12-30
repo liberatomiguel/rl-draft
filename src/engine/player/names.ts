@@ -13,6 +13,9 @@ const bare = (n: string): string => n.replace(DRESS, "").replace(/\s+/g, " ").tr
 /** An org's name says so. */
 export const isClubName = (n: string): boolean => PRO.test(n);
 
+/** The coaches of the clubs (PC144), all of the game's own. */
+export const COACH_NAMES: readonly string[] = ["Corso", "Veldt", "Marchetti", "Halden", "Ostrow", "Tovar", "Quillon", "Sandoval", "Reiss", "Okoro", "Lindqvist", "Marlowe", "Ilves", "Castellan", "Nakano", "Brandt", "Soares", "Duarte", "Keller", "Moreau"];
+
 const memo = new Map<string, readonly string[]>();
 const kept = (key: string, make: () => readonly string[]): readonly string[] => {
   const had = memo.get(key);

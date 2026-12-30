@@ -53,6 +53,16 @@ export function programNext(s: PlayerSave, id: ProgramId): { at: number; of: num
   return to === undefined ? null : { at: n, of: to };
 }
 
+/** How much of the level is behind him, of 1 (1 at the last one): `less` runs ago. */
+export function programPart(s: PlayerSave, id: ProgramId, less = 0): number {
+  const n = Math.max(0, (s.known.prog[id]?.n ?? 0) - less);
+  const lv = levelAt(n);
+  const to = PC_TRAIN.levels[lv];
+  if (to === undefined) return 1;
+  const from = lv ? PC_TRAIN.levels[lv - 1] : 0;
+  return (n - from) / (to - from);
+}
+
 /** The programmes open to him: the one his game asks for first when a coach picks, else in turn. `known`: only the ones he has done once (the routine). */
 export function coachList(s: PlayerSave, known: boolean): ProgramId[] {
   const list = PROGRAMS.filter((p) => programOpen(s, p.id) && (!known || programKnown(s, p.id)));

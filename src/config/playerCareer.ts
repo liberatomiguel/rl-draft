@@ -824,7 +824,6 @@ export const PC_TEAM = {
   /** A session with one mate: what he grows, the chemistry, and the share of the team's own session on the three parts. */
   duo: { grow: 0.45, chem: 5, prep: 0.35 },
   /** Another player in the place of a mate, in a team without a club: weeks between two, and the chemistry it costs. */
-  swap: { gap: 6, chem: 12, shown: 3, /** How far under the one who leaves he may be. */ under: 2.5 },
   camp: { wages: 1.5, floor: 1500, gap: 8, prep: 16, chem: 9, growth: 1.7 },
   /** Opponents of a scrim against his own team, by the level asked for. */
   scrimGap: { even: 0, up: 3.5 },
@@ -894,6 +893,9 @@ export const PC_OFFERS = {
   indie: { value: 61, cups: 9, points: 60, weeks: 14, chance: 0.4, up: [1.5, 4], margin: [3, 16] },
   /** A club signs the whole lineup when its strength is this near the club's own. */
   whole: 2.5,
+  /** The chance of a second one at the same time (PC143). */
+  second: 0.4,
+  agent: 0.35,
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -1004,7 +1006,8 @@ export const PC_DEALS = {
   /** Deals at the same time, by chapter. */
   slots: { 4: 1, 5: 1, 6: 2, 7: 3 } as Record<number, number>,
   chance: 0.3,
-  offers: 2,
+  /** The chance of a second brand beside the first. */
+  second: 0.3,
   /** Long enough that the brands write two or three times a season, not every month. */
   weeks: [18, 30],
   /** Weekly pay: fans ^ power × rate, and what the reputation adds. */
@@ -1189,7 +1192,35 @@ export const PC_SOCIAL = {
 export const PC_CONTENT = {
   kinds: { live: { money: 1.35, fans: 0.65, rep: 0 }, video: { money: 0.8, fans: 1.45, rep: 0 }, guide: { money: 0.8, fans: 0.7, rep: 0.5 } } as Record<ContentKind, { money: number; fans: number; rep: number }>,
   every: [0, 2, 1, 1],
+  /** Topics on the page, and what one people talk about and one he has just done are worth. */
+  shown: 3,
+  hot: 1.3,
+  again: 0.7,
+  /** How it goes: quiet, as usual or everywhere. The mean of the three is 1, whatever the subject risks. */
+  odds: [0.27, 0.87],
+  swing: { safe: [0.8, 1, 1.4], usual: [0.6, 1, 1.85], bold: [0.35, 1, 2.4] },
+  luck: 0.08,
+  /** What each subject is good for. */
+  topics: {
+    cup: { money: 1, fans: 1.1, swing: "usual" },
+    stage: { money: 1.2, fans: 0.95, swing: "usual" },
+    move: { money: 0.9, fans: 1.05, swing: "safe" },
+    friend: { money: 1, fans: 1.05, swing: "usual" },
+    team: { money: 0.95, fans: 1.1, swing: "safe" },
+    rival: { money: 0.9, fans: 1.2, swing: "bold" },
+    fans: { money: 1.15, fans: 0.9, swing: "safe" },
+    car: { money: 1, fans: 1, swing: "bold" },
+    setup: { money: 1.2, fans: 0.8, swing: "usual" },
+  } as Record<ContentTopic, { money: number; fans: number; swing: "safe" | "usual" | "bold" }>,
+  /** Blocks of the week until it is out and pays (PC145): some four days. */
+  wait: 2,
+  views: { base: 40, fans: 0.45 },
+  keep: 12,
 } as const;
+export type ContentTopic = "cup" | "stage" | "move" | "friend" | "team" | "rival" | "fans" | "car" | "setup";
+
+/** What other people post (PC142): how many weeks back, how many a week about the news and about nothing. */
+export const PC_FEED = { weeks: 3, news: 3, fun: 2, likes: { news: [30, 4000], fun: [2, 900] } } as const;
 
 /** The tournaments kept with their bracket (PC132): Majors and Worlds, and the rest. */
 export const PC_SHOW = { big: 6, rest: 4 } as const;
@@ -1420,4 +1451,5 @@ export const PC_SCOUT = {
 } as const;
 
 /** What closing a goal of the chapter gives. */
-export const PC_PATH = { energy: 12, mood: 4 } as const;
+/** What a goal gives, and what closes a chapter: `move` is what the next place costs, by the chapter it closes (PC140). */
+export const PC_PATH = { energy: 12, mood: 4, asks: 4, noticed: 25, move: { 1: 60, 2: 300, 3: 1500, 4: 8000, 5: 40000 } as Record<number, number> } as const;

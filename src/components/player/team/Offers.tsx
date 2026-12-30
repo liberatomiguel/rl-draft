@@ -51,14 +51,16 @@ function offerView(s: PlayerSave, o: Offer) {
   return {
     ref: refOfOrg(s, o.org, o.name),
     team: mates.filter((p) => p.id !== out),
-    left: (o.s - s.clock.s) * PC_TIME.weeks + o.w - s.clock.w,
+    left: offerLeft(s, o),
     against: s.team && o.why !== "renewal" ? o.strength - myTeamStrength(s) : null,
     place: o.kind === "org" ? strengthPlace(s, o.region, o.strength, o.org) : null,
     training: o.tier ? Math.round(PC_ORG.facility[o.tier - 1] * 100) : 0,
   };
 }
 
-function Answer({ C, s, o, left, className }: { C: PlayerCopy; s: PlayerSave; o: Offer; left: number; className?: string }) {
+export const offerLeft = (s: PlayerSave, o: Offer): number => (o.s - s.clock.s) * PC_TIME.weeks + o.w - s.clock.w;
+
+export function Answer({ C, s, o, left, className }: { C: PlayerCopy; s: PlayerSave; o: Offer; left: number; className?: string }) {
   const T = C.TEAM;
   return (
     <div className={className}>

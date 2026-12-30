@@ -8,10 +8,10 @@
 
 import { useState, type ReactNode } from "react";
 import { PC_TEAM, PROGRAMS, QUEUES, TEAM_FOCUS, type ActivityId, type ProgramId, type QueueId, type TeamFocus } from "@/config/playerCareer";
-import { contentYield } from "@/engine/player/life";
 import { CONTENT_KINDS } from "@/engine/player/week";
 import type { ContentKind } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
+import { reelYield } from "@/engine/player/studio";
 import { deriveSeed } from "@/engine/career/seeds";
 import { boardPlace } from "@/engine/player/board";
 import type { Move, MoveWhy } from "@/engine/player/guide";
@@ -34,7 +34,7 @@ import { DrillArt } from "../profile/DrillArt";
 import { Field } from "../profile/Field";
 import { TreeStrip } from "../profile/TreeStrip";
 import { Result, blockName } from "../Result";
-import { ActIcon, colorOf, compact, nextStep, num, RankBar, rankFull, rankOf, rankText, Tick } from "../shared";
+import { ActIcon, RankBar, Tick, colorOf, compact, go, nextStep, num, rankFull, rankOf, rankText } from "../shared";
 import { useHandsOn } from "./hands";
 import { StoryResult } from "./Ask";
 import { Days } from "./Lead";
@@ -164,7 +164,7 @@ function Programme({ C, s, p, tone, onPlay }: { C: PlayerCopy; s: PlayerSave; p:
 }
 
 /** The three kinds of a day of recording, with what each brings. */
-export function Recording({ C, s, onPlay }: { C: PlayerCopy; s: PlayerSave; onPlay: (c: ContentKind) => void }) {
+function Recording({ C, s, onPlay }: { C: PlayerCopy; s: PlayerSave; onPlay: (c: ContentKind) => void }) {
   return (
     <div className="grid gap-2 max-sm:gap-1.5 sm:grid-cols-3">
       {CONTENT_KINDS.map((k) => (
@@ -173,8 +173,8 @@ export function Recording({ C, s, onPlay }: { C: PlayerCopy; s: PlayerSave; onPl
     </div>
   );
 }
-export function contentText(C: PlayerCopy, s: PlayerSave, k?: ContentKind): string {
-  const x = contentYield(s, k);
+function contentText(C: PlayerCopy, s: PlayerSave, k?: ContentKind): string {
+  const x = reelYield(s, k);
   return C.SOCIAL.brings(formatMoney(Math.round(x.money)), compact(C, Math.round(x.fans)), x.rep > 0);
 }
 
@@ -484,7 +484,12 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
               </div>
             </>
           ) : at.value === "content" ? (
-            <Recording C={C} s={s} onPlay={(c) => does({ a: "content", c })} />
+            <>
+              <Recording C={C} s={s} onPlay={(c) => does({ a: "content", c })} />
+              <Button variant="ghost" className="mt-2" onClick={() => go("life", "content")}>
+                {C.STUDIO.open}
+              </Button>
+            </>
           ) : at.value === "team" ? (
             <div className="grid grid-cols-2 gap-2 max-sm:gap-1.5 sm:grid-cols-3">
               {TEAM_FOCUS.map((k) => (

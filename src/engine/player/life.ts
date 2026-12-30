@@ -49,9 +49,12 @@ export function pay(s: PlayerSave, k: MoneyLine["k"], v: number, ref?: string): 
   return amount;
 }
 
-export function addFans(s: PlayerSave, n: number): number {
+export function fansGain(s: PlayerSave, n: number): number {
   const mult = 1 + (s.me.traits.includes("crowdFavourite") ? TRAIT_FX.crowdFavourite : 0) + (s.staff.includes("creator") ? STAFF_FX.creator : 0);
-  const v = Math.round(n > 0 ? n * mult * clampN(1 - s.me.fans / L.fansTop, 0.03, 1) : n);
+  return Math.round(n > 0 ? n * mult * clampN(1 - s.me.fans / L.fansTop, 0.03, 1) : n);
+}
+export function addFans(s: PlayerSave, n: number): number {
+  const v = fansGain(s, n);
   s.me.fans = Math.max(0, s.me.fans + v);
   return v;
 }
@@ -174,11 +177,6 @@ export function contentYield(s: PlayerSave, kind?: ContentKind): { money: number
     rep: k.rep,
   };
 }
-export function makeContent(s: PlayerSave, kind?: ContentKind): { money: number; fans: number } {
-  const x = contentYield(s, kind);
-  if (x.rep) addRep(s, x.rep);
-  return { money: pay(s, "content", x.money), fans: addFans(s, x.fans) };
-}
 
 // ---- sponsors ---------------------------------------------------------------
 
@@ -194,7 +192,7 @@ export function rollDeals(s: PlayerSave): void {
   const used = s.deals.live.map((d) => d.brand);
   const brands = rng.shuffle((Object.keys(BRANDS) as BrandId[]).filter((b) => BRANDS[b].from <= s.me.rep && !used.includes(b)));
   const goals = rng.shuffle<DealGoal>(s.gear.studio > 0 ? ["series", "content", "top8", "goals"] : ["series", "top8", "goals"]);
-  s.deals.offers = brands.slice(0, PC_DEALS.offers).map((brand, i) => {
+  s.deals.offers = brands.slice(0, rng.chance(PC_DEALS.second) ? 2 : 1).map((brand, i) => {
     const goal = goals[i];
     const weeks = rng.int(PC_DEALS.weeks[0], PC_DEALS.weeks[1]);
     const pay = round10((PC_DEALS.base + Math.pow(s.me.fans, PC_DEALS.power) * PC_DEALS.rate) * (1 + s.me.rep * PC_DEALS.rep) * rng.range(0.85, 1.15) * PC_DIFFICULTY[s.diff].money);
@@ -213,8 +211,9 @@ export function signDeal(s: PlayerSave, id: string): boolean {
   return true;
 }
 
-export function passDeals(s: PlayerSave): void {
-  s.deals.offers = [];
+/** No to one brand, or to all of them. */
+export function passDeals(s: PlayerSave, id?: string): void {
+  s.deals.offers = id ? s.deals.offers.filter((d) => d.id !== id) : [];
 }
 
 function runDeals(s: PlayerSave): void {
@@ -228,7 +227,7 @@ function runDeals(s: PlayerSave): void {
     }
   }
   s.deals.live = s.deals.live.filter((d) => d.left > 0);
-  // An unanswered pair of offers goes away after a few weeks.
+  // An unanswered offer goes away after a few weeks.
   const first = s.deals.offers[0];
   if (first) {
     const [, a, b] = /^d(\d+)-(\d+)-/.exec(first.id) ?? [];

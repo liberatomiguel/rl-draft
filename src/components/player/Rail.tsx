@@ -7,28 +7,26 @@ import { useCopy } from "@/content/copy";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { dateOfWeek, seasonLabel } from "@/engine/player/calendar";
 import { freshInGarage } from "@/engine/player/garage";
-import type { GuidePage, PlayerSave } from "@/engine/player/types";
+import type { PlayerSave } from "@/engine/player/types";
 import { unreadChats } from "@/engine/player/chat";
 import { unreadMail } from "@/engine/player/mail";
 import { unreadNews } from "@/engine/player/wire";
 import { Count } from "@/components/ui/Count";
 import { MoreFoot, MoreGroup, MoreSheet, MoreTile } from "@/components/ui/MoreSheet";
 import { NewDot } from "@/components/ui/NewDot";
-import { ArrowLeftIcon, CalendarIcon, CarIcon, ChatIcon, ContactsIcon, DumbbellIcon, GearIcon, HistoryIcon, HomeNavIcon, LockIcon, MailIcon, MegaphoneIcon, MoreIcon, NewsIcon, ProfileIcon, SaveIcon, ShieldIcon, SofaIcon, SwordsIcon, TeamIcon, TrophyIcon, WalletIcon } from "@/components/ui/icons";
+import { ArrowLeftIcon, CalendarIcon, CarIcon, ContactsIcon, DumbbellIcon, GearIcon, HistoryIcon, HomeNavIcon, MailIcon, MegaphoneIcon, MoreIcon, NewsIcon, ProfileIcon, SaveIcon, ShieldIcon, SofaIcon, SwordsIcon, TeamIcon, TrophyIcon, WalletIcon } from "@/components/ui/icons";
 import { formatMoney } from "@/lib/format";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
-import { GROUPS, lockedPages, phonePages, railPages, type PageDef, type PageKey } from "./pages";
+import { GROUPS, phonePages, railPages, type PageDef, type PageKey } from "./pages";
 import { Meter, colorOf, compact, energyTone, formTone, go, ovrText } from "./shared";
 
 const ICON: Record<PageKey, (p: { className?: string }) => React.ReactNode> = {
   home: HomeNavIcon,
-  chat: ChatIcon,
   mail: MailIcon,
   news: NewsIcon,
   profile: ProfileIcon,
   training: DumbbellIcon,
-  social: MegaphoneIcon,
   career: HistoryIcon,
   ranked: SwordsIcon,
   calendar: CalendarIcon,
@@ -38,6 +36,7 @@ const ICON: Record<PageKey, (p: { className?: string }) => React.ReactNode> = {
   house: SofaIcon,
   people: ContactsIcon,
   money: WalletIcon,
+  content: MegaphoneIcon,
   garage: CarIcon,
 };
 
@@ -60,11 +59,12 @@ const open = (p: PageDef) => go(p.area, p.views[0]);
 /** What waits on a page: an answer (a dot), or stories he has not read (a count). */
 function marks(C: PlayerCopy, s: PlayerSave, at: PageKey) {
   const unread = at === "news" ? 0 : unreadNews(s);
-  const mail = at === "mail" ? 0 : unreadMail(s);
-  const chats = at === "chat" ? 0 : unreadChats(s);
-  const count = (k: PageKey) => (k === "chat" && chats ? { n: chats, label: C.CHAT.unread(chats) } : k === "news" && unread ? { n: unread, label: C.NAV.unread(unread) } : k === "mail" && mail ? { n: mail, label: C.MAIL.unread(mail) } : null);
-  const asks = (k: PageKey): string | null => (k === at ? null : k === "clubs" && s.offers.length ? C.TEAM.offers : k === "money" && s.deals.offers.length ? C.LIFE.sponsors : k === "garage" && freshInGarage(s).length ? C.GARAGE.fresh : (k === "social" && s.social?.fresh) || s.guide?.fresh.includes(k as GuidePage) ? C.CHAT.fresh : null);
-  return { unread, mail, chats, count, asks };
+  // Letters and chats are one page (PC142).
+  const mail = at === "mail" ? 0 : unreadMail(s) + unreadChats(s);
+  const count = (k: PageKey) => (k === "news" && unread ? { n: unread, label: C.NAV.unread(unread) } : k === "mail" && mail ? { n: mail, label: C.MAIL.unread(mail) } : null);
+  const fresh = (k: PageKey) => s.guide?.fresh.some((x) => (x === "social" ? "profile" : x) === k) || (k === "profile" && s.social?.fresh);
+  const asks = (k: PageKey): string | null => (k === at ? null : k === "clubs" && s.offers.length ? C.TEAM.offers : k === "garage" && freshInGarage(s).length ? C.GARAGE.fresh : fresh(k) ? C.CHAT.fresh : null);
+  return { unread, mail, count, asks };
 }
 
 /** How he is today, one line each. The icons-only rail and a phone have it on the home. */
@@ -78,30 +78,6 @@ function State({ C, s, className }: { C: PlayerCopy; s: PlayerSave; className?: 
   );
 }
 
-/** A page that a later chapter opens: its name, a lock, and which one. In a phone's sheet a tile, on the rail a row. */
-function Shut({ C, p, row }: { C: PlayerCopy; p: PageDef; row?: boolean }) {
-  const Icon = ICON[p.key];
-  const name = C.NAV.page[p.key];
-  const when = C.LIFE.chapter(p.from);
-  if (!row) {
-    return (
-      <li className="relative flex min-h-[4.5rem] min-w-0 flex-col items-center justify-center gap-1 rounded-lg bg-white/[0.02] px-1 py-2 text-center text-[13px] leading-tight text-faint">
-        <Icon className="size-6 shrink-0 opacity-60" />
-        <span>{name}</span>
-        <span className="text-xs leading-none">{when}</span>
-        <LockIcon className="absolute right-1.5 top-1.5 size-3.5" />
-      </li>
-    );
-  }
-  return (
-    <p title={`${name}, ${when}`} className="flex min-h-9 w-full items-center gap-3 rounded-lg px-2.5 text-[15px] text-faint max-lg:justify-center max-lg:px-0 [@media(max-height:960px)]:min-h-8">
-      <Icon className="size-5 shrink-0 opacity-60" />
-      <span className="min-w-0 flex-1 truncate leading-tight max-lg:sr-only">{name}</span>
-      <span className="flex shrink-0 items-center gap-1 text-xs max-lg:sr-only"><LockIcon className="size-3.5" />{when}</span>
-    </p>
-  );
-}
-
 /** Up to this many places under "More", the news among them, they need no groups. */
 const FEW_PLACES = 6;
 
@@ -109,13 +85,13 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
   const [more, setMore] = useState(false);
   const t = useCopy();
   const pages = railPages(s);
-  const { unread, mail, chats, count, asks } = marks(C, s, at);
+  const { unread, mail, count, asks } = marks(C, s, at);
   const date = dateText(C, s);
   const money = formatMoney(s.me.money, { compact: true });
   const phone = phonePages(s).flatMap((k) => pages.find((p) => p.key === k) ?? []);
   // On a phone the inbox is on the strip on top, always in sight.
   const rest = pages.filter((p) => !phone.includes(p) && p.key !== "mail");
-  const few = rest.length + lockedPages(s).length <= FEW_PLACES;
+  const few = rest.length <= FEW_PLACES;
   const item = "relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-0.5 transition-colors";
   const lit = "text-ink after:absolute after:inset-x-4 after:top-0 after:h-[3px] after:rounded-b-sm after:bg-ink";
   return (
@@ -178,8 +154,7 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
         <nav aria-label={C.META.title} className="px-2 py-1.5">
           {([undefined, ...GROUPS] as const).map((g) => {
             const list = pages.filter((p) => p.group === g);
-            const shut = lockedPages(s).filter((p) => p.group === g);
-            if (!list.length && !shut.length) return null;
+            if (!list.length) return null;
             return (
               <div key={g ?? "top"} className={g ? "mt-1.5 border-t border-line pt-1.5 lg:mt-2 lg:border-0 lg:pt-0" : undefined}>
                 {g ? <p className="px-2.5 pb-0.5 text-xs text-faint max-lg:hidden [@media(max-height:820px)]:hidden">{C.NAV.group[g]}</p> : null}
@@ -202,9 +177,6 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
                     </button>
                   );
                 })}
-                {shut.map((p) => (
-                  <Shut key={p.key} C={C} p={p} row />
-                ))}
               </div>
             );
           })}
@@ -230,7 +202,7 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
           <button type="button" aria-haspopup="dialog" aria-expanded={more} onClick={() => setMore(true)} className={cx(item, rest.some((p) => p.key === at) ? lit : "text-sub")}>
             <span className="relative">
               <MoreIcon className="size-[22px]" />
-              {chats ? <Count n={chats} label={C.CHAT.unread(chats)} className="absolute -right-3 -top-1.5" /> : rest.some((p) => asks(p.key)) ? <NewDot className="absolute -right-1 -top-0.5" label={rest.map((p) => asks(p.key)).find(Boolean) ?? undefined} /> : null}
+              {rest.some((p) => asks(p.key)) ? <NewDot className="absolute -right-1 -top-0.5" label={rest.map((p) => asks(p.key)).find(Boolean) ?? undefined} /> : null}
             </span>
             <span className="max-w-full truncate text-[11px] font-semibold leading-none">{C.NAV.more}</span>
           </button>
@@ -253,19 +225,15 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
         {(few ? ([undefined, "all"] as const) : ([undefined, ...GROUPS] as const)).map((g) => {
           const here = (p: PageDef) => (g === "all" ? p.group !== undefined : p.group === g);
           const list = rest.filter(here);
-          const shut = lockedPages(s).filter(here);
-          if (!list.length && !shut.length) return null;
+          if (!list.length) return null;
           return (
             <MoreGroup key={g ?? "top"} label={g && g !== "all" ? C.NAV.group[g] : undefined}>
               {list.map((p) => {
                 const wait = asks(p.key);
                 // Stories ask nothing of him: a quiet dot, no count.
-                const mark = p.key === "chat" && chats ? <Count n={chats} label={C.CHAT.unread(chats)} /> : wait ? <NewDot label={wait} /> : p.key === "news" && unread ? <span role="status" aria-label={C.NAV.unread(unread)} className="block size-2 rounded-full bg-blue-bright" /> : null;
+                const mark = wait ? <NewDot label={wait} /> : p.key === "news" && unread ? <span role="status" aria-label={C.NAV.unread(unread)} className="block size-2 rounded-full bg-blue-bright" /> : null;
                 return <MoreTile key={p.key} icon={ICON[p.key]} label={C.NAV.page[p.key]} wide={!g} on={at === p.key} mark={mark} onClick={() => (setMore(false), open(p))} />;
               })}
-              {shut.map((p) => (
-                <Shut key={p.key} C={C} p={p} />
-              ))}
             </MoreGroup>
           );
         })}

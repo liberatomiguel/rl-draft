@@ -74,17 +74,12 @@ export const ARENA_EN = {
 };
 
 export const CLUB_EN = {
+  coach: (n: string) => `Coach: ${n}`,
+  askedBy: (n: string) => `The asks come from ${n}, the coach.`,
   mates: "Who plays with you",
   write: "Message",
   trainTwo: "Train together",
   realOne: "Real player",
-  swap: "Replace",
-  swapT: (n: string) => `Who comes in for ${n}?`,
-  swapD: (n: number) => `The three of you start over in part: chemistry drops by ${n}.`,
-  swapGo: "Bring them in",
-  swapMet: "you met in ranked",
-  swapIn: (w: number) => (w === 1 ? "You can replace somebody next week." : `You can replace somebody in ${w} weeks.`),
-  swapHint: "In a team of your own you choose who plays. A new player costs chemistry, and you can only change one every few weeks.",
   // Team
   alone: "Free to sign",
   aloneD: (day: string) => `The next transfer window opens on ${day}. Lineups can call before that.`,

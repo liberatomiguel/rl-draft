@@ -23,7 +23,6 @@ export function Face({ t, className }: { t: ChatThread; className?: string }) {
 
 export function Said({ s, x, last }: { s: PlayerSave; x: Bubble; last?: boolean }) {
   const c = colorOf(s);
-  if (x.by === "fact") return <li className="my-1 self-center px-4 text-center text-[13px] leading-snug text-sub">{x.t}</li>;
   const mine = x.by === "me";
   return (
     <li

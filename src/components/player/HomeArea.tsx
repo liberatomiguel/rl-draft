@@ -14,12 +14,13 @@ import { routineOpen } from "@/engine/player/idle";
 import type { PlayerSave } from "@/engine/player/types";
 import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { ChapterBoard } from "./Chapter";
-import { ChatCard } from "./chat/ChatCard";
 import { Ask, asks } from "./home/Ask";
 import { Day } from "./home/Day";
 import { Results, resultOf } from "./home/Results";
 import { LiveDock } from "./home/LiveDock";
 import { SideMove, WeekendMove } from "./home/Moves";
+import { LetterWaits } from "./home/LetterWaits";
+import { ReelOut } from "./home/ReelOut";
 import { MyCard } from "./home/MyCard";
 import { Newsroom } from "./home/Newsroom";
 import { Weeks } from "./home/Weeks";
@@ -79,7 +80,8 @@ export function HomeArea({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     )}
     <div className="flex flex-col gap-4 max-sm:gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_20.5rem] lg:items-start">
       <div className="contents lg:block lg:min-w-0 lg:space-y-4">
-        {s.session || told ? null : <div className={cx("empty:hidden", only("day"))}><ChatCard C={C} s={s} /></div>}
+        {s.session || told ? null : <div className={cx("empty:hidden", only("day"))}><LetterWaits C={C} s={s} /></div>}
+        {s.session || told ? null : <div className={cx("empty:hidden", only("day"))}><ReelOut C={C} s={s} /></div>}
         <div className={cx("empty:hidden", only("day"))}>{told ? <Results key={`${s.clock.w}:${s.clock.step}`} C={C} s={s} d={told} /> : asked ? <Ask C={C} s={s} /> : move.k === "weekend" && !s.session ? <WeekendMove C={C} s={s} /> : move.k === "side" && !s.session ? <SideMove C={C} s={s} cup={move.cup} /> : <Day C={C} s={s} skip={canSkip ? skip : null} move={move.k === "block" ? move : null} />}</div>
         <div className={cx("max-lg:order-2", only("week"))}>
           <Weeks C={C} s={s} open={canSkip} skip={skip} />

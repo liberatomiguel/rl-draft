@@ -5,14 +5,15 @@
 import { MECHS, PROGRAMS, type ProgramDef, type ProgramId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { mechNow, nextWork } from "@/engine/player/profileView";
-import { mechLevel, mechTarget, programKnown, programLevel, programNext, programOpen, variantNow, variantsOf } from "@/engine/player/programs";
+import { mechLevel, mechTarget, programKnown, programLevel, programNext, programOpen, programPart, variantNow, variantsOf } from "@/engine/player/programs";
 import type { PlayerSave, StatKey } from "@/engine/player/types";
 import { blockCost } from "@/engine/player/week";
 import { PhoneTabs } from "@/components/ui/PhoneTabs";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ChevronRightIcon, LockIcon, DumbbellIcon, TreeIcon } from "@/components/ui/icons";
 import { cx } from "@/lib/util";
-import { Pips, lockText } from "../programLock";
+import { lockText } from "../programLock";
+import { InkBar } from "../compete/bits";
 import { colorOf, go } from "../shared";
 import { DrillArt } from "./DrillArt";
 import { TreeMap, TreeStrip } from "./TreeStrip";
@@ -33,6 +34,22 @@ function toNext(C: PlayerCopy, s: PlayerSave, id: ProgramId): string {
   return next ? C.SELF.toLevel(next.of - next.at, programLevel(s, id) + 1) : C.SELF.topLevel;
 }
 
+/** The level he is on, and the bar to the next one filling up with every session. */
+function Level({ C, s, p, long }: { C: PlayerCopy; s: PlayerSave; p: ProgramId; long?: boolean }) {
+  const part = programPart(s, p);
+  return (
+    <span className={cx("block w-full", long && "mt-3")}>
+      <span className="flex items-baseline justify-between gap-2 text-[13px] tabular-nums leading-tight text-sub">
+        <span className="font-semibold text-ink">{C.SELF.level(programLevel(s, p))}</span>
+        {long ? <span>{toNext(C, s, p)}</span> : null}
+      </span>
+      <span aria-hidden className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-white/10">
+        <span className={cx("block h-full rounded-full", part >= 1 ? "bg-amber-300" : "bg-blue-bright")} style={{ width: `${Math.round(part * 100)}%` }} />
+      </span>
+    </span>
+  );
+}
+
 function Lead({ C, s, train, p, k }: { C: PlayerCopy; s: PlayerSave; train: Train; p: ProgramDef; /** What it is for. */ k: StatKey }) {
   const S = C.SELF;
   const c = colorOf(s);
@@ -49,11 +66,18 @@ function Lead({ C, s, train, p, k }: { C: PlayerCopy; s: PlayerSave; train: Trai
           <span>{statsText(C, p)}</span>
           {mech ? <span>{S.practises(C.MECH[mech].n)}</span> : null}
         </p>
-        <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[15px]">
+        {known ? (
+          <div className="mt-3">
+            <p className="flex items-baseline justify-between gap-4 text-[15px] tabular-nums">
+              <span className="font-semibold">{S.level(programLevel(s, p.id))}</span>
+              <span className="text-[13px]">{toNext(C, s, p.id)}</span>
+            </p>
+            <InkBar value={programPart(s, p.id)} label={S.level(programLevel(s, p.id))} className="mt-1.5" />
+          </div>
+        ) : null}
+        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[15px]">
           {known ? (
             <>
-              <span className="tabular-nums">{S.level(programLevel(s, p.id))}</span>
-              <span className="tabular-nums">{toNext(C, s, p.id)}</span>
               {variantsOf(s, p.id) > 1 ? <span>{C.LAB.today(C.LAB.variant[p.drill][variantNow(s, p.id)])}</span> : null}
               <span>{S.grade(C.DRILL.grade[known.best])}</span>
             </>
@@ -91,7 +115,7 @@ function Card({ C, s, train, p, tone }: { C: PlayerCopy; s: PlayerSave; train: T
           {known ? <span className={cx("display grid size-6 shrink-0 place-items-center rounded-md text-sm font-bold leading-none", GRADE[known.best])}>{C.DRILL.grade[known.best]}</span> : <span className="shrink-0 rounded-md bg-ink px-1.5 py-1 text-[11px] font-bold leading-none text-bg">{S.fresh}</span>}
         </span>
         <span className="truncate text-xs leading-tight text-sub">{statsText(C, p)}</span>
-        {known ? <Pips v={programLevel(s, p.id)} of={5} /> : null}
+        {known ? <Level C={C} s={s} p={p.id} /> : null}
       </span>
       <span className="relative block w-full max-sm:hidden">
         <DrillArt p={p.id} tone={tone} className="aspect-[16/8] w-full" />
@@ -104,13 +128,10 @@ function Card({ C, s, train, p, tone }: { C: PlayerCopy; s: PlayerSave; train: T
         )}
       </span>
       <span className="flex w-full min-w-0 flex-1 items-start justify-between gap-3 p-4 max-sm:hidden">
-        <span className="min-w-0">
+        <span className="min-w-0 flex-1">
           <span className="display block text-xl font-bold leading-tight text-ink">{C.PROGRAM[p.id].n}</span>
           <span className="mt-0.5 block text-[15px] leading-snug text-sub">{statsText(C, p)}</span>
-          <span className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] tabular-nums text-sub">
-            {known ? <Pips v={programLevel(s, p.id)} of={5} /> : null}
-            {known ? toNext(C, s, p.id) : S.freshNote}
-          </span>
+          {known ? <Level C={C} s={s} p={p.id} long /> : <span className="mt-3 block text-[13px] text-sub">{S.freshNote}</span>}
         </span>
         <ChevronRightIcon className="mt-1 size-5 shrink-0 text-faint transition-colors group-enabled:group-hover:text-ink" />
       </span>

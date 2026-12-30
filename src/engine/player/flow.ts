@@ -28,6 +28,7 @@ import { closeTryout, radar, tryoutLock } from "./scouts";
 import { endSeason } from "./season";
 import { mmrNow, newSession, noteGames, playNext, settleSession, type SessionOpts } from "./session";
 import { press } from "./press";
+import { settleReels } from "./studio";
 import { rollStory, settleStoryGame, storyOf } from "./story";
 import { activityOpen, autoBlock, beforeOf, closeBlock, outBlock, planWeek, restWeek, runBlock } from "./week";
 
@@ -36,6 +37,7 @@ const LAST = PC_TIME.steps - 1;
 function afterBlock(s: PlayerSave, log: BlockLog): void {
   s.log.push(log);
   s.clock.step += 1;
+  settleReels(s);
   callPartner(s);
   checkAsks(s);
   checkPath(s);
@@ -220,6 +222,7 @@ export function closeWeek(s: PlayerSave): void {
   }
   checkAmbition(s);
   s.clock.w += 1;
+  settleReels(s);
   if ((PC_CALENDAR.splitStart as readonly number[]).includes(s.clock.w)) s.table.split = {};
   press(s);
   arrive(s);

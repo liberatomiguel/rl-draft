@@ -10,7 +10,7 @@ import { nextWeek, seasonLabel } from "@/engine/player/calendar";
 import { goalState, homeRegion, strengthPlace } from "@/engine/player/competeView";
 import { canLeave, wouldRenew } from "@/engine/player/offers";
 import { overallOf } from "@/engine/player/growth";
-import { chemBonus, matesOf, myStyle, myTeamStrength, teamFacility, teamId } from "@/engine/player/team";
+import { chemBonus, coachOf, matesOf, myStyle, myTeamStrength, teamFacility, teamId } from "@/engine/player/team";
 import type { PcTeam, PlayerSave } from "@/engine/player/types";
 import { blockCost } from "@/engine/player/week";
 import { madeCrest } from "../crest";
@@ -27,6 +27,7 @@ import { Contacts } from "../compete/Ranked";
 import { Crest, Ground } from "../compete/bits";
 import { dayText } from "../compete/day";
 import { colorOf, go, num, signed } from "../shared";
+import { TeamGoals } from "../Chapter";
 import { Lineup } from "./Lineup";
 import { Near } from "./Near";
 import { EditBadge } from "./TeamBadge";
@@ -263,6 +264,7 @@ export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   // A reserve plays in the place of the lowest of the three.
   const low = t.role === "sub" ? [...mates].sort((a, b) => a.o - b.o)[0]?.id : null;
   const titles = s.titles.filter((x) => x.team === t.name).length;
+  const coach = coachOf(s);
   return (
     <div className="space-y-4">
       <PhoneTabs label={C.NAV.page.team} value={phone.view} onChange={phone.setView} items={[{ value: "team", label: C.PHONE.team }, { value: "work", label: C.PHONE.work }, { value: "deal", label: C.PHONE.deal }]} />
@@ -274,6 +276,7 @@ export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
               <h2 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[2.25rem] xl:text-[3rem]">{t.name}</h2>
               <p className="mt-2 text-[15px] font-semibold leading-snug">{K.kind[t.kind === "org" ? "org" : "loose"]}</p>
               <p className="mt-0.5 text-[15px] leading-snug">{[K.plays(C.STYLE[myStyle(s)].n), titles ? K.titles(titles) : ""].filter(Boolean).join(" ")}</p>
+              {coach ? <p className="mt-0.5 text-[15px] leading-snug">{K.coach(coach)}</p> : null}
               {t.kind === "org" ? null : (
                 <button type="button" className="club-button club-button-quiet mt-3" onClick={() => (sfx.click(), setDressing(true))}>
                   {C.DAY.edit}
@@ -295,7 +298,14 @@ export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
       </ClubField>
       {mates.length ? <div className={phone.only("team")}><Lineup C={C} s={s} /></div> : null}
       <div className={cx("grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]", t.kind === "org" ? phone.only("work") : phone.only("work", "deal"))}>
-        <div className={cx("min-w-0", phone.only("work"))}><Work C={C} s={s} t={t} /></div>
+        <div className={cx("min-w-0 space-y-4", phone.only("work"))}>
+          {goalState(s) || s.asks ? (
+            <section className="panel p-4 sm:p-5">
+              <TeamGoals C={C} s={s} />
+            </section>
+          ) : null}
+          <Work C={C} s={s} t={t} />
+        </div>
         {t.kind === "org" ? (
           <Bond C={C} s={s} t={t} />
         ) : (

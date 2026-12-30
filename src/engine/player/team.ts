@@ -5,7 +5,8 @@ import type { PcTeam, PlayerSave, ScenePlayer, Side } from "./types";
 import { ME, MY_TEAM } from "./types";
 import { overallOf } from "./growth";
 import { orgStrength, styleOf } from "./scene";
-import { clampN, round2 } from "./rand";
+import { COACH_NAMES } from "./names";
+import { clampN, rngOf, round2 } from "./rand";
 
 /** The user's level today: his overall, his form and his legs. */
 export function liveOverall(s: PlayerSave): number {
@@ -27,6 +28,19 @@ export const knownNames = (s: PlayerSave): Set<string> => new Set([s.me.name, s.
 export const rivalOn = (s: PlayerSave): boolean => s.rival.w + s.rival.l > 0 || (s.tally.cups ?? 0) + (s.tally.officials ?? 0) > 0;
 /** Somebody plans his weeks and his games with him: only a club has a coach. */
 export const hasCoach = (s: PlayerSave): boolean => s.team?.kind === "org";
+
+/** Who coaches his club (PC144): a person of the game's own, the same one for as long as the club is in the career. */
+export function coachOf(s: PlayerSave): string | null {
+  const org = s.team?.kind === "org" && s.team.org ? s.scene.orgs[s.team.org] : undefined;
+  if (!org) return null;
+  const taken = new Set([...Object.values(s.scene.players).map((p) => p.n.toLowerCase()), s.me.name.toLowerCase()]);
+  const from = Math.floor(rngOf(s.seed, `coach:${org.ref}`).next() * COACH_NAMES.length);
+  for (let i = 0; i < COACH_NAMES.length; i++) {
+    const n = COACH_NAMES[(from + i) % COACH_NAMES.length];
+    if (!taken.has(n.toLowerCase())) return n;
+  }
+  return COACH_NAMES[from];
+}
 
 /** A real club may play in another region from one season to the next: he goes with it, or no event would have him. */
 export function followClub(s: PlayerSave): void {

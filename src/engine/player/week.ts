@@ -17,9 +17,10 @@ import {
   type ActivityId,
   type TeamFocus, PC_CONTENT, type ContentKind } from "@/config/playerCareer";
 import type { Block, BlockDone, BlockLog, PlayerSave, ScenePlayer } from "./types";
+import { record } from "./studio";
 import { ageAt, weekInfo, weekNo } from "./calendar";
 import { learn } from "./growth";
-import { addMood, comfortOf, count, gearLevel, gearStep, makeContent, pay, structure } from "./life";
+import { addMood, comfortOf, count, gearLevel, gearStep, pay, structure } from "./life";
 import { news } from "./news";
 import { coachProgram, programKnown, programOpen, runProgram, withMentor } from "./programs";
 import { clampN, rngOf, round2 } from "./rand";
@@ -161,10 +162,9 @@ export function runBlock(s: PlayerSave, b: Block, perf?: number): BlockLog {
     s.campAt = weekNo(s.clock.s, s.clock.w);
     runTeam(s, log, teamFocusOf(s), true);
   } else if (b.a === "content") {
-    const got = makeContent(s, b.c);
-    if (b.c) log.c = b.c;
-    log.money = got.money;
-    log.fans = got.fans;
+    const got = record(s, b.c, b.t);
+    log.c = got.c;
+    log.due = got.due;
     count(s, "content");
   }
   if (b.a === "rest" && s.me.energy < G.tiredFrom) moveForm(s, F.rest);

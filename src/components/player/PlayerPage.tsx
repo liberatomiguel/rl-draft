@@ -5,6 +5,7 @@
 import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { useEffect, type ReactNode } from "react";
 import type { PlayerCopy } from "@/content/playerCopy";
+import { pageShown } from "@/engine/player/chat";
 import { MENTOR_FROM } from "@/engine/player/programs";
 import type { PlayerSave } from "@/engine/player/types";
 import { NewDot } from "@/components/ui/NewDot";
@@ -13,10 +14,10 @@ import { Tabs, type TabItem } from "@/components/ui/Tabs";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
 import { Social } from "./social/Social";
-import { Chats } from "./chat/Chats";
+import { ContentView } from "./social/Content";
 import { Calendar } from "./compete/Calendar";
 import { News } from "./compete/News";
-import { Inbox } from "./mail/Inbox";
+import { MessageTabs, Messages } from "./mail/Messages";
 import { Ranked } from "./compete/Ranked";
 import { Rlcs } from "./compete/Rlcs";
 import { GarageScreen } from "./garage/GarageScreen";
@@ -64,6 +65,8 @@ function Views<T extends string>({ C, page, items, value }: { C: PlayerCopy; pag
 function Self({ C, s, page, view }: Props) {
   const train = useTrain(C, s);
   const inspires = s.path.ch >= MENTOR_FROM;
+  const posts = pageShown(s, "social");
+  const v = view === "inspiration" && inspires ? view : view === "social" ? view : "";
   const phone = usePhoneView(["me", "attrs", "style"] as const);
   if (page.key === "training") {
     const v = viewOf(view, ["training", "mechanics"] as const);
@@ -76,18 +79,21 @@ function Self({ C, s, page, view }: Props) {
     );
   }
   return (
-    <Page title={C.NAV.page.profile} right={inspires ? <Views C={C} page={page} items={[{ value: "", label: C.SELF.tabs.overview }, { value: "inspiration", label: C.SELF.tabs.inspiration }]} value={view === "inspiration" ? view : ""} /> : undefined}>
+    <Page title={C.NAV.page.profile} right={posts || inspires ? <Views C={C} page={page} items={[{ value: "", label: C.SELF.tabs.overview }, ...(posts ? [{ value: "social" as const, label: C.SOCIAL.title, mark: s.social?.fresh ? <NewDot label={C.CHAT.fresh} /> : undefined }] : []), ...(inspires ? [{ value: "inspiration" as const, label: C.SELF.tabs.inspiration }] : [])]} value={v} /> : undefined}>
       {/* A phone has one strip: the parts of the profile, then the inspiration. */}
       <PhoneTabs
         label={C.NAV.page.profile}
-        value={view === "inspiration" ? "inspiration" : phone.view}
+        value={v || phone.view}
         onChange={(x) => {
-          if (x !== "inspiration") phone.setView(x);
-          turn(page.area, x === "inspiration" ? x : "");
+          const own = x !== "inspiration" && x !== "social";
+          if (own) phone.setView(x);
+          turn(page.area, own ? "" : x);
         }}
-        items={(["me", "attrs", "style", ...(inspires ? (["inspiration"] as const) : [])] as const).map((x) => ({ value: x, label: C.PHONE[x] }))}
+        items={(["me", "attrs", "style", ...(posts ? (["social"] as const) : []), ...(inspires ? (["inspiration"] as const) : [])] as const).map((x) => ({ value: x, label: C.PHONE[x] }))}
       />
-      {view === "inspiration" ? (
+      {v === "social" ? (
+        <Social C={C} s={s} />
+      ) : v === "inspiration" ? (
         <InspirationView C={C} s={s} />
       ) : (
         <>
@@ -149,10 +155,11 @@ function House({ C, s, page, view }: Props) {
 export function PlayerPage(props: Props) {
   const { C, s, page, view } = props;
   // A page his friend has just opened is new until he sees it.
-  const fresh = s.guide?.fresh.some((k) => k === page.key) ?? false;
+  const key = page.key === "profile" && view === "social" ? "social" : page.key;
+  const fresh = s.guide?.fresh.some((k) => k === key) ?? false;
   useEffect(() => {
-    if (fresh) playerActions.seePage(page.key);
-  }, [fresh, page.key]);
+    if (fresh) playerActions.seePage(key);
+  }, [fresh, key]);
   const title = C.NAV.page[page.key];
   switch (page.key) {
     case "profile":
@@ -164,13 +171,11 @@ export function PlayerPage(props: Props) {
       return <House {...props} />;
     default:
       return (
-        <Page title={title} right={page.key === "news" ? <NewsBy C={C} /> : undefined}>
-          {page.key === "chat" ? (
-            <Chats C={C} s={s} at={view.slice(5)} />
-          ) : page.key === "social" ? (
-            <Social C={C} s={s} />
-          ) : page.key === "mail" ? (
-            <Inbox C={C} s={s} />
+        <Page title={title} right={page.key === "news" ? <NewsBy C={C} /> : page.key === "mail" ? <MessageTabs C={C} s={s} chat={view.startsWith("chat")} /> : undefined}>
+          {page.key === "mail" ? (
+            <Messages C={C} s={s} view={view} />
+          ) : page.key === "content" ? (
+            <ContentView C={C} s={s} />
           ) : page.key === "news" ? (
             <News C={C} s={s} />
           ) : page.key === "career" ? (

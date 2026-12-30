@@ -42,11 +42,12 @@ import { accountMarks, clubGift, fitCar, paintSide, seeGarage } from "@/engine/p
 import { catchUp, liveOpen, liveStep, restRun, setIdlePlan, startRun, type IdlePlan } from "@/engine/player/idle";
 import { heal } from "@/engine/player/heal";
 import { buyBiz, buyGear, buyLux, fireStaff, hireStaff, passDeals, signDeal, takeTrip } from "@/engine/player/life";
-import { acceptOffer, counter, declineOffers, dressTeam, formTrio, passMeet, swapMate } from "@/engine/player/offers";
+import { acceptOffer, counter, declineOffers, dressTeam, formTrio, passMeet } from "@/engine/player/offers";
 import { planWeek } from "@/engine/player/week";
 import { answerChat, endGuide, readChat, seePage, writeTo, type Write } from "@/engine/player/chat";
 import { openSide, passSide } from "@/engine/player/events";
 import { post, seeSocial } from "@/engine/player/social";
+import { seeReels } from "@/engine/player/studio";
 import type { PostId } from "@/config/playerCareer";
 import { endWatch } from "@/engine/player/show";
 import { setSignature } from "@/engine/player/programs";
@@ -400,6 +401,7 @@ export const playerActions = {
   writeTo: (mate: string, what: Write) => act((s) => writeTo(s, mate, what)),
   post: (k: PostId) => act((s) => post(s, k)),
   seeSocial: () => act(seeSocial),
+  seeReels: () => act(seeReels),
   seePage: (page: string) => act((s) => seePage(s, page)),
   /** He knows his way around: the rest of the pages at once. */
   endGuide: (id: string) =>
@@ -410,11 +412,10 @@ export const playerActions = {
   // ---- the cup on a weeknight, and the lineup
   side: () => byHand((s) => (moveOn(s), openSide(s)), clearSkip),
   passSide: () => act(passSide),
-  swapMate: (mate: string, id: string) => act((s) => swapMate(s, mate, id)),
   dressTeam: (name: string, crest?: TeamCrest) => act((s) => dressTeam(s, name, crest)),
   accept: (id: string) => act((s) => (acceptOffer(s, id), clubGift(s)), undefined, { k: "accept", id }),
   counter: (id: string) => act((s) => counter(s, id), undefined, { k: "counter", id }),
-  decline: () => act(declineOffers, undefined, { k: "decline" }),
+  decline: (id?: string) => act((s) => declineOffers(s, id), undefined, { k: "decline" }),
   quitTeam: () => act(quitTeam),
   askOut: (on: boolean) => act((s) => void (s.wantsOut = on)),
   dream: (org: string | null) => act((s) => setDream(s, org)),
@@ -433,7 +434,7 @@ export const playerActions = {
   fire: (id: StaffId) => act((s) => fireStaff(s, id)),
   trip: (id: TripId) => byHand((s) => takeTrip(s, id), undefined, { k: "spend", on: "Travel" }),
   signDeal: (id: string) => act((s) => signDeal(s, id), undefined, { k: "deal" }),
-  passDeals: () => act(passDeals),
+  passDeals: (id?: string) => act((s) => passDeals(s, id)),
   invest: (id: BizId) => act((s) => buyBiz(s, id), undefined, { k: "spend", on: "Business" }),
 
   /** An answer that is a game opens on the stage; with an arm in plaster nobody plays, and it is settled. */

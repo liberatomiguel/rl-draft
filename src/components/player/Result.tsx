@@ -3,6 +3,7 @@
 /** Player Career: what he has just done, on top of what comes next. There is nothing to close: the next thing he does takes its place. */
 
 import type { PlayerCopy } from "@/content/playerCopy";
+import { reelDay } from "./social/Content";
 import type { BlockDone, BlockLog, PlayerSave } from "@/engine/player/types";
 import { Badge } from "@/components/ui/Badge";
 import { formatMoney } from "@/lib/format";
@@ -16,7 +17,7 @@ export function blockFigure(C: PlayerCopy, b: BlockLog): { t: string; good?: boo
   if (b.cup) return { t: C.place(b.place ?? 0), good: b.place === 1 };
   if (b.a === "ranked") return { t: C.DONE.mmr(b.mmr ?? 0), good: (b.mmr ?? 0) > 0 };
   if (b.a === "scrim") return { t: C.DONE.record(b.wins ?? 0, (b.games ?? 0) - (b.wins ?? 0)) };
-  if (b.a === "content") return { t: `+${formatMoney(b.money ?? 0)}`, good: true };
+  if (b.a === "content") return b.money === undefined ? { t: C.STUDIO.done } : { t: `+${formatMoney(b.money)}`, good: true };
   if (b.a === "rest") return { t: C.HOME.energy(Math.round(b.energy)), good: true };
   const top = Object.entries(b.g).sort((x, y) => (y[1] ?? 0) - (x[1] ?? 0))[0];
   return top ? { t: `${C.ATTR[top[0] as keyof PlayerCopy["ATTR"]]} ${signed(C, top[1] ?? 0, 2)}`, good: true } : { t: C.HOME.done };
@@ -37,6 +38,7 @@ export function Result({ C, s, d }: { C: PlayerCopy; s: PlayerSave; d: BlockDone
   if (log.fans) figures.push({ t: `+${compact(C, log.fans)} ${C.UI.fans.toLowerCase()}`, good: true });
   if (d.kind === "rest") figures.push({ t: C.HOME.energy(Math.round(log.energy)), good: true });
   const lines: string[] = [];
+  if (log.due !== undefined) lines.push(C.STUDIO.doneD(reelDay(C, log.due)));
   if (log.mech && log.level) lines.push(D.mech(C.MECH[log.mech].n, C.MECH_LEVEL[log.level]));
   else if (log.mech && log.mechPts) lines.push(D.progress(C.MECH[log.mech].n));
   if (log.prog) lines.push(D.level(log.prog));

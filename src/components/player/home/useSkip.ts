@@ -10,7 +10,7 @@ import { isHeld, useOverlayHolds } from "@/store/overlayHoldStore";
 import { playerActions } from "@/store/playerStore";
 
 /** How far it may go before it hands the career back, and how long a block stays on screen. */
-const FAR = 8;
+const FAR = 4;
 const BLOCK_MS = 260;
 
 export interface Skip {

@@ -3,7 +3,7 @@
 import { PC_ASKS as P, type AskKind } from "@/config/playerCareer";
 import type { Ask, PlayerSave, Tally, TallyId } from "./types";
 import { weekInfo } from "./calendar";
-import { addMood, addRep, pay } from "./life";
+import { addMood, addRep, count, pay } from "./life";
 import { post } from "./mail";
 import { news } from "./news";
 import { clampN, rngOf } from "./rand";
@@ -24,9 +24,9 @@ const met = (s: PlayerSave, a: Ask) => askAt(s, a) >= a.to;
 function drawAsks(s: PlayerSave, key: string): Ask[] {
   const rng = rngOf(s.seed, `asks:${key}`);
   const own = rng.pick<Ask>([{ k: "team", to: 5 }, { k: "team", to: 6 }]);
-  const work = rng.pick<Ask>([{ k: "trains", to: 8 }, { k: "trains", to: 10 }, { k: "mech", to: 1 }]);
+  const work = rng.pick<Ask>([{ k: "trains", to: 6 }, { k: "trains", to: 8 }, { k: "mech", to: 1 }]);
   const kind = s.me.archetype;
-  const result = rng.pick<Ask>([{ k: "wins", to: 5 }, { k: "rating", to: 6.8 }, { k: "top8", to: 1 }, kind === "anchor" ? { k: "saves", to: 28 } : kind === "playmaker" || kind === "veteranmind" ? { k: "assists", to: 16 } : { k: "goals", to: 22 }]);
+  const result = rng.pick<Ask>([{ k: "wins", to: 5 }, { k: "rating", to: 6.4 }, { k: "top8", to: 1 }, kind === "anchor" ? { k: "saves", to: 24 } : kind === "playmaker" || kind === "veteranmind" ? { k: "assists", to: 14 } : { k: "goals", to: 18 }]);
   return [own, work, result];
 }
 
@@ -44,6 +44,7 @@ export function checkAsks(s: PlayerSave): void {
     for (const a of now.list) {
       if (a.done || !met(s, a)) continue;
       a.done = true;
+      count(s, "asks");
       const v = pay(s, "goal", P.money + (s.team?.wage ?? 0) * P.wages, a.k);
       addRep(s, P.rep);
       if (s.team) s.team.trust = clampN(s.team.trust + P.trust, 0, 100);

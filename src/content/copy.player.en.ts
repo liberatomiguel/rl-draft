@@ -17,7 +17,7 @@ import { DAY_EN } from "./player/day.en";
 import { EARLY_EN } from "./player/early.en";
 import { CHAT_EN } from "./player/chat.en";
 import { SHOW_EN } from "./player/show.en";
-import { SOCIAL_EN } from "./player/social.en";
+import { SOCIAL_EN, STUDIO_EN } from "./player/social.en";
 import { MAIL_EN, TALK_EN } from "./player/mail.en";
 import { ARENA_EN, CLUB_EN, DEBRIEF_EN } from "./player/compete.en";
 import { GOLDEN_EN } from "./player/golden.en";
@@ -49,6 +49,7 @@ export const PLAYER_EN = {
   CHAT: CHAT_EN,
   SHOW: SHOW_EN,
   SOCIAL: SOCIAL_EN,
+  STUDIO: STUDIO_EN,
   ARENA: ARENA_EN,
   GOLDEN: GOLDEN_EN,
   CLUB: CLUB_EN,
@@ -59,7 +60,7 @@ export const PLAYER_EN = {
   NUM: { locale: "en-US" },
 
   NAV: {
-    page: { home: "Home", chat: "Chats", social: "Social", mail: "Inbox", news: "News", profile: "Profile", training: "Training", career: "History", ranked: "Ranked", calendar: "Calendar", rlcs: "RLCS", team: "Team", clubs: "Clubs", house: "House", people: "People", money: "Money", garage: "Garage" },
+    page: { home: "Home", mail: "Inbox", news: "News", profile: "Profile", training: "Training", career: "History", ranked: "Ranked", calendar: "Calendar", rlcs: "RLCS", team: "Team", clubs: "Clubs", house: "House", people: "People", money: "Money", content: "Content", garage: "Garage" },
     group: { player: "Player", compete: "Competition", life: "Life" },
     more: "More",
     unread: (x: number) => (x === 1 ? "1 new story" : `${x} new stories`),
@@ -336,7 +337,9 @@ export const PLAYER_EN = {
   CHAPTER: {
     title: (x: number) => `Chapter ${x}`,
     goals: "Chapter goals",
-    closes: "Closes the chapter",
+    toClose: "Meet them all to move on to the next chapter",
+    move: [(v: string) => `Save ${v} for a room of your own`, (v: string) => `Save ${v} and rent a flat`, (v: string) => `Save ${v} to live downtown`, (v: string) => `Save ${v} for a deposit on a house`, (v: string) => `Save ${v} for the house by the beach`] as readonly ((v: string) => string)[],
+    team: "Team goals",
     start: "Start the chapter",
     list: [
       { n: "The Beginning", d: "You are 13, with the family PC, a worn pad and Diamond in ranked. Nobody is watching yet: climb, and somebody will want to play with you." },
@@ -360,14 +363,16 @@ export const PLAYER_EN = {
     cupRun: "Reach a Local Cup final, or the top 4 of a bigger cup",
     stepUp: "Join a stronger lineup, or take your trio to 66",
     openRun: "Top 4 at a National Open, or through a Qualifier",
-    grandChampion: "Reach Grand Champion",
-    noticed: "Get noticed: 12 reputation",
+    champion3: "Reach Champion III",
+    noticed: "Get noticed: 25 reputation",
     firstClub: "Sign with a club",
     sponsor: "Sign a sponsor",
-    coachAsks: "Meet the coach's three asks in one split",
+    coachAsks: "Meet four of the coach's asks",
     clubGoal: "Meet the club's goal for the season",
     regionalTop8: "Top 8 at a Regional with your club",
     regionalTop4: "Top 4 at a Regional",
+    grandChampion: "Reach Grand Champion",
+    regionalFinal: "Reach the final of a Regional",
     regionalWin: "Win a Regional",
     nominee: "Be up for an RLCS award",
     firstMajor: "Play a Major",
@@ -380,6 +385,7 @@ export const PLAYER_EN = {
     attribute99: "An attribute at 99",
     numberOne: "Number one in ranked",
     legend: "Legacy: Legend",
+    move: "Save up for the move",
   },
   ASK: {
     title: "The coach asks",
@@ -802,7 +808,6 @@ export const PLAYER_EN = {
     goal: (p: P) => `Done: ${low(p.goalName)}.`,
     chapter: (p: P) => `Chapter ${p.n}: ${p.chapterName}.`,
     season: (p: P) => `${p.seasonName} begins.`,
-    mateSwap: (p: P) => `${p.name} takes the seat of ${p.by} at ${p.team}.`,
     matePoached: (p: P) => `${p.name} gets signed by a club. ${p.by} takes the seat.`,
     burnout: () => "You ran on empty. A week off, doctor's orders.",
     card: (p: P) => `A new career card: ${p.cardName}.`,

@@ -27,7 +27,7 @@ import type {
   StyleId,
   TeamFocus,
   TraitId,
-  WatchId, PostId, ContentKind } from "@/config/playerCareer";
+  WatchId, PostId, ContentKind, ContentTopic } from "@/config/playerCareer";
 import type { CarConfig } from "@/lib/garage/config";
 
 export type { ArchetypeId, PaceId, Region, StatKey };
@@ -122,8 +122,9 @@ export interface Block {
   up?: true;
   /** A team session with one mate alone: his id. */
   m?: string;
-  /** What he records (PC139). */
+  /** What he records, and about what (PC139, PC145). */
   c?: ContentKind;
+  t?: ContentTopic;
 }
 
 export interface WeekPlan {
@@ -171,7 +172,6 @@ export interface PcTeam {
   /** What the last scrims showed: how each part went, 0 to 100, and the one to work on. */
   report: { v: Record<TeamFocus, number>; worst: TeamFocus; used?: true } | null;
   /** The week a mate last left for another player. */
-  swapAt?: number;
   /** The crest he drew for it; absent, one drawn from the name. A club has its own. */
   crest?: TeamCrest;
 }
@@ -497,6 +497,8 @@ export interface BlockLog {
   first?: true;
   /** The programme's new level, when it went up. */
   prog?: number;
+  /** A recording: the block it comes out in. */
+  due?: number;
 }
 
 /** What he has just done by hand, until he closes it. */
@@ -535,7 +537,6 @@ export type NewsKind =
   | "chapter"
   | "season"
   | "matePoached"
-  | "mateSwap"
   | "burnout"
   | "card"
   | "eligible"
@@ -909,8 +910,6 @@ export interface ChatThread {
   lines: ChatLine[];
   /** How many of them he has read. */
   read: number;
-  /** A real player: he gets messages and never speaks. */
-  real?: true;
   /** The last week he wrote to him. */
   wrote?: number;
   /** The rival: the count between them when they last spoke. */
@@ -931,9 +930,24 @@ export interface Post {
   open?: string;
   end?: { won: boolean; fans: number; rep: number };
 }
-export type { PostId, ContentKind };
+export type { PostId, ContentKind, ContentTopic };
+/** Something he recorded. */
+export interface Reel {
+  w: number;
+  c: ContentKind;
+  t: ContentTopic;
+  tier: 0 | 1 | 2;
+  money: number;
+  fans: number;
+  views: number;
+  /** Until it is out: the block it comes out in, and what a usual day of it is worth. The figures above are 0 so far. */
+  due?: number;
+  usual?: { money: number; fans: number; views: number; rep: number };
+  /** It came out and he has not looked yet. */
+  fresh?: true;
+}
 /** The pages his friend shows him, one at a time. */
-export type GuidePage = "social" | "training" | "ranked" | "calendar" | "garage" | "news" | "rlcs" | "career" | "house" | "clubs" | "money" | "people";
+export type GuidePage = "social" | "training" | "ranked" | "calendar" | "garage" | "news" | "rlcs" | "career" | "house" | "clubs" | "money" | "people" | "content";
 
 // ---- idle -------------------------------------------------------------------
 
@@ -1041,6 +1055,8 @@ export interface PlayerSave {
   offers: Offer[];
   contacts: Contact[];
   /** His posts, the newest first; `at`: the week of the last one; `fresh`: one was settled and he has not seen it. */
+  /** What he recorded, newest first (PC145). */
+  reels?: Reel[];
   social?: { at: number; posts: Post[]; fresh?: true };
   chats?: ChatThread[];
   /** The last line's number. */
@@ -1154,7 +1170,7 @@ export interface PlayerSave {
   chair?: Chair;
 }
 
-export type TallyId = "team" | "train" | "seriesWon" | "series" | "ratingSum" | "games" | "mech" | "top8" | "goals" | "saves" | "assists" | "content" | "cups" | "officials" | "clubs";
+export type TallyId = "team" | "train" | "seriesWon" | "series" | "ratingSum" | "games" | "mech" | "top8" | "goals" | "saves" | "assists" | "content" | "cups" | "officials" | "clubs" | "asks";
 export type Tally = Partial<Record<TallyId, number>>;
 
 export interface Ask {

@@ -8,7 +8,7 @@ import { GEAR, GEAR_IDS, MECH_MOVED, MECHS, NATURAL, ORIGINS, PC_CREATE, PC_MECH
 import { storyOf } from "./story";
 import { followClub } from "./team";
 import type { PcTeam, PlayerSave, QueueLine, StatKey } from "./types";
-import { checkPath } from "./chapters";
+import { placePath } from "./chapters";
 import { openSeries } from "./events";
 import { healGarage, newGarage, seeGarage } from "./garage";
 import { overallOf } from "./growth";
@@ -248,7 +248,7 @@ export function heal(s: PlayerSave): PlayerSave {
     const { money, energy, mood } = next.me;
     const earned = [next.season.earned, next.career.earned] as const;
     const ledger = [...next.ledger];
-    checkPath(next);
+    placePath(next);
     Object.assign(next.me, { money, energy, mood });
     [next.season.earned, next.career.earned] = earned;
     next.ledger = ledger;

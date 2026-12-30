@@ -14,12 +14,14 @@ import { Button } from "@/components/ui/Button";
 import { Tabs } from "@/components/ui/Tabs";
 import { ArrowLeftIcon } from "@/components/ui/icons";
 import { formatMoney } from "@/lib/format";
+import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
 import { FriendCar } from "../friend/FriendCar";
-import { pagesOf } from "../pages";
 import { ItemArt } from "../room/ItemArt";
-import { TeamMark, eventName, go } from "../shared";
+import { Field } from "../profile/Field";
+import { TeamMark, colorOf, eventName, go } from "../shared";
+import { Answer as OfferAnswer, offerLeft } from "../team/Offers";
 
 const FIRST = 12;
 /** Of those, the ones a phone opens with. */
@@ -60,7 +62,10 @@ function wordsOf(C: PlayerCopy, s: PlayerSave, m: Mail): { from: string; title: 
 }
 
 /** Who writes: the crest, the brand, the friend himself. */
-function Sender({ m, name, big }: { m: Mail; name: string; big?: boolean }) {
+/** Whose name is on a letter. */
+export const senderOf = (C: PlayerCopy, s: PlayerSave, m: Mail): string => wordsOf(C, s, m).from;
+
+export function Sender({ m, name, big }: { m: Mail; name: string; big?: boolean }) {
   const kind = MAIL_FROM[m.k];
   const box = cx("grid shrink-0 place-items-center overflow-hidden rounded-full bg-white/[0.06]", big ? "size-14" : "size-10");
   if (kind === "friend")
@@ -122,7 +127,8 @@ function Letter({ C, s, m }: { C: PlayerCopy; s: PlayerSave; m: Mail }) {
   const M = C.MAIL;
   const w = wordsOf(C, s, m);
   const waits = mailWaits(s, m);
-  const answer = () => ((m.k === "offer" || m.k === "renewal") && pagesOf(s).some((p) => p.key === "clubs") ? go("team", "offers") : go("home"));
+  const offer = waits ? s.offers.find((o) => o.id === m.ref) : undefined;
+  const deal = waits ? s.deals.offers.find((d) => d.id === m.ref) : undefined;
   return (
     <article className="panel overflow-hidden">
       <header className="flex items-center gap-3.5 border-b border-line px-4 py-4 sm:px-7 sm:py-5">
@@ -151,9 +157,31 @@ function Letter({ C, s, m }: { C: PlayerCopy; s: PlayerSave; m: Mail }) {
           </dl>
         ) : null}
         {waits ? (
-          <Button variant="primary" className="mt-5 max-sm:w-full sm:min-w-44" onClick={answer}>
-            {M.open}
-          </Button>
+          <Field c={colorOf(s)} as="div" className="mt-5 p-3 sm:p-4">
+            {offer ? (
+              <>
+                <OfferAnswer C={C} s={s} o={offer} left={offerLeft(s, offer)} />
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {/* More than one is easier side by side. */}
+                  <button type="button" className="club-button club-button-quiet flex-1" onClick={() => go("team", "offers")}>
+                    {s.offers.length > 1 ? M.compare(s.offers.length) : M.details}
+                  </button>
+                  <button type="button" className="club-button club-button-quiet flex-1" onClick={() => (sfx.click(), playerActions.decline(offer.id))}>
+                    {C.LIFE.pass(1)}
+                  </button>
+                </div>
+              </>
+            ) : deal ? (
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="club-button flex-1" onClick={() => (sfx.pick(), playerActions.signDeal(deal.id))}>
+                  {C.LIFE.sign}
+                </button>
+                <button type="button" className="club-button club-button-quiet flex-1" onClick={() => (sfx.click(), playerActions.passDeals(deal.id))}>
+                  {C.LIFE.pass(1)}
+                </button>
+              </div>
+            ) : null}
+          </Field>
         ) : mailAsks(m) ? (
           <p className="mt-5 text-[15px] text-sub">{M.closed}</p>
         ) : null}

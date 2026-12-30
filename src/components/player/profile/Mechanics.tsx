@@ -13,6 +13,7 @@ import type { PlayerSave, StatKey } from "@/engine/player/types";
 import { Hint } from "@/components/ui/Hint";
 import { LockIcon, StarIcon } from "@/components/ui/icons";
 import { sfx } from "@/lib/sfx";
+import { usePhone } from "@/lib/usePhone";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
 import { colorOf } from "../shared";
@@ -46,7 +47,7 @@ function Steps({ C, lv, part }: { C: PlayerCopy; lv: number; part: number }) {
   );
 }
 
-function Detail({ C, s, m, now, train }: { C: PlayerCopy; s: PlayerSave; m: MechDef; now: boolean; train: Train }) {
+function Detail({ C, s, m, now, train, inside }: { C: PlayerCopy; s: PlayerSave; m: MechDef; now: boolean; train: Train; /** Open under its own line in the list: the name is right above. */ inside?: boolean }) {
   const S = C.SELF;
   const open = mechOpen(s, m.id);
   const lv = mechLevel(s, m.id);
@@ -57,8 +58,8 @@ function Detail({ C, s, m, now, train }: { C: PlayerCopy; s: PlayerSave; m: Mech
   return (
     <Field c={colorOf(s)} className="grid gap-5 p-4 max-sm:gap-3 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-10">
       <div className="min-w-0">
-        <h2 className="display text-[1.75rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{C.MECH[m.id].n}</h2>
-        <p className="mt-2 text-[15px] leading-snug">{C.MECH[m.id].d}</p>
+        {inside ? null : <h2 className="display text-[1.75rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{C.MECH[m.id].n}</h2>}
+        <p className={cx("text-[15px] leading-snug", !inside && "mt-2")}>{C.MECH[m.id].d}</p>
         <p className="mt-3 text-[17px] font-semibold leading-snug">{C.MECH_USE[lv]}</p>
         {play ? <p className="mt-1 text-[15px] leading-snug">{S.helps(C.PRIO[play].n)}</p> : null}
         {signed ? (
@@ -166,19 +167,29 @@ export function MechanicsView({ C, s, train }: { C: PlayerCopy; s: PlayerSave; t
   const now = mechNow(s);
   const [seen, setSeen] = useState<MechId | null>(null);
   const top = useRef<HTMLDivElement>(null);
+  const phone = usePhone();
   const id = seen ?? now ?? s.me.sign ?? MECHS[0].id;
   // A phone shows one family at a time, the one on the field above first.
   const [family, setFamily] = useState<MechKind>(mechDef(id).kind);
   const pick = (x: MechId) => {
     sfx.click();
     setSeen(x);
+    // On a phone it opens under its own line; on the wide board, on the field above.
+    if (!window.matchMedia("(min-width: 640px)").matches) return;
     const box = top.current?.getBoundingClientRect();
     if (box && box.top < 0) top.current?.scrollIntoView({ block: "start", behavior: "auto" });
   };
   return (
     <div className="space-y-4">
       <div ref={top} className="scroll-mt-16">
-        <Detail C={C} s={s} m={mechDef(id)} now={now === id} train={train} />
+        <div className="max-sm:hidden">
+          <Detail C={C} s={s} m={mechDef(id)} now={now === id} train={train} />
+        </div>
+        {now ? (
+          <div className="sm:hidden">
+            <Detail C={C} s={s} m={mechDef(now)} now train={train} />
+          </div>
+        ) : null}
       </div>
       <section className="panel p-4 sm:p-5">
         <div className="card-head">
@@ -190,15 +201,20 @@ export function MechanicsView({ C, s, train }: { C: PlayerCopy; s: PlayerSave; t
           {TREE.map(({ k, places }) => (
             <div key={k} role="group" aria-label={C.MECH_KIND[k]} className={cx("py-4 first:pt-0 last:pb-0 max-sm:!border-0 max-sm:!py-0 lg:grid lg:grid-cols-[8.5rem_minmax(0,1fr)] lg:gap-4", k !== family && "max-sm:hidden")}>
               <h3 className="mb-2 max-sm:sr-only text-[15px] font-semibold leading-tight text-ink lg:mb-0 lg:flex lg:h-[4.25rem] lg:items-center">{C.MECH_KIND[k]}</h3>
-              <ul className="grid auto-rows-fr gap-2 max-sm:gap-1.5 lg:grid-cols-4 lg:gap-x-6">
+              <ul className="grid gap-2 max-sm:gap-1.5 sm:auto-rows-fr lg:grid-cols-4 lg:gap-x-6">
                 {places.map((x) => (
                   <li
                     key={x.m.id}
-                    className="relative ml-[calc(var(--in)*1.25rem)] flex lg:ml-0 lg:[grid-column:var(--col)] lg:[grid-row:var(--row)]"
+                    className="relative ml-[calc(var(--in)*1.25rem)] flex max-sm:ml-0 max-sm:flex-col lg:ml-0 lg:[grid-column:var(--col)] lg:[grid-row:var(--row)]"
                     style={{ "--in": x.child ? x.col : 0, "--col": x.col + 1, "--row": x.row + 1, "--up": x.up, "--up-list": x.upList, "--reach": x.up ? "0.75rem" : "1.5rem", "--side": x.up ? "1px" : "0px" } as CSSProperties}
                   >
-                    {x.child ? <Branch lit={mechLevel(s, x.m.after!) >= PC_MECH.after} /> : null}
-                    <Node C={C} s={s} m={x.m} on={x.m.id === id} now={x.m.id === now} onPick={() => pick(x.m.id)} />
+                    {x.child && !phone ? <Branch lit={mechLevel(s, x.m.after!) >= PC_MECH.after} /> : null}
+                    <Node C={C} s={s} m={x.m} on={x.m.id === id} now={x.m.id === now} onPick={() => (phone && seen === x.m.id ? setSeen(null) : pick(x.m.id))} />
+                    {seen === x.m.id && x.m.id !== now ? (
+                      <div className="mt-1.5 sm:hidden">
+                        <Detail C={C} s={s} m={x.m} now={false} train={train} inside />
+                      </div>
+                    ) : null}
                   </li>
                 ))}
               </ul>

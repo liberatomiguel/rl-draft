@@ -6,11 +6,11 @@
  */
 
 import type { ReactNode } from "react";
-import { PC_MECH, PC_TIME, PC_TRAIN, STATS, type QueueId } from "@/config/playerCareer";
+import { PC_MECH, PC_TIME, STATS, type QueueId } from "@/config/playerCareer";
 import { VARIANT_AT } from "@/config/playerDrills";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { BOX } from "@/engine/player/match";
-import { mechDef, programDef, programLevel } from "@/engine/player/programs";
+import { mechDef, programDef, programLevel, programNext, programPart } from "@/engine/player/programs";
 import type { BlockDone, PlayerSave } from "@/engine/player/types";
 import { RankBadge } from "@/components/ui/RankBadge";
 import { sfx } from "@/lib/sfx";
@@ -19,6 +19,7 @@ import { playerActions } from "@/store/playerStore";
 import { InkBar } from "../compete/bits";
 import { Field } from "../profile/Field";
 import { divisionsUp } from "@/engine/player/ranked";
+import { reelDay } from "../social/Content";
 import { colorOf, compact, num, RankBar, rankFull, rankOf, rankText, signed } from "../shared";
 import { queuesText, searchRanked } from "./queues";
 
@@ -108,6 +109,7 @@ export function Results({ C, s, d }: { C: PlayerCopy; s: PlayerSave; d: BlockDon
     ...(log.prog && log.p && (VARIANT_AT as readonly number[]).includes(log.prog) && log.prog > 1 ? [C.LAB.newVariant(C.LAB.variant[programDef(log.p).drill][log.prog - 1])] : []),
     ...(log.first ? [C.DONE.learned] : []),
     ...(log.met ? [C.DONE.met(log.met)] : []),
+    ...(log.due !== undefined ? [C.STUDIO.doneD(reelDay(C, log.due))] : []),
     ...(log.fans ? [`+${compact(C, log.fans)} ${C.UI.fans.toLowerCase()}`] : []),
     ...(d.kind === "tryout" ? [d.won ? C.DONE.tryoutWon(org) : C.DONE.tryoutLost(org)] : []),
     ...(d.kind === "trial" && d.team ? [C.EARLY.trialDone(d.team)] : []),
@@ -176,12 +178,11 @@ export function Results({ C, s, d }: { C: PlayerCopy; s: PlayerSave; d: BlockDon
           ) : null}
           {log.p ? (
             <div>
-              <p className="font-semibold">{D.progLevel}</p>
-              <p className="mt-2 flex gap-1.5" aria-label={C.AWAY.level(level)}>
-                {PC_TRAIN.levels.map((_, i) => (
-                  <span key={i} className={cx("h-2 flex-1 rounded-full bg-current", i >= level && "opacity-25")} />
-                ))}
+              <p className="flex items-baseline justify-between gap-4">
+                <span className="font-semibold">{C.SELF.level(level)}</span>
+                {programNext(s, log.p) ? <span className="text-[13px] tabular-nums">{C.SELF.toLevel(programNext(s, log.p)!.of - programNext(s, log.p)!.at, level + 1)}</span> : null}
               </p>
+              <InkBar value={log.prog ? Math.max(0.02, programPart(s, log.p)) : programPart(s, log.p)} label={D.progLevel} className="mt-2" />
             </div>
           ) : null}
         </div>

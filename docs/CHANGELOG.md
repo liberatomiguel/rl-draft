@@ -10,6 +10,39 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.18] - 2026-12-30 - Player Career: a friend who talks, goals that count, a feed and a studio
+
+Decisions PC140 to PC145. Saves only gain fields; older saves are repaired on load (`heal`). No change to the manager career.
+
+### Added
+- **A chat opens as a pop-up**, the way the first talk with his friend does. Real players write too, only while they are on his team and only about it.
+- **A feed on the Social page**: strangers on the results of the week, on him, and on nothing at all, between his own posts.
+- **A Content page**, once he has a studio: three subjects as video covers and three formats, each with its forecast (views, money, followers, and the chance to blow up). Some subjects are safe and some are a gamble, one may be hot that week, and repeating one is worth less.
+- **A recording comes out some days later.** Home says how it went, and it pays then.
+- **The club's coach has a name**, on the team page, beside what is asked of him and in the goals.
+- **A bar in each training**, filled by every session, also in the report of the day.
+- **Moving costs money**: the last goal of chapters 1 to 5 is to save for the next place.
+
+### Changed
+- **A chapter only ends with every one of its goals done**, one chapter at a time. Some goals changed to be within reach.
+- **The team's goals are on the chapter's board** as well as on the team page.
+- **Pages that are not open yet do not show.** His friend says so in the chat when one opens.
+- **Email and chats are one page (Messages)**; the social network is a half of the profile.
+- **Club offers and sponsors are answered in their letter.** Home only says that one is waiting. A trial or an invitation is answered on Home, and no longer gets a letter too.
+- **The chats were rewritten**: shorter, looser, with several ways to say the same.
+- **The mechanics on a phone** open in place under their own line, with only the one being learned on top.
+- **A mate can no longer be replaced by hand.**
+- Without a coach, nothing says that the coach chooses.
+
+### Balance
+- One offer at a time as a rule; a second one comes in under half of the cases, and never a third.
+- What the coach asks is easier: a rating asked is reached 79% of the time (about 45% before), a mechanic 64% (about 55%).
+- Skipping ahead goes 4 weeks at most (it was 8).
+
+### Fixed
+- **A chapter could end with goals open.** Root cause: one closing event decided the chapter, and it could jump over others. The full list decides now.
+- **A letter told him what he had just decided.** Root cause: the same decision was written by the inbox and shown on Home. Each now lives in one place.
+
 ## [2.4.17] - 2026-12-30 - Player Career: chapters 2 and 3 with a team, a friend, a scene and an audience
 
 Decisions PC125 to PC139. Saves only gain fields; older saves are repaired on load (`heal`). No change to the manager career.

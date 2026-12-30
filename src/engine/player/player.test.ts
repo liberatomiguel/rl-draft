@@ -7,7 +7,7 @@ import { wireText } from "@/content/player/wireText";
 import { botSeason } from "./bot";
 import { createEvent, runToMe } from "./bracket";
 import { dateOfWeek, seasonYearOf } from "./calendar";
-import { CHAPTERS, chapterGoals, checkPath } from "./chapters";
+import { CHAPTERS, chapterGoals, moveCost, checkPath } from "./chapters";
 import { passTrial } from "./early";
 import { createSave, nameOk, type CreateInput } from "./create";
 import { advance, closeWeek, dismissReport, endSeries, endSession, finishAuto, openSession, playBlock, runRoutine, seenBy, seriesGame, sessionGame, setPlan, simSession, skipAhead, stopAt } from "./flow";
@@ -189,7 +189,10 @@ describe("day one", () => {
 describe("the chapters", () => {
   it("never go back, count what was done early and pay each goal once", () => {
     const s = withTrio();
-    expect(s.path.ch).toBe(2);
+    // A trio alone does not close the first chapter.
+    expect(s.path.done).toContain("firstTrio");
+    expect(s.path.ch).toBe(1);
+    s.path.ch = 2;
     s.team = null;
     checkPath(s);
     expect(s.path.ch).toBe(2);
@@ -199,13 +202,24 @@ describe("the chapters", () => {
     const money = s.me.money;
     checkPath(s);
     expect(s.me.money).toBe(money);
-    // A jump over chapters lands on the furthest one.
+    // One at a time, and only with every goal of it done (PC140): the move is paid as it opens.
     s.bests.major = 16;
     checkPath(s);
-    expect(s.path.ch).toBe(6);
-    const ids = CHAPTERS.flatMap((c) => c.goals.map((g) => g.id));
+    expect(s.path.ch).toBe(2);
+    s.path.done = CHAPTERS.slice(0, 2).flatMap((c) => c.goals.map((g) => g.id)).filter((id) => id !== "move");
+    s.path.fresh = null;
+    s.me.money = moveCost(2)! - 1;
+    checkPath(s);
+    expect(s.path.ch).toBe(2);
+    s.me.money = moveCost(2)! + 40;
+    checkPath(s);
+    expect(s.path.ch).toBe(3);
+    expect(s.me.money).toBe(40);
+    checkPath(s);
+    expect(s.path.ch).toBe(3);
+    const ids = CHAPTERS.flatMap((c) => c.goals.map((g) => g.id)).filter((id) => id !== "move");
     expect(new Set(ids).size).toBe(ids.length);
-    for (const c of CHAPTERS) if (c.exit) expect(c.goals.some((g) => g.id === c.exit)).toBe(true);
+    for (const c of CHAPTERS) expect(c.goals.some((g) => g.id === "move")).toBe(moveCost(c.n) !== null);
     for (const g of chapterGoals(s)) expect(g.v).toBeLessThanOrEqual(g.of);
   });
 });

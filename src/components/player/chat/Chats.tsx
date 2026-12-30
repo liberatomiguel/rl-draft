@@ -19,7 +19,7 @@ import { bubblesOf } from "./words";
 function people(s: PlayerSave): ChatThread[] {
   const list = s.chats ?? [];
   const mates = matesOf(s).filter((p) => p.id !== s.rival.id && !list.some((t) => t.id === p.id));
-  return [...list, ...mates.map((p): ChatThread => ({ id: p.id, who: "mate", n: p.n, lines: [], read: 0, ...(p.id.startsWith("r:") ? { real: true as const } : {}) }))];
+  return [...list, ...mates.map((p): ChatThread => ({ id: p.id, who: "mate", n: p.n, lines: [], read: 0 }))];
 }
 
 function Thread({ C, s, t, onBack }: { C: PlayerCopy; s: PlayerSave; t: ChatThread; onBack: () => void }) {
@@ -32,7 +32,7 @@ function Thread({ C, s, t, onBack }: { C: PlayerCopy; s: PlayerSave; t: ChatThre
     list.current?.scrollTo({ top: list.current.scrollHeight });
     if (t.read < t.lines.length) playerActions.readChat(t.id);
   }, [t.id, said]); // eslint-disable-line react-hooks/exhaustive-deps -- a new line is what moves it
-  const words = t.lines.flatMap((x) => bubblesOf(C, s, t, x));
+  const words = t.lines.flatMap((x) => bubblesOf(C, s, x));
   return (
     <section aria-label={t.n} className="panel flex h-[min(40rem,calc(100svh-9rem))] min-w-0 flex-col overflow-hidden max-sm:h-[calc(100svh-10.5rem)]">
       <header className="flex items-center gap-3 border-b border-line p-3 sm:px-5">
@@ -97,7 +97,7 @@ export function Chats({ C, s, at }: { C: PlayerCopy; s: PlayerSave; /** Whose ch
       <ul aria-label={K.list} className={cx("panel divide-y divide-line overflow-hidden", t && "max-lg:hidden")}>
         {list.map((x) => {
           const last = x.lines.at(-1);
-          const words = last ? bubblesOf(C, s, x, last).at(-1) : undefined;
+          const words = last ? bubblesOf(C, s, last).at(-1) : undefined;
           const fresh = x.read < x.lines.length || waiting(x) !== null;
           return (
             <li key={x.id}>

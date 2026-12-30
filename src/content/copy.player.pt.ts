@@ -13,7 +13,7 @@ import { DAY_PT } from "./player/day.pt";
 import { EARLY_PT } from "./player/early.pt";
 import { CHAT_PT } from "./player/chat.pt";
 import { SHOW_PT } from "./player/show.pt";
-import { SOCIAL_PT } from "./player/social.pt";
+import { SOCIAL_PT, STUDIO_PT } from "./player/social.pt";
 import { MAIL_PT, TALK_PT } from "./player/mail.pt";
 import { ARENA_PT, CLUB_PT, DEBRIEF_PT } from "./player/compete.pt";
 import { GOLDEN_PT } from "./player/golden.pt";
@@ -43,6 +43,7 @@ export const PLAYER_PT: PlayerCopy = {
   CHAT: CHAT_PT,
   SHOW: SHOW_PT,
   SOCIAL: SOCIAL_PT,
+  STUDIO: STUDIO_PT,
   ARENA: ARENA_PT,
   GOLDEN: GOLDEN_PT,
   CLUB: CLUB_PT,
@@ -53,7 +54,7 @@ export const PLAYER_PT: PlayerCopy = {
   NUM: { locale: "pt-BR" },
 
   NAV: {
-    page: { home: "Início", chat: "Conversas", social: "Rede social", mail: "Email", news: "Notícias", profile: "Perfil", training: "Treino", career: "Histórico", ranked: "Ranked", calendar: "Calendário", rlcs: "RLCS", team: "Time", clubs: "Clubes", house: "Casa", people: "Pessoas", money: "Dinheiro", garage: "Garagem" },
+    page: { home: "Início", mail: "Mensagens", news: "Notícias", profile: "Perfil", training: "Treino", career: "Histórico", ranked: "Ranked", calendar: "Calendário", rlcs: "RLCS", team: "Time", clubs: "Clubes", house: "Casa", people: "Pessoas", money: "Dinheiro", content: "Conteúdo", garage: "Garagem" },
     group: { player: "Jogador", compete: "Competição", life: "Vida" },
     more: "Mais",
     unread: (x) => (x === 1 ? "1 notícia nova" : `${x} notícias novas`),
@@ -330,7 +331,9 @@ export const PLAYER_PT: PlayerCopy = {
   CHAPTER: {
     title: (x) => `Capítulo ${x}`,
     goals: "Metas do capítulo",
-    closes: "Fecha o capítulo",
+    toClose: "Cumpra todas para passar de capítulo",
+    move: [(v) => `Juntar ${v} para ter um quarto só seu`, (v) => `Juntar ${v} e alugar um apartamento`, (v) => `Juntar ${v} para morar no centro`, (v) => `Juntar ${v} para a entrada de uma casa`, (v) => `Juntar ${v} para a casa na praia`],
+    team: "Metas do time",
     start: "Começar o capítulo",
     list: [
       { n: "O Começo", d: "Você tem 13 anos, o PC da família, um controle gasto e Diamante na ranked. Ninguém está olhando ainda: suba de rank e alguém vai querer jogar com você." },
@@ -354,14 +357,16 @@ export const PLAYER_PT: PlayerCopy = {
     cupRun: "Chegar à final de uma Copa Local, ou ao top 4 de uma copa maior",
     stepUp: "Entrar em um time mais forte, ou levar seu trio a 66",
     openRun: "Top 4 em um Aberto Nacional, ou passar por uma Qualificatória",
-    grandChampion: "Chegar ao Grande Campeão",
-    noticed: "Chamar atenção: 12 de reputação",
+    champion3: "Chegar ao Campeão III",
+    noticed: "Chamar atenção: 25 de reputação",
     firstClub: "Assinar com um clube",
     sponsor: "Assinar um patrocínio",
-    coachAsks: "Cumprir os três pedidos do coach em um split",
+    coachAsks: "Cumprir quatro pedidos do coach",
     clubGoal: "Cumprir a meta do clube na temporada",
     regionalTop8: "Top 8 em um Regional com o seu clube",
+    grandChampion: "Chegar ao Grande Campeão",
     regionalTop4: "Top 4 em um Regional",
+    regionalFinal: "Chegar à final de um Regional",
     regionalWin: "Vencer um Regional",
     nominee: "Ser indicado a um prêmio da RLCS",
     firstMajor: "Jogar um Major",
@@ -374,6 +379,7 @@ export const PLAYER_PT: PlayerCopy = {
     attribute99: "Um atributo em 99",
     numberOne: "Número um da ranked",
     legend: "Legado: Lenda",
+    move: "Juntar o dinheiro da mudança",
   },
   ASK: {
     title: "O coach pede",
@@ -795,7 +801,6 @@ export const PLAYER_PT: PlayerCopy = {
     goal: (p) => `Feito: ${low(p.goalName)}.`,
     chapter: (p) => `Capítulo ${p.n}: ${p.chapterName}.`,
     season: (p) => `Começa a ${p.seasonName}.`,
-    mateSwap: (p) => `${p.name} entra no lugar de ${p.by} no ${p.team}.`,
     matePoached: (p) => `${p.name} assina com um clube. ${p.by} fica com a vaga.`,
     burnout: () => "Você zerou a bateria. Uma semana de pausa, por ordem médica.",
     card: (p) => `Nova carta da carreira: ${p.cardName}.`,

@@ -4,6 +4,7 @@ import { BIZ_IDS, GEAR_IDS, LUX_IDS, PC_TIME, PROGRAM_IDS, QUEUES, STAFF_IDS, ty
 import type { Block, IdleReport, PlayerSave } from "./types";
 import { weekNo } from "./calendar";
 import { cupLevel, isCup, weekendOf } from "./events";
+import { chapterGoals, moveCost } from "./chapters";
 import { advance, dismissReport, endSeries, endSession, finishAuto, openSession, playBlock, seriesGame, sessionGame, setPlan, simSession } from "./flow";
 import { nextMove } from "./guide";
 import { catchUp } from "./idle";
@@ -45,7 +46,8 @@ function pickOffer(s: PlayerSave): void {
 }
 
 function shop(s: PlayerSave): void {
-  const spare = 60 + (s.team?.wage ?? 0) * 2;
+  // The rent of the next place comes first once the rest of the chapter is nearly done.
+  const spare = 60 + (s.team?.wage ?? 0) * 2 + (chapterGoals(s).filter((g) => !g.done && g.id !== "move").length <= 1 ? (moveCost(s.path.ch) ?? 0) : 0);
   for (const id of GEAR_IDS) while ((gearPrice(s, id) ?? Infinity) + spare < s.me.money && buyGear(s, id));
   for (const id of LUX_IDS) if (s.me.money > spare * 4) buyLux(s, id);
   for (const id of STAFF_IDS) if ((s.team?.wage ?? 0) > 700) hireStaff(s, id);

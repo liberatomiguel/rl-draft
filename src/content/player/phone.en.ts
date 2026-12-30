@@ -2,6 +2,7 @@
 export const PHONE_EN = {
   me: "You",
   attrs: "Attributes",
+  social: "Social",
   style: "Style",
   inspiration: "Inspiration",
   years: "Seasons",
