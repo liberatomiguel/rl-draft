@@ -22,6 +22,7 @@ Decisions #459. No save, key or database changes.
 - A Home left open on a phone did not show what had just been played on the PC. Root cause: it asked the account once, on load. It asks again when the tab returns, and "Continue" and the Career tab wait for the answer.
 - Long play without a pause did not reach the account until it stopped. Root cause: every action restarted the 30 s quiet period. A change now goes up after 90 s at most.
 - A new device could be offered a new career before the account had brought the old ones.
+- On a screen 1024 to 1280 px wide, a long training name ran over the next card in the Player Career. Root cause: the name kept its wide-screen size in the narrow middle column.
 
 ---
 

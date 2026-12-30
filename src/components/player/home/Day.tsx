@@ -114,7 +114,7 @@ function Trainings({ C, s, list, picked, tone, onPick }: { C: PlayerCopy; s: Pla
             <span className="block w-full overflow-hidden rounded-md bg-[#0b1020]">
               <DrillArt p={p} tone={tone} className="aspect-[16/7] w-full max-sm:aspect-[16/10]" />
             </span>
-            <span className="display mt-2.5 block text-xl font-bold leading-tight max-sm:mt-1.5 max-sm:text-sm">{C.PROGRAM[p].n}</span>
+            <span className="display mt-2.5 block text-xl font-bold leading-tight lg:max-xl:text-base max-sm:mt-1.5 max-sm:text-sm">{C.PROGRAM[p].n}</span>
             <span className={cx("mt-1 block w-full truncate text-[13px] leading-tight max-sm:hidden", quiet)}>{teaches(C, p)}</span>
             <span className={cx("mt-auto block pt-1 text-[13px] font-semibold leading-tight tabular-nums max-sm:text-xs", quiet)}>{programKnown(s, p) ? C.AWAY.level(programLevel(s, p)) : C.DAY.first}</span>
           </button>
