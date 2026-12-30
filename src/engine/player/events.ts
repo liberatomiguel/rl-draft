@@ -38,6 +38,7 @@ import type { Rng } from "@/lib/rng";
 import type { Attrs, BoxRow, EventKind, EventReport, EventState, MvpRow, PlayerSave, Region, SeriesLine, Side, StatKey, WireRef } from "./types";
 import { ME, MY_TEAM } from "./types";
 import { mvpRace } from "./awards";
+import { nominateChampion } from "./press";
 import { createEvent, currentRound, myPair, placeOf, runToMe, setMyResult, standing } from "./bracket";
 import { ageAt, weekInfo, weekNo } from "./calendar";
 import { learn, overallOf } from "./growth";
@@ -378,7 +379,10 @@ function bookOfficial(s: PlayerSave, ev: EventState, region: Region | null, race
   if (kind !== "regional" || home) keepShow(s, ev, region, (race ?? mvpRace(s, ev))[0]);
   const won = standing(ev)[0];
   s.champions.push({ k: kind, split: ev.split, r: region, n: won.n, ref: won.id });
-  if (kind === "worlds") s.worldsWinners.unshift({ s: s.clock.s, n: won.n, ref: won.id });
+  if (kind === "worlds") {
+    s.worldsWinners.unshift({ s: s.clock.s, n: won.n, ref: won.id });
+    nominateChampion(s, won.id);
+  }
   if (!home) return;
   const list = race ?? mvpRace(s, ev);
   if (list[0]) {

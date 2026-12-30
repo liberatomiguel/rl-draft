@@ -182,7 +182,7 @@ export const FR_PLAYER_LIFE: DeepPartial<PlayerCopy> = {
     countdown: "Les trois meilleurs de la saison",
     opening: "Le vote est clos. On commence par la troisième place.",
     nominees: "Nommés pour le Golden Boost",
-    nomineesHint: "Un seul des dix peut le gagner. Les Worlds comptent encore pour le vote, et le résultat tombe à la soirée des prix.",
+    nomineesHint: "Seul un nommé peut le gagner : les dix choisis avant les Worlds, et le champion du monde s'il n'en fait pas partie. Le résultat tombe à la soirée des prix.",
     per: { attacker: "Buts par match", defender: "Arrêts par match" },
     and: "Et le Golden Boost est attribué à",
     skip: "Afficher le vainqueur",

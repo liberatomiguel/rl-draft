@@ -14,7 +14,7 @@ import { post } from "./mail";
 import { wireNote } from "./news";
 import { orgStrength, realSeats } from "./scene";
 import { rivalOn } from "./team";
-import { shortlistOf, worldBest } from "./vote";
+import { lateNominee, shortlistOf, worldBest } from "./vote";
 
 const W = PC_WIRE;
 const M = PC_WIRE.market;
@@ -135,6 +135,17 @@ function nominate(s: PlayerSave): void {
     addRep(s, PC_REP.nominee);
   }
   if (ageAt(s.clock.s) >= PC_TIME.rlcsAge) post(s, "shortlist", { mine: mine ? 1 : 0, names: list.map((n) => `${n.n}\t${n.team}`).join("\n") }, String(s.clock.s));
+}
+
+/** Worlds is over: its champion joins the nominees when the ten had left him out (PC160). */
+export function nominateChampion(s: PlayerSave, champion: string): void {
+  const name = lateNominee(s, champion);
+  if (!name) return;
+  s.shortlist!.names.push(name);
+  if (name !== ME) return;
+  s.nominated = true;
+  addRep(s, PC_REP.nominee);
+  post(s, "shortlist", { mine: 1, late: 1, names: worldBest(s, s.shortlist!.names.length).list.map((n) => `${n.n}\t${n.team}`).join("\n") }, `${s.clock.s}:late`);
 }
 
 /** Monday, before the phone rings: what the newsroom held for this week. */

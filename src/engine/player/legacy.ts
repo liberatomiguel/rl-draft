@@ -1,6 +1,6 @@
 /** Player Career: what stays. Career cards, legacy points and the last day. Pure. */
 
-import { PC_LEGACY as L } from "@/config/playerCareer";
+import { PC_LEGACY as L, PC_PATH } from "@/config/playerCareer";
 import type { CardKind, PlayerSave } from "./types";
 import { ageAt } from "./calendar";
 import { overallOf } from "./growth";
@@ -45,8 +45,8 @@ export function retire(s: PlayerSave): void {
   s.ambition = null;
   s.story.pending = null;
   s.deals = { offers: [], live: [] };
-  s.path.ch = 8;
-  s.path.at.push({ n: 8, s: s.clock.s, w: s.clock.w });
+  s.path.ch = PC_PATH.retired;
+  s.path.at.push({ n: PC_PATH.retired, s: s.clock.s, w: s.clock.w });
   s.review = null;
   s.phase = "retired";
 }

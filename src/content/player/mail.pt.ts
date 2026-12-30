@@ -56,7 +56,7 @@ export const MAIL_PT: typeof MAIL_EN = {
     promiseOff: { t: () => "Sobre o seu contrato", d: (p) => `${p.team} encerrou o time de Rocket League, e o seu contrato deixou de valer. O bônus de assinatura fica com você.\n\nBoa sorte no que vier.` },
     shortlist: {
       t: (p) => (p.mine ? "Você concorre ao Boost de Ouro" : "Os indicados ao Boost de Ouro"),
-      d: (p) => (p.mine ? "Parabéns. Você é um dos dez indicados a melhor jogador da temporada.\n\nA votação fecha depois do Mundial, e o vencedor sai na noite de prêmios." : "Estes são os dez indicados a melhor jogador da temporada.\n\nA votação fecha depois do Mundial, e o vencedor sai na noite de prêmios."),
+      d: (p) => (p.late ? "Parabéns pelo título mundial. Com ele, você entra entre os indicados a melhor jogador da temporada, ao lado dos dez que já tínhamos anunciado.\n\nO vencedor sai na noite de prêmios." : p.mine ? "Parabéns. Você é um dos dez indicados a melhor jogador da temporada.\n\nA votação fecha depois do Mundial, e o vencedor sai na noite de prêmios." : "Estes são os dez indicados a melhor jogador da temporada.\n\nA votação fecha depois do Mundial, e o vencedor sai na noite de prêmios."),
     },
     award: { t: (p) => String(p.awardName), d: (p) => `Parabéns. Você ganhou um prêmio da temporada: ${p.awardName}.` },
   },

@@ -36,12 +36,13 @@ describe("the best of the world", () => {
       expect(r.golden![0]).toMatchObject({ s: r.clock.s, n: top![0].n });
     }
   });
-  it("the winner is one of the ten nominees announced before Worlds, and the night has three", () => {
+  it("the winner is one of the nominees, and the night has three", () => {
     for (const r of reviews) {
       const { top, gala } = r.review!;
       const names = r.shortlist!.names;
       expect(r.shortlist!.s).toBe(r.clock.s);
-      expect(names).toHaveLength(PC_GOLDEN.nominees);
+      // The ten, and the world champion they had left out (PC160).
+      expect(names.length - PC_GOLDEN.nominees).toBeOneOf([0, 1]);
       expect(top!.slice(0, 9).every((n) => names.includes(n.me ? ME : n.n))).toBe(true);
       const mvp = gala.find((a) => a.id === "mvp");
       if (mvp) expect(mvp.list).toHaveLength(PC_GOLDEN.stage);

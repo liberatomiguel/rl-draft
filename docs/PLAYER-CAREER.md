@@ -251,6 +251,9 @@ presses: they do move the calendar and stop for whatever needs an answer.
 - **PC153 Fewer presses, and more than practice in the last chapters** (Miguel, 30/12). `BlockDone.sim`: a simulated training, ranked night or scrim has no page to close. `PC_STORY.late` (from chapter 5) and fourteen events, ten with a game; `StoryGame` knows `with: "team"` and `vs: "top"`. The week before a Major or Worlds a club proposes a bootcamp when he has `PC_TEAM.camp.spare` times its price; the autopilot never pays for one.
 - **PC154 The network looks like one** (Miguel, 30/12; over PC142 and PC150). `social/Social.tsx`: profile, box, feed, trends (`trendsOf`). A post takes `PostExtra` (which words, a clip of `clipsOf`, a photo of `photosOf`); `PC_SOCIAL.with` is what each is worth. `likePost`, `replyTo`: `canReply` says which posts take an answer, one a week counts (`PC_SOCIAL.reply`). Faces are drawn (`social/Avatar.tsx`), never a real person's photo. Still one post of his a week.
 - **PC155 Content and events of the week: good-looking, but quiet; events are believable** (Miguel, 30/12: "bonito mas elegante"; over the covers of PC145). `social/Thumb.tsx`: one calm `Scene` for each topic and a frame for each format (`VideoCover`, `LiveCover`, `GuideCover`; the sheet's words are `STUDIO.teach`). Content and the decisions of the home (`Stage` in `home/Ask.tsx`) are plain boards, not fields of colour. A random event must be something that happens to a real player, and its title says what it is, not a teaser.
+- **PC159 Chapter 7 closes, and the eighth is the last one he plays** (Miguel, 30/12). With its six goals met it stayed there: retirement was chapter 8. "Among the Greats" is chapter 8 now, with its own opening page and six goals that add up a whole career (`PC_PATH.last`: four Worlds, eight Majors, 25 Regionals, three Golden Boosts, everything for the house, legacy Greatest). It never closes, and its texts say so. Retirement is chapter 9 inside the save (`PC_PATH.retired`), with no number on screen; `heal.ts` moves the retired careers. Chapter 7 asks for 95 overall at his best instead of an attribute at 99, and whoever had the 99 keeps the goal.
+- **PC160 The world champion is up for the Golden Boost** (Miguel, 30/12). The ten nominees come out before Worlds, so 32 of the first 58 world titles of real players came without a nomination. When Worlds ends, he joins as the eleventh if he won it and was not among them, with a letter from the RLCS. When another team wins it with none of its players up, its best one joins. The vote itself is the same.
+- **PC161 The easy ambition is within reach** (Miguel, 30/12): the good year asks for a 6.6 average (was 6.9; 0 of 17 real players met it, and 6.6 is the usual average at 90 overall).
 - **One 3D engine** (`lib/garage/engine.ts`, `lendEngine`): the small cars share one, moved from screen to screen. Building one held the page for up to 1.2 s on each screen, and a press seemed not to work.
 - **PC112 The amateur year (Miguel, 29/12: "a ideia é sentir uma progressão mesmo, começando de baixo").** The RLCS stays at fifteen, its real age limit. Until then there is a cup every other weekend, each split closes with the Rising Cup and the year with the Season Finals. Prizes go up by the size of the cup and start very low, over the raise of PC105's version.
 
@@ -262,6 +265,16 @@ presses: they do move the calendar and stop for whatever needs an answer.
   awards, one trait to pick, contracts.
 - **Career:** the chapters. Decline from the mid twenties, retirement by choice
   from 24, or at 36.
+
+## Measured (30/12, bots, after PC159 to PC161)
+
+Whole careers, 13 to 36, the same seeds before and after:
+
+| | Chapter 8 opens | Title years nominated, before and after | Careers with a Golden Boost | Good year met | All of chapter 8 |
+|---|---|---|---|---|---|
+| Normal (24) | 19, usually in the 14th season | 56 of 81, 89 of 89 | 20, 21 | 14 of 42, 35 of 42 | 10 |
+| Hard (18) | 9, usually in the 17th season | 19 of 54, 49 of 49 | 11, 12 | 5 of 42, 26 of 42 | 0 |
+| Easy (6) | 5, usually in the 11th season | 24 of 31, 28 of 28 | 6, 6 | none picked it | 4 |
 
 ## Measured (29/12, v2.4.5, bots, 23 seasons, four careers each)
 

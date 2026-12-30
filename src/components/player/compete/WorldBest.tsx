@@ -38,10 +38,11 @@ export function WorldBest({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const G = C.GOLDEN;
   const [all, setAll] = useState(false);
   const { list, place, me } = useMemo(() => worldBest(s), [s]);
-  const out = shortlistOf(s) !== null;
+  const names = shortlistOf(s);
+  const out = names !== null;
   const title = out ? G.nominees : G.best;
   // Once the nominees are out, the list is them.
-  const shown = out ? list.slice(0, PC_GOLDEN.nominees) : all ? list : list.slice(0, FIRST);
+  const shown = names ? list.slice(0, names.length) : all ? list : list.slice(0, FIRST);
   const past = s.golden ?? [];
   return (
     <section className="panel p-4 sm:p-5">

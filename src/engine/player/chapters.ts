@@ -1,11 +1,12 @@
 /**
- * Player Career: the eight chapters (PC28, PC140). A chapter closes when all its goals are done, the last of them
+ * Player Career: the eight chapters (PC28, PC140, PC159). A chapter closes when all its goals are done, the last of them
  * the money to move to the next place; the highest one reached stays reached. The goals of every chapter count
- * from day one, so nothing done early is lost. Pure.
+ * from day one, so nothing done early is lost. The eighth stays open until he retires. Pure.
  */
 
-import { PC_PATH, type CupId } from "@/config/playerCareer";
+import { LUX_IDS, PC_PATH, type CupId } from "@/config/playerCareer";
 import type { EventKind, PlayerSave } from "./types";
+import { overallOf } from "./growth";
 import { addMood, moveHome, pay } from "./life";
 import { news } from "./news";
 import { legacyOf, legacyTier } from "./legacy";
@@ -21,7 +22,8 @@ export type GoalId =
   | "sponsor" | "coachAsks" | "clubGoal" | "regionalTop8"
   | "grandChampion" | "regionalTop4" | "regionalFinal" | "firstMajor"
   | "regionalWin" | "nominee" | "majorTop8" | "playWorlds" | "winWorlds"
-  | "majorWin" | "worldsTwice" | "seasonMvp" | "attribute99" | "numberOne" | "legend"
+  | "majorWin" | "worldsTwice" | "seasonMvp" | "overall95" | "numberOne" | "legend"
+  | "worldsFour" | "majorsEight" | "boostThree" | "regionals25" | "fullHouse" | "greatest"
   /** The money for the next place: it counts while he has it, never once and for all. */
   | "move";
 
@@ -39,6 +41,7 @@ const yes = (b: boolean): Progress => ({ v: b ? 1 : 0, of: 1, done: b });
 const upTo = (v: number, of: number): Progress => ({ v: Math.min(v, of), of, done: v >= of });
 const titles = (s: PlayerSave, k: EventKind) => s.titles.filter((t) => t.kind === k).length;
 const reached = (s: PlayerSave, k: EventKind, place: number) => (s.bests[k] ?? 99) <= place;
+const boosts = (s: PlayerSave) => s.history.filter((h) => h.awards.includes("mvp")).length;
 const CUPS_UP: readonly CupId[] = ["community", "open", "contender", "rising", "finals", "invite"];
 const pro = (s: PlayerSave) => s.team?.kind === "org" || s.history.some((h) => h.org !== null);
 
@@ -129,10 +132,21 @@ export const CHAPTERS: readonly ChapterDef[] = [
     goals: [
       { id: "majorWin", at: (s) => upTo(titles(s, "major"), 1) },
       { id: "worldsTwice", at: (s) => upTo(titles(s, "worlds"), 2) },
-      { id: "seasonMvp", at: (s) => yes(s.history.some((h) => h.awards.includes("mvp"))) },
-      { id: "attribute99", at: (s) => upTo(Math.floor(Math.max(...Object.values(s.me.attrs))), 99) },
+      { id: "seasonMvp", at: (s) => yes(boosts(s) > 0) },
+      { id: "overall95", at: (s) => upTo(Math.floor(Math.max(s.me.peakOvr, overallOf(s.me.attrs))), PC_PATH.overall) },
       { id: "numberOne", at: (s) => yes(topPlace(s)?.place === 1) },
       { id: "legend", at: (s) => upTo(legacyTier(legacyOf(s)).tier, 5) },
+    ],
+  },
+  {
+    n: 8,
+    goals: [
+      { id: "worldsFour", at: (s) => upTo(titles(s, "worlds"), PC_PATH.last.worlds) },
+      { id: "majorsEight", at: (s) => upTo(titles(s, "major"), PC_PATH.last.majors) },
+      { id: "regionals25", at: (s) => upTo(titles(s, "regional"), PC_PATH.last.regionals) },
+      { id: "boostThree", at: (s) => upTo(boosts(s), PC_PATH.last.boosts) },
+      { id: "fullHouse", at: (s) => upTo(s.lux.length, LUX_IDS.length) },
+      { id: "greatest", at: (s) => yes(legacyTier(legacyOf(s)).next === null) },
     ],
   },
 ];

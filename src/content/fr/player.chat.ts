@@ -222,7 +222,7 @@ export const FR_PLAYER_CHAT: DeepPartial<PlayerCopy> = {
       promiseOff: { t: () => "À propos de votre contrat", d: (p) => `${p.team} a fermé son roster Rocket League, et votre contrat ne tient donc plus. La prime à la signature reste à vous.\n\nBonne chance pour la suite.` },
       shortlist: {
         t: (p) => (p.mine ? "Vous êtes nommé pour le Golden Boost" : "Les nommés pour le Golden Boost"),
-        d: (p) => (p.mine ? "Félicitations. Vous êtes l'un des dix nommés pour le titre de meilleur joueur de la saison.\n\nLe vote se termine après les Worlds, et le gagnant est annoncé à la soirée des prix." : "Voici les dix nommés pour le titre de meilleur joueur de la saison.\n\nLe vote se termine après les Worlds, et le gagnant est annoncé à la soirée des prix."),
+        d: (p) => (p.late ? "Félicitations pour le titre mondial. Il vous place parmi les nommés pour le titre de meilleur joueur de la saison, aux côtés des dix déjà annoncés.\n\nLe gagnant est annoncé à la soirée des prix." : p.mine ? "Félicitations. Vous êtes l'un des dix nommés pour le titre de meilleur joueur de la saison.\n\nLe vote se termine après les Worlds, et le gagnant est annoncé à la soirée des prix." : "Voici les dix nommés pour le titre de meilleur joueur de la saison.\n\nLe vote se termine après les Worlds, et le gagnant est annoncé à la soirée des prix."),
       },
       award: { t: (p) => String(p.awardName), d: (p) => `Félicitations. Vous avez gagné un prix de la saison : ${p.awardName}.` },
     },

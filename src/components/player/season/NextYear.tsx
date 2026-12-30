@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { PC_TIME, type AmbitionId, type TraitId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { ageAt, seasonLabel } from "@/engine/player/calendar";
-import { chapterGoals } from "@/engine/player/chapters";
+import { CHAPTERS, chapterGoals } from "@/engine/player/chapters";
 import { declineAt, overallOf } from "@/engine/player/growth";
 import { matesOf } from "@/engine/player/team";
 import type { PlayerSave } from "@/engine/player/types";
@@ -53,7 +53,7 @@ export function NextYear({ C, s, trait, onTrait, ambition, onAmbition }: { C: Pl
           <h2 className="display text-[2.75rem] font-bold uppercase leading-[0.9] whitespace-nowrap sm:text-[4rem] lg:text-[3.5rem] xl:text-[4rem]">{seasonLabel(next)}</h2>
           {exit ? (
             <p className="mt-4 text-[17px] leading-snug">
-              <span className="block text-[15px]">{S.chapterGoal}</span>
+              <span className="block text-[15px]">{s.path.ch === CHAPTERS.length ? C.CHAPTER.goals : S.chapterGoal}</span>
               <span className="font-bold">{C.GOAL[exit.id]}</span>
             </p>
           ) : null}

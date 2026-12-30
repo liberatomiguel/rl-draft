@@ -1385,7 +1385,7 @@ export const AMBITIONS: Record<AmbitionId, { tier: 1 | 2 | 3; of: number }> = {
   /** Among the first `of` of the world's list. */
   worldBest: { tier: 2, of: 5 },
   ladderTop: { tier: 2, of: 10 },
-  goodYear: { tier: 1, of: 6.9 },
+  goodYear: { tier: 1, of: 6.6 },
   manyGoals: { tier: 1, of: 150 },
   oneMind: { tier: 1, of: 80 },
   /** Per cent more followers. */
@@ -1473,4 +1473,16 @@ export const PC_SCOUT = {
 
 /** What closing a goal of the chapter gives. */
 /** What a goal gives, and what closes a chapter: `move` is what the next place costs, by the chapter it closes (PC140). */
-export const PC_PATH = { energy: 12, mood: 4, asks: 4, noticed: 25, move: { 1: 60, 2: 300, 3: 1500, 4: 8000, 5: 40000 } as Record<number, number> } as const;
+export const PC_PATH = {
+  energy: 12,
+  mood: 4,
+  asks: 4,
+  noticed: 25,
+  move: { 1: 60, 2: 300, 3: 1500, 4: 8000, 5: 40000 } as Record<number, number>,
+  /** Chapter 7: the overall of the best there have been. */
+  overall: 95,
+  /** Chapter 8, the last he plays: what a whole career adds up to. */
+  last: { worlds: 4, majors: 8, boosts: 3, regionals: 25 },
+  /** What a retired career is in: after the last chapter, with no goals. */
+  retired: 9,
+} as const;

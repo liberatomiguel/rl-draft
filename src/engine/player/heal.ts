@@ -4,7 +4,7 @@
  * goes. A save already in shape comes back untouched. Pure.
  */
 
-import { GEAR, GEAR_IDS, MECH_MOVED, MECHS, NATURAL, ORIGINS, PC_CREATE, PC_MECH, PC_RANKED, PC_TEAM, PLAY_OF, QUEUES, type GearId, type MechId, type QueueId } from "@/config/playerCareer";
+import { GEAR, GEAR_IDS, MECH_MOVED, MECHS, NATURAL, ORIGINS, PC_CREATE, PC_MECH, PC_PATH, PC_RANKED, PC_TEAM, PLAY_OF, QUEUES, type GearId, type MechId, type QueueId } from "@/config/playerCareer";
 import { storyOf } from "./story";
 import { followClub } from "./team";
 import type { PcTeam, PlayerSave, QueueLine, StatKey } from "./types";
@@ -110,6 +110,14 @@ function refit(s: PlayerSave): PlayerSave {
   // A scene that is not told any more (PC82) leaves with its question.
   if (s.story.pending && !storyOf(s.story.pending.id)) s.story.pending = null;
   healGarage(s);
+  // Retirement was the eighth chapter until there was one more to play (PC159).
+  if (s.phase === "retired" && s.path.ch < PC_PATH.retired) {
+    s.path.ch = PC_PATH.retired;
+    const last = s.path.at.at(-1);
+    if (last?.n === PC_PATH.retired - 1) last.n = PC_PATH.retired;
+  }
+  // An attribute at 99 was the goal that is 95 overall now: whoever met it keeps it.
+  if ((s.path.done as string[]).includes("attribute99") && !s.path.done.includes("overall95")) s.path.done.push("overall95");
   // The house goes with the chapter (PC135).
   moveHome(s);
   s.mail ??= [];
@@ -237,7 +245,7 @@ export function heal(s: PlayerSave): PlayerSave {
     if (next.event) openSeries(next);
     else next.phase = "week";
   }
-  if (next.phase === "retired") next.path = { ch: 8, done: [], fresh: null, at: [{ n: 8, s: next.clock.s, w: next.clock.w }] };
+  if (next.phase === "retired") next.path = { ch: PC_PATH.retired, done: [], fresh: null, at: [{ n: PC_PATH.retired, s: next.clock.s, w: next.clock.w }] };
   else {
     // The chapters he has already lived, without a pop-up or a prize for each.
     const { money, energy, mood } = next.me;

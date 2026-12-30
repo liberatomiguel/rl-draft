@@ -20,7 +20,7 @@ export const GOLDEN_EN = {
   countdown: "The three best of the season",
   opening: "The vote is closed. Third place comes first.",
   nominees: "Golden Boost nominees",
-  nomineesHint: "Only one of the ten can win it. Worlds still counts for the vote, and the result comes on the awards night.",
+  nomineesHint: "Only a nominee can win it: the ten named before Worlds, and the world champion if he was not one of them. The result comes on the awards night.",
   per: { attacker: "Goals a game", defender: "Saves a game" },
   and: "And the Golden Boost goes to",
   skip: "Show the winner",

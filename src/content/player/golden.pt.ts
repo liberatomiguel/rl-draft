@@ -17,7 +17,7 @@ export const GOLDEN_PT: typeof GOLDEN_EN = {
   countdown: "Os três melhores da temporada",
   opening: "A votação acabou. O terceiro lugar vem primeiro.",
   nominees: "Indicados ao Boost de Ouro",
-  nomineesHint: "Só um dos dez pode ganhar. O Mundial ainda conta para a votação, e o resultado sai na noite de prêmios.",
+  nomineesHint: "Só um indicado pode ganhar: os dez escolhidos antes do Mundial, mais o campeão mundial se ele não estiver entre eles. O resultado sai na noite de prêmios.",
   per: { attacker: "Gols por jogo", defender: "Defesas por jogo" },
   and: "E o Boost de Ouro vai para",
   skip: "Mostrar quem venceu",

@@ -4,7 +4,7 @@
 
 import type { PlayerCopy } from "@/content/playerCopy";
 import { askAt } from "@/engine/player/asks";
-import { chapterGoals, moveCost, type GoalId } from "@/engine/player/chapters";
+import { CHAPTERS, chapterGoals, moveCost, type GoalId } from "@/engine/player/chapters";
 import { goalState } from "@/engine/player/competeView";
 import { coachOf } from "@/engine/player/team";
 import { waitingTeam } from "@/engine/player/early";
@@ -23,7 +23,7 @@ import { colorOf, go, num } from "./shared";
 import { HeavyTap } from "@/components/ui/HeavyTap";
 
 /** A goal with a count of its own says how far it is; money, rank and level read as they are. */
-const COUNTED: ReadonlySet<GoalId> = new Set(["teamWork", "noticed", "coachAsks", "worldsTwice", "attribute99", "stepUp"]);
+const COUNTED: ReadonlySet<GoalId> = new Set(["teamWork", "noticed", "coachAsks", "worldsTwice", "overall95", "stepUp", "worldsFour", "majorsEight", "regionals25", "boostThree", "fullHouse"]);
 
 function Row({ done, text, tail, at, note }: { done: boolean; text: string; tail?: string; at?: number; note?: string }) {
   return (
@@ -103,6 +103,7 @@ export function ChapterBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
       <div className="mt-4">
         <GoalList C={C} s={s} />
       </div>
+      {s.path.ch === CHAPTERS.length && chapterGoals(s).every((g) => g.done) ? <p className="mt-4 border-t border-line pt-4 text-[15px] text-ink">{C.CHAPTER.allDone}</p> : null}
       {amb ? (
         <div className="mt-4 border-t border-line pt-4">
           <h3 className="flex items-center gap-1.5 text-[15px] font-semibold text-ink">
@@ -144,7 +145,7 @@ export function ChapterOpening({ C, s, n }: { C: PlayerCopy; s: PlayerSave; n: n
           <p className="mt-4 text-[17px] leading-snug max-sm:mt-3 max-sm:text-[15px]">{t.d}</p>
           <section className="mt-5 rounded-xl bg-[#0b1020] p-4 max-sm:mt-3 max-sm:py-3 text-ink sm:mt-6 sm:p-5">
             <h2 className="card-title">{C.CHAPTER.goals}</h2>
-            <p className="mt-1 text-[15px] text-sub">{C.CHAPTER.toClose}</p>
+            <p className="mt-1 text-[15px] text-sub">{n === CHAPTERS.length ? C.CHAPTER.last : C.CHAPTER.toClose}</p>
             <div className="mt-3">
               <GoalList C={C} s={s} n={n} plain />
             </div>

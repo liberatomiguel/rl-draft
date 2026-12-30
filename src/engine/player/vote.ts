@@ -66,6 +66,15 @@ export function bestOf(s: PlayerSave, rows: readonly VoteRow[], n: number, world
 
 /** The nominees for the Golden Boost of this season, once they are out. */
 export const shortlistOf = (s: PlayerSave): readonly string[] | null => (s.shortlist?.s === s.clock.s ? s.shortlist.names : null);
+/** The world champions' name in the vote that the ten left out: him when he won it, or their best when none of them is up (PC160). */
+export function lateNominee(s: PlayerSave, champion: string): string | null {
+  const names = shortlistOf(s);
+  if (!names) return null;
+  const side = voteRows(s).filter((r) => (r.me ? teamId(s) === champion : s.scene.orgs[champion]?.ids.some((id) => s.scene.players[id]?.n === r.n)));
+  if (side.some((r) => r.me)) return names.includes(ME) ? null : ME;
+  if (side.some((r) => names.includes(r.n))) return null;
+  return bestOf(s, side, 1, true)[0]?.n ?? null;
+}
 export const isNominee = (s: PlayerSave): boolean => shortlistOf(s)?.includes(ME) === true;
 
 /** The season's best attacker or defender: what he did a game with the ball or in his own goal, and the season he had. */
