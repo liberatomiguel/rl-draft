@@ -14,7 +14,7 @@
  */
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useCareerNavigation, finishCareerNavigation } from "@/components/career/careerNavigation";
 import { useCareerCopy } from "@/content/careerCopy";
 import { pendingDecisionsOf } from "@/store/careerDecisions";
@@ -31,6 +31,7 @@ import { CareerTour } from "@/components/career/tour/CareerTour";
 import { ScrimBroadcast } from "@/components/career/ScrimBroadcast";
 import { MoneyNoticeModal } from "@/components/career/MoneyNoticeModal";
 import { TrainingReportModal } from "@/components/career/training/TrainingReportModal";
+import { useCareerCloudStore } from "@/store/careerCloudStore";
 import { CareerCloudSync } from "@/components/career/cloud/CareerCloudSync";
 import { CloudNotices } from "@/components/career/cloud/CloudNotices";
 import { MandatePrompt } from "@/components/career/board/MandateParts";
@@ -101,10 +102,15 @@ export function CareerShell({ children }: { children: React.ReactNode }) {
   const bare = isBareRoute(pathname);
   const live = useLiveLocked();
 
+  // With nothing here, the account speaks first: a new device may be about to get its careers.
+  const [asked, setAsked] = useState(false);
+  useEffect(() => void useCareerCloudStore.getState().ready().then(() => setAsked(true)), []);
+
   useEffect(() => {
     if (!mounted) return;
     if (bare) return;
     if (!hasAnySave) {
+      if (!asked) return;
       // v2.0.33: a newcomer from the search pages keeps their ?start=quick.
       router.replace(newCareerHref(window.location.search));
       return;
@@ -112,7 +118,7 @@ export function CareerShell({ children }: { children: React.ReactNode }) {
     if (!hasActive) {
       router.replace("/career/saves");
     }
-  }, [mounted, bare, hasAnySave, hasActive, router]);
+  }, [mounted, bare, hasAnySave, hasActive, asked, router]);
 
   // v0.3 mobile fix: switching career screens always lands at the top —
   // Next preserves scroll on client nav, which read as broken on phones.

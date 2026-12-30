@@ -361,6 +361,15 @@ describe("e. local play after a sync", () => {
     expect(baseOf("u1", 0)).toMatchObject({ revision: 2, stamp: slots()[0]!.lastPlayedAt });
   });
 
+  it("play that never pauses still goes up, every while", async () => {
+    await syncedDevice();
+    for (let i = 0; i < 4; i++) {
+      play(0);
+      await advance(CLOUD_SYNC.careerPushDebounceMs - 1000);
+    }
+    expect(h.pushCareerSave).toHaveBeenCalledTimes(2);
+  });
+
   it("a second change inside the quiet period restarts the timer: one push in total", async () => {
     await syncedDevice();
     play(0);

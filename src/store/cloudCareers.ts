@@ -5,9 +5,12 @@
 import { useCareerCloudStore } from "./careerCloudStore";
 import { usePlayerCloudStore } from "./playerCloudStore";
 
-export async function syncCareers(): Promise<void> {
-  for (const store of [useCareerCloudStore, usePlayerCloudStore]) {
+/** Lists the account again and reconciles both. Returns how many of its careers have no place here. */
+export async function syncCareers(): Promise<number> {
+  const stores = [useCareerCloudStore, usePlayerCloudStore];
+  for (const store of stores) {
     store.getState().start();
-    await store.getState().ready();
+    await store.getState().syncNow();
   }
+  return stores.reduce((n, store) => n + store.getState().waiting, 0);
 }

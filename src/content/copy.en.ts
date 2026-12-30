@@ -95,6 +95,7 @@ export const HOME = {
   review: "See",
   careerContinue: "Continue",
   careerNew: "New career",
+  careerWaiting: (n: number) => `No free slot: ${n === 1 ? "1 career" : `${n} careers`} from your account left out. Delete one in Careers`,
   careerSaves: "Choose a save",
   leagueLine: "Up to 12 friends in one league.",
   duelLine: "One friend, best of 7.",

@@ -40,6 +40,12 @@ export async function openNewPlayer(): Promise<string> {
 
 /** The career played last, of either kind; with none, the career's own front page. */
 export async function openLatestCareer(): Promise<string> {
+  try {
+    const { careersSettled } = await import("@/store/cloudRefresh");
+    await careersSettled();
+  } catch {
+    // The chunk did not load: what is on the device opens.
+  }
   const [latest] = readHomeCareers();
   return latest ? openCareer(latest) : "/career";
 }

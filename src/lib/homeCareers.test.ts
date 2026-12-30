@@ -38,4 +38,13 @@ describe("the Home reads a player's career", () => {
     expect(readHomeCareers()).toMatchObject([{ slot: 1, over: false, car: { car: carOn(a.garage, "blue").car, team: "blue" } }]);
     expect(readAllCareers().map((c) => c.slot)).toEqual([1, 0]);
   });
+
+  it("the one played last leads, not the one looked at last", () => {
+    const [played, seen] = [save(), save()];
+    played.savedAt = 5000;
+    seen.savedAt = 2000;
+    seen.idle.anchor = 9000; // opened since: only the clock of the time away moved
+    store([seen, played, null]);
+    expect(readAllCareers().map((c) => c.slot)).toEqual([1, 0]);
+  });
 });

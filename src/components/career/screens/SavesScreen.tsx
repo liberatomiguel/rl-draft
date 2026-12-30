@@ -127,6 +127,8 @@ export function SavesScreen() {
       {/* The Club area's title needs an open career; without one this is a page of its own. */}
       {open ? <CareerPageTitle /> : <PageTitle title={C.saves.title} />}
 
+      {waiting > 0 ? <p className="panel mb-4 px-4 py-3 text-[15px] leading-snug text-ink" role="status">{C.cloud.waiting(waiting)}</p> : null}
+
       <ul className={cx(GRID, shown > SAVE_PLACES ? "lg:grid-cols-3" : "lg:grid-cols-4")}>
         {taken.map((c, i) =>
           c.kind === "club" ? (
@@ -163,8 +165,6 @@ export function SavesScreen() {
           />
         ))}
       </ul>
-
-      {waiting > 0 ? <p className="mt-4 text-[13px] leading-snug text-ink" aria-live="polite">{C.cloud.waiting(waiting)}</p> : null}
 
       <p className="mt-4 text-[13px] leading-snug text-sub">
         {cloudActive

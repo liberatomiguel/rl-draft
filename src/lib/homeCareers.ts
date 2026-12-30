@@ -97,7 +97,8 @@ function playerOf(save: PlayerSave, slot: number): HomePlayerCareer | null {
     kind: "player",
     over: save.phase === "retired",
     slot,
-    playedAt: save.idle?.anchor ?? save.createdAt ?? 0,
+    // The last time he was played (`savedAt`, the same on every device), not the last time he was looked at.
+    playedAt: save.savedAt ?? save.idle?.anchor ?? save.createdAt ?? 0,
     name: save.me.name,
     overall: Math.floor(overallOf(save.me.attrs)),
     season: seasonLabel(save.clock.s),

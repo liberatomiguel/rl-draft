@@ -2690,3 +2690,12 @@ Status: #378 built on `feat/friends-league` as a prototype for Miguel to play; n
   - **The loss this accepts:** when both devices played the same career apart, the shorter branch is dropped. The last copy replaced or removed with play the account never saw stays in `rocket-draft:career-cloud-backup:v1` (one copy, no screen).
   - **Rows of `career_saves` must never be pruned by hand** (BACKLOG: its size): a missing row now reads as "deleted on another device".
   - **Records from before this version are read with care** (`bySlot`): a row that now holds another career may only mean that the player had answered "keep this device's", so the career here is kept, not removed.
+
+## 2026-12-30 — Continue is the career played last (v2.4.17)
+
+- **#457 (Miguel, 30/12: "se a pessoa já tem 4 saves, podemos avisar. o continuar da home, tanto no mobile como no desk, deve puxar sempre o último save jogado").**
+  - **Played, not seen.** A player career is ordered by `savedAt`; the manager's already was by `lastPlayedAt`.
+  - **The account speaks first** wherever "the last one" is opened: the Home asks on load and when the tab returns, "Continue" and the Career tab wait up to 6 s, and with nothing on the device the career screens wait before offering a new career.
+  - **No free place is said, not solved.** The Home and the Careers screen say how many careers were left out; the player chooses what to delete.
+  - **90 s is the longest a change waits** (`CLOUD_MAX_WAIT_MS`, `store/cloudSlotStore.ts`; the 30 s quiet period stands). Not in `balance.ts`, which would move BALANCE_VERSION.
+
