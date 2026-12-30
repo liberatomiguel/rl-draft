@@ -129,14 +129,16 @@ describe.each(Object.keys(REGISTRY) as DrillId[])("%s never stops in the middle"
     bad.length = 0;
     const entry = REGISTRY[id];
     const make = await (entry.kind === "canvas" ? entry : entry.fallback).load();
-    for (const level of [1, 2, 3, 4, 5])
+    // The three variations of each (PC136) are three games of their own.
+    for (const v of [0, 1, 2])
+     for (const level of [1, 2, 3, 4, 5])
       for (const seed of [1, 2, 3]) {
         const [w, h] = SIZES[(level + seed) % SIZES.length];
         const stage = new Stage(strictCanvas(w, h), art, "#ff6a1a", "x", false);
         [stage.w, stage.h] = [w, h];
         stage.pad = w < 600 && entry.kind === "canvas" && entry.pad === "drive" ? 84 : 0;
         const fx: Fx = { sound: soundOf, say: (...a) => stage.say(...a), burst: (...a) => stage.burst(...a), flame: (...a) => stage.flame(...a), shake: (v) => stage.shake(v) };
-        const g = make({ rng: createRng(seed), level, fx, w: PLAYER_EN.LAB.play });
+        const g = make({ rng: createRng(seed), level, v, fx, w: PLAYER_EN.LAB.play });
         const [press, r] = [HANDS[hand](), createRng(seed + 99)];
         let n = 0;
         for (; g.done === null && n < 60 / STEP; n++) {
@@ -146,10 +148,10 @@ describe.each(Object.keys(REGISTRY) as DrillId[])("%s never stops in the middle"
           g.draw(stage);
           stage.end(STEP * 12);
         }
-        expect(g.done, `level ${level}, seed ${seed}: it ends`).not.toBeNull();
+        expect(g.done, `variation ${v}, level ${level}, seed ${seed}: it ends`).not.toBeNull();
         expect(Number.isFinite(g.done), "the score is a number").toBe(true);
         expect(g.hud.marks.length).toBe(g.hud.of);
-        expect(bad, `level ${level}, seed ${seed}: nothing refused`).toEqual([]);
+        expect(bad, `variation ${v}, level ${level}, seed ${seed}: nothing refused`).toEqual([]);
       }
   });
 });

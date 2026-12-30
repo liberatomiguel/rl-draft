@@ -1151,7 +1151,7 @@ export const PC_MAIL = { keep: 40 } as const;
  * before `again` weeks. The guide: `late`, the week he shows training and ranked even to somebody who has done neither by hand; `space` blocks between two lessons, over after `guideTill`; `lead`: how many before he
  * writes about anything else; `tired` and `form`: what makes him talk about them.
  */
-export const PC_CHAT = { keep: 30, threads: 7, chance: 0.6, again: 14, space: 2, guideTill: 4, lead: 5, late: 3, tired: 45, form: 2.5 } as const;
+export const PC_CHAT = { keep: 30, threads: 7, chance: 0.35, again: 14, soon: 2, space: 8, pops: 4, guideTill: 4, lead: 5, late: 3, tired: 45, form: 2.5 } as const;
 
 /**
  * His posts (PC137), one a week at most, `shown` to pick from. `fans` + `pct` of the followers, times the `tier` it lands

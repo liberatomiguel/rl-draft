@@ -6,7 +6,7 @@
 
 import manifest from "../../../public/garage/manifest.json";
 import { orgLogoSrc } from "@/lib/assets";
-import type { CarLook, CreateGarage, GarageHandle, GarageOptions, PaintSkin, Thumb } from "./config";
+import type { CarLook, CreateGarage, GarageHandle, GarageOptions, PaintSkin, Spin, Thumb } from "./config";
 
 const BASE = "/garage/";
 
@@ -62,6 +62,88 @@ export function enterStage(id: symbol): () => void {
   };
 }
 export const drawsNow = (id: symbol): boolean => stages[stages.length - 1] === id;
+
+// ---- the one engine -----------------------------------------------------------------
+
+/**
+ * The bare car's engine is built once and moved to the screen that shows a car. Building one compiles its shaders and
+ * reads its models on the page's own thread: up to a second and more, and every screen with a car used to pay it, so
+ * the next press waited (v2.4.21). Out of a screen it sleeps out of sight, and goes away when no car comes for a while.
+ */
+interface Shared {
+  host: HTMLDivElement;
+  handle: GarageHandle;
+}
+let shared: Promise<Shared> | null = null;
+let resting: ReturnType<typeof setTimeout> | undefined;
+const REST_MS = { full: 60_000, lite: 20_000 };
+const PARKED = (w: number, h: number) => `position:fixed;left:-9999px;top:0;width:${w}px;height:${h}px;pointer-events:none`;
+
+function sharedEngine(look: CarLook): Promise<Shared> {
+  clearTimeout(resting);
+  return (shared ??= loadGarage()
+    .then((create) => {
+      const host = document.createElement("div");
+      host.style.cssText = PARKED(WIDTH, Math.round(WIDTH / ASPECT));
+      document.body.append(host);
+      return { host, handle: create(host, { ...garageOptions(), look, bare: true, spin: "sway", wheelZoom: false }) };
+    })
+    .catch((err: unknown) => {
+      shared = null;
+      throw err;
+    }));
+}
+/** Off the screen, asleep, until the next car or until it has waited too long. */
+function rest(it: Shared): void {
+  it.host.style.cssText = PARKED(WIDTH, Math.round(WIDTH / ASPECT));
+  document.body.append(it.host);
+  clearTimeout(resting);
+  resting = setTimeout(dropEngine, small() ? REST_MS.lite : REST_MS.full);
+}
+/** Let the parked engine go: its time is up, or a bigger stage needs the memory. */
+export function dropEngine(): void {
+  clearTimeout(resting);
+  const it = shared;
+  shared = null;
+  void it?.then(({ host, handle }) => {
+    handle.dispose();
+    host.remove();
+  }, () => {});
+}
+
+export interface Lent {
+  handle: GarageHandle;
+  giveBack: () => void;
+}
+/** The engine, in `el`, already showing this look. Null when the screen went away meanwhile (`gone`). */
+export async function lendEngine(el: HTMLElement, o: { look: () => CarLook; spin: Spin; reducedMotion: boolean }, gone: () => boolean): Promise<Lent | null> {
+  const it = await sharedEngine(o.look());
+  if (gone()) {
+    if (!stages.length) rest(it);
+    return null;
+  }
+  it.host.style.cssText = "position:absolute;inset:0";
+  el.append(it.host);
+  it.handle.setReducedMotion(o.reducedMotion);
+  it.handle.setSpin(o.spin);
+  // Another car may still be on it: this one is drawn before it is shown.
+  let look = o.look();
+  let drawn = await it.handle.still(look);
+  while (!gone() && look !== o.look()) {
+    look = o.look();
+    drawn = await it.handle.still(look);
+  }
+  const giveBack = () => {
+    // The next screen may have it already.
+    if (it.host.parentElement === el) rest(it);
+  };
+  if (gone()) {
+    giveBack();
+    return null;
+  }
+  if (!pictureOf(look)) keep(look, drawn);
+  return { handle: it.handle, giveBack };
+}
 
 // ---- pictures ---------------------------------------------------------------------
 
@@ -138,12 +220,6 @@ async function restore(key: string): Promise<boolean> {
   }
 }
 
-/** A live stage gives the picture of what it shows. */
-export async function takePicture(handle: GarageHandle, look: CarLook): Promise<void> {
-  if (pictureOf(look)) return;
-  keep(look, await handle.still(look));
-}
-
 /** Looks somebody shows and nobody has drawn. */
 const wanted = new Map<string, CarLook>();
 /** How many places on the page show each: one of them going away does not drop it for the others. */
@@ -176,21 +252,30 @@ export function wantPicture(look: CarLook): () => void {
   };
 }
 
-/** Out of sight, with a stage of its own that goes away at once. */
+/** Out of sight: on the one engine while no stage has it, else on one of its own that goes away at once. */
 async function makePictures(beside = false): Promise<void> {
   if (making || !wanted.size || (stages.length && !beside) || !garageSupported()) return;
   making = true;
   const host = document.createElement("div");
-  host.style.cssText = `position:fixed;left:-9999px;top:0;width:${WIDTH}px;height:${Math.round(WIDTH / ASPECT)}px;pointer-events:none`;
+  host.style.cssText = PARKED(WIDTH, Math.round(WIDTH / ASPECT));
   let handle: GarageHandle | null = null;
   try {
     const create = await loadGarage();
-    document.body.append(host);
     for (const [key, look] of wanted) {
       if (stages.length && !beside) break;
       if (!all().has(key)) {
-        handle ??= create(host, { ...garageOptions(), look, bare: true, reducedMotion: true, maxDpr: 1 });
-        keep(look, await handle.still(look));
+        if (stages.length) {
+          if (!handle) document.body.append(host);
+          handle ??= create(host, { ...garageOptions(), look, bare: true, reducedMotion: true, maxDpr: 1 });
+          keep(look, await handle.still(look));
+        } else {
+          const it = await sharedEngine(look);
+          const drawn = await it.handle.still(look);
+          // A screen took it meanwhile, with a car of its own: this one waits.
+          if (stages.length) break;
+          keep(look, drawn);
+          rest(it);
+        }
       }
       wanted.delete(key);
     }

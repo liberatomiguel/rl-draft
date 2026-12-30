@@ -4,7 +4,7 @@ import { PC_CONTENT, PC_SOCIAL, PC_TRAIN } from "@/config/playerCareer";
 import { DRILLS, VARIANTS, varied } from "@/config/playerDrills";
 import { PLAYER_EN } from "@/content/copy.player.en";
 import { PLAYER_PT } from "@/content/copy.player.pt";
-import { answerChat, canWrite, endGuide, LESSONS, newGuide, pageShown, picksOf, rollGuide, TOPIC_IDS, waiting, writeTo } from "./chat";
+import { answerChat, canWrite, endGuide, freshChat, LESSONS, readChat, newGuide, pageShown, picksOf, rollGuide, TOPIC_IDS, waiting, writeTo } from "./chat";
 import { createSave, type CreateInput } from "./create";
 import { advance, closeWeek, dismissReport, endSession, finishAuto, playBlock, playStory, sessionGame, skipAhead } from "./flow";
 import { nextMove } from "./guide";
@@ -90,7 +90,7 @@ describe("the guide", () => {
       most = Math.max(most, open - last);
       last = open;
     });
-    expect(last).toBeGreaterThanOrEqual(8);
+    expect(last).toBeGreaterThanOrEqual(3);
     for (const p of ["training", "ranked", "calendar", "garage", "news", "social", "rlcs", "house"]) expect(pageShown(s, p), p).toBe(true);
     expect(most).toBeLessThanOrEqual(8);
   });
@@ -104,6 +104,38 @@ describe("the guide", () => {
     expect(s.guide.done.length).toBe(n);
     endGuide(s);
     expect(pageShown(s, "garage")).toBe(true);
+  });
+});
+
+describe("how often he is interrupted (PC148)", () => {
+  it("starts with training, ranked, the calendar and the garage open, and the friend sends him to ranked first", () => {
+    const s = make();
+    s.guide = newGuide();
+    s.path.fresh = null;
+    for (const p of ["training", "ranked", "calendar", "garage", "news", "social"]) expect(pageShown(s, p), p).toBe(true);
+    if (s.friend) delete s.friend.talk;
+    rollGuide(s);
+    expect(freshChat(s)?.lines.at(-1)?.k).toBe("gRanked");
+  });
+  it("opens a chat by itself a few times a season, never two in a month but for the first three lessons", () => {
+    const s = withTrio(11);
+    s.guide = newGuide();
+    const at: number[] = [];
+    live(s, 140, () => {
+      const t = freshChat(s);
+      if (!t) return;
+      const k = t.lines.at(-1)!.k;
+      if (!/^g(Ranked|Train|Garage)$/.test(k)) at.push(s.clock.s * 60 + s.clock.w);
+      readChat(s, t.id);
+      expect(freshChat(s)?.lines.at(-1)?.k ?? "gTrain").toMatch(/^g(Ranked|Train|Garage)$/);
+    });
+    // In the first chapter he talks about three things.
+    const first = make();
+    first.guide = newGuide();
+    live(first, 30, () => {
+      if (first.path.ch === 1) expect(first.guide?.done.every((k) => /^g(Ranked|Train|Garage|Team)$/.test(k))).toBe(true);
+    });
+    for (let i = 1; i < at.length; i++) expect(at[i] - at[i - 1]).toBeGreaterThanOrEqual(4);
   });
 });
 

@@ -30,8 +30,12 @@ export interface WeekMark {
   rlcs: OfficialId | null;
   /** The league has called it off. */
   off?: true;
+  /** Not his to enter yet: too young or without a team for the RLCS, or a cup that asks for more. */
+  locked?: true;
   /** A cup of the amateur scene he can enter, when it is what he would play. */
   cup: CupId | null;
+  /** Under a locked one: the cup that is open to him that weekend. */
+  own?: CupId | null;
   window: boolean;
   /** How he did, once played. */
   run: EventRun | null;
@@ -64,10 +68,12 @@ export function seasonTrack(s: PlayerSave): SeasonPart[] {
       if (c) won = refOf(s, c.ref, c.n);
     }
     // A club's calendar has the invitational; the amateur scene, everything else.
-    const cup: CupId | null = org ? (i.special === "invite" ? "invite" : null) : i.special && i.special !== "invite" ? i.special : (cupsOpen(s, w).at(-1) ?? null);
+    const open = cupsOpen(s, w);
+    const cup: CupId | null = org ? (i.special === "invite" ? "invite" : null) : i.special && i.special !== "invite" ? i.special : (open.at(-1) ?? null);
     // The Worlds the pandemic took stands on the calendar until the league says so.
     const lost = w === PC_CALENDAR.worlds && !i.official;
-    return { w, state: w < s.clock.w ? "past" : w === s.clock.w ? "now" : "next", rlcs: lost ? "worlds" : i.official, ...(lost && calledOff(s) ? { off: true as const } : {}), cup, window: i.window, run, won };
+    const locked = w >= s.clock.w && !run && (i.official || lost ? !rlcsReady(s) : cup !== null && !open.includes(cup));
+    return { w, ...(locked ? { locked: true as const, own: open.at(-1) ?? null } : {}), state: w < s.clock.w ? "past" : w === s.clock.w ? "now" : "next", rlcs: lost ? "worlds" : i.official, ...(lost && calledOff(s) ? { off: true as const } : {}), cup, window: i.window, run, won };
   };
   const part = (id: PartId, split: SeasonPart["split"], from: number, to: number): SeasonPart => ({
     id,
@@ -94,8 +100,11 @@ export function nextStop(s: PlayerSave): { w: number; kind: EventKind; split: nu
     });
     return i ? { w: i.w, kind: i.official!, split: i.split ?? 0, his: true } : null;
   }
-  const i = nextWeek(s.clock.w, s.clock.s, (x) => (x.special !== null && x.special !== "invite") || Boolean(x.official));
-  return i ? { w: i.w, kind: (i.special ?? i.official)!, split: i.split ?? 0, his: s.team !== null && i.special !== null } : null;
+  // The RLCS is not open to him yet: what leads is the next one he can enter.
+  const i = nextWeek(s.clock.w, s.clock.s, (x) => cupsOpen(s, x.w).length > 0 && !(x.w === s.clock.w && s.runs?.some((r) => r.w === x.w && !r.side)));
+  if (i) return { w: i.w, kind: cupsOpen(s, i.w).at(-1)!, split: i.split ?? 0, his: true };
+  const o = nextWeek(s.clock.w, s.clock.s, (x) => Boolean(x.official));
+  return o ? { w: o.w, kind: o.official!, split: o.split ?? 0, his: false } : null;
 }
 
 /** The cup his points open next, and how many are missing. */

@@ -80,6 +80,9 @@ export function ChatPop({ C, s, busy }: { C: PlayerCopy; s: PlayerSave; /** Some
   const [open, setOpen] = useState<{ id: string; no: number } | null>(null);
   const top = busy || open ? null : freshChat(s);
   if (top) setOpen({ id: top.id, no: top.lines.at(-1)!.no });
-  if (!mounted || !open) return null;
+  // The save changed under it (another tab, the account) and the line is gone: nothing may stay in front of the page.
+  const there = open !== null && Boolean(s.chats?.some((t) => t.id === open.id && t.lines.some((l) => l.no === open.no)));
+  if (open && !there) setOpen(null);
+  if (!mounted || !open || !there) return null;
   return <Pop key={open.no} C={C} s={s} id={open.id} no={open.no} onClose={() => setOpen(null)} />;
 }

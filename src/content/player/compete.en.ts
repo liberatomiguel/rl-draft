@@ -32,6 +32,8 @@ export const ARENA_EN = {
   seasonOverD: "The awards come next, and then a new year.",
   weekOf: (w: number, all: number) => `week ${w} of ${all}`,
   short: { qualifier: "Qualifier", regional: "Regional", major: "Major", worlds: "Worlds", cup: "Cup", window: "Window" },
+  own: { duel: "1v1", duo: "2v2" } as Partial<Record<string, string>>,
+  locked: "Locked",
   seats: (v: number, the: string) => `${s(v, "seat", "seats")} for ${the}`,
   ratings: "How you played",
   mean: "Average",

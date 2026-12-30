@@ -47,28 +47,31 @@ const yes = (b: boolean, p: Params = {}): Params | null => (b ? p : null);
 
 // ---- the guide --------------------------------------------------------------
 
-/** The pages he shows one by one; the others come with their chapter. */
-const GUIDED: readonly GuidePage[] = ["social", "training", "ranked", "calendar", "garage", "news", "rlcs", "career", "house", "clubs", "money", "people", "content"];
+/** The pages of the later chapters, which he brings as news; those of the first are open from the start (PC148). */
+const GUIDED: readonly GuidePage[] = ["rlcs", "career", "house", "clubs", "money", "people", "content"];
 /** The part of a page's opening that its chapter decides is `pages.ts`; here only whether he has been shown it. */
 export const pageShown = (s: PlayerSave, page: string): boolean => !s.guide || !(GUIDED as readonly string[]).includes(page) || s.guide.open.includes(page as GuidePage) || (page === "content" && s.gear.studio > 0);
 
 /** Every one of them is a talk: he answers, and the rest comes with the reply (PC141). */
 const TALKS: readonly ChatFx[] = [{ mood: 2 }, { mood: 2 }];
+/** Told once and no more (PC148): a save may still have it in a chat, waiting for his answer. */
+const never = () => null;
 /** In the order he tells them: the first one whose moment has come. */
 export const LESSONS: readonly Lesson[] = (
   [
-    { id: "gTrain", opens: ["training"], when: (s) => yes(s.known.act.includes("train") || now(s) >= K.late) },
-    { id: "gRanked", opens: ["ranked"], when: (s) => yes(s.known.act.includes("ranked") || now(s) >= K.late) },
-    { id: "gMail", when: (s) => yes(s.offers.length + s.deals.offers.length > 0) },
-    { id: "gCup", opens: ["calendar"], when: (s) => yes(s.clock.step >= 2 && now(s) >= 1, { event: weekendOf(s).kind ?? "duel" }), picks: [{ form: 0.5 }, { mood: 3 }] },
-    { id: "gEnergy", when: (s) => yes(s.me.energy < K.tired) },
-    { id: "gDuo", when: (s) => yes(s.clock.step >= 1 && weekendOf(s).kind === "duo"), picks: [{ form: 0.5 }, { mood: 3 }] },
-    { id: "gGarage", opens: ["garage"], when: (s) => yes(now(s) >= 3) },
-    { id: "gTrial", when: (s) => yes(s.invite !== null, { team: s.invite?.team ?? "" }) },
-    { id: "gNews", opens: ["news"], when: (s) => yes(now(s) >= 4) },
-    { id: "gSocial", opens: ["social"], when: (s) => yes(now(s) >= 5) },
-    { id: "gFormUp", when: (s) => yes(s.me.form >= K.form) },
-    { id: "gFormDown", when: (s) => yes(s.me.form <= -K.form) },
+    // The first thing he says: go and search for a ranked. Who has already played one needs no telling.
+    { id: "gRanked", when: (s) => yes(!s.known.act.includes("ranked") && now(s) < K.late) },
+    { id: "gTrain", when: (s) => yes(s.known.act.includes("train") || now(s) >= K.late) },
+    { id: "gMail", when: never },
+    { id: "gCup", when: never, picks: [{ form: 0.5 }, { mood: 3 }] },
+    { id: "gEnergy", when: never },
+    { id: "gDuo", when: never, picks: [{ form: 0.5 }, { mood: 3 }] },
+    { id: "gGarage", when: (s) => yes(now(s) >= 3) },
+    { id: "gTrial", when: never },
+    { id: "gNews", when: never },
+    { id: "gSocial", when: never },
+    { id: "gFormUp", when: never },
+    { id: "gFormDown", when: never },
     { id: "gTeam", when: (s) => yes(s.team !== null, { team: s.team?.name ?? "" }), picks: [{ chem: 2 }, { mood: 3 }] },
     { id: "gHouse", opens: ["house"], when: (s) => yes(s.path.ch >= 2) },
     { id: "gScrim", when: (s) => yes(s.known.act.includes("scrim")) },
@@ -81,6 +84,9 @@ export const LESSONS: readonly Lesson[] = (
   ] as Lesson[]
 ).map((l) => ({ picks: TALKS, ...l }));
 
+/** All he says in the first chapter, and each opens by itself (PC148). */
+const FIRST: readonly string[] = ["gRanked", "gTrain", "gGarage"];
+
 export const newGuide = (): NonNullable<PlayerSave["guide"]> => ({ open: [], done: [], fresh: [], at: -99 });
 /** Blocks lived: what the space between two of his lessons is counted in. */
 const beat = (s: PlayerSave) => now(s) * 4 + s.clock.step;
@@ -90,24 +96,28 @@ export function endGuide(s: PlayerSave): void {
   delete s.guide;
 }
 
-/** After a block and on a Monday: the next thing he has to show, one at a time. */
+/** After a block and on a Monday: the pages whose moment has come, and now and then something he has to say. */
 export function rollGuide(s: PlayerSave): void {
   const g = s.guide;
   const p = friendOf(s);
   if (!g || !p || talkOf(s)) return;
   // The chapters after his last one need no guide.
   if (s.path.ch > K.guideTill) return endGuide(s);
-  if (beat(s) - g.at < K.space) return;
+  // A page never waits for him to talk about it.
   for (const l of LESSONS) {
-    if (g.done.includes(l.id)) continue;
+    const opened = (l.opens ?? []).filter((k) => !g.open.includes(k));
+    if (!opened.length || !l.when(s, { id: "friend", p })) continue;
+    g.open.push(...opened);
+    g.fresh.push(...opened);
+  }
+  const since = beat(s) - g.at;
+  for (const l of LESSONS) {
+    if (g.done.includes(l.id) || since < (FIRST.includes(l.id) ? K.soon : K.space)) continue;
     const about = l.when(s, { id: "friend", p });
     if (!about) continue;
     // A team before the first cup: what it was about is behind him.
     g.done.push(l.id);
     g.at = beat(s);
-    const opened = (l.opens ?? []).filter((k) => !g.open.includes(k));
-    g.open.push(...opened);
-    g.fresh.push(...opened);
     say(s, threadOf(s, "friend", p), l.id, about);
     return;
   }
@@ -239,9 +249,23 @@ export function waiting(t: ChatThread): ChatLine | null {
   return x && !x.mine && x.pick === undefined && picksOf(x.k) > 0 ? x : null;
 }
 export const unreadChats = (s: PlayerSave): number => (s.chats ?? []).filter((t) => t.read < t.lines.length || waiting(t)).length;
-/** The one that opens by itself: written this week and not seen yet. */
-export const freshChat = (s: PlayerSave): ChatThread | null =>
-  [...(s.chats ?? [])].filter((t) => t.read < t.lines.length && t.lines.at(-1)!.w === now(s) && !t.lines.at(-1)!.mine).sort((a, b) => b.lines.at(-1)!.no - a.lines.at(-1)!.no)[0] ?? null;
+/**
+ * The one that opens by itself: written this week and not seen yet. His friend's first three do; of everything else,
+ * whoever says it, one every few weeks. The rest is a number on his messages (PC148).
+ */
+export function freshChat(s: PlayerSave): ChatThread | null {
+  const room = now(s) - (s.chatPop ?? -99) >= K.pops;
+  const opens = (t: ChatThread): boolean => {
+    const x = t.lines.at(-1);
+    if (!x || x.mine || x.w !== now(s) || t.read >= t.lines.length) return false;
+    return room || FIRST.includes(x.k);
+  };
+  return (s.chats ?? []).filter(opens).sort((a, b) => b.lines.at(-1)!.no - a.lines.at(-1)!.no)[0] ?? null;
+}
+/** One was read or answered: the next does not open by itself for a while. */
+const seen = (s: PlayerSave, t: ChatThread): void => {
+  if (t.lines.at(-1)?.w === now(s)) s.chatPop = now(s);
+};
 
 /** Monday: at most one of the people around him has something to say. */
 export function rollChat(s: PlayerSave): void {
@@ -299,12 +323,15 @@ export function answerChat(s: PlayerSave, id: string, pick: number): boolean {
   if (!t || !x || !fx) return false;
   x.pick = pick;
   t.read = t.lines.length;
+  seen(s, t);
   feel(s, t, fx);
   return true;
 }
 export function readChat(s: PlayerSave, id: string): void {
   const t = thread(s, id);
-  if (t) t.read = t.lines.length;
+  if (!t) return;
+  if (t.read < t.lines.length) seen(s, t);
+  t.read = t.lines.length;
 }
 
 // ---- what he writes to a mate -----------------------------------------------

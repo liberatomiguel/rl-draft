@@ -34,6 +34,8 @@ export const ARENA_PT: typeof ARENA_EN = {
   seasonOverD: "Agora vêm os prêmios, e depois um ano novo.",
   weekOf: (w, all) => `semana ${w} de ${all}`,
   short: { qualifier: "Qualif.", regional: "Regional", major: "Major", worlds: "Mundial", cup: "Copa", window: "Janela" },
+  own: { duel: "1v1", duo: "2v2" },
+  locked: "Bloqueado",
   seats: (v, the) => `${s(v, "vaga", "vagas")} para ${the}`,
   ratings: "Como você jogou",
   mean: "Média",

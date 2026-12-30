@@ -36,7 +36,7 @@ export function bubblesOf(C: PlayerCopy, s: PlayerSave, x: ChatLine): Bubble[] {
 export const answersOf = (C: PlayerCopy, x: ChatLine): readonly string[] => C.CHAT.k[x.k as Topic]?.c ?? [];
 
 /** Where the page a lesson opens is, and its name. */
-const ABOUT: Record<string, GuidePage | "team" | "mail"> = { gTeam: "team", gMail: "mail" };
+const ABOUT: Record<string, GuidePage | "team" | "mail"> = { gNews: "news", gSocial: "social", gRanked: "ranked", gTrain: "training", gCup: "calendar", gGarage: "garage", gTeam: "team", gMail: "mail" };
 export function placeOf(C: PlayerCopy, k: string): { page: GuidePage; name: string; area: Area; view: string } | null {
   const page = (LESSONS.find((l) => l.id === k)?.opens?.[0] ?? ABOUT[k]) as GuidePage | undefined;
   if (!page) return null;

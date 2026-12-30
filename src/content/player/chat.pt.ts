@@ -8,7 +8,7 @@ const one = (p: Record<string, string | number>, ...ways: readonly (readonly str
 export const CHAT_PT: typeof CHAT_EN = {
   title: "Conversas",
   empty: "Ninguém escreveu ainda",
-  emptyD: "Seu amigo escreve depois do seu primeiro treino.",
+  emptyD: "Seu amigo e seus colegas de time escrevem de vez em quando.",
   unread: (n) => (n === 1 ? "1 conversa nova" : `${n} conversas novas`),
   who: { friend: "Seu amigo", mate: "Do seu time", rival: "Seu rival", left: "Jogou com você" },
   you: "Sua resposta",
@@ -36,7 +36,7 @@ export const CHAT_PT: typeof CHAT_EN = {
   k: {
     // The guide: one idea at a time, and half of it only comes with his answer.
     gTrain: { m: () => ["vi que você treinou. doeu?"], c: ["Um pouco", "Quero mais"], r: ["passa\nrepete o mesmo que ele vai ficando mais difícil. e você melhor", "calma\nrepete um até subir de nível, depois você troca"] },
-    gRanked: { m: () => ["sobreviveu à fila?"], c: ["Por pouco", "Fui o melhor do lobby"], r: ["1v1, 2v2 e 3v3 são ranks separados, então dá pra sofrer três vezes\nmas chega em Campeão em qualquer um que os times ligam", "sei. manda print\nchega em Campeão em qualquer fila que os times ligam. aí eu acredito"] },
+    gRanked: { m: () => ["agora vai buscar uma ranked", "tudo começa por ali"], c: ["Tô indo", "Qual fila?"], r: ["chega em Campeão em qualquer fila que os times ligam\nvou ficar de olho", "qualquer uma. 1v1, 2v2 e 3v3 são ranks separados\nchega em Campeão em um deles que os times ligam"] },
     gCup: { m: (p) => [`te inscrevi no ${p.eventName}. é no fim de semana`, "pode agradecer depois"], c: ["Vou ganhar", "E se eu passar vergonha?"], r: ["gostei. come alguma coisa antes", "todo mundo passa\nsemana que vem tem outro"] },
     gEnergy: { m: () => ["você tá jogando de olho fechado?"], c: ["Tô bem", "Tô morto"], r: ["não tá não. cansado ninguém aprende nada\ntira um dia de folga, a fila não foge", "então desliga esse PC\namanhã você volta inteiro"] },
     gDuo: { m: () => ["sábado tem 2v2 e eu já coloquei nosso nome", "eu passo, você finaliza. igual sempre"], c: ["Eu passo, você finaliza", "Fechado"], r: ["olha, que pessoa generosa", "vou avisar os outros sete"] },

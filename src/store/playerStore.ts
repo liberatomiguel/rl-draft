@@ -44,7 +44,7 @@ import { heal } from "@/engine/player/heal";
 import { buyBiz, buyGear, buyLux, fireStaff, hireStaff, passDeals, signDeal, takeTrip } from "@/engine/player/life";
 import { acceptOffer, counter, declineOffers, dressTeam, formTrio, passMeet } from "@/engine/player/offers";
 import { planWeek } from "@/engine/player/week";
-import { answerChat, endGuide, readChat, seePage, writeTo, type Write } from "@/engine/player/chat";
+import { answerChat, endGuide, readChat, rollGuide, seePage, writeTo, type Write } from "@/engine/player/chat";
 import { openSide, passSide } from "@/engine/player/events";
 import { post, seeSocial } from "@/engine/player/social";
 import { seeReels } from "@/engine/player/studio";
@@ -393,8 +393,8 @@ export const playerActions = {
   passMeet: () => act(passMeet),
   passTrial: () => act(passTrial),
   /** The call is over, with what he said he wants. */
-  endTalk: (aim: number) => act((s) => endTalk(s, aim)),
-  endLesson: (watch: "quick" | "full", knows: boolean) => act((s) => endLesson(s, watch, knows)),
+  endTalk: (aim: number) => act((s) => (endTalk(s, aim), rollGuide(s))),
+  endLesson: (watch: "quick" | "full", knows: boolean) => act((s) => (endLesson(s, watch, knows), rollGuide(s))),
   // ---- the chats
   answerChat: (id: string, pick: number) => act((s) => answerChat(s, id, pick)),
   readChat: (id: string) => act((s) => readChat(s, id)),

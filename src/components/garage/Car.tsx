@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useMatchReducedMotion } from "@/components/match/useMatchReducedMotion";
 import type { CarLook, GarageHandle, Spin } from "@/lib/garage/config";
-import { drawsNow, enterStage, garageOptions, garageSupported, loadGarage, pictureOf, takePicture, wantPicture, watchGarage } from "@/lib/garage/engine";
+import { drawsNow, enterStage, garageSupported, lendEngine, pictureOf, wantPicture, watchGarage, type Lent } from "@/lib/garage/engine";
 import { cx } from "@/lib/util";
 
 const usePicture = (look: CarLook) => useSyncExternalStore(watchGarage, () => pictureOf(look), () => null);
@@ -81,31 +81,23 @@ export function LookStage({ look, className, spin = "sway", interactive = false 
     const el = host.current;
     if (!draws || !el || !garageSupported()) return;
     let gone = false;
-    let handle: GarageHandle | null = null;
-    loadGarage()
-      .then((create) => {
-        if (gone) return;
+    let lent: Lent | null = null;
+    const { reduced, spin } = latest.current;
+    lendEngine(el, { look: () => latest.current.look, spin, reducedMotion: reduced }, () => gone)
+      .then((it) => {
+        if (!it) return;
+        lent = it;
         const { look, reduced, spin } = latest.current;
-        handle = create(el, {
-          ...garageOptions(),
-          look,
-          bare: true,
-          spin,
-          reducedMotion: reduced,
-          wheelZoom: false,
-          onReady: () => {
-            if (gone || !handle) return;
-            setReady(true);
-            void takePicture(handle, latest.current.look).catch(() => {});
-          },
-        });
-        stage.current = { handle, look };
+        it.handle.setReducedMotion(reduced);
+        it.handle.setSpin(spin);
+        stage.current = { handle: it.handle, look };
+        setReady(true);
       })
       .catch(() => {}); // the picture stays
     return () => {
       gone = true;
       stage.current = null;
-      handle?.dispose();
+      lent?.giveBack();
       setReady(false);
     };
   }, [draws]);

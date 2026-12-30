@@ -6,10 +6,10 @@ import { useState } from "react";
 import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { CUPS, PC_CUPS, PC_OFFICIAL, PC_TIME, type CupId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { seasonLabel } from "@/engine/player/calendar";
+import { ageAt, seasonLabel } from "@/engine/player/calendar";
 import { homeRegion, nextCup, nextStop, seasonTrack, strongest, type SeasonPart, type WeekMark } from "@/engine/player/competeView";
 import { showAt } from "@/engine/player/show";
-import { cupLevel, fieldOf, isCup, isSmall, prospectPlace, sideOf } from "@/engine/player/events";
+import { cupLevel, fieldOf, isCup, isSmall, prospectPlace, rlcsReady, sideOf } from "@/engine/player/events";
 import type { EventKind, PlayerSave, Show } from "@/engine/player/types";
 import { teamId } from "@/engine/player/team";
 import { Hint } from "@/components/ui/Hint";
@@ -66,23 +66,28 @@ function NextLead({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
 }
 
 /** One week of a split on the track. */
-function Stop({ C, s, m, onOpen }: { C: PlayerCopy; s: PlayerSave; m: WeekMark; onOpen: (x: Show) => void }) {
+function Stop({ C, s, m, all, onOpen }: { C: PlayerCopy; s: PlayerSave; m: WeekMark; /** A phone has every week, not the RLCS alone. */ all: boolean; onOpen: (x: Show) => void }) {
   const A = C.ARENA;
   const now = m.state === "now";
   const past = m.state === "past" || (now && m.won !== null);
   const kind: EventKind | null = m.rlcs ?? (m.run && isCup(m.run.k) ? m.run.k : m.cup);
   const his = m.run && m.run.k === kind ? m.run : null;
   const big = m.rlcs === "regional" || m.rlcs === "major";
-  const name = kind ? (isCup(kind) ? A.short.cup : A.short[kind]) : m.window ? A.short.window : null;
+  const cupName = (k: CupId) => A.own[k] ?? A.short.cup;
+  const name = kind ? (isCup(kind) ? cupName(kind) : A.short[kind]) : m.window ? A.short.window : null;
   const show = past ? showAt(s, m.w, kind) : null;
   return (
-    <li aria-current={now ? "date" : undefined} title={kind ? eventName(C, kind) : undefined} className={cx("relative flex min-w-0 flex-col items-center gap-1.5 text-center", !m.rlcs && !now && "max-sm:hidden", !m.rlcs && now && "max-sm:order-last max-sm:col-span-5 max-sm:mt-1 max-sm:flex-row max-sm:gap-3 max-sm:text-left")}>
+    <li aria-current={now ? "date" : undefined} title={kind ? eventName(C, kind) : undefined} className={cx("relative flex min-w-0 flex-col items-center gap-1.5 text-center", !all && !m.rlcs && !now && "max-sm:hidden", !all && !m.rlcs && now && "max-sm:order-last max-sm:col-span-5 max-sm:mt-1 max-sm:flex-row max-sm:gap-3 max-sm:text-left")}>
       {/* the line he moves along */}
-      <span aria-hidden className={cx("absolute inset-x-0 top-6 h-0.5", past ? "bg-line-strong" : "bg-line", !m.rlcs && "max-sm:hidden")} />
+      <span aria-hidden className={cx("absolute inset-x-0 top-6 h-0.5", past ? "bg-line-strong" : "bg-line", !all && !m.rlcs && "max-sm:hidden")} />
       {show ? <button type="button" aria-label={`${eventName(C, show.kind, show.split)}: ${C.SHOW.draw}`} title={C.SHOW.draw} onClick={() => onOpen(show)} className="absolute inset-0 z-10 rounded-lg hover:bg-white/[0.06]" /> : null}
       <span className="relative grid h-12 place-items-center">
         {m.won ? (
           <Crest t={m.won} size="sm" className={cx("!size-12", now && "ring-2 ring-ink")} />
+        ) : m.locked ? (
+          <span role="img" aria-label={A.locked} className={cx("grid place-items-center bg-raised text-faint ring-1 ring-line-strong", big ? "size-12 rounded-lg" : "size-8 rounded-full", now && "ring-2 ring-ink")}>
+            <LockIcon className={big ? "size-5" : "size-4"} />
+          </span>
         ) : big ? (
           <span className={cx("grid size-12 place-items-center rounded-lg", now ? "bg-ink text-bg" : "bg-raised text-faint ring-1 ring-line-strong")}>
             <TrophyIcon className={cx("size-6", m.rlcs === "major" && !now && "text-amber-300")} />
@@ -96,10 +101,11 @@ function Stop({ C, s, m, onOpen }: { C: PlayerCopy; s: PlayerSave; m: WeekMark; 
         )}
       </span>
       <span className="min-w-0 max-w-full text-[13px] leading-tight">
-        <span className={cx("block truncate font-semibold", past || now ? "text-ink" : "text-sub")}>{name ?? (now ? A.now : "")}</span>
+        <span className={cx("block truncate font-semibold", m.locked ? "text-faint" : past || now ? "text-ink" : "text-sub")}>{name ?? (now ? A.now : "")}</span>
         <span className={cx("block sm:truncate", his ? (his.place === 1 || his.through ? "font-semibold text-good" : "font-semibold text-ink") : now ? "font-semibold text-ink" : "text-faint")}>
           {his ? (his.k === "qualifier" ? (his.through ? A.passed : A.outOf) : C.place(his.place)) : now && name ? A.now : kind || m.window ? dayText(C, s, m.w) : ""}
         </span>
+        {m.locked && m.own ? <span className="block truncate font-semibold text-good">{cupName(m.own)}</span> : null}
       </span>
     </li>
   );
@@ -112,7 +118,7 @@ function Finals({ C, s, part }: { C: PlayerCopy; s: PlayerSave; part: SeasonPart
   const region = homeRegion(s);
   return (
     <div className={cx("flex items-center gap-4 rounded-lg p-4 max-sm:p-3 xl:flex-col xl:justify-center xl:text-center", part.now ? "picked" : "bg-white/[0.04]")}>
-      {worlds.won ? <Crest t={worlds.won} size="lg" /> : <TrophyIcon className={cx("size-10 shrink-0 sm:size-14 xl:size-20", worlds.off ? "text-faint" : "text-amber-300")} />}
+      {worlds.won ? <Crest t={worlds.won} size="lg" /> : worlds.locked ? <LockIcon className="size-10 shrink-0 text-faint sm:size-12 xl:size-16" /> : <TrophyIcon className={cx("size-10 shrink-0 sm:size-14 xl:size-20", worlds.off ? "text-faint" : "text-amber-300")} />}
       <div className="min-w-0">
         <p className="display text-xl font-bold leading-none text-ink">{C.EVENT.worlds}</p>
         <p className="mt-1.5 text-[13px] leading-snug text-sub">{worlds.off ? A.offWhy : worlds.won ? worlds.won.n : dayText(C, s, worlds.w)}</p>
@@ -128,6 +134,7 @@ function Track({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const parts = seasonTrack(s);
   const now = parts.find((p) => p.now)!;
   const splits = parts.filter((p) => p.split);
+  const shut = !rlcsReady(s);
   const partName = now.split ? C.UI.split(now.split) : now.id === "pre" ? C.UI.preseason : C.UI.offseason;
   return (
     <section className="panel p-4 sm:p-5">
@@ -137,6 +144,12 @@ function Track({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           <span className="font-semibold text-ink">{partName}</span>, {A.weekOf(s.clock.w, PC_TIME.weeks)}
         </span>
       </div>
+      {shut ? (
+        <p className="mb-3 flex items-center gap-2 text-[15px] font-semibold text-ink">
+          <LockIcon className="size-4 shrink-0 text-faint" />
+          {ageAt(s.clock.s) < PC_TIME.rlcsAge ? A.waitAge(PC_TIME.rlcsAge) : A.waitTeam}
+        </p>
+      ) : null}
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_11rem]">
         <div className="min-w-0 divide-y divide-line">
           {splits.map((p) => (
@@ -144,7 +157,7 @@ function Track({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
               <h3 className={cx("display text-lg font-bold leading-none max-sm:mb-1 max-sm:text-base sm:pt-4", p.now ? "text-ink" : "text-sub")}>{C.UI.split(p.split)}</h3>
               <ol className="grid grid-cols-5 gap-y-3 sm:grid-cols-10">
                 {p.weeks.map((m) => (
-                  <Stop key={m.w} C={C} s={s} m={m} onOpen={setOpen} />
+                  <Stop key={m.w} C={C} s={s} m={m} all={shut} onOpen={setOpen} />
                 ))}
               </ol>
             </div>

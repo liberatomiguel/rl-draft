@@ -16,7 +16,7 @@ const one = (p: Record<string, string | number>, ...ways: readonly (readonly str
 export const CHAT_EN = {
   title: "Chats",
   empty: "Nobody has written yet",
-  emptyD: "Your friend writes after your first training.",
+  emptyD: "Your friend and your teammates write now and then.",
   unread: (n: number) => (n === 1 ? "1 new chat" : `${n} new chats`),
   who: { friend: "Your friend", mate: "On your team", rival: "Your rival", left: "Played with you" },
   you: "Your answer",
@@ -44,7 +44,7 @@ export const CHAT_EN = {
   k: k({
     // The guide: one idea at a time, and half of it only comes with his answer.
     gTrain: { m: () => ["saw you trained. did it hurt?"], c: ["A bit", "I want more"], r: ["it passes\nkeep doing the same one, it gets harder. and you get better", "easy\nstick with one until it levels up, then switch"] },
-    gRanked: { m: () => ["did you survive the queue?"], c: ["Barely", "Best in the lobby"], r: ["1v1, 2v2 and 3v3 are separate ranks, so you can suffer three times\nbut reach Champion in any of them and teams start calling", "sure. send a screenshot\nreach Champion in any queue and teams start calling. then I'll believe it"] },
+    gRanked: { m: () => ["now go queue some ranked", "that's where everything starts"], c: ["On it", "Which queue?"], r: ["reach Champion in any queue and teams start calling\nI'll be watching", "any. 1v1, 2v2 and 3v3 are separate ranks\nreach Champion in one of them and teams start calling"] },
     gCup: { m: (p) => [`signed you up for the ${p.eventName}. it's this weekend`, "you can thank me later"], c: ["I'll win it", "What if I embarrass myself?"], r: ["I like it. eat something first", "everybody does\nthere's another one next week"] },
     gEnergy: { m: () => ["are you playing with your eyes closed?"], c: ["I'm fine", "I'm dead"], r: ["you're not. nobody learns anything tired\ntake a day off, the queue isn't going anywhere", "then turn that PC off\nyou'll be back in one piece tomorrow"] },
     gDuo: { m: () => ["there's a 2v2 on Saturday and our names are already in", "I pass, you score. as always"], c: ["I pass, you score", "Deal"], r: ["wow, how generous", "I'll warn the other seven"] },

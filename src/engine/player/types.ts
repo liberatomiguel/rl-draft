@@ -1066,6 +1066,8 @@ export interface PlayerSave {
   /** When each subject was last talked about, by person. */
   said?: Record<string, number>;
   /** His friend showing him around: the pages open so far, the ones he has not seen, and the lessons given. Absent: every page is open. */
+  /** The week a chat last opened by itself, or was read (PC148). */
+  chatPop?: number;
   guide?: { open: GuidePage[]; fresh: GuidePage[]; done: string[]; at: number };
   /** The tournaments kept with their bracket, the newest first (PC132). */
   shows?: Show[];

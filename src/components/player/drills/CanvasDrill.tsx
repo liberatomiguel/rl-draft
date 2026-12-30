@@ -67,7 +67,9 @@ export function CanvasDrill({ entry, drill, level, v, seed, tone, live, onReady,
   useEffect(() => {
     const c = canvas.current;
     const g = c?.getContext("2d");
-    if (!c || !g) return;
+    if (!c) return;
+    // No canvas on this device: the host offers the training without the game.
+    if (!g) return now.current.onFail();
     let gone = false;
     let frame = 0;
     let stop = () => {};
@@ -87,6 +89,17 @@ export function CanvasDrill({ entry, drill, level, v, seed, tone, live, onReady,
       ([img, make]) => {
         clearTimeout(late);
         if (gone) return;
+        try {
+          begin(img, make);
+        } catch (e) {
+          // A canvas the phone refuses, say: he is told, never left at the loading.
+          fail(e);
+        }
+      },
+      () => fail(),
+    );
+    function begin(img: HTMLImageElement, make: Awaited<ReturnType<typeof entry.load>>) {
+      if (!c || !g) return;
         const stage = new Stage(g, new Sprites(img), tone, getComputedStyle(c).fontFamily, stillNow());
         const fx: Fx = {
           sound: soundOf,
@@ -172,9 +185,7 @@ export function CanvasDrill({ entry, drill, level, v, seed, tone, live, onReady,
         frame = requestAnimationFrame(loop);
         now.current.onReady();
         stop = () => watch.disconnect();
-      },
-      () => fail(),
-    );
+    }
     return () => {
       gone = true;
       clearTimeout(late);
