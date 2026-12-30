@@ -122,5 +122,6 @@ export const STUDIO_PT: typeof STUDIO_EN = {
     free: "De graça?!",
   },
   noun: { live: "Live", video: "Vídeo", guide: "Tutorial" },
+  good: { live: "Mais dinheiro", video: "Mais seguidores", guide: "Dá reputação" },
   short: { cup: "o último campeonato", stage: "campeonato com o chat", move: "a jogada da semana", friend: "1v1 com o amigo", team: "um dia com o time", rival: "o rival", fans: "contra seguidores", car: "o melhor carro", setup: "tour pelo setup" },
 };

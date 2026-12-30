@@ -6,7 +6,7 @@ import { createSave } from "./create";
 import { endLesson, endTalk, talkOf } from "./early";
 import { endSession, openSession, sessionGame } from "./flow";
 import { heal } from "./heal";
-import { MAIL_FROM, mailAsks, mailOf, mailWaits, post, postOpen, unreadMail } from "./mail";
+import { MAIL_FROM, mailAsks, mailOf, mailWaits, post, postOpen, unreadMail, waitingMail } from "./mail";
 import { declineOffers, trioOffers } from "./offers";
 import type { Mail, MailKind, PlayerSave } from "./types";
 
@@ -56,6 +56,7 @@ describe("the inbox (PC90)", () => {
     expect(mailOf(s).length).toBeLessThanOrEqual(40);
     expect(mailOf(s)[0].id).toBeGreaterThan(mailOf(s)[1].id);
     expect(unreadMail(s)).toBe(mailOf(s).length);
+    expect(waitingMail(s)).toBe(mailOf(s).filter((m) => mailWaits(s, m)).length);
   });
 
   it("a save from before gets a box, with what waits in it", () => {

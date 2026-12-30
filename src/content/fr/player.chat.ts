@@ -82,7 +82,7 @@ export const FR_PLAYER_CHAT: DeepPartial<PlayerCopy> = {
       fFar: { m: () => ["un mec au lycée m'a demandé ton autographe", "je lui ai donné le mien. il a pas aimé"], c: ["Envoie-moi son adresse", "Tant pis pour lui"], r: ["sérieux ? il va s'en souvenir toute l'année", "c'est ce que j'ai dit"] },
       fWorlds: { m: () => ["les worlds", "LES WORLDS", "tu te souviens quand on fêtait Diamond ?"], c: ["Je me souviens de tout", "Je les gagne pour nous deux"], r: ["moi aussi. allez, vas-y", "donc la moitié du trophée est à moi"] },
 
-      mHello: { m: (p) => [`salut ${p.me}`, "t'es plutôt attaque ou couverture ?"], c: ["Attaque", "Couverture"], r: ["ça marche, je prends la deuxième balle", "alors je monte sans regarder derrière"] },
+      mHello: { m: (p) => one(p, [`salut ${p.me}`, "t'es plutôt attaque ou couverture ?"], ["alors c'est toi le nouveau", "tu montes ou tu restes derrière ?"], ["bon, on joue ensemble maintenant", "qui part en premier, toi ou moi ?"]), c: ["Attaque", "Couverture"], r: ["ça marche, je prends la deuxième balle", "alors je monte sans regarder derrière"] },
       mTitle: { m: (p) => one(p, ["on a gagné", "je réalise toujours pas"], [`${leEv(p.eventName)}, c'est pour nous`, "j'ai plus de voix"]), c: ["Ce soir on fête ça", "Scrims lundi"], r: ["j'ai déjà commandé à manger pour trois", "je savais que t'allais dire ça"] },
       mOut: { m: (p) => one(p, ["le dernier but, c'est ma faute"], ["j'ai revu le match trois fois", "c'est pire à chaque fois"]), c: ["C'est la faute des trois", "Alors on corrige"], r: ["merci. j'en avais besoin", "ok. demain, avant le scrim"] },
       mBig: { m: (p) => one(p, [`${leEv(p.eventName)}, ce week-end`, "j'ai le ventre noué"], [`t'as réussi à dormir avec ${leEv(p.eventName)} en tête ?`, "moi pas du tout"]), c: ["Joue relâché", "On fait ce qu'on a travaillé"], r: ["relâché, je sais faire", "alors revois le kickoff avec moi"] },
@@ -163,9 +163,10 @@ export const FR_PLAYER_CHAT: DeepPartial<PlayerCopy> = {
   MAIL: {
     title: "Messagerie",
     empty: "Aucun message pour l'instant",
-    unread: (n) => (n === 1 ? "1 message non lu" : `${n} messages non lus`),
-    filter: { all: "Tous", unread: "Non lus", reply: "À répondre" },
-    none: { unread: "Vous avez tout lu.", reply: "Rien n'attend de réponse." },
+    unread: (n) => (n === 1 ? "1 message à répondre" : `${n} messages à répondre`),
+    fresh: "Nouveau",
+    filter: { all: "Tous", reply: "À répondre" },
+    none: { reply: "Rien n'attend de réponse." },
     reply: "Attend votre réponse",
     closed: "Celui-ci a déjà eu une réponse ou a expiré.",
     compare: (n) => `Comparer les ${n} offres`,

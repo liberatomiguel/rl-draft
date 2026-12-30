@@ -55,9 +55,10 @@ const K: Record<MailKind, Letter> = {
 export const MAIL_EN = {
   title: "Inbox",
   empty: "No messages yet",
-  unread: (n: number) => (n === 1 ? "1 unread message" : `${n} unread messages`),
-  filter: { all: "All", unread: "Unread", reply: "To answer" },
-  none: { unread: "You have read everything.", reply: "Nothing is waiting for an answer." },
+  unread: (n: number) => (n === 1 ? "1 message to answer" : `${n} messages to answer`),
+  fresh: "New",
+  filter: { all: "All", reply: "To answer" },
+  none: { reply: "Nothing is waiting for an answer." },
   reply: "Waiting for your answer",
   closed: "This one is already answered or has expired.",
   compare: (n: number): string => `Compare the ${n} offers`,

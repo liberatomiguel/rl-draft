@@ -4,7 +4,7 @@
 
 import type { PlayerCopy } from "@/content/playerCopy";
 import { unreadChats } from "@/engine/player/chat";
-import { unreadMail } from "@/engine/player/mail";
+import { waitingMail } from "@/engine/player/mail";
 import type { PlayerSave } from "@/engine/player/types";
 import { Count } from "@/components/ui/Count";
 import { Tabs } from "@/components/ui/Tabs";
@@ -13,7 +13,7 @@ import { turn } from "../shared";
 import { Inbox } from "./Inbox";
 
 export function MessageTabs({ C, s, chat, full }: { C: PlayerCopy; s: PlayerSave; chat: boolean; full?: boolean }) {
-  const mail = unreadMail(s);
+  const mail = waitingMail(s);
   const chats = unreadChats(s);
   return (
     <Tabs

@@ -67,13 +67,15 @@ function Option({ C, s, k }: { C: PlayerCopy; s: PlayerSave; k: PostId }) {
   return (
     <button type="button" onClick={() => (sfx.pick(), playerActions.post(k))} className="flex min-w-0 flex-col rounded-xl bg-white/[0.05] p-4 text-left transition-colors hover:bg-white/[0.09] max-sm:p-3">
       <span className="display text-balance text-xl font-bold leading-tight text-ink">{K.kind[k]}</span>
-      <span className="mt-2 block text-[15px] leading-snug text-ink">{K.range(compact(C, fx.fans[0]), compact(C, fx.fans[1]))}</span>
-      {more.map((x) => (
-        <span key={x} className={cx("mt-0.5 block text-[15px] leading-snug", fx[x] > 0 ? "text-good" : "text-bad")}>
-          {signed(C, fx[x], fx[x] % 1 ? 1 : 0)} {K.fx[x]}
-        </span>
-      ))}
-      {fx.later ? <span className="mt-2 block border-t border-line pt-2 text-[13px] leading-snug text-sub">{K.later[k as "call" | "rival"]}</span> : null}
+      <span className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[13px] leading-snug text-ink">
+        <span>{K.range(compact(C, fx.fans[0]), compact(C, fx.fans[1]))}</span>
+        {more.map((x) => (
+          <span key={x} className={fx[x] > 0 ? "text-good" : "text-bad"}>
+            {signed(C, fx[x], fx[x] % 1 ? 1 : 0)} {K.fx[x]}
+          </span>
+        ))}
+      </span>
+      {fx.later ? <span className="mt-0.5 block text-[13px] leading-snug text-sub">{K.later[k as "call" | "rival"]}</span> : null}
     </button>
   );
 }

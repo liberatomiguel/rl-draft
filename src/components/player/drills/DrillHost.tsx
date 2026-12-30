@@ -222,7 +222,7 @@ export function DrillHost({ C, s, p, onBack, onDone, onSkip }: { C: PlayerCopy; 
         <div className="flex min-h-11 items-center justify-between gap-4">
           <h2 className="display text-2xl font-bold uppercase leading-none text-ink">{C.PROGRAM[p].n}</h2>
           <p className="mt-1 text-[15px] text-sub">{C.LAB.variant[programDef(p).drill][variantNow(s, p)]}</p>
-          {onSkip ? <Button onClick={onSkip}>{C.DAY.auto}</Button> : null}
+          {onSkip ? <Button onClick={onSkip}>{C.DAY.sim}</Button> : null}
         </div>
         <DrillStage C={C} s={s} program={p} seed={seed} onFinish={onDone} onCancel={onBack} />
       </div>

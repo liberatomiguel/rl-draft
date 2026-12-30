@@ -86,7 +86,7 @@ export const CHAT_EN = {
     fWorlds: { m: () => ["worlds", "WORLDS", "remember when we celebrated Diamond?"], c: ["I remember all of it", "I'll win it for both of us"], r: ["me too. now go", "so half the trophy is mine"] },
 
     // The mates
-    mHello: { m: (p) => [`hey ${p.me}`, "do you like to attack or cover?"], c: ["Attack", "Cover"], r: ["deal, I'll take the second ball", "then I'm going up without looking back"] },
+    mHello: { m: (p) => one(p, [`hey ${p.me}`, "do you like to attack or cover?"], ["so you're the new one", "you go up or you stay back?"], ["guess we play together now", "who goes first, you or me?"]), c: ["Attack", "Cover"], r: ["deal, I'll take the second ball", "then I'm going up without looking back"] },
     mTitle: { m: (p) => one(p, ["we won", "it hasn't sunk in"], [`the ${p.eventName} is ours`, "I have no voice left"]), c: ["Today we celebrate", "Scrims on Monday"], r: ["already ordered food for three", "I knew you'd say that"] },
     mOut: { m: (p) => one(p, ["that last goal was on me"], ["watched the game back three times", "it gets worse every time"]), c: ["It was on all three", "Then let's fix it"], r: ["thanks. I needed that", "ok. tomorrow, before the scrim"] },
     mBig: { m: (p) => one(p, [`${p.eventName} this weekend`, "I've got butterflies"], [`did you fall asleep thinking about the ${p.eventName}?`, "I didn't sleep at all"]), c: ["Play loose", "Stick to what we trained"], r: ["loose I can do", "then go over the kickoff with me"] },

@@ -79,12 +79,8 @@ export const FR_PLAYER_LIFE: DeepPartial<PlayerCopy> = {
   CLUB: {
     coach: (n) => `Coach : ${n}`,
     askedBy: (n) => `Les demandes viennent ${de(n)}, le coach.`,
-    staff: "Coéquipiers et coach",
-    coachRole: "Coach",
-    mates: "Qui joue avec vous",
     write: "Message",
     trainTwo: "S'entraîner à deux",
-    realOne: "Joueur réel",
     alone: "Libre de signer",
     aloneD: (day) => `Le prochain mercato ouvre le ${day}. Des équipes peuvent appeler avant.`,
     plays: (style) => `Style : ${style.toLowerCase()}.`,
@@ -266,8 +262,6 @@ export const FR_PLAYER_LIFE: DeepPartial<PlayerCopy> = {
     mechs: "Gestes",
     setup: "Setup",
     more: "Afficher plus",
-    orPick: "Ou choisissez",
-    auto: "Résultat seul",
     played: "Votre niveau de jeu",
   },
 
@@ -536,6 +530,7 @@ export const FR_PLAYER_LIFE: DeepPartial<PlayerCopy> = {
       free: "Gratuit ?!",
     },
     noun: { live: "Live", video: "Vidéo", guide: "Tuto" },
+    good: { live: "Plus d'argent", video: "Plus d'abonnés", guide: "Réputation" },
     short: { cup: "le dernier tournoi", stage: "le tournoi avec le chat", move: "le geste de la semaine", friend: "1v1 avec votre ami", team: "une journée avec l'équipe", rival: "le rival", fans: "contre des abonnés", car: "la meilleure voiture", setup: "visite du setup" },
   },
 };

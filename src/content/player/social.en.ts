@@ -122,5 +122,6 @@ export const STUDIO_EN = {
     free: "For free?!",
   },
   noun: { live: "Live", video: "Video", guide: "Tutorial" },
+  good: { live: "More money", video: "More followers", guide: "Reputation" },
   short: { cup: "the last tournament", stage: "the event with chat", move: "the move of the week", friend: "1v1 with your friend", team: "a day with the team", rival: "the rival", fans: "against followers", car: "the best car", setup: "setup tour" },
 };

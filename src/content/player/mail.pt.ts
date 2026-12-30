@@ -5,9 +5,10 @@ import type { MAIL_EN, TALK_EN } from "./mail.en";
 export const MAIL_PT: typeof MAIL_EN = {
   title: "Email",
   empty: "Nenhuma mensagem ainda",
-  unread: (n) => (n === 1 ? "1 mensagem não lida" : `${n} mensagens não lidas`),
-  filter: { all: "Todas", unread: "Não lidas", reply: "Para responder" },
-  none: { unread: "Você já leu tudo.", reply: "Nada espera resposta." },
+  unread: (n) => (n === 1 ? "1 mensagem para responder" : `${n} mensagens para responder`),
+  fresh: "Nova",
+  filter: { all: "Todas", reply: "Para responder" },
+  none: { reply: "Nada espera resposta." },
   reply: "Espera sua resposta",
   closed: "Esta já foi respondida ou venceu.",
   compare: (n) => `Comparar as ${n} propostas`,

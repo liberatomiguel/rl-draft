@@ -9,7 +9,7 @@ import { dateOfWeek, seasonLabel } from "@/engine/player/calendar";
 import { freshInGarage } from "@/engine/player/garage";
 import type { PlayerSave } from "@/engine/player/types";
 import { unreadChats } from "@/engine/player/chat";
-import { unreadMail } from "@/engine/player/mail";
+import { waitingMail } from "@/engine/player/mail";
 import { unreadNews } from "@/engine/player/wire";
 import { Count } from "@/components/ui/Count";
 import { MoreFoot, MoreGroup, MoreSheet, MoreTile } from "@/components/ui/MoreSheet";
@@ -60,7 +60,7 @@ const open = (p: PageDef) => go(p.area, p.views[0]);
 function marks(C: PlayerCopy, s: PlayerSave, at: PageKey) {
   const unread = at === "news" ? 0 : unreadNews(s);
   // Letters and chats are one page (PC142).
-  const mail = at === "mail" ? 0 : unreadMail(s) + unreadChats(s);
+  const mail = at === "mail" ? 0 : waitingMail(s) + unreadChats(s);
   const count = (k: PageKey) => (k === "news" && unread ? { n: unread, label: C.NAV.unread(unread) } : k === "mail" && mail ? { n: mail, label: C.MAIL.unread(mail) } : null);
   const fresh = (k: PageKey) => s.guide?.fresh.some((x) => (x === "social" ? "profile" : x) === k) || (k === "profile" && s.social?.fresh);
   const asks = (k: PageKey): string | null => (k === at ? null : k === "clubs" && s.offers.length ? C.TEAM.offers : k === "garage" && freshInGarage(s).length ? C.GARAGE.fresh : fresh(k) ? C.CHAT.fresh : null);

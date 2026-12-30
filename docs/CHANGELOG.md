@@ -10,6 +10,20 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.21] - 2026-12-30 - Player Career: simpler, first of all on a phone
+
+Decision PC148. No change to saves or balance.
+
+### Changed
+- **Home:** what else he may do is a row of buttons that opens when pressed. The secondary buttons of the day go two by two on a phone.
+- **Ranked:** one row of queues instead of two, and a switch to search all of them.
+- **Team:** each teammate shows once, with his two buttons. The coach is a line under the club's name.
+- **Content:** the page is one card. The three covers, the three formats and one forecast that follows the pick, instead of six cards with the same numbers.
+- **Messages:** the count is what waits for an answer. Chats with teammates who left are gone, and the first hello has three versions.
+- **The chat pop-up** is smaller and shows only what was just said.
+- **"Simulate" is the one name** for skipping the play of a day.
+- Posts show their effects on one line; the training page no longer repeats what the list says.
+
 ## [2.4.20] - 2026-12-30 - Career in French
 
 Decision PC147. Text only: no change to saves or balance.

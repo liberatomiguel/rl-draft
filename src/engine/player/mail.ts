@@ -47,6 +47,9 @@ export const MAIL_FROM: Record<MailKind, MailFrom> = {
 export const mailOf = (s: PlayerSave): readonly Mail[] => s.mail ?? [];
 export const unreadMail = (s: PlayerSave): number => mailOf(s).filter((m) => !m.read).length;
 
+/** The letters that wait for an answer: what is worth a count. The others only have their dot (PC148). */
+export const waitingMail = (s: PlayerSave): number => mailOf(s).filter((m) => mailWaits(s, m)).length;
+
 /** A letter arrives. The same one never comes twice: `ref` is what it is about. */
 export function post(s: PlayerSave, k: MailKind, p: Params = {}, ref?: string): void {
   const list = (s.mail ??= []);

@@ -15,6 +15,7 @@ import type { PcTeam, PlayerSave } from "@/engine/player/types";
 import { blockCost } from "@/engine/player/week";
 import { madeCrest } from "../crest";
 import { ClubField } from "@/components/career/ClubField";
+import { CountryChip } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
 import { Modal } from "@/components/ui/Modal";
@@ -28,7 +29,6 @@ import { Crest, Ground } from "../compete/bits";
 import { dayText } from "../compete/day";
 import { colorOf, go, num, signed } from "../shared";
 import { TeamGoals } from "../Chapter";
-import { Lineup } from "./Lineup";
 import { Near } from "./Near";
 import { EditBadge } from "./TeamBadge";
 import { Fact, Seat, identityOf, refOfOrg, roomOf } from "./parts";
@@ -250,6 +250,9 @@ function Contract({ C, s, t }: { C: PlayerCopy; s: PlayerSave; t: PcTeam }) {
   );
 }
 
+/** What he can do with a mate, under his name. */
+const MATE = "club-button club-button-quiet !min-h-11 !px-2 !text-[15px]";
+
 export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const T = C.TEAM;
   const K = C.CLUB;
@@ -258,6 +261,7 @@ export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const phone = usePhoneView(["team", "work", "deal"] as const);
   if (!t) return <Alone C={C} s={s} />;
   const mates = matesOf(s);
+  const free = s.phase === "week" && !s.session && s.clock.step < PC_TIME.steps - 1 && s.me.out === 0;
   const ref = refOfOrg(s, t.org, t.name);
   const strength = myTeamStrength(s);
   const region = homeRegion(s);
@@ -276,7 +280,12 @@ export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
               <h2 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[2.25rem] xl:text-[3rem]">{t.name}</h2>
               <p className="mt-2 text-[15px] font-semibold leading-snug">{K.kind[t.kind === "org" ? "org" : "loose"]}</p>
               <p className="mt-0.5 text-[15px] leading-snug">{[K.plays(C.STYLE[myStyle(s)].n), titles ? K.titles(titles) : ""].filter(Boolean).join(" ")}</p>
-              {coach ? <p className="mt-0.5 text-[15px] leading-snug">{K.coach(coach.n)}</p> : null}
+              {coach ? (
+                <p className="mt-0.5 flex items-center gap-2 text-[15px] leading-snug">
+                  {K.coach(coach.n)}
+                  {coach.c ? <CountryChip code={coach.c} /> : null}
+                </p>
+              ) : null}
               {t.kind === "org" ? null : (
                 <button type="button" className="club-button club-button-quiet mt-3" onClick={() => (sfx.click(), setDressing(true))}>
                   {C.DAY.edit}
@@ -292,11 +301,19 @@ export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         <ul aria-label={T.lineup} className={cx("grid gap-1.5 px-3 pb-3 sm:px-4 sm:pb-4", mates.length > 2 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3")}>
           <Seat C={C} me name={s.me.name} ovr={Math.floor(overallOf(s.me.attrs))} country={s.me.country} line={C.ARCH[s.me.archetype].n} foot={T[t.role === "sub" ? "sub" : "starter"]} />
           {mates.map((p) => (
-            <Seat key={p.id} C={C} name={p.n} ovr={Math.floor(p.o)} country={p.c} line={C.ARCH[p.k].n} foot={p.id === low ? K.yourSeat : roomOf(C, p)} />
+            <Seat key={p.id} C={C} name={p.n} ovr={Math.floor(p.o)} country={p.c} line={C.ARCH[p.k].n} foot={p.id === low ? K.yourSeat : roomOf(C, p)}>
+              <span className="mt-3 grid grid-cols-2 gap-1.5">
+                <button type="button" className={MATE} onClick={() => (sfx.click(), go("home", `chat-${p.id}`))}>
+                  {K.write}
+                </button>
+                <button type="button" className={MATE} disabled={!free} onClick={() => (sfx.start(), playerActions.play({ a: "team", m: p.id }, null), go("home"))}>
+                  {K.trainTwo}
+                </button>
+              </span>
+            </Seat>
           ))}
         </ul>
       </ClubField>
-      {mates.length ? <div className={phone.only("team")}><Lineup C={C} s={s} /></div> : null}
       <div className={cx("grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]", t.kind === "org" ? phone.only("work") : phone.only("work", "deal"))}>
         <div className={cx("min-w-0 space-y-4", phone.only("work"))}>
           {goalState(s) || s.asks ? (

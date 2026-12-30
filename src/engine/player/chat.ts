@@ -238,10 +238,15 @@ export function waiting(t: ChatThread): ChatLine | null {
   const x = t.lines.at(-1);
   return x && !x.mine && x.pick === undefined && picksOf(x.k) > 0 ? x : null;
 }
-export const unreadChats = (s: PlayerSave): number => (s.chats ?? []).filter((t) => t.read < t.lines.length || waiting(t)).length;
+/** The chats of the people around him now: a mate who left takes his with him (PC148). */
+export function chatsNow(s: PlayerSave): ChatThread[] {
+  const here = new Set(matesOf(s).map((m) => m.id));
+  return (s.chats ?? []).filter((t) => t.who !== "mate" || here.has(t.id));
+}
+export const unreadChats = (s: PlayerSave): number => chatsNow(s).filter((t) => t.read < t.lines.length || waiting(t)).length;
 /** The one that opens by itself: written this week and not seen yet. */
 export const freshChat = (s: PlayerSave): ChatThread | null =>
-  [...(s.chats ?? [])].filter((t) => t.read < t.lines.length && t.lines.at(-1)!.w === now(s) && !t.lines.at(-1)!.mine).sort((a, b) => b.lines.at(-1)!.no - a.lines.at(-1)!.no)[0] ?? null;
+  chatsNow(s).filter((t) => t.read < t.lines.length && t.lines.at(-1)!.w === now(s) && !t.lines.at(-1)!.mine).sort((a, b) => b.lines.at(-1)!.no - a.lines.at(-1)!.no)[0] ?? null;
 
 /** Monday: at most one of the people around him has something to say. */
 export function rollChat(s: PlayerSave): void {

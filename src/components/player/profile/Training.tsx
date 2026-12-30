@@ -63,7 +63,7 @@ function Lead({ C, s, train, p, k }: { C: PlayerCopy; s: PlayerSave; train: Trai
         <h2 className="display text-[1.75rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{C.PROGRAM[p.id].n}</h2>
         <p className="mt-2 text-[15px] leading-snug">{S.needs(C.ATTR[k])}</p>
         <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[15px] font-semibold">
-          <span>{statsText(C, p)}</span>
+          {known ? null : <span>{statsText(C, p)}</span>}
           {mech ? <span>{S.practises(C.MECH[mech].n)}</span> : null}
         </p>
         {known ? (
@@ -79,7 +79,6 @@ function Lead({ C, s, train, p, k }: { C: PlayerCopy; s: PlayerSave; train: Trai
           {known ? (
             <>
               {variantsOf(s, p.id) > 1 ? <span>{C.LAB.today(C.LAB.variant[p.drill][variantNow(s, p.id)])}</span> : null}
-              <span>{S.grade(C.DRILL.grade[known.best])}</span>
             </>
           ) : (
             <span>{S.freshNote}</span>

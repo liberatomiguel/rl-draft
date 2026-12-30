@@ -24,9 +24,10 @@ export function identityOf(t: WireRef): UserOrgIdentity {
 export const roomOf = (C: PlayerCopy, p: ScenePlayer) => C.TEAM.potential[p.p - p.o >= 12 ? 2 : p.p - p.o >= 4 ? 1 : 0];
 
 /** One of the three, cut in the ink of the club's field. The user stands out in its inverse. */
-export function Seat({ C, name, ovr, country, line, foot, me, out }: { C: PlayerCopy; name: string; ovr: number; country?: string; line: string; foot: ReactNode; me?: boolean; out?: boolean }) {
+export function Seat({ C, name, ovr, country, line, foot, me, out, children }: { C: PlayerCopy; name: string; ovr: number; country?: string; line: string; foot: ReactNode; me?: boolean; out?: boolean; /** What he can do with him. */ children?: ReactNode }) {
   return (
-    <li className={cx("club-day flex min-w-0 items-center gap-3 rounded-lg px-3.5 py-3 sm:gap-4 sm:py-4", me && "club-day-today", out && "opacity-70")}>
+    <li className={cx("club-day min-w-0 rounded-lg px-3.5 py-3 sm:py-4", me && "club-day-today", out && "opacity-70")}>
+      <div className="flex min-w-0 items-center gap-3 sm:gap-4">
       <span className="display w-9 shrink-0 text-[1.5rem] font-bold tabular-nums leading-none" title={C.UI.overall}>
         {ovr}
       </span>
@@ -38,6 +39,8 @@ export function Seat({ C, name, ovr, country, line, foot, me, out }: { C: Player
         <span className="mt-1.5 block truncate text-[15px] leading-tight">{line}</span>
         <span className="mt-0.5 block truncate text-[13px] leading-tight">{foot}</span>
       </span>
+      </div>
+      {children}
     </li>
   );
 }

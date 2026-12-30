@@ -46,7 +46,5 @@ export const PHONE_EN = {
   mechs: "Skill tree",
   setup: "Setup",
   more: "Show more",
-  orPick: "Or pick",
-  auto: "Result only",
   played: "How you played",
 };
