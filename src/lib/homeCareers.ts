@@ -5,6 +5,7 @@
  */
 
 import { FEATURES } from "@/config/balance";
+import { rankEmblem } from "@/config/playerCareer";
 import { dateOfDay, seasonLabelFor } from "@/engine/career/calendar";
 import type { CareerSave } from "@/engine/career/types";
 import { seasonLabel } from "@/engine/player/calendar";
@@ -110,7 +111,7 @@ function playerOf(save: PlayerSave, slot: number): HomePlayerCareer | null {
     car: { ...carOn(save.garage, "blue"), team: "blue", club: clubMark(save) },
     fans: Math.round(save.me.fans),
     titles: save.titles.length,
-    rank: { id: rank.art, mmr: Math.round(mmr), progress: rank.progress, next: rank.next },
+    rank: { id: rankEmblem(rank), mmr: Math.round(mmr), progress: rank.progress, next: rank.next },
   };
 }
 

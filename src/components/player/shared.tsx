@@ -3,7 +3,7 @@
 /** Player Career: the pieces every screen shares (docs/PLAYER-CAREER.md). */
 
 import { useSyncExternalStore, type ReactNode } from "react";
-import { AMBITIONS, BRANDS, PC_RANKED, PC_RANKS, STATS, type ActivityId, type AmbitionId, type BrandId, type QueueId } from "@/config/playerCareer";
+import { AMBITIONS, BRANDS, PC_RANKED, PC_RANKS, STATS, rankEmblem, type ActivityId, type AmbitionId, type BrandId, type QueueId } from "@/config/playerCareer";
 import { usePlayerCopy, type PlayerCopy } from "@/content/playerCopy";
 import { orgById } from "@/data";
 import { seasonLabel } from "@/engine/player/calendar";
@@ -301,13 +301,13 @@ export function PlayerCard({
 
 /** The badge of a rank by its place on the ladder. */
 export const rankBadge = (i: number) => {
-  const id = PC_RANKS[i]?.art ?? "gold";
-  return { id, label: id };
+  const r = PC_RANKS[i] ?? PC_RANKS[0];
+  return { id: rankEmblem(r), label: r.art };
 };
 
 export const rankOf = (q: QueueId, mmr: number) => {
   const v = rankView(q, mmr);
-  return { ...v, badge: { id: v.art, label: v.art } };
+  return { ...v, badge: { id: rankEmblem(v), label: v.art } };
 };
 
 /** The rank with its division, as the game writes it. */

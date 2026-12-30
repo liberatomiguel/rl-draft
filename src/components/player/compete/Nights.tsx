@@ -2,7 +2,7 @@
 
 /** Player Career: his nights in a queue as a line, over the ranks it crosses and the MMR his level holds. */
 
-import { PC_RANKS, PC_RANK_MIN, type QueueId } from "@/config/playerCareer";
+import { PC_RANKS, PC_RANK_MIN, rankEmblem, type QueueId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { RankBadge } from "@/components/ui/RankBadge";
 import { cx } from "@/lib/util";
@@ -26,7 +26,7 @@ export function Nights({ C, q, line, held, label, height = 132, className }: { C
       <div className="relative pl-9" style={{ height }}>
         {shown.map((r) => (
           <span key={r.id} title={rankText(C, r.i)} aria-hidden className="absolute left-0 grid size-7 -translate-y-1/2 place-items-center rounded-md bg-[#0b1020]" style={{ top: `${Y(r.min)}%` }}>
-            <RankBadge rank={{ id: r.art, label: rankText(C, r.i) }} variant="menu" size="sm" className="!size-6" />
+            <RankBadge rank={{ id: rankEmblem(r), label: rankText(C, r.i) }} variant="menu" size="sm" className="!size-6" />
           </span>
         ))}
         <div className="relative h-full">

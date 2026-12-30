@@ -1,6 +1,6 @@
 {
   "name": "rocket-draft",
-  "version": "2.4.20",
+  "version": "2.4.21",
   "private": true,
   "browserslist": [
     "chrome >= 111",
@@ -17,6 +17,7 @@
     "start": "npm run preview:static",
     "build:room": "node labs/room/build.mjs",
     "build:images": "node scripts/build-images.mjs",
+    "build:ranks": "node scripts/build-rank-svgs.mjs",
     "build:badges": "node scripts/build-badges.mjs",
     "build:banners": "node scripts/build-banners.mjs",
     "build:card-skins": "node scripts/build-card-skins.mjs",

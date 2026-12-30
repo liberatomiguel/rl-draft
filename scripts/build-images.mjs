@@ -98,6 +98,9 @@ const SPECIAL_WEBP_OVERRIDES = {
  *  224 px. withoutEnlargement keeps the 160 px menu sources at 160. The box is
  *  not in the file name, so it is part of the rank hash instead. */
 const RANK_BOX_PX = { menu: 224, profile: 224 };
+/** The division emblems (build-rank-svgs.mjs) come from vectors, and the Player
+ *  Career's rank up shows them at 240 CSS px. */
+const RANK_DIVISION_BOX_PX = 320;
 const RANK_WEBP = { quality: 90, alphaQuality: 100, effort: 5, smartSubsample: true };
 /** rc.36 (UX-03): a news partner's logo, fitted inside this box (the news desk shows it at ≤ 64 CSS px, 3×). */
 const PARTNER_BOX_PX = 192;
@@ -315,9 +318,9 @@ async function plan() {
   // rank emblems
   for (const variant of Object.keys(RANK_BOX_PX)) {
     const rankDir = join(PUBLIC, "ranks", variant);
-    const box = RANK_BOX_PX[variant];
     for (const name of await listPngs(rankDir)) {
       const rankId = stripPng(name);
+      const box = /-[123]$/.test(rankId) ? RANK_DIVISION_BOX_PX : RANK_BOX_PX[variant];
       const src = join(rankDir, name);
       const hash = hashOf(await read(src), { box, webp: RANK_WEBP });
       manifest.ranks[`${variant}/${rankId}`] = hash;

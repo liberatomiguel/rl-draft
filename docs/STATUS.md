@@ -5,7 +5,7 @@ Open items that are not current work: `BACKLOG.md`. Every doc: `README.md` (this
 
 ## Production
 
-**v2.4.20** (2026-12-30), BALANCE_VERSION **85**, on https://rocketdraft.app. What each version brought: `CHANGELOG.md`.
+**v2.4.21** (2026-12-30), BALANCE_VERSION **85**, on https://rocketdraft.app. What each version brought: `CHANGELOG.md`.
 2.4.17 to 2.4.19 went out inside it. "Continue" is the career played last on any device, and a full device is told what was left out (#459).
 Christmas gift live: a login from 24 to 26/12 (UTC) keeps the title North Pole MVP and the banner Snow Day (#409).
 
