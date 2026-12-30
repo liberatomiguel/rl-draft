@@ -20,7 +20,7 @@ import { callClub, callIndie, callPartner, expireOffers, leaveTeam, makeOffers, 
 import { news } from "./news";
 import { restRun } from "./idle";
 import { round2 } from "./rand";
-import { peakRank } from "./ranked";
+import { peakRank, rankFrom } from "./ranked";
 import { note } from "./records";
 import { closeTryout, radar, tryoutLock } from "./scouts";
 import { endSeason } from "./season";
@@ -146,7 +146,9 @@ export function endSession(s: PlayerSave): void {
   if (!x.games.length) return;
   if (x.kind === "tryout" || x.kind === "trial") while (x.games.length < x.total) playNext(s, x);
   noteGames(s, x);
-  const { log, done } = settleSession(s, x, from.peak, { ...mmrNow(s), ...(from.all ?? { [x.q]: from.mmr }) });
+  const was = { ...mmrNow(s), ...(from.all ?? { [x.q]: from.mmr }) };
+  const { log, done } = settleSession(s, x, from.peak, was);
+  if (x.kind === "ranked") for (const q of [x.q, ...(x.also ?? [])]) rankFrom(s, q, was[q]);
   const b: Block = x.kind === "scrim" ? { a: "scrim" } : { a: "ranked", q: x.q };
   // The friend's game is before the first day.
   if (x.kind === "friend") {

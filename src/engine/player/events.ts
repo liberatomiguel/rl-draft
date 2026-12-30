@@ -136,11 +136,11 @@ export function slotsOf(s: PlayerSave, by: "split" | "season"): Record<Region, s
 
 /** A cup of one against one: every side is a person, and none of it goes in a team's numbers. */
 export const isSolo = (k: EventKind): boolean => k === "duel";
-const duelId = (n: number | "me", level: number) => `duel:${n}:${rankIndexOf("1v1", mmrOfLevel("1v1", level))}`;
-/** Himself as a side; the id carries his rank, which stands for a crest. */
+const duelId = (n: number | "me", mmr: number) => `duel:${n}:${rankIndexOf("1v1", mmr)}`;
+/** Himself as a side; the id carries his rank in 1v1, the one of his ladder and not the one his overall would hold (PC118). It stands for a crest. */
 export function soloSide(s: PlayerSave): Side {
   const o = liveOverall(s);
-  return { id: duelId("me", o), n: s.me.name, r: s.me.region, s: o, st: styleOf(s.seed, `solo:${s.me.name}`) };
+  return { id: duelId("me", s.me.q["1v1"].mmr), n: s.me.name, r: s.me.region, s: o, st: styleOf(s.seed, `solo:${s.me.name}`) };
 }
 /** Whether a side of a field is his. */
 export const isMine = (s: PlayerSave, id: string): boolean => id.startsWith("duel:me") || (s.team !== null && id === teamId(s));
@@ -207,7 +207,7 @@ function duelField(s: PlayerSave, rng: Rng): Side[] {
   const draw = rng.shuffle(names);
   const list = Array.from({ length: teams - 1 }, (_, i): Side => {
     const o = round2(level + ((rng.next() + rng.next() + rng.next() - 1.5) / 0.75) * spread);
-    return { id: duelId(i, o), n: draw[i % draw.length], r: s.me.region, s: o, st: rng.pick(SOLO_STYLES) };
+    return { id: duelId(i, mmrOfLevel("1v1", o)), n: draw[i % draw.length], r: s.me.region, s: o, st: rng.pick(SOLO_STYLES) };
   });
   return [...list, soloSide(s)].sort(byStrength);
 }

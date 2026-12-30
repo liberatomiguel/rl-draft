@@ -3,7 +3,7 @@
 Written from scratch on 2026-12-22, redesigned on 2026-12-23 after Miguel's
 second design document (GDD v2: chapters, flow, calendar, training, matches,
 economy), every screen made again on 2026-12-24, and the days,
-ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC113 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
+ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC120 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
 discarded. This file is the design and the map; numbers live in
 `src/config/playerCareer.ts`.
 
@@ -112,7 +112,7 @@ presses: they do move the calendar and stop for whatever needs an answer.
 - **PC63 The stage plays what he has learned.** The script sends the viewer his level in
   each of the seventeen mechanics (`mechs`, 0 to 4): 0 he never does it, 1 rarely, 4 often. Everybody else, and
   the other modes, play as before. The tree only has what the viewer can show: starve, ceiling and
-  pinch went to speedflip, side wall and musty (`MECH_MOVED`), with the work he had done (the psycho is its own again: PC117);
+  pinch went to speedflip, side wall and musty (`MECH_MOVED`), with the work he had done (the psycho is its own again: PC122);
   a career from before gets aerial and dribble by its attributes (`PC_MECH.old`).
   `mechs` is in the viewer's sources (`sim/mechs.ts`) since 0.12.0.
 - **PC64 The phone.** Under 640 px each page is a strip of views (names in `content/player/phone.*.ts`), the
@@ -209,8 +209,13 @@ presses: they do move the calendar and stop for whatever needs an answer.
 - **PC113 A title weighs by its event in the vote.** `awardTitle` in `playerCareer.ts`: Worlds 3.5, Major 1.2, Regional 0.7. The nominees still close before Worlds (PC110), so a world champion with a modest season before it is not among them.
 - **PC114 One Careers screen (Miguel, 29/12: "3 ou 4 slots, tanto para player ou para manager, na mesma tela").** `/career/saves` shows both modes, last played first. `SAVE_PLACES` (`config/saves.ts`) is four in all, and since v2.4.12 either kind may take any of them (#456); no key changed. More than four from before are kept and shown. A player's career still has no file export; it has had an account copy since v2.4.12.
 - **PC115 The items reach the pitch.** Only a car somebody built sends them (`built` in `useCarSkins`): the clubs' and the dealt cars keep the stage's, so his stands out. The drawings are the garage's, copied into the viewer's `render/garage/`: a new item goes to both.
-- **PC116 A 1v1 has the goals of a 1v1 (Miguel, 29/12: "os jogos estão sendo sempre de 2 gols").** One goal rate, fitted to 3v3, served every size: 3.4 goals a game. `PC_MATCH.duel` is the 1v1's own (`paceOf`): 9.6 goals at Diamond, both sides together, to 12.5 at the top, more with the level. Measured on: 9.3 Diamond, 10.2 Champion, 12.2 Grand Champion (unravel.gg/stats, 36,000 ranked replays), 12.5 the pros (50 replays of the viewer's). The win curve `k` and the size of a rating hold; 3v3 and 2v2 play the same games as before. Overtimes: most end within 3 to 7 minutes, near twenty is one in thousands (his words). A goal in the first seconds can happen.
-- **PC117 The psycho (Miguel, 29/12).** After the side wall shot, 84 of mechanics. On the stage it was part of the double tap: who had the double tap and not this one does not do it any more.
+- **PC116 The autopilot has the whole screen (Miguel, 29/12: "um pop up de tela inteira, que não deixe você continuar mexendo").** `Autopilot` in `home/LiveDock.tsx`: a portal over the page, with only Stop. It wins over PC60 and PC69 on the bar that ran beside the page.
+- **PC117 One plan, both things (Miguel, 29/12).** `idle.mix`, `idle.qs`, `idle.p` (null: all he knows, in turn), set in one modal (`home/AutoPlan.tsx`). Nobody left him at it (quiet page, page closed): always ranked and training. Closing the page in the middle of a run set by hand keeps that plan. `q` and `all` are still written for older versions.
+- **PC118 A training can be simulated** once he has played the first one: worth a training left to himself, no hand bonus. Chapter 1 no longer asks for the same drill by hand several times.
+- **PC119 A new rank is a moment.** `rankNews` compares each queue with `view.ranks`, the last rank he saw. Won by hand, a rank lost and won back counts again; by himself only a rank never seen does. `home/RankUp.tsx`, by the draft's `CeremonyPortal`.
+- **PC120 One board for what he did alone** (`report/RunResult.tsx`): the autopilot's results and the time away read the same way. The order shown in the plan is the engine's (`comingUp`), not a drawing of it.
+- **PC121 A 1v1 has the goals of a 1v1 (Miguel, 29/12: "os jogos estão sendo sempre de 2 gols").** One goal rate, fitted to 3v3, served every size: 3.4 goals a game. `PC_MATCH.duel` is the 1v1's own (`paceOf`): 9.6 goals at Diamond, both sides together, to 12.5 at the top, more with the level. Measured on: 9.3 Diamond, 10.2 Champion, 12.2 Grand Champion (unravel.gg/stats, 36,000 ranked replays), 12.5 the pros (50 replays of the viewer's). The win curve `k` and the size of a rating hold; 3v3 plays the same games as before. A 2v2 has its own too (`PC_MATCH.duo`): 5.9 goals at every level (5.9 ranked, 5.6 the pros). Overtimes: most end within 3 to 7 minutes, near twenty is one in thousands (his words). A goal in the first seconds can happen.
+- **PC122 The psycho (Miguel, 29/12).** After the side wall shot, 84 of mechanics. On the stage it was part of the double tap: who had the double tap and not this one does not do it any more.
 - **PC112 The amateur year (Miguel, 29/12: "a ideia é sentir uma progressão mesmo, começando de baixo").** The RLCS stays at fifteen, its real age limit. Until then there is a cup every other weekend, each split closes with the Rising Cup and the year with the Season Finals. Prizes go up by the size of the cup and start very low, over the raise of PC105's version.
 
 ## Loop

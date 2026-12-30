@@ -18,7 +18,7 @@ describe("the autopilot", () => {
   beforeEach(() => usePlayerStore.setState({ slots: [ready(), null, null], activeSlot: 0, alone: null, aloneTold: null }));
 
   const left = () => {
-    playerActions.leaveAlone("hand", "2v2");
+    playerActions.leaveAlone("hand", { mix: "both", qs: ["2v2"], p: null });
     expect(usePlayerStore.getState().alone).toBe("hand");
     expect(now().idle.live?.now).toBeTruthy();
   };
@@ -45,10 +45,9 @@ describe("the autopilot", () => {
     left();
   });
 
-  it("goes on while he only looks around or changes the queue", () => {
+  it("goes on while he only looks around ", () => {
     left();
     playerActions.setView({});
-    playerActions.aloneAt("3v3");
     playerActions.seeGarage();
     expect(usePlayerStore.getState().alone).toBe("hand");
   });

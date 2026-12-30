@@ -128,7 +128,7 @@ function QueueLead({ C, s, q, only }: { C: PlayerCopy; s: PlayerSave; q: QueueId
               {A.play(queuesText(C, list))}
             </button>
           )}
-          <LeaveAt C={C} s={s} what={list.length > 1 ? "all" : list[0]} onField className="w-full" />
+          <LeaveAt C={C} s={s} qs={list} onField className="w-full" />
           <p className="text-center text-[13px] leading-snug sm:max-xl:shrink-0">{lock ? A.lock[lock] : A.cost(Math.round(blockCost(s, { a: "ranked", q: list[0] })))}</p>
         </div>
         <div className="min-w-0 xl:col-span-2">

@@ -224,8 +224,9 @@ function momentEdge(ctx: MatchCtx, no: number): number {
 
 // ---- a game -----------------------------------------------------------------
 
-/** The numbers a game of this many a side is played by: a 1v1 has its own (`PC_MATCH.duel`). */
-export const paceOf = (size: number) => (size === 1 ? { ...M, ...M.duel } : { ...M, first: 1, goalGap: 0, level: null });
+const PLAIN = { ...M, first: 1, goalGap: 0, level: null };
+/** The numbers a game of this many a side is played by: a 1v1 and a 2v2 have their own (`PC_MATCH.duel`, `duo`). */
+export const paceOf = (size: number) => (size === 1 ? { ...M, ...M.duel } : size === 2 ? { ...PLAIN, ...M.duo } : PLAIN);
 type Pace = ReturnType<typeof paceOf>;
 /** How far up the levels the two sides are, for the pace of a 1v1. */
 const levelUp = (P: Pace, a: number, b: number): number => (P.level ? clampN((a + b) / 2 - P.level.from, 0, P.level.top - P.level.from) * P.level.per : 0);
@@ -390,8 +391,8 @@ export function boxAt(line: GameLine, now: number): GameLine["box"] {
   return box;
 }
 
-/** The fewer they are the more each one does, so each thing counts for less; a goal let in too in a 1v1, where they come in fives. */
-const CROWD = { 1: { did: 0.28, conceded: 0.54 }, 2: { did: 0.74, conceded: 1 }, 3: { did: 1, conceded: 1 } } as Record<number, { did: number; conceded: number }>;
+/** The fewer they are the more each one does, so each thing counts for less; a goal let in too, where there are more of them. */
+const CROWD = { 1: { did: 0.28, conceded: 0.54 }, 2: { did: 0.56, conceded: 0.74 }, 3: { did: 1, conceded: 1 } } as Record<number, { did: number; conceded: number }>;
 
 /** 0 to 10 from what a player did in a game. */
 export function ratingOf(row: BoxRow, conceded: number, won: boolean, n = 3): number {

@@ -1,6 +1,6 @@
 {
   "name": "rocket-draft",
-  "version": "2.4.12",
+  "version": "2.4.14",
   "private": true,
   "browserslist": [
     "chrome >= 111",

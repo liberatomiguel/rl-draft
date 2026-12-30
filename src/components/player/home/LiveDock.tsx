@@ -2,26 +2,32 @@
 
 /**
  * Player Career: what his player does by himself while the page is open (PC60, PC69). It never starts unasked with the
- * page: he is left at it from here, from ranked or from free play, or a page nobody touches for a while leaves him.
- * What he is at can be changed on the way, and stopping tells what it gave.
+ * page: he is left at it from the plan (PC117), or a page nobody touches for a while leaves him, with both things.
+ * While it is on it has the whole page (PC116); stopping tells what it gave.
  */
 
-import { useEffect, useState } from "react";
-import { PC_IDLE, PC_SCORE, QUEUES, type QueueId } from "@/config/playerCareer";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { PC_IDLE, PC_SCORE, type QueueId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { climbOf, growthOf, idleOpen, idleWhat, liveOpen, aloneMs, type IdleWhat } from "@/engine/player/idle";
+import { aloneMs, climbOf, growthOf, idleOpen, liveOpen, planOf } from "@/engine/player/idle";
 import type { LiveRun, PlayerSave } from "@/engine/player/types";
 import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
-import { Modal } from "@/components/ui/Modal";
-import { ProgressBar } from "@/components/ui/ProgressBar";
 import { RankBadge } from "@/components/ui/RankBadge";
 import { Toggle } from "@/components/ui/Toggle";
+import { useDialogFocus, usePageScrollLock } from "@/components/ui/dialog";
 import { gameNow } from "@/lib/gameClock";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { playerActions, usePlayerStore } from "@/store/playerStore";
-import { Gains, go, nextStep, num, RankBar, rankFull, rankOf, signed } from "../shared";
+import { InkBar } from "../compete/bits";
+import { DrillArt } from "../profile/DrillArt";
+import { Field } from "../profile/Field";
+import { Fill } from "../report/RunResult";
+import { colorOf, Fig, nextStep, num, RankBar, rankFull, rankOf, signed } from "../shared";
+import { knownPrograms, PlanModal } from "./AutoPlan";
+import { queuesText } from "./queues";
 import { Board, gameTime } from "./Score";
 
 /** The time on the career's clock, a few times a second. */
@@ -36,114 +42,143 @@ function useNow(on: boolean): number {
 }
 
 const useAlone = () => usePlayerStore((x) => x.alone);
-const whatText = (C: PlayerCopy, x: IdleWhat): string => (x === "free" ? C.PROGRAM.freeplay.n : x === "all" ? C.DAY.allQueues : C.QUEUE[x]);
-const WHAT: readonly IdleWhat[] = [...QUEUES, "all", "free"];
 const total = (x: LiveRun): number => Object.values(x.mmr).reduce((a, v) => a + (v ?? 0), 0);
+/** What he is left at, in a line for each part. */
+function planLines(C: PlayerCopy, s: PlayerSave): [string, string][] {
+  const x = planOf(s);
+  const p = x.p && knownPrograms(s).includes(x.p) ? x.p : null;
+  return [
+    ...(x.mix === "train" ? [] : ([[C.DAY.ranked, queuesText(C, x.qs)]] as [string, string][])),
+    ...(x.mix === "ranked" ? [] : ([[C.DAY.train, p ? C.PROGRAM[p].n : C.DAY.inTurn]] as [string, string][])),
+  ];
+}
 
-/** One press beside ranked and free play: he stays at it by himself. */
-export function LeaveAt({ C, s, what, onField, className }: { C: PlayerCopy; s: PlayerSave; what: IdleWhat; /** On his colour. */ onField?: boolean; className?: string }) {
-  const alone = useAlone();
+/** One press beside ranked and training: the plan opens with what is picked there, ready to start. */
+export function LeaveAt({ C, s, qs, train, onField, className }: { C: PlayerCopy; s: PlayerSave; qs?: readonly QueueId[]; train?: boolean; /** On his colour. */ onField?: boolean; className?: string }) {
+  const [open, setOpen] = useState(false);
   if (!liveOpen(s)) return null;
-  const on = alone !== null && idleWhat(s) === what;
-  const press = () => {
-    sfx.click();
-    if (on) playerActions.stopAlone();
-    else if (alone) playerActions.aloneAt(what);
-    else playerActions.leaveAlone("hand", what);
-  };
-  const text = on ? C.DAY.stopAlone : C.DAY.leaveAt;
-  return onField ? (
-    <button type="button" onClick={press} className={cx("club-button club-button-quiet", className)}>
-      {text}
-    </button>
-  ) : (
-    <Button variant="ghost" onClick={press} className={className}>
-      {text}
-    </Button>
+  const press = () => (sfx.click(), setOpen(true));
+  return (
+    <>
+      {onField ? (
+        <button type="button" onClick={press} className={cx("club-button club-button-quiet", className)}>
+          {C.DAY.leaveAt}
+        </button>
+      ) : (
+        <Button variant="ghost" onClick={press} className={className}>
+          {C.DAY.leaveAt}
+        </Button>
+      )}
+      {open ? <PlanModal C={C} s={s} qs={qs} train={train} onClose={() => setOpen(false)} /> : null}
+    </>
   );
 }
 
+/** On the home: what he does by himself, the last time he did, and the way to leave him at it. */
 export function LiveDock({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const D = C.DAY;
-  const alone = useAlone();
-  const x = s.idle.live;
-  const on = alone !== null && liveOpen(s) && Boolean(x?.now);
-  const now = useNow(on);
+  const [open, setOpen] = useState(false);
   if (!idleOpen(s)) return null;
-  const at = on ? (x?.now ?? null) : null;
-  const ms = at ? Math.max(0, now - at.at) : 0;
-  const what = idleWhat(s);
-  const pick = (v: IdleWhat) => {
-    sfx.click();
-    if (alone) playerActions.aloneAt(v);
-    else playerActions.leaveAlone("hand", v);
-  };
-  // The queue on screen, or the one he is left at: its rank is the line that moves.
-  const q = at?.a === "ranked" ? at.q : what === "free" ? null : what === "all" ? (x?.last[0]?.q ?? "3v3") : what;
-  const did = x && x.games + x.trains > 0 ? x : null;
+  const x = s.idle.live;
   return (
-    <section className={cx("panel p-4 sm:p-5", on && "!border-good/40")} aria-label={D.live}>
-      <div className="flex min-h-9 items-center justify-between gap-3">
-        <h2 className="card-title flex min-w-0 items-center gap-1.5">
-          {on ? <span aria-hidden className="mr-1 size-2 shrink-0 animate-pulse rounded-full bg-good motion-reduce:animate-none" /> : null}
-          {D.live}
-          <Hint label={D.live}>{D.liveHint}</Hint>
-        </h2>
-        {on ? (
-          <Button size="sm" variant="ghost" className="-mr-2" onClick={() => playerActions.stopAlone()}>
-            {D.stopAlone}
-          </Button>
-        ) : null}
-      </div>
-      {at ? (
-        <div className="mt-2 grid min-h-[6.75rem] content-center rounded-lg bg-[#0b1020] px-3 py-2.5 text-ink">
-          {at.a === "ranked" ? (
-            <>
-              <p className="text-center text-[13px] text-sub">{C.DESK.ranked(C.QUEUE[at.q])}</p>
-              <Board key={x!.n} C={C} small at={ms >= aloneMs(at.ot) ? Infinity : gameTime(ms / PC_IDLE.live.pace, at.ot, at.goals.at(-1)?.t ?? 300)} over={ms >= at.ms - PC_SCORE.restMs} ot={at.ot} goals={at.goals} names={at.q === "1v1" ? [s.me.name, at.foe ?? D.opponents] : [D.yourTeam, D.opponents]} />
-            </>
-          ) : (
-            <div>
-              <p className="text-[13px] text-sub">{D.liveTrain}</p>
-              <p className="display text-xl font-bold leading-tight">{C.PROGRAM[at.p].n}</p>
-              <ProgressBar value={Math.min(1, ms / at.ms)} tone="blue" className="mt-2.5" label={C.PROGRAM[at.p].n} />
-            </div>
-          )}
-        </div>
-      ) : null}
-      {on ? <Climbs C={C} s={s} q={q} /> : null}
-      {on && x?.last.length ? <Last C={C} x={x} /> : null}
-      {on ? null : did ? (
-        <div className="mt-2 rounded-lg bg-white/[0.04] px-3 py-2.5">
-          <p className="mb-2 text-[13px] text-sub">{D.lastTime}</p>
-          <Tally C={C} s={s} x={did} />
-        </div>
-      ) : null}
-      <div role="group" aria-label={D.leaveAt} className="mt-3 grid grid-cols-6 gap-1.5">
-        {WHAT.map((v) => (
-          <button key={v} type="button" aria-pressed={on && what === v} disabled={!liveOpen(s)} onClick={() => pick(v)} className={cx("min-h-11 min-w-0 truncate rounded-lg px-2 text-[15px] font-semibold transition-colors disabled:opacity-45", v === "all" || v === "free" ? "col-span-3" : "col-span-2", on && what === v ? "picked text-ink" : "bg-white/[0.05] text-sub hover:bg-white/[0.09] hover:text-ink")}>
-            {whatText(C, v)}
-          </button>
+    <section className="panel p-4 sm:p-5" aria-label={D.live}>
+      <h2 className="card-title flex min-h-9 items-center gap-1.5">
+        {D.live}
+        <Hint label={D.live}>{D.liveHint}</Hint>
+      </h2>
+      <dl className="mt-1 space-y-1.5 text-[15px]">
+        {planLines(C, s).map(([k, v]) => (
+          <div key={k} className="flex items-baseline justify-between gap-4">
+            <dt className="text-sub">{k}</dt>
+            <dd className="min-w-0 truncate font-semibold text-ink">{v}</dd>
+          </div>
         ))}
-      </div>
-      {on ? null : (
-        <div className="mt-3">
-          <Toggle checked={s.idle.on} onChange={(v) => playerActions.setIdle({ on: v })} label={D.goesOn} />
+      </dl>
+      <Button full className="mt-3" disabled={!liveOpen(s)} onClick={() => (sfx.click(), setOpen(true))}>
+        {D.leaveAt}
+      </Button>
+      {x && x.games + x.trains > 0 ? (
+        <div className="mt-3 rounded-lg bg-white/[0.04] px-3 py-2.5">
+          <p className="mb-2 text-[13px] text-sub">{D.lastTime}</p>
+          <Tally C={C} s={s} x={x} />
         </div>
-      )}
+      ) : null}
+      <div className="mt-3">
+        <Toggle checked={s.idle.on} onChange={(v) => playerActions.setIdle({ on: v })} label={D.goesOn} hint={D.goesOnHint} />
+      </div>
+      {open ? <PlanModal C={C} s={s} onClose={() => setOpen(false)} /> : null}
     </section>
   );
 }
 
-/** A line that fills towards the next step: what he had when he was left, and what this run put on it. */
-function Fill({ from, to, label }: { from: number; to: number; label: string }) {
-  const pct = Math.round(to * 100);
-  const had = Math.min(from, to);
-  return (
-    <div role="progressbar" aria-label={label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="relative mt-1.5 h-2.5 overflow-hidden rounded-full bg-white/[0.08]">
-      <span className="absolute inset-0 origin-left bg-good transition-transform duration-700 motion-reduce:transition-none" style={{ transform: `scaleX(${to})` }} />
-      <span className="absolute inset-0 origin-left bg-blue-bright transition-transform duration-700 motion-reduce:transition-none" style={{ transform: `scaleX(${had})` }} />
-    </div>
+/** He is at it by himself: it takes the whole page and nothing else can be touched until he is told to stop (PC116). */
+export function Autopilot({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
+  const alone = useAlone();
+  return alone && liveOpen(s) && s.idle.live ? <AloneScreen C={C} s={s} x={s.idle.live} quiet={alone === "quiet"} /> : null;
+}
+
+function AloneScreen({ C, s, x, quiet }: { C: PlayerCopy; s: PlayerSave; x: LiveRun; quiet: boolean }) {
+  const D = C.DAY;
+  const root = useRef<HTMLDivElement>(null);
+  const now = useNow(true);
+  usePageScrollLock(true);
+  useDialogFocus(root, true, {});
+  const at = x.now;
+  const ms = at ? Math.max(0, now - at.at) : 0;
+  const plan = planOf(s);
+  // The queue on screen, or the last one he played: its rank is the line that moves.
+  const q = at?.a === "ranked" ? at.q : (x.last[0]?.q ?? (plan.mix === "train" && !x.auto ? null : plan.qs[0]));
+  const c = colorOf(s);
+  return createPortal(
+    <div ref={root} tabIndex={-1} role="dialog" aria-modal="true" aria-label={D.live} style={{ outline: "none" }} className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-bg">
+      <div className="mx-auto flex min-h-full max-w-4xl flex-col justify-center gap-4 px-3 py-4 max-sm:gap-3 sm:px-4 sm:py-8">
+        <header>
+          <h1 className="page-title flex items-center gap-3">
+            <span aria-hidden className="size-3 shrink-0 animate-pulse rounded-full bg-good motion-reduce:animate-none" />
+            {D.live}
+          </h1>
+          <p className="mt-1.5 text-[15px] text-sub">{quiet ? D.quietNote : D.handNote}</p>
+        </header>
+        <Field c={c} className="p-4 sm:p-6">
+          <div className="grid min-h-[13.5rem] content-center sm:min-h-[16rem]">
+            {!at ? null : at.a === "ranked" ? (
+              <>
+                <h2 className="display mb-4 text-[1.75rem] font-bold uppercase leading-none sm:text-[2.25rem]">{C.DESK.ranked(C.QUEUE[at.q])}</h2>
+                <Board
+                  key={x.n}
+                  C={C}
+                  at={ms >= aloneMs(at.ot) ? Infinity : gameTime(ms / PC_IDLE.live.pace, at.ot, at.goals.at(-1)?.t ?? 300)}
+                  over={ms >= at.ms - PC_SCORE.restMs}
+                  ot={at.ot}
+                  goals={at.goals}
+                  names={at.q === "1v1" ? [s.me.name, at.foe ?? D.opponents] : [D.yourTeam, D.opponents]}
+                />
+              </>
+            ) : (
+              <div className="flex items-center gap-5 max-sm:flex-col max-sm:items-stretch max-sm:gap-3">
+                <DrillArt p={at.p} tone={c.accent} className="aspect-[16/9] rounded-lg sm:w-72 sm:shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <h2 className="display text-[1.75rem] font-bold uppercase leading-none sm:text-[2.25rem]">{C.PROGRAM[at.p].n}</h2>
+                  <InkBar value={Math.min(1, ms / at.ms)} label={C.PROGRAM[at.p].n} className="mt-4" />
+                </div>
+              </div>
+            )}
+          </div>
+          <button type="button" className="club-button mt-4 !min-h-14 w-full !text-xl" onClick={() => (sfx.click(), playerActions.stopAlone())}>
+            {D.stopAlone}
+          </button>
+        </Field>
+        <div className="grid gap-4 max-sm:gap-3 md:grid-cols-2">
+          <section className="panel p-4 sm:p-5">
+            <Climbs C={C} s={s} q={q} />
+          </section>
+          <section className="panel p-4 sm:p-5">
+            <SoFar C={C} x={x} />
+          </section>
+        </div>
+      </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -159,7 +194,7 @@ function Climbs({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId | null }
   const step = q && r ? nextStep(C, r, s.me.q[q].mmr) : null;
   const mark = "display shrink-0 text-xl font-bold tabular-nums leading-none";
   return (
-    <div className="mt-3 space-y-3">
+    <div className="space-y-4">
       {q && r && climb ? (
         <div className="flex items-center gap-3">
           <RankBadge key={r.index} rank={r.badge} variant="menu" size="sm" className={cx("!size-12 shrink-0", climb.ups > 0 && "pop-in")} />
@@ -183,7 +218,9 @@ function Climbs({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId | null }
             <span className="text-[15px] font-semibold text-ink">{C.UI.overall}</span>
             <span key={up.gained.toFixed(3)} className={cx(mark, "pop-in", up.gained >= 0.0005 ? "text-good" : "text-ink")}>{signed(C, up.gained, up.gained < 0.1 ? 3 : 2)}</span>
           </div>
-          <Fill from={up.from} to={up.to} label={C.UI.overall} />
+          <div className="mt-1.5">
+            <Fill from={up.from} to={up.to} label={C.UI.overall} />
+          </div>
           <p className="mt-1 text-[13px] tabular-nums text-sub">{up.ups > 0 ? <span className="font-semibold text-good">{D.ovrUp(ovr)}</span> : D.toOvr(Math.round(up.to * 100), ovr + 1)}</p>
         </div>
       </div>
@@ -191,19 +228,23 @@ function Climbs({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId | null }
   );
 }
 
-/** The games of this run, newest first. */
-function Last({ C, x }: { C: PlayerCopy; x: LiveRun }) {
+/** The run so far: what he did, and the games of it, newest first. The places wait for them. */
+function SoFar({ C, x }: { C: PlayerCopy; x: LiveRun }) {
+  const D = C.DAY;
   return (
-    <div className="mt-3 border-t border-line pt-3">
-      <p className="flex items-baseline justify-between gap-3 text-[13px] text-sub">
-        {C.DAY.liveWins}
-        <span className="tabular-nums text-ink">{`${num(C, x.won)}/${num(C, x.games)}`}</span>
-      </p>
-      <ul className="mt-1.5 grid grid-cols-8 gap-1">
-        {x.last.map((g, i) => {
+    <div className="flex h-full flex-col justify-between gap-4">
+      <div className="grid grid-cols-3 gap-3">
+        <Fig label={D.liveGames} value={num(C, x.games)} size="lg" />
+        <Fig label={D.liveWins} value={num(C, x.won)} size="lg" />
+        <Fig label={D.liveTrains} value={num(C, x.trains)} size="lg" />
+      </div>
+      <ul className="grid grid-cols-8 gap-1.5">
+        {Array.from({ length: PC_IDLE.live.keep }, (_, i) => {
+          const g = x.last[i];
+          if (!g) return <li key={`-${i}`} aria-hidden className="h-9 rounded-md bg-white/[0.04]" />;
           const won = g.score[0] > g.score[1];
           return (
-            <li key={x.games - i} title={`${C.QUEUE[g.q]}, ${signed(C, g.mmr)} MMR`} className={cx("rounded py-1 text-center text-[13px] font-semibold tabular-nums leading-tight", i === 0 && "pop-in", won ? "bg-good/20 text-good" : "bg-white/[0.06] text-sub")}>
+            <li key={x.games - i} title={`${C.QUEUE[g.q]}, ${signed(C, g.mmr)} MMR`} className={cx("display grid h-9 place-items-center rounded-md text-base font-bold tabular-nums", i === 0 && "pop-in", won ? "bg-good/20 text-good" : "bg-white/[0.1] text-ink")}>
               {g.score[0]}:{g.score[1]}
             </li>
           );
@@ -236,95 +277,5 @@ function Tally({ C, s, x, className }: { C: PlayerCopy; s: PlayerSave; x: LiveRu
         </div>
       ))}
     </dl>
-  );
-}
-
-/** What he is at, on one line. */
-function Now({ C, x }: { C: PlayerCopy; x: LiveRun }) {
-  const last = x.last[0];
-  const mmr = total(x);
-  return (
-    <>
-      <span className="flex min-w-0 items-center gap-2">
-        <span aria-hidden className="size-2 shrink-0 animate-pulse rounded-full bg-good motion-reduce:animate-none" />
-        <span className="truncate">{x.now?.a === "train" ? C.PROGRAM[x.now.p].n : x.now ? `${C.DAY.ranked} ${C.QUEUE[x.now.q]}` : ""}</span>
-      </span>
-      <span className="shrink-0 font-semibold tabular-nums text-ink">
-        {last ? `${last.score[0]}:${last.score[1]}` : ""} {x.games ? <span className={mmr >= 0 ? "text-good" : "text-bad"}>{signed(C, mmr)}</span> : null}
-      </span>
-    </>
-  );
-}
-
-/** One line of it, for the rail of the other pages: a press goes back to it. */
-export function LiveLine({ C, s, className }: { C: PlayerCopy; s: PlayerSave; className?: string }) {
-  const alone = useAlone();
-  const x = s.idle.live;
-  if (!alone || !x || !liveOpen(s) || !x.now) return null;
-  return (
-    <button type="button" title={C.DAY.live} onClick={() => go("home")} className={cx("flex w-full items-center justify-between gap-2 text-left text-[13px] text-sub hover:bg-white/[0.04]", className)}>
-      <Now C={C} x={x} />
-    </button>
-  );
-}
-
-/** The same on a phone, over its bar, with the way to stop it. The home has the dock itself. */
-export function AloneBar({ C, s, home }: { C: PlayerCopy; s: PlayerSave; home?: boolean }) {
-  const alone = useAlone();
-  const x = s.idle.live;
-  if (home || !alone || !x || !liveOpen(s) || !x.now) return null;
-  return (
-    <div className="fixed inset-x-0 bottom-[calc(44px+env(safe-area-inset-bottom))] z-30 flex min-h-12 items-center gap-3 border-t border-line bg-raised pl-4 pr-2 text-[15px] text-sub sm:bottom-0 lg:hidden">
-      <button type="button" onClick={() => go("home")} className="flex min-h-12 min-w-0 flex-1 items-center justify-between gap-3 text-left">
-        <Now C={C} x={x} />
-      </button>
-      <Button size="sm" variant="ghost" onClick={() => playerActions.stopAlone()}>
-        {C.DAY.stopAlone}
-      </Button>
-    </div>
-  );
-}
-
-/** When he is told to stop: what those games and trainings left. */
-export function AloneReport({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
-  const D = C.DAY;
-  const x = usePlayerStore((st) => st.aloneTold);
-  if (!x) return null;
-  const close = () => playerActions.closeAlone();
-  const queues = QUEUES.filter((q) => x.mmr[q] !== undefined);
-  return (
-    <Modal
-      open
-      title={D.live}
-      onClose={close}
-      actions={
-        <Button variant="primary" onClick={close}>
-          {C.AWAY.go}
-        </Button>
-      }
-    >
-      <Tally C={C} s={s} x={x} />
-      {queues.length ? (
-        <ul className="mt-4 divide-y divide-line border-y border-line">
-          {queues.map((q) => {
-            const r = rankOf(q, s.me.q[q].mmr);
-            const v = x.mmr[q] ?? 0;
-            return (
-              <li key={q} className="flex items-center gap-3 py-2.5">
-                <RankBadge rank={r.badge} variant="menu" size="sm" className="!size-11 shrink-0" />
-                <span className="min-w-0 flex-1 leading-tight">
-                  <span className="block text-[15px] font-semibold text-ink">{C.QUEUE[q]}</span>
-                  <span className="block truncate text-[13px] text-sub">
-                    {rankFull(C, r)}, {num(C, s.me.q[q].mmr)} MMR
-                  </span>
-                </span>
-                <span className={cx("display text-2xl font-bold tabular-nums leading-none", v > 0 ? "text-good" : v < 0 ? "text-bad" : "text-ink")}>{signed(C, v)}</span>
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
-      <Gains C={C} g={x.g} className="mt-4 !text-[15px]" />
-    </Modal>
   );
 }

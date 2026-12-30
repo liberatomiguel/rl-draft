@@ -396,6 +396,7 @@ export const PC_MOMENTS = {
   behind: 2,
   /** The same in a 1v1, where three goals are an ordinary game. */
   duel: { goals: 8, behind: 3 },
+  duo: { goals: 4, behind: 3 },
 } as const;
 
 export const PC_MATCH = {
@@ -409,7 +410,7 @@ export const PC_MATCH = {
   /** Shots and goals in an overtime, times. */
   overtime: { shot: 1.12, goal: 1 },
   /**
-   * A 1v1 is a game of its own (PC116): three times the goals of a 3v3. Real ranked games end with 9.3 goals in Diamond, 10.2 in
+   * A 1v1 is a game of its own (PC121): three times the goals of a 3v3. Real ranked games end with 9.3 goals in Diamond, 10.2 in
    * Champion and 12.2 in Grand Champion, both sides together (unravel.gg/stats, 36,000 replays), and the pros' with 12.5 (50 replays
    * of the viewer's). These take the place of the numbers of the same name; the win curve `k` holds.
    */
@@ -433,6 +434,21 @@ export const PC_MATCH = {
     tiltGoal: 0.0025,
     /** Every goal goes back to a kickoff for two: nobody carries the pressure over it. */
     momentum: { pull: 0.72, goal: 0, swing: 0.24, attack: 0.1 },
+  },
+  /** A 2v2 too: 5.9 goals in ranked, 5.6 between pros (50 replays), about the same at every level. */
+  duo: {
+    tickSeconds: 12,
+    ticks: 25,
+    overtimeMax: 100,
+    overtime: { shot: 1, goal: 0.45 },
+    goalGap: 8,
+    shot: 0.64,
+    first: 0.5,
+    goal: 0.365,
+    save: 0.56,
+    tiltAttack: 0.0062,
+    tiltGoal: 0.0028,
+    momentum: { pull: 0.72, goal: 0.2, swing: 0.24, attack: 0.1 },
   },
   /** Team strength from its three players, best first. */
   weights: { 1: [1], 2: [0.56, 0.44], 3: [0.4, 0.33, 0.27] } as Record<number, readonly number[]>,

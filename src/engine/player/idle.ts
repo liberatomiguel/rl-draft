@@ -12,7 +12,7 @@
  */
 
 import { PC_GROWTH, PC_IDLE as P, PC_RANKED, PC_SCORE, PC_TRAIN, QUEUES, type MechId, type ProgramId, type QueueId } from "@/config/playerCareer";
-import type { AwayTraining, BlockLog, IdleReport, LiveRun, PlayerSave, SessionGame, SessionState, Snapshot } from "./types";
+import type { AwayTraining, BlockLog, IdleMix, IdleReport, LiveRun, PlayerSave, SessionGame, SessionState, Snapshot } from "./types";
 import { checkAsks } from "./asks";
 import { weekNo } from "./calendar";
 import { checkPath } from "./chapters";
@@ -39,18 +39,24 @@ export const routineOpen = (s: PlayerSave): boolean => s.known.act.length >= PC_
 /** The time away opens once he has trained and played ranked by hand. */
 export const idleOpen = (s: PlayerSave): boolean => s.known.act.includes("train") && s.known.act.includes("ranked");
 
-/** What he does while he is away. */
-export const idleMix = (s: PlayerSave): Act[] => (s.idle.mix === "both" ? ["train", "ranked"] : [s.idle.mix]);
-
-/** What he can be left at: one queue, all of them, or free play. */
-export type IdleWhat = QueueId | "all" | "free";
-export const idleWhat = (s: PlayerSave): IdleWhat => (s.idle.mix === "train" ? "free" : s.idle.all ? "all" : s.idle.q);
-export function setIdleWhat(s: PlayerSave, x: IdleWhat): void {
-  if (x === "free") Object.assign(s.idle, { mix: "train", p: "freeplay" });
-  else Object.assign(s.idle, { mix: "ranked", all: x === "all", ...(x === "all" ? {} : { q: x }) });
+/** What he is left at (PC117): ranked, training or both; the queues, in turn; and one training, or all he knows in turn (null). */
+export interface IdlePlan {
+  mix: IdleMix;
+  qs: QueueId[];
+  p: ProgramId | null;
 }
+export function planOf(s: PlayerSave): IdlePlan {
+  const qs = QUEUES.filter((q) => s.idle.qs?.includes(q));
+  return { mix: s.idle.mix, qs: qs.length ? qs : [...QUEUES], p: s.idle.p };
+}
+export function setIdlePlan(s: PlayerSave, x: IdlePlan): void {
+  Object.assign(s.idle, { mix: x.mix, p: x.p, ...(x.qs.length ? { qs: [...x.qs] } : {}) });
+}
+/** Nobody left him at it: he does both, in the queues and with the training he picked. */
+const autoPlan = (s: PlayerSave): IdlePlan => ({ ...planOf(s), mix: "both" });
+const actsOf = (x: IdlePlan): Act[] => (x.mix === "both" ? ["train", "ranked"] : [x.mix]);
 /** The queue of the `n`th game. */
-const queueOf = (s: PlayerSave, n: number): QueueId => (s.idle.all ? QUEUES[n % QUEUES.length] : s.idle.q);
+const queueOf = (x: IdlePlan, n: number): QueueId => x.qs[n % x.qs.length];
 
 /** The share of a night's worth he has in him: a full absence halves it, the weeks he plays bring it back. */
 export function idleShare(s: PlayerSave): number {
@@ -89,20 +95,20 @@ function* slots(mix: readonly Act[], from: number): Generator<Slot> {
 const worth = (x: Slot, from: number, share: number): number => share * P.hour * (x.ms / HOUR) * Math.pow(P.fall, (x.end - from) / HOUR);
 
 /** His programme, or the coach's three in turn. */
-function programsOf(s: PlayerSave): ProgramId[] {
-  const own = s.idle.p;
+function programsOf(s: PlayerSave, plan: IdlePlan): ProgramId[] {
+  const own = plan.p;
   return own && programOpen(s, own) && programKnown(s, own) ? [own] : coachList(s, true).slice(0, 3);
 }
 const programAt = (list: readonly ProgramId[], x: Slot): ProgramId => list[x.n % list.length] ?? "freeplay";
 
 /** Run the trainings and the games that ended by `to`. `play`: false only teaches, to say what a night is worth. */
-function live(s: PlayerSave, from: number, to: number, play: boolean) {
+function live(s: PlayerSave, plan: IdlePlan, from: number, to: number, play: boolean) {
   const share = idleShare(s);
-  const list = programsOf(s);
+  const list = programsOf(s, plan);
   const time = new Map<ProgramId, { min: number; w: number }>();
   /** A night in each queue he plays: its games, its line of MMR, and the blocks it is worth. */
   const nights = new Map<QueueId, { x: SessionState; line: number[]; games: number; taught: number }>();
-  for (const x of slots(idleMix(s), from)) {
+  for (const x of slots(actsOf(plan), from)) {
     if (x.end > to) break;
     const w = worth(x, from, share);
     if (x.a === "train") {
@@ -111,7 +117,7 @@ function live(s: PlayerSave, from: number, to: number, play: boolean) {
       time.set(p, { min: t.min + x.ms / 60_000, w: t.w + w });
       continue;
     }
-    const q = queueOf(s, x.n);
+    const q = queueOf(plan, x.n);
     const night = nights.get(q) ?? { x: { ...newSession(s, "ranked", { q }), key: `away:${x.n}`, total: Infinity }, line: [s.me.q[q].mmr], games: 0, taught: 0 };
     nights.set(q, night);
     night.games += 1;
@@ -166,7 +172,9 @@ export function catchUp(s: PlayerSave, now: number): boolean {
   const { boost } = s.idle;
   s.me.energy = Math.max(energy, PC_GROWTH.tiredFrom);
   s.idle.boost = 0;
-  const did = live(s, from, from + lived, true);
+  // The page closed on what he had left him at goes on with that; anything else is both (PC117).
+  const run = s.idle.live;
+  const did = live(s, run?.now && !run.auto ? planOf(s) : autoPlan(s), from, from + lived, true);
   s.me.energy = energy;
   s.idle.boost = boost;
   s.idle.anchor = now;
@@ -251,7 +259,7 @@ export function nightOf(q: QueueId, line: readonly number[]): Night {
 
 // ---- on screen, with the page open ---------------------------------------------
 
-const newRun = (n: number): LiveRun => ({ n, now: null, games: 0, won: 0, trains: 0, mmr: {}, g: {}, last: [] });
+const newRun = (n: number, auto = false): LiveRun => ({ n, ...(auto ? { auto } : {}), now: null, games: 0, won: 0, trains: 0, mmr: {}, g: {}, last: [] });
 
 /** Real time a game takes at normal speed: the clock, and overtime when there was one. */
 export const scoreMs = (ot: boolean): number => PC_SCORE.gameMs + (ot ? PC_SCORE.overtimeMs : 0);
@@ -320,15 +328,11 @@ export function liveStep(s: PlayerSave, now: number): boolean {
   }
   // A page in the background ticks now and then: the next thing starts where the last one ended.
   const at = on && now >= on.at + on.ms && now - on.at - on.ms < P.minMs ? on.at + on.ms : now;
-  // A few games, then a training.
-  const mix = idleMix(s);
-  const round = P.live.games + 1;
-  const a: Act = mix.length === 2 ? (run.n % round === round - 1 ? "train" : "ranked") : mix[0];
-  if (a === "train") {
-    const list = programsOf(s);
-    run.now = { a, p: list[Math.floor(run.n / (mix.length === 2 ? round : 1)) % list.length] ?? "freeplay", at, ms: P.live.trainMs };
-  } else {
-    const q = queueOf(s, run.n);
+  const plan = run.auto ? autoPlan(s) : planOf(s);
+  const next = turnAt(plan, programsOf(s, plan), run.n);
+  if (next.a === "train") run.now = { ...next, at, ms: P.live.trainMs };
+  else {
+    const { a, q } = next;
     const d: SessionState = { ...newSession(s, "ranked", { q }), key: liveKey(run.n), total: 1 };
     // Played out on a copy of the ladder: it is booked when the clock ends.
     const line = { ...s.me.q[q] };
@@ -351,19 +355,30 @@ export function liveStep(s: PlayerSave, now: number): boolean {
   return true;
 }
 
+/** What he does at the `n`th turn: a few games, then a training. The queues and the trainings each keep their own turn. */
+function turnAt(plan: IdlePlan, list: readonly ProgramId[], n: number): { a: "train"; p: ProgramId } | { a: "ranked"; q: QueueId } {
+  const both = plan.mix === "both";
+  const round = P.live.games + 1;
+  const k = Math.floor(n / round);
+  if (plan.mix === "train" || (both && n % round === round - 1)) return { a: "train", p: list[(both ? k : n) % list.length] ?? "freeplay" };
+  return { a: "ranked", q: queueOf(plan, both ? k * P.live.games + (n % round) : n) };
+}
+/** The trainings a plan goes round, and the next things he does when left at it. */
+export const planPrograms = (s: PlayerSave, plan: IdlePlan): ProgramId[] => programsOf(s, plan);
+export function comingUp(s: PlayerSave, plan: IdlePlan, count: number): ReturnType<typeof turnAt>[] {
+  const list = programsOf(s, plan);
+  const n = s.idle.live?.n ?? 0;
+  return Array.from({ length: count }, (_, i) => turnAt(plan, list, n + i));
+}
+
 /** He sat down himself: what was on screen is left there, and the count stays. */
 export function restRun(s: PlayerSave): void {
   if (s.idle.live) s.idle.live.now = null;
 }
 
-/** Left at it: the count starts again from nothing. */
-export function startRun(s: PlayerSave): void {
-  s.idle.live = newRun(s.idle.live?.n ?? 0);
-}
-/** Something else to be at: the game on screen is dropped. */
-export function switchRun(s: PlayerSave, x: IdleWhat): void {
-  setIdleWhat(s, x);
-  restRun(s);
+/** Left at it: the count starts again from nothing. `auto`: nobody left him, the page was quiet. */
+export function startRun(s: PlayerSave, auto = false): void {
+  s.idle.live = newRun(s.idle.live?.n ?? 0, auto);
 }
 
 /** What the run has done so far, as two lines that move: the rank of a queue and the overall, each from where the run found it to where it is. */
@@ -374,16 +389,17 @@ export interface Climb {
   /** Steps gone up since the run began. */
   ups: number;
 }
-export function climbOf(s: PlayerSave, q: QueueId): Climb & { divs: number } {
-  const mmr = s.me.q[q].mmr;
-  const was = mmr - (s.idle.live?.mmr[q] ?? 0);
+export const climbOf = (s: PlayerSave, q: QueueId) => rankClimb(q, s.me.q[q].mmr - (s.idle.live?.mmr[q] ?? 0), s.me.q[q].mmr);
+export function rankClimb(q: QueueId, was: number, mmr: number): Climb & { divs: number } {
   const [a, b] = [rankView(q, was), rankView(q, mmr)];
   return { from: a.index < b.index ? 0 : a.index > b.index ? 1 : a.progress, to: b.progress, ups: b.index - a.index, divs: divisionsUp(q, was, mmr) };
 }
 export function growthOf(s: PlayerSave): Climb & { ovr: number; gained: number } {
   const g = s.idle.live?.g ?? {};
   const was = Object.fromEntries(Object.entries(s.me.attrs).map(([k, v]) => [k, v - (g[k as keyof typeof g] ?? 0)])) as PlayerSave["me"]["attrs"];
-  const [a, b] = [overallOf(was), overallOf(s.me.attrs)];
+  return ovrClimb(overallOf(was), overallOf(s.me.attrs));
+}
+export function ovrClimb(a: number, b: number): Climb & { ovr: number; gained: number } {
   const ups = Math.floor(b) - Math.floor(a);
   return { ovr: b, gained: Math.max(0, b - a), from: ups > 0 ? 0 : a - Math.floor(a), to: b - Math.floor(b), ups };
 }

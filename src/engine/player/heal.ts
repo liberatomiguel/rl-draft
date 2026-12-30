@@ -84,14 +84,16 @@ function refit(s: PlayerSave): PlayerSave {
   // The sessions saved up went away, and a report in the old words with them.
   delete (s.idle as { bank?: unknown }).bank;
   if (s.idle.report && !("lived" in s.idle.report)) s.idle.report = null;
-  // Training and ranked in turn is every queue now (PC69).
-  if (s.idle.mix === "both") Object.assign(s.idle, { mix: "ranked", all: true });
+  // One thing at a time became a plan with both (PC117).
+  if (!s.idle.qs) Object.assign(s.idle, { mix: "both", p: null, qs: [...QUEUES] });
   // Notes of the newsroom from before they were numbered.
   if (s.wire?.some((x) => !x.no)) s.wire = [];
   // How games are shown: the ones to watch, at what speed.
   if (!s.view?.pace) s.view = newView();
   const old = !s.ladder;
   newLadders(s);
+  // The ranks he already had are no news.
+  s.view.ranks ??= Object.fromEntries(QUEUES.map((q) => [q, rankIndexOf(q, s.me.q[q].peak)])) as Record<QueueId, number>;
   strangers(s);
   followClub(s);
   // Six games a night, always (PC57).
@@ -213,7 +215,7 @@ export function heal(s: PlayerSave): PlayerSave {
     worldsWinners: o.worldsWinners ?? [],
     tally: o.tally ?? {},
     asks: null,
-    idle: { on: o.idle.on, anchor: o.idle.anchor, report: null, boost: 0, mix: "ranked", p: null, q: "3v3", all: true },
+    idle: { on: o.idle.on, anchor: o.idle.anchor, report: null, boost: 0, mix: "both", p: null, qs: [...QUEUES], q: "3v3", all: true },
     ladder: 3,
     retired: o.retired ?? null,
   };

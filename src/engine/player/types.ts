@@ -873,6 +873,8 @@ export interface LiveRun {
   /** Trainings and games started since the first ever: the seed of the next. */
   n: number;
   now: LiveNow | null;
+  /** Nobody left him at it: a page nobody touched did, so he does both things (PC117). */
+  auto?: true;
   /** Since the page was opened, or the last report. */
   games: number;
   won: number;
@@ -922,7 +924,7 @@ export interface PlayerSave {
   /** What he has done once by hand: the routine may do it from then on. */
   known: { act: ActivityId[]; prog: Partial<Record<ProgramId, { n: number; best: number }>> };
   /** How games are shown: which ones, and how each is played on the stage. */
-  view: { ranked: WatchId; scrim: WatchId; cup: WatchId; official: WatchId; pace: Record<"ranked" | "scrim" | "cup" | "official", PaceId>; speed: number; replays: boolean; /** The day straight to its result, without playing it. */ auto?: boolean; /** The queues he searches at once. */ queues?: QueueId[]; /** The clock of the ranked scoreboard: 1, 2 or 4 times. */ clock?: number; /** The camera of the 3D stage; behind his own car until he picks another. */ camera?: "player" | "director" | "3d" | "tactical"; /** The last thing that happened when a breaking story was shown to him (`breakingOf`). */ told?: number };
+  view: { ranked: WatchId; scrim: WatchId; cup: WatchId; official: WatchId; pace: Record<"ranked" | "scrim" | "cup" | "official", PaceId>; speed: number; replays: boolean; /** The day straight to its result, without playing it. */ auto?: boolean; /** The queues he searches at once. */ queues?: QueueId[]; /** The clock of the ranked scoreboard: 1, 2 or 4 times. */ clock?: number; /** The camera of the 3D stage; behind his own car until he picks another. */ camera?: "player" | "director" | "3d" | "tactical"; /** The last thing that happened when a breaking story was shown to him (`breakingOf`). */ told?: number; /** The highest rank of each queue he has been shown (`rankNews`). */ ranks?: Record<QueueId, number> };
   team: PcTeam | null;
   offers: Offer[];
   contacts: Contact[];
@@ -1018,7 +1020,7 @@ export interface PlayerSave {
    * The time away: what he does in it, and how much of an absence's worth was left
    * at week `w` (absent: all of it). `boost`: blocks of practice worth double.
    */
-  idle: { on: boolean; anchor: number; report: IdleReport | null; boost: number; mix: IdleMix; p: ProgramId | null; q: QueueId; /** Every queue in turn, not only `q`. */ all?: boolean; left?: { w: number; v: number }; live?: LiveRun };
+  idle: { on: boolean; anchor: number; report: IdleReport | null; boost: number; mix: IdleMix; /** The one training he repeats; null: all he knows, in turn. */ p: ProgramId | null; /** The queues he plays, in turn. */ qs?: QueueId[]; /** What `qs` replaced: written for the versions up to 2.4.11 only. */ q: QueueId; all?: boolean; left?: { w: number; v: number }; live?: LiveRun };
   /** 2: each queue has its own ladder (PC55). 3: no fans from the low ranks (PC65). Absent in saves from before both. */
   ladder?: 2 | 3;
   retired: { s: number; w: number; age: number } | null;

@@ -73,6 +73,20 @@ export const topPos = (s: PlayerSave): number => Math.max(...QUEUES.map((q) => p
 export const peakPos = (s: PlayerSave): number => Math.max(...QUEUES.map((q) => posOf(q, s.me.q[q].peak)));
 export const peakRank = (s: PlayerSave): number => Math.min(TOP, Math.floor(peakPos(s) + 1e-6));
 
+/** Ranks he reached and has not been shown yet (PC119). */
+export const rankNews = (s: PlayerSave): { q: QueueId; from: number; to: number }[] =>
+  QUEUES.map((q) => {
+    const to = rankIndexOf(q, s.me.q[q].mmr);
+    return { q, from: s.view.ranks?.[q] ?? to, to };
+  }).filter((x) => x.to > x.from);
+export function rankSeen(s: PlayerSave, q: QueueId): void {
+  if (s.view.ranks) s.view.ranks[q] = Math.max(s.view.ranks[q], rankIndexOf(q, s.me.q[q].mmr));
+}
+/** A night he sits down for counts from the rank he has: one he lost and wins back is news again. By himself only a new one is. */
+export function rankFrom(s: PlayerSave, q: QueueId, mmr: number): void {
+  if (s.view.ranks) s.view.ranks[q] = Math.min(s.view.ranks[q], rankIndexOf(q, mmr));
+}
+
 /** The MMR a level holds in a queue. */
 export const mmrOfLevel = (q: QueueId, level: number): number => mmrAt(q, lerpTable(R.target, level));
 

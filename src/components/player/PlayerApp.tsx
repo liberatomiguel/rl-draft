@@ -19,7 +19,9 @@ import { ChapterOpening } from "./Chapter";
 import { HomeArea } from "./HomeArea";
 import { Rail } from "./Rail";
 import { useLiveRun } from "./home/hands";
-import { AloneBar, AloneReport } from "./home/LiveDock";
+import { Autopilot } from "./home/LiveDock";
+import { AloneReport } from "./report/RunResult";
+import { RankUp } from "./home/RankUp";
 import { resultOf } from "./home/Results";
 import { Breaking } from "./home/Breaking";
 import { AwayModal } from "./report/Away";
@@ -122,6 +124,8 @@ const staged = (s: PlayerSave) => s.phase === "retired" || Boolean((s.phase === 
 
 function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const where = useWhere();
+  const alone = usePlayerStore((x) => x.alone) !== null;
+  const told = usePlayerStore((x) => x.aloneTold) !== null;
   useWake(s.phase !== "retired");
   useLiveRun(s.phase !== "retired");
   useEffect(() => readyWhenIdle(NEXT), []);
@@ -169,7 +173,7 @@ function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     window.scrollTo(0, 0);
   }, [page]);
 
-  const away = s.idle.report ? <AwayModal key={s.idle.report.ms} C={C} r={s.idle.report} /> : null;
+  const away = s.idle.report ? <AwayModal key={s.idle.report.ms} C={C} s={s} r={s.idle.report} /> : null;
   if (staged(s))
     return (
       <>
@@ -186,9 +190,10 @@ function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         {at.key === "home" ? <HomeArea C={C} s={s} /> : <PlayerPage key={at.key} C={C} s={s} page={at} view={view} />}
       </div>
       {away}
-      <AloneBar C={C} s={s} home={at.key === "home"} />
+      <Autopilot C={C} s={s} />
       <AloneReport C={C} s={s} />
-      <Breaking C={C} s={s} busy={away !== null} />
+      <RankUp C={C} s={s} busy={away !== null || told} alone={alone} />
+      <Breaking C={C} s={s} busy={away !== null || alone} />
     </div>
   );
 }

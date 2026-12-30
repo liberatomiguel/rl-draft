@@ -34,7 +34,7 @@ export function useLiveRun(on: boolean): void {
       const state = usePlayerStore.getState();
       if (state.alone) return playerActions.live(true);
       const s = activePlayer(state);
-      // A dialog open is something he is reading.
+      // A dialog open is something he is reading, or the plan he is setting.
       if (!s?.idle.on || document.querySelector("[role=dialog]")) return touch();
       if (document.visibilityState === "visible" && performance.now() - last >= PC_IDLE.live.quietMs) playerActions.leaveAlone("quiet");
     }, TICK);

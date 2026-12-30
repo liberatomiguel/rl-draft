@@ -5,7 +5,6 @@
 import { useState, type ReactNode } from "react";
 import { PC_TIME, type ProgramId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { programKnown } from "@/engine/player/programs";
 import type { PlayerSave } from "@/engine/player/types";
 import { sfx } from "@/lib/sfx";
 import { playerActions } from "@/store/playerStore";
@@ -42,6 +41,6 @@ export function useTrain(C: PlayerCopy, s: PlayerSave): Train {
       sfx.start();
       setP(x);
     },
-    stage: p ? <Hands><Drill C={C} s={s} p={p} onBack={() => setP(null)} onDone={run} onSkip={programKnown(s, p) ? () => run(null) : undefined} /></Hands> : null,
+    stage: p ? <Hands><Drill C={C} s={s} p={p} onBack={() => setP(null)} onDone={run} onSkip={s.known.act.includes("train") ? () => run(null) : undefined} /></Hands> : null,
   };
 }
