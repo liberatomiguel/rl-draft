@@ -21,7 +21,7 @@ import { catchUp, climbOf, comingUp, growthOf, idleShare, liveStep, nightOf, pla
 import { buyGear, gearLevel, lentLevel } from "./life";
 import { boxAt, ctxOf, npc, planEdge, playGame, playVs, seriesOver, sideFrom, stanceVs, startSeries, strangers } from "./match";
 import { news, wireNote } from "./news";
-import { acceptOffer, dressTeam, formTrio, indieOffer, passMeet, trioOffers } from "./offers";
+import { acceptOffer, callPartner, callsOf, dressTeam, formTrio, indieOffer, passMeet, trioOffers } from "./offers";
 import { coachProgram, mechLevel, mechOpen, programLock, programOpen } from "./programs";
 import { boardPlace, worldBoard } from "./board";
 import { divisionsUp, gamePoints, heldMmr, lobbyOf, mmrAt, modernMmr, nightQueue, peakPos, peakRank, rankIndexOf, rankNews, rankSeen, rankView, teamRating } from "./ranked";
@@ -125,6 +125,25 @@ describe("day one", () => {
     expect(routineOpen(s)).toBe(true);
   });
 
+  it("every team whose trial he passed calls, whole, and nobody else (PC123)", () => {
+    const s = ready();
+    const pool = s.scene.players;
+    const four = Object.values(pool).slice(0, 4).map((p) => ({ ...p }));
+    s.trials = [
+      { team: "Passed Ok", mates: four.slice(0, 2), rating: 6.6, liked: true, w: 3 },
+      { team: "Said No", mates: four.slice(0, 2), rating: 5.1, liked: false, w: 6 },
+      { team: "Passed Well", mates: four.slice(2, 4), rating: 7.8, liked: true, w: 11 },
+    ];
+    s.contacts = [];
+    s.me.q["3v3"].mmr = s.me.q["3v3"].peak = 2400;
+    callPartner(s);
+    const calls = callsOf(s.meet!);
+    expect(calls.map((c) => [c.team, c.rating])).toEqual([["Passed Well", 7.8], ["Passed Ok", 6.6]]);
+    expect(calls.map((c) => c.mates.map((p) => p.n))).toEqual([four.slice(2, 4).map((p) => p.n), four.slice(0, 2).map((p) => p.n)]);
+    expect(formTrio(s, 1, "Passed Ok")).toBe(true);
+    expect(s.team!.mates.map((p) => p.n)).toEqual(four.slice(0, 2).map((p) => p.n));
+  });
+
   it("the partner calls at Champion, waits, and the trio is his to put together", { timeout: 30000 }, () => {
     const s = ready();
     for (let i = 0; i < 80 && !s.meet; i++) {
@@ -148,7 +167,14 @@ describe("day one", () => {
     expect(formTrio(s, 0, " ")).toBe(false);
     expect(formTrio(s, 0, Object.values(s.scene.orgs)[0].n)).toBe(false);
     const crest = { id: "shield:star", colors: { primary: "#112233", secondary: "#ffffff" } };
-    expect(formTrio(s, 2, "  Late   Shift ", crest)).toBe(true);
+    const called = s.meet!.calls![0].mates.map((m) => m.n);
+    // A save from before PC123 has no calls: the same two.
+    const old = clone(s);
+    delete old.meet!.calls;
+    expect(formTrio(old, 0, "Late Shift")).toBe(true);
+    expect(old.team!.mates.map((m) => m.n)).toEqual(called);
+    expect(formTrio(s, 0, "  Late   Shift ", crest)).toBe(true);
+    expect(s.team!.mates.map((m) => m.n)).toEqual(called);
     expect([s.team!.name, s.team!.crest]).toEqual(["Late Shift", crest]);
     expect(dressTeam(s, "Night Shift", { ...crest, id: "round:star" })).toBe(true);
     expect([s.team!.name, s.team!.crest!.id]).toEqual(["Night Shift", "round:star"]);

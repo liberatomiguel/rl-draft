@@ -80,7 +80,9 @@ export function endTalk(s: PlayerSave, aim: number): void {
 
 // ---- the trials -------------------------------------------------------------
 
-const wants = (s: PlayerSave) => [...(s.trials ?? [])].filter((t) => t.liked && !t.open).sort((a, b) => b.rating - a.rating)[0] ?? null;
+/** The teams whose trial he passed, the one that liked him most first. */
+export const wantedBy = (s: PlayerSave) => [...(s.trials ?? [])].filter((t) => t.liked && !t.open).sort((a, b) => b.rating - a.rating);
+const wants = (s: PlayerSave) => wantedBy(s)[0] ?? null;
 /** The team that keeps a seat for him until he is Champion. */
 export const waitingTeam = (s: PlayerSave) => (s.path.ch === 1 && !s.team && !s.meet ? wants(s) : null);
 

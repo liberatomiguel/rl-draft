@@ -10,6 +10,20 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.15] - 2026-12-29 - Player Career: the first team comes whole, every arena in the matches
+
+Decisions PC123, PC124. Saves only gain `meet.calls`.
+
+### Changed
+- **The first team no longer asks who the third player is.** Whoever calls comes with two players, a name and a crest: the answer is yes or not now. The name and the crest change behind one button, there or later on the Team page.
+- **The teams that call are the ones that tried him out.** Each trial he passed (two at most) is a team on that page, with his average in it. With none passed, two players from ranked call.
+
+### Fixed
+- **The arena never changed inside a series of the Player Career**, and only three of the seven came up. Root cause: `MatchRun` drew one arena by the match's key (`hash(runKey) % 3`) for the whole series. It follows the game's number now, in the rotation of the manager and of the Friends League.
+- A second team whose trial he had passed never called. Root cause: `callPartner` read only the best rated trial (`waitingTeam`).
+
+---
+
 ## [2.4.14] - 2026-12-29 - The goals of a 1v1 and a 2v2, and the psycho
 
 Decisions PC121, PC122. The match viewer goes to 0.20.0 with it: the tree and the stage ship together. No save changes.
@@ -21,6 +35,8 @@ Decisions PC121, PC122. The match viewer goes to 0.20.0 with it: the tree and th
 - **1v1 games of the Player Career have about ten goals, not three and a half** (9.7 at Diamond, 12.4 at the top, both sides), as real ones do. Same chances of winning, same size of rating. Root cause: one goal rate, fitted to 3v3, served every size.
 - **2v2 games of the Player Career have about six goals, not three and a half**, for the same reason.
 - **1v1 and 2v2 overtimes**: most end within 3 to 7 minutes, and one in about a thousand passes 15, up to 20. A goal can come in the first seconds.
+
+---
 
 ## [2.4.13] - 2026-12-29 - Player Career: simulate trainings, the autopilot on the whole screen, a new rank celebrated
 

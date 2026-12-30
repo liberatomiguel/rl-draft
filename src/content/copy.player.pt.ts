@@ -519,19 +519,6 @@ export const PLAYER_PT: PlayerCopy = {
     dreamPick: "Escolher o clube dos sonhos",
     dreamNone: "Sem clube dos sonhos",
   },
-  MEET: {
-    d: (who, q) => `Vocês vivem se encontrando no ${q}. ${who} quer montar um time com você e tem três nomes para a última vaga.`,
-    third: "Quem completa o trio?",
-    kind: [
-      { n: "Pronto agora", d: "O melhor hoje. Pouco espaço para crescer." },
-      { n: "Parelho", d: "No seu nível, e cresce junto com você." },
-      { n: "Talento bruto", d: "Atrás de você hoje. É quem mais pode crescer." },
-    ],
-    name: "Como o time se chama?",
-    go: "Formar o time",
-    later: "Ainda não",
-    waiting: (who) => `${who} espera uma resposta sobre o time.`,
-  },
 
   TEAM: {
     tabs: { offers: "Propostas", interest: "Interesse" },

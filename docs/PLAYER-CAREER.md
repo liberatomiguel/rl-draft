@@ -3,7 +3,7 @@
 Written from scratch on 2026-12-22, redesigned on 2026-12-23 after Miguel's
 second design document (GDD v2: chapters, flow, calendar, training, matches,
 economy), every screen made again on 2026-12-24, and the days,
-ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC120 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
+ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC124 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
 discarded. This file is the design and the map; numbers live in
 `src/config/playerCareer.ts`.
 
@@ -216,6 +216,8 @@ presses: they do move the calendar and stop for whatever needs an answer.
 - **PC120 One board for what he did alone** (`report/RunResult.tsx`): the autopilot's results and the time away read the same way. The order shown in the plan is the engine's (`comingUp`), not a drawing of it.
 - **PC121 A 1v1 has the goals of a 1v1 (Miguel, 29/12: "os jogos estão sendo sempre de 2 gols").** One goal rate, fitted to 3v3, served every size: 3.4 goals a game. `PC_MATCH.duel` is the 1v1's own (`paceOf`): 9.6 goals at Diamond, both sides together, to 12.5 at the top, more with the level. Measured on: 9.3 Diamond, 10.2 Champion, 12.2 Grand Champion (unravel.gg/stats, 36,000 ranked replays), 12.5 the pros (50 replays of the viewer's). The win curve `k` and the size of a rating hold; 3v3 plays the same games as before. A 2v2 has its own too (`PC_MATCH.duo`): 5.9 goals at every level (5.9 ranked, 5.6 the pros). Overtimes: most end within 3 to 7 minutes, near twenty is one in thousands (his words). A goal in the first seconds can happen.
 - **PC122 The psycho (Miguel, 29/12).** After the side wall shot, 84 of mechanics. On the stage it was part of the double tap: who had the double tap and not this one does not do it any more.
+- **PC123 The first team comes whole (Miguel, 29/12: "já vir com dois players que te chamaram").** `meet.calls`: every team whose trial he passed, with the two who tried him out; with none, somebody he met in ranked and one more. It replaces the choice of a third. `callsOf` reads the saves from before; `partner`, `thirds` and `names` are still written for older versions.
+- **PC124 The arena follows the game's number (Miguel, 29/12).** `viewerArenaOf`, the same rotation in the three modes: Night Stadium, Temple, Arc Dome, Park, Downtown, Neon District, Grand Stadium. Game 4 is always Park, games skipped or not.
 - **PC112 The amateur year (Miguel, 29/12: "a ideia é sentir uma progressão mesmo, começando de baixo").** The RLCS stays at fifteen, its real age limit. Until then there is a cup every other weekend, each split closes with the Rising Cup and the year with the Season Finals. Prizes go up by the size of the cup and start very low, over the raise of PC105's version.
 
 ## Loop

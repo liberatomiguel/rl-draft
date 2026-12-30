@@ -24,5 +24,4 @@ export const EARLY_PT: typeof EARLY_EN = {
   trialNeed: (v) => `Eles querem nota média de ${v}`,
   trialDone: (t) => `${t} vai pensar e te chama em breve.`,
   waits: (t) => `${t} está guardando uma vaga para você.`,
-  meetTrial: (who, team) => `Você chegou a Campeão, e ${team} cumpriu a palavra: ${who} quer você no time. Escolha quem joga com vocês, o nome e o escudo.`,
 };

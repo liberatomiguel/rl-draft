@@ -50,7 +50,7 @@ export const MAIL_PT: typeof MAIL_EN = {
     goalMet: { t: () => "Meta cumprida", d: (p) => `O time fez o que pedimos nesta temporada. Seu bônus de ${p.money} já foi pago.` },
     goalMissed: { t: () => "A meta da temporada", d: () => "Não chegamos à meta da temporada. Esperamos mais da próxima: duas metas seguidas sem cumprir podem encerrar um contrato." },
     mateLeft: { t: (p) => `${p.name} está de saída`, d: (p) => `${p.name} assinou com ${p.by} e não joga mais por ${p.team}. O time terá alguém novo.` },
-    meet: { t: () => "Vamos montar um time?", d: () => "Você joga bem, e eu procuro gente que leve isso a sério. Conheço alguns jogadores que podem ser o nosso terceiro.\n\nSe topar, a gente escolhe o nome e o escudo." },
+    meet: { t: () => "Quer fechar o time com a gente?", d: () => "Você joga bem, e a gente procura alguém que leve isso a sério. Já somos dois, e falta um.\n\nA vaga é sua, se quiser." },
     deal: { t: (p) => `Patrocínio: ${p.payText}`, d: (p) => `Acompanhamos a sua carreira e queremos ${p.brandName} com você.\n\nEstas são as nossas condições.` },
     dealDone: { t: () => "Seu bônus foi pago", d: (p) => `Você cumpriu o combinado. O bônus de ${p.money} já está na sua conta.` },
     eligible: { t: () => "Você já pode jogar a RLCS", d: () => "Você fez 15 anos, a idade mínima para competir na RLCS.\n\nInscreva-se com o seu time na próxima Qualificatória Aberta." },

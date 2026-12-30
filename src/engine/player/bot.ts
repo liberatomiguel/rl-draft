@@ -35,7 +35,7 @@ function plan(s: PlayerSave, style: BotStyle): void {
 }
 
 function pickOffer(s: PlayerSave): void {
-  if (s.meet) formTrio(s, 1, s.meet.names[0]);
+  if (s.meet) formTrio(s, 0, s.meet.names[0]);
   if (!s.offers.length) return;
   const now = s.team ? myTeamStrength(s) : 0;
   const score = (o: PlayerSave["offers"][number]) => o.strength + (o.role === "sub" ? -4 : 0) + (o.kind === "org" ? 3 : 0);

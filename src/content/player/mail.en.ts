@@ -37,7 +37,7 @@ const K: Record<MailKind, Letter> = {
   goalMet: { t: () => "Goal met", d: (p) => `The team did what we asked for this season. Your bonus of ${p.money} has been paid.` },
   goalMissed: { t: () => "The season's goal", d: () => "We did not reach the goal of the season. We expect more from the next one: two missed goals in a row can end a contract." },
   mateLeft: { t: (p) => `${p.name} is leaving`, d: (p) => `${p.name} has signed for ${p.by} and does not play for ${p.team} any more. There will be somebody new in the lineup.` },
-  meet: { t: () => "Shall we make a team?", d: () => "You play well, and I am looking for people who take this seriously. I know a few players who could be our third.\n\nIf you are in, we pick the name and the crest." },
+  meet: { t: () => "Will you be our third?", d: () => "You play well, and we are looking for somebody who takes this seriously. There are two of us, and one seat left.\n\nIt is yours if you want it." },
   deal: { t: (p) => `Sponsorship: ${p.payText}`, d: (p) => `We follow your career, and we would like to have ${p.brandName} with you.\n\nThese are our terms.` },
   dealDone: { t: () => "Your bonus is paid", d: (p) => `You did what we agreed on. The bonus of ${p.money} is in your account.` },
   eligible: { t: () => "You can play in the RLCS", d: () => "You are now 15, the minimum age to compete in the RLCS.\n\nRegister with your team for the next Open Qualifier." },

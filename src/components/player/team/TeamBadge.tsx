@@ -67,29 +67,6 @@ export function MakeCrest({ d, onChange }: { d: Dress; onChange: (d: Dress) => v
   );
 }
 
-/** A few to pick from, and the way to his own. */
-export function ReadyMade({ C, names, d, own, onPick, onOwn }: { C: PlayerCopy; names: readonly string[]; d: Dress; own: boolean; onPick: (d: Dress) => void; onOwn: () => void }) {
-  const tile = "flex min-h-28 flex-col items-center justify-center gap-2 rounded-lg px-2 py-3 text-center text-[15px] font-semibold leading-tight text-ink transition-colors";
-  return (
-    <div role="radiogroup" aria-label={C.DAY.mark} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-      {names.map((name) => {
-        const x: Dress = { name, crest: readyCrest(name) };
-        const on = !own && d.name === name;
-        return (
-          <button key={name} type="button" role="radio" aria-checked={on} onClick={() => (sfx.click(), onPick(x))} className={cx(tile, on ? "picked" : "bg-white/[0.04] hover:bg-white/[0.07]")}>
-            <DressMark d={x} className="!size-14" />
-            {name}
-          </button>
-        );
-      })}
-      <button type="button" role="radio" aria-checked={own} onClick={() => (sfx.click(), onOwn())} className={cx(tile, own ? "picked" : "bg-white/[0.04] hover:bg-white/[0.07]")}>
-        <span aria-hidden className="grid size-14 place-items-center rounded-lg border-2 border-dashed border-line-strong text-2xl leading-none">+</span>
-        {C.DAY.own}
-      </button>
-    </div>
-  );
-}
-
 /** Later, from the team's page. */
 export function EditBadge({ C, s, onClose }: { C: PlayerCopy; s: PlayerSave; onClose: () => void }) {
   const t = s.team!;

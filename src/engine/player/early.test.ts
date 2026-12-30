@@ -139,7 +139,7 @@ describe("the first chapter (PC84 to PC87)", () => {
     openChapter(s);
     expect(canPlayFriend(s)).toBe(false);
     for (let i = 0; i < 12; i++) if (s.phase === "week" && !s.meet) playBlock(s, { a: "train" }, 0.8);
-    if (s.meet) formTrio(s, 1, s.meet.names[0]);
+    if (s.meet) formTrio(s, 0, s.meet.names[0]);
     expect(s.clock.w).toBeGreaterThan(0);
   });
 });

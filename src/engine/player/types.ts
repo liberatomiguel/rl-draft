@@ -212,6 +212,14 @@ export interface Meet {
   names: string[];
   /** They tried him out before (PC84). */
   trial?: true;
+  /** The teams that call, whole (PC123). `partner`, `thirds` and `names` say the first of them to versions up to 2.4.13. */
+  calls?: MeetCall[];
+}
+/** A team that wants him: its two players, and what he averaged when they tried him out. */
+export interface MeetCall {
+  team: string;
+  mates: ScenePlayer[];
+  rating?: number;
 }
 
 /** A team one short: who they are, and how the trial went. */

@@ -22,5 +22,4 @@ export const EARLY_EN = {
   trialNeed: (v: string) => `They want an average rating of ${v}`,
   trialDone: (t: string) => `${t} will think about it and get back to you soon.`,
   waits: (t: string) => `${t} is keeping a seat for you.`,
-  meetTrial: (who: string, team: string) => `You are Champion, and ${team} kept its word: ${who} wants you in the team. Pick who plays with you, the name and the crest.`,
 };

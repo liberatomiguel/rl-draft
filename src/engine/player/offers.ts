@@ -3,7 +3,7 @@
 import { OBJECTIVES, OBJECTIVE_OF, PC_DIFFICULTY, PC_OFFERS as P, PC_OFFICIAL, PC_ORG, PC_TEAM as T, PC_TIME, REGIONS_PC, STAFF_FX, TRAIT_FX, type ObjectiveId } from "@/config/playerCareer";
 import { orgNamePoolFor } from "@/engine/career/names";
 import type { Rng } from "@/lib/rng";
-import type { EventKind, Meet, Offer, PcTeam, PlayerSave, Region, SceneOrg, ScenePlayer, TeamCrest } from "./types";
+import type { EventKind, Meet, MeetCall, Offer, PcTeam, PlayerSave, Region, SceneOrg, ScenePlayer, TeamCrest } from "./types";
 import { ME, MY_TEAM } from "./types";
 import { ageAt, seasonYearOf, weekInfo, weekNo } from "./calendar";
 import { overallOf } from "./growth";
@@ -13,7 +13,7 @@ import { clampN, lerpTable, rngOf, round2 } from "./rand";
 import { peakPos } from "./ranked";
 import { freeReals, makePlayer, orgStrength, realSeats, styleOf, topUp } from "./scene";
 import { dreamSigned } from "./scouts";
-import { waitingTeam } from "./early";
+import { waitingTeam, wantedBy } from "./early";
 import { knownNames, mix, tierOf } from "./team";
 import { checkAsks } from "./asks";
 import { PC_RANKED } from "@/config/playerCareer";
@@ -86,7 +86,10 @@ export function trioOffers(s: PlayerSave, count = 3): Offer[] {
 
 // ---- the first partner (chapter 1) ------------------------------------------
 
-/** Champion: the team that tried him out calls, or somebody from ranked with an idea for one. Nobody does before that (PC84). */
+/** The teams that call him. A save from before PC123 has one: its partner and the even one of the thirds. */
+export const callsOf = (m: Meet): MeetCall[] => m.calls ?? [{ team: m.names[0], mates: [m.partner, m.thirds[1] ?? m.thirds[0]] }];
+
+/** Champion: the teams whose trial he passed call, or two players from ranked with an idea for one. Nobody does before that (PC84). */
 export function callPartner(s: PlayerSave): void {
   if (s.team || s.meet || s.path.ch > 1) return;
   if (peakPos(s) < PC_RANKED.partner.rank) return;
@@ -111,7 +114,20 @@ export function callPartner(s: PlayerSave): void {
   if (waits) thirds[1] = { ...waits.mates[1], o: round2(clampN(waits.mates[1].o, o - 0.6, o + 1.4)), p: thirds[1].p, k: kinds[1] };
   const names = rng.shuffle(orgNamePoolFor(s.me.region, s.seed, "local", 4).filter((n) => n !== s.friend?.team && n !== waits?.team));
   s.invite = null;
-  s.meet = { partner, q: known?.q ?? "2v2", thirds, names: waits ? [waits.team, ...names.slice(0, 2)] : names.slice(0, 3), ...(waits ? { trial: true as const } : {}) };
+  // Each comes whole, with the two who tried him out (PC123).
+  const others = waits ? wantedBy(s).filter((t) => t.team !== waits.team).slice(0, 1) : [];
+  const calls: MeetCall[] = [
+    { team: waits ? waits.team : names[0], mates: [partner, thirds[1]], ...(waits ? { rating: waits.rating } : {}) },
+    ...others.map((t) => ({
+      team: t.team,
+      rating: t.rating,
+      mates: t.mates.map((p, i) => {
+        const now = round2(clampN(p.o, o - 1, o + (i ? 1.4 : 2)));
+        return { ...p, o: now, p: round2(Math.max(p.p, i ? Math.min(now + 11, T.trioCeiling) : o + 8)) };
+      }),
+    })),
+  ];
+  s.meet = { calls, partner, q: known?.q ?? "2v2", thirds, names: waits ? [waits.team, ...names.slice(0, 2)] : names.slice(0, 3), ...(waits ? { trial: true as const } : {}) };
   news(s, "meet", { name: partner.n });
 }
 
@@ -139,14 +155,14 @@ export function dressTeam(s: PlayerSave, name: string, crest: TeamCrest): boolea
   return true;
 }
 
-/** Yes: the third he picked, under the name and the crest he made. */
-export function formTrio(s: PlayerSave, third: number, name: string, crest?: TeamCrest): boolean {
-  const m: Meet | null = s.meet;
-  if (!m || s.team || !m.thirds[third] || !teamNameOk(s, name)) return false;
-  s.team = newTeam(s, { kind: "trio", org: null, name: cleanTeamName(name), region: s.me.region, mates: [m.partner, m.thirds[third]], role: "starter", wage: 0 }, null);
+/** Yes to one of the teams that called, under its name and crest or his own. */
+export function formTrio(s: PlayerSave, call: number, name: string, crest?: TeamCrest): boolean {
+  const x = s.meet ? callsOf(s.meet)[call] : undefined;
+  if (!x || s.team || !teamNameOk(s, name)) return false;
+  s.team = newTeam(s, { kind: "trio", org: null, name: cleanTeamName(name), region: s.me.region, mates: x.mates, role: "starter", wage: 0 }, null);
   s.team.chem += 8;
   if (crest) s.team.crest = crest;
-  s.contacts = s.contacts.filter((c) => c.p.n !== m.partner.n);
+  s.contacts = s.contacts.filter((c) => !x.mates.some((p) => p.n === c.p.n));
   s.meet = null;
   s.offers = [];
   news(s, "signed", { team: s.team.name, kind: "trio", renewal: 0, role: "starter" });

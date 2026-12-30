@@ -3,7 +3,7 @@
 /**
  * Player Career: one game on the 3D stage, from behind his own car (the only camera of the mode). The broadcast's
  * scoreboard and players over it (the stage draws his boost itself), the goals and saves on a line under it.
- * It stays mounted through a night, so the arena is set up once; `script` changes with the game.
+ * It stays mounted through a night; `script` and `arena` change with the game.
  */
 
 import { useMemo, useRef, useState, type ReactNode, type RefObject } from "react";

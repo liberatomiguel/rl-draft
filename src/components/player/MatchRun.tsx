@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FEATURES, MATCH_VIEWER } from "@/config/balance";
 import { PC_MATCH, type Gameplan, type StyleId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
-import type { ViewerTheme } from "@/engine/career/viewerScript";
+import { viewerArenaOf, type ViewerTheme } from "@/engine/career/viewerScript";
 import { boxAt } from "@/engine/player/match";
 import { momentCtx, worthWatching, type MomentId } from "@/engine/player/moments";
 import { previewGames, type Watched } from "@/engine/player/preview";
@@ -28,7 +28,7 @@ import { useMatchSkins } from "./garage/useMatchSkins";
 import { ResultCard } from "./match/ResultCard";
 import { MatchStats, stageBox } from "./match/Stats";
 import { Theatre } from "./match/Theatre";
-import { clockText, endOf, fieldOf, hash, scoreAt, scriptOf, sideOf, themeOf, tickOf } from "./match/script";
+import { clockText, endOf, fieldOf, scoreAt, scriptOf, sideOf, themeOf, tickOf } from "./match/script";
 import { Pitch } from "./Pitch";
 import { PlanPicker, samePlan } from "./Plan";
 
@@ -293,7 +293,7 @@ export function MatchRun({
               replays={v.replays}
               camera={reduced ? "tactical" : camera}
               paused={paused}
-              arena={hash(runKey) % 3}
+              arena={viewerArenaOf((onStage?.no ?? no) - 1)}
               theme={theme}
               field={field}
               series={bo ? { blue: wins[mine], orange: wins[1 - mine], target: Math.ceil(bo / 2) } : null}

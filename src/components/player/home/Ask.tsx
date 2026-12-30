@@ -5,15 +5,15 @@
  * what each one changes. The week goes on when he has answered.
  */
 
-import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { useState, type ReactNode } from "react";
 import { PC_ENERGY, STATS } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { mmrOfLevel } from "@/engine/player/ranked";
 import { settleFx, storyOf } from "@/engine/player/story";
-import { teamNameOk } from "@/engine/player/offers";
-import type { Meet, PlayerSave, ScenePlayer, StoryFx, TrialTeam } from "@/engine/player/types";
+import { callsOf, teamNameOk } from "@/engine/player/offers";
+import type { Meet, PlayerSave, StoryFx, TrialTeam } from "@/engine/player/types";
 import { CountryChip } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { RankBadge } from "@/components/ui/RankBadge";
 import { formatMoneyDelta } from "@/lib/format";
 import type { ClubColor } from "@/lib/orgColor";
@@ -24,9 +24,9 @@ import { DealOffer } from "../Deals";
 import { FriendCar } from "../friend/FriendCar";
 import { Dock } from "../compete/bits";
 import { Field } from "../profile/Field";
-import { colorOf, go, num, ovrText, rankOf } from "../shared";
+import { colorOf, go, num, ovrText, rankOf, rankText } from "../shared";
 import { Offers } from "../team/Offers";
-import { AGAIN, DressMark, MakeCrest, NameField, ReadyMade, dressColor, readyCrest, type Dress } from "../team/TeamBadge";
+import { AGAIN, DressMark, MakeCrest, NameField, dressColor, readyCrest, type Dress } from "../team/TeamBadge";
 import { HeavyTap } from "@/components/ui/HeavyTap";
 
 /** What an effect does, one thing on each line. */
@@ -165,108 +165,113 @@ export function StoryResult({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   );
 }
 
-function Seat({ ovr, name, country, foot }: { ovr: ReactNode; name: string; country?: string; foot: string }) {
+/** One of the three: his rank, his name, his overall. */
+function Seat({ C, name, country, o, you }: { C: PlayerCopy; name: string; country?: string; o: { ovr: ReactNode; mmr: number }; you?: boolean }) {
+  const r = rankOf("3v3", o.mmr);
   return (
-    <li className="club-day flex min-w-0 items-center gap-3 rounded-lg p-3 max-sm:py-1.5">
-      <span className="display w-11 shrink-0 text-[2rem] font-bold tabular-nums leading-none max-sm:text-2xl">{ovr}</span>
+    <li className="club-day flex min-w-0 items-center gap-3 rounded-lg p-3 max-sm:py-2">
+      <span className="grid size-14 shrink-0 place-items-center rounded-lg bg-[#0b1020] max-sm:size-11">
+        <RankBadge rank={r.badge} variant="menu" size="sm" className="!size-12 max-sm:!size-9" />
+      </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2 text-[17px] font-bold leading-tight">
-          {country ? <CountryChip code={country} /> : null}
           <span className="min-w-0 truncate">{name}</span>
+          {country ? <CountryChip code={country} /> : null}
         </span>
-        <span className="block truncate text-[13px]">{foot}</span>
+        <span className="mt-0.5 block truncate text-[13px]">{you ? C.DAY.yourself : rankText(C, r.index)}</span>
       </span>
+      <span className="display shrink-0 text-[2rem] font-bold tabular-nums leading-none max-sm:text-2xl">{o.ovr}</span>
     </li>
   );
 }
 
-/** The first team: who, under which name and crest. The page wears the colours as he picks them. */
+/** The first team (PC123): whoever calls comes whole, and he says yes or not now. The name and the crest are theirs until he changes them. */
 function MeetAsk({ C, s, m }: { C: PlayerCopy; s: PlayerSave; m: Meet }) {
   const D = C.DAY;
-  const [third, setThird] = useState(1);
-  const [d, setD] = useState<Dress>(() => ({ name: m.names[0], crest: readyCrest(m.names[0]) }));
+  const calls = callsOf(m);
+  const dressOf = (i: number): Dress => ({ name: calls[i].team, crest: readyCrest(calls[i].team) });
+  const [at, setAt] = useState(0);
+  const [d, setD] = useState<Dress>(() => dressOf(0));
   const [own, setOwn] = useState(false);
+  const x = calls[at];
+  const [a, b] = x.mates;
   const c = dressColor(d);
-  const phone = usePhoneView(["mark", "mates"] as const);
-  const him = m.thirds[third];
-  const rank = (p: ScenePlayer) => rankOf("3v3", mmrOfLevel("3v3", p.o));
+  const ok = teamNameOk(s, d.name);
   const form = () => {
     sfx.unlock();
-    playerActions.formTrio(third, d.name, d.crest);
+    playerActions.formTrio(at, d.name, d.crest);
     go("home");
   };
-  // On a tablet the answers come after the choices they depend on.
-  const answers = (
-    <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr]">
-      <Answer
-        title={D.form}
-        disabled={!teamNameOk(s, d.name)}
-        onPick={form}
-      >
-        <Points list={D.formWill} />
-      </Answer>
-      <Answer title={D.notNow} onPick={() => playerActions.passMeet()}>
-        <Points list={[D.notNowWill(AGAIN)]} />
-      </Answer>
-    </div>
-  );
+  const text = x.rating ? D.meetTrial(a.n, b.n, num(C, x.rating, 1)) : D.meetD(a.n, b.n);
   return (
     <div className="space-y-4">
-      <Field c={c} className="rise-in p-4 sm:p-6">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-          <span className="grid size-16 shrink-0 place-items-center rounded-xl bg-[#0b1020] sm:size-32">
-            <DressMark d={d} className="!size-14 sm:!size-28" />
-          </span>
-          <div className="min-w-0 flex-1 sm:basis-72">
-            <p className="text-[15px] sm:text-[17px] font-semibold">{D.meetTitle}</p>
-            <h1 className="display mt-1 text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[3.25rem]">{d.name.trim() || "?"}</h1>
-            <p className="mt-2 max-w-2xl text-[15px] leading-snug max-sm:hidden">{(m.trial ? C.EARLY.meetTrial(m.partner.n, m.names[0]) : D.meetD(m.partner.n, C.QUEUE["3v3"]))}</p>
-          </div>
-        </div>
-        <p className="mt-3 text-[15px] leading-snug sm:hidden">{(m.trial ? C.EARLY.meetTrial(m.partner.n, m.names[0]) : D.meetD(m.partner.n, C.QUEUE["3v3"]))}</p>
-        <ol className="mt-5 grid gap-2 max-sm:mt-3 max-sm:gap-1 sm:grid-cols-3">
-          <Seat ovr={ovrText(s.me.attrs)} name={s.me.name} country={s.me.country} foot={D.yourself} />
-          <Seat ovr={Math.floor(m.partner.o)} name={m.partner.n} country={m.partner.c} foot={D.partner} />
-          <Seat ovr={Math.floor(him.o)} name={him.n} country={him.c} foot={C.MEET.kind[third].n} />
-        </ol>
-        <div className="mt-4 max-lg:hidden">{answers}</div>
-      </Field>
-      <PhoneTabs label={D.meetTitle} value={phone.view} onChange={phone.setView} keepScroll items={[{ value: "mark", label: D.mark }, { value: "mates", label: D.mates }]} />
-      <div className="grid items-start gap-4 lg:grid-cols-2">
-        <section className={cx("panel p-4 sm:p-5", phone.only("mark"))}>
-          <h2 className="card-title mb-3 max-sm:hidden">{D.mark}</h2>
-          <ReadyMade C={C} names={m.names} d={d} own={own} onPick={(x) => (setD(x), setOwn(false))} onOwn={() => setOwn(true)} />
-          <div className="mt-4">
-            <NameField C={C} s={s} d={d} onChange={(x) => (setD(x), setOwn(true))} />
-          </div>
-        </section>
-        <section className={cx("panel p-4 sm:p-5", phone.only("mates"))}>
-          <h2 className="card-title mb-3 max-sm:hidden">{D.mates}</h2>
-          <div role="radiogroup" aria-label={D.mates} className="grid gap-2">
-            {m.thirds.map((p, i) => (
-              <button key={p.id} type="button" role="radio" aria-checked={third === i} onClick={() => (sfx.pick(), setThird(i))} className={cx("flex items-center gap-3 rounded-lg p-3 text-left transition-colors", third === i ? "picked" : "bg-white/[0.04] hover:bg-white/[0.07]")}>
-                <RankBadge rank={rank(p).badge} variant="menu" size="sm" className="!size-12 shrink-0" />
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-2 text-[17px] font-semibold leading-tight text-ink">
-                    <span className="truncate">{p.n}</span>
-                    {p.c ? <CountryChip code={p.c} /> : null}
-                  </span>
-                  <span className="mt-0.5 block text-[13px] leading-snug text-sub">{C.MEET.kind[i].d}</span>
+      {calls.length > 1 ? (
+        <div>
+          <h2 className="card-title mb-2.5">{D.meetMany}</h2>
+          <div role="radiogroup" aria-label={D.meetMany} className="grid grid-cols-2 gap-3 max-sm:gap-2">
+            {calls.map((k, i) => (
+              <button
+                key={k.team}
+                type="button"
+                role="radio"
+                aria-checked={i === at}
+                onClick={() => (sfx.pick(), setAt(i), setD(dressOf(i)), setOwn(false))}
+                className={cx("flex min-w-0 items-center gap-3 rounded-xl p-3 text-left transition-colors sm:p-4", i === at ? "picked" : "panel hover:bg-white/[0.07]")}
+              >
+                <DressMark d={i === at ? d : dressOf(i)} className="!size-11 shrink-0 sm:!size-14" />
+                <span className="min-w-0">
+                  <span className="display block text-lg font-bold leading-[1.05] text-ink [overflow-wrap:anywhere] sm:text-xl">{i === at ? d.name.trim() || "?" : k.team}</span>
+                  <span className="mt-0.5 block truncate text-[13px] text-sub">{k.mates.map((p) => p.n).join(", ")}</span>
                 </span>
-                <span className="display text-3xl font-bold tabular-nums leading-none text-ink">{Math.floor(p.o)}</span>
               </button>
             ))}
           </div>
-        </section>
-      </div>
-      {own ? (
-        <section className="panel rise-in p-4 sm:p-5">
-          <MakeCrest d={d} onChange={setD} />
-        </section>
+        </div>
       ) : null}
-      <Field c={c} className="p-4 max-sm:hidden lg:hidden">
-        {answers}
+      <Field c={c} className="rise-in p-4 sm:p-6">
+        <div className="flex items-center gap-4 sm:gap-6">
+          <span className="grid size-20 shrink-0 place-items-center rounded-xl bg-[#0b1020] sm:size-32">
+            <DressMark d={d} className="!size-16 sm:!size-28" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[15px] font-semibold sm:text-[17px]">{D.meetTitle}</p>
+            <h1 className="display mt-1 text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[3.25rem]">{d.name.trim() || "?"}</h1>
+            <p className="mt-2 text-[15px] leading-snug max-sm:hidden">{text}</p>
+          </div>
+        </div>
+        <p className="mt-3 text-[15px] leading-snug sm:hidden">{text}</p>
+        <ul className="mt-5 grid gap-2 max-sm:mt-3 max-sm:gap-1.5 sm:grid-cols-3">
+          <Seat C={C} name={s.me.name} country={s.me.country} o={{ ovr: ovrText(s.me.attrs), mmr: s.me.q["3v3"].mmr }} you />
+          {x.mates.map((p) => (
+            <Seat key={p.id} C={C} name={p.n} country={p.c} o={{ ovr: Math.floor(p.o), mmr: mmrOfLevel("3v3", p.o) }} />
+          ))}
+        </ul>
+        <div className="mt-4 grid gap-3 max-sm:hidden sm:grid-cols-[1.4fr_1fr]">
+          <Answer title={D.form} disabled={!ok} onPick={form}>
+            <Points list={D.formWill} />
+          </Answer>
+          <Answer title={D.notNow} onPick={() => playerActions.passMeet()}>
+            <Points list={[D.notNowWill(AGAIN)]} />
+          </Answer>
+        </div>
       </Field>
+      <section className="panel p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <div className="min-w-0">
+            <h2 className="card-title">{D.mark}</h2>
+            <p className="mt-1 text-[15px] text-sub">{D.markNote}</p>
+          </div>
+          <Button aria-expanded={own} className="max-sm:w-full" onClick={() => (sfx.click(), own && setD(dressOf(at)), setOwn(!own))}>
+            {own ? D.markBack : D.own}
+          </Button>
+        </div>
+        {own ? (
+          <div className="mt-4 space-y-4 border-t border-line pt-4">
+            <NameField C={C} s={s} d={d} onChange={setD} />
+            <MakeCrest d={d} onChange={setD} />
+          </div>
+        ) : null}
+      </section>
       {/* A phone keeps the two answers on its bottom edge, and what they mean above them. */}
       <div className="px-1 text-sub sm:hidden">
         <Points list={D.formWill} />
@@ -276,7 +281,7 @@ function MeetAsk({ C, s, m }: { C: PlayerCopy; s: PlayerSave; m: Meet }) {
           <button type="button" className="club-button club-button-quiet !px-3" onClick={() => playerActions.passMeet()}>
             {D.notNow}
           </button>
-          <button type="button" className="club-button flex-1" disabled={!teamNameOk(s, d.name)} onClick={form}>
+          <button type="button" className="club-button flex-1" disabled={!ok} onClick={form}>
             {D.form}
           </button>
         </div>

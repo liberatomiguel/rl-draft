@@ -368,7 +368,7 @@ export const playerActions = {
   closeReport: () => act(dismissReport),
 
   // ---- teams
-  formTrio: (third: number, name: string, crest?: TeamCrest) => act((s) => formTrio(s, third, name, crest)),
+  formTrio: (call: number, name: string, crest?: TeamCrest) => act((s) => formTrio(s, call, name, crest)),
   passMeet: () => act(passMeet),
   passTrial: () => act(passTrial),
   /** The call is over, with what he said he wants. */

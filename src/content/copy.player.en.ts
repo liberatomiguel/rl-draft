@@ -526,19 +526,6 @@ export const PLAYER_EN = {
     dreamPick: "Choose your dream club",
     dreamNone: "No dream club",
   },
-  MEET: {
-    d: (who: string, q: string) => `You keep meeting in ${q}. ${who} wants to start a team with you, and has three people in mind for the last seat.`,
-    third: "Who completes the trio?",
-    kind: [
-      { n: "Ready now", d: "The best today. Little room to grow." },
-      { n: "Even", d: "At your level, and growing with you." },
-      { n: "Raw talent", d: "Behind you today. The most to gain." },
-    ],
-    name: "What are you called?",
-    go: "Form the team",
-    later: "Not yet",
-    waiting: (who: string) => `${who} is waiting for an answer about the team.`,
-  },
 
   TEAM: {
     tabs: { offers: "Offers", interest: "Interest" },
