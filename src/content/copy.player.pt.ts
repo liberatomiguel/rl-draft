@@ -251,6 +251,7 @@ export const PLAYER_PT: PlayerCopy = {
     doubletap: { n: "Double tap", d: "Bate na parede e entra" },
     musty: { n: "Musty flick", d: "Ninguém lê o flip para trás" },
     sidewall: { n: "Chute na parede lateral", d: "Bate na lateral e você encontra a bola de novo no ar" },
+    psycho: { n: "Psycho", d: "Da sua parede de trás, de cabeça para baixo, até o outro gol" },
     flipreset: { n: "Flip reset", d: "Quatro rodas na bola, um flip novo" },
     doublereset: { n: "Double reset", d: "De novo, antes de cair" },
   },

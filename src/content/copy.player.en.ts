@@ -257,6 +257,7 @@ export const PLAYER_EN = {
     doubletap: { n: "Double tap", d: "Off the board, back in" },
     musty: { n: "Musty flick", d: "Nobody reads the backflip" },
     sidewall: { n: "Side wall shot", d: "Off the side wall, and meet it again in the air" },
+    psycho: { n: "Psycho", d: "Off your own backboard, upside down, the length of the field" },
     flipreset: { n: "Flip reset", d: "Four wheels on the ball, a new flip" },
     doublereset: { n: "Double reset", d: "Again, before it lands" },
   },

@@ -224,6 +224,12 @@ function momentEdge(ctx: MatchCtx, no: number): number {
 
 // ---- a game -----------------------------------------------------------------
 
+/** The numbers a game of this many a side is played by: a 1v1 has its own (`PC_MATCH.duel`). */
+export const paceOf = (size: number) => (size === 1 ? { ...M, ...M.duel } : { ...M, first: 1, goalGap: 0, level: null });
+type Pace = ReturnType<typeof paceOf>;
+/** How far up the levels the two sides are, for the pace of a 1v1. */
+const levelUp = (P: Pace, a: number, b: number): number => (P.level ? clampN((a + b) / 2 - P.level.from, 0, P.level.top - P.level.from) * P.level.per : 0);
+
 interface Live {
   tick: number;
   score: [number, number];
@@ -252,24 +258,27 @@ export function playGame(sides: readonly [MatchSide, MatchSide], ctx: MatchCtx, 
   const [us, them] = sides;
   const base = us.s - them.s + planEdge(ctx, them.st, plan) + momentEdge(ctx, no);
   const nerve = (us.players[0].clu - us.players[0].o) * 0.05 + (ctx.traits.includes("iceVeins") ? TRAIT_FX.iceVeins : 0);
-  while (!g.over) tick(g, rngOf(ctx.seed, `t:${key}:${no}:${g.tick}`), base + (g.tick >= M.ticks - 4 ? nerve : 0), sides, ctx, plan, n, idx);
+  const P = paceOf(n);
+  const late = P.ticks - 60 / P.tickSeconds;
+  while (!g.over) tick(g, rngOf(ctx.seed, `t:${key}:${no}:${g.tick}`), base + (g.tick >= late ? nerve : 0), sides, ctx, plan, n, idx, P);
   return { score: g.score, ot: g.ot, box: g.box, prio: plan.prio, stance: plan.stance, ev: g.events, rating: ratingOf(g.box[0][0], g.score[1], g.score[0] > g.score[1], n) };
 }
 
-function tick(g: Live, rng: Rng, d: number, sides: readonly [MatchSide, MatchSide], ctx: MatchCtx, plan: Gameplan, n: number, idx: readonly number[]): void {
+function tick(g: Live, rng: Rng, d: number, sides: readonly [MatchSide, MatchSide], ctx: MatchCtx, plan: Gameplan, n: number, idx: readonly number[], P: Pace): void {
   const [us, them] = sides;
   const stance = M.stance[plan.stance];
-  const t = g.tick * M.tickSeconds + rng.int(2, 13);
-  const last = n === 1 ? g.events.findLast((e) => e.k === "goal") : undefined;
-  const push = (e: Omit<MatchEvent, "t">) => g.events.push({ t: last && e.k === "goal" ? Math.max(t, last.t + M.duelGoalGap) : t, ...e });
-  const attack = rng.chance(clampN(0.5 + d * M.tiltAttack + g.mom * M.momentum.attack, 0.1, 0.9));
-  const shot = rng.chance(M.shot * (attack ? stance.own : stance.opp) * (g.ot ? 1.12 : 1));
+  const t = g.tick * P.tickSeconds + rng.int(2, P.tickSeconds - 2);
+  const last = P.goalGap ? g.events.findLast((e) => e.k === "goal") : undefined;
+  const push = (e: Omit<MatchEvent, "t">) => g.events.push({ t: last && e.k === "goal" ? Math.max(t, last.t + P.goalGap) : t, ...e });
+  const attack = rng.chance(clampN(0.5 + d * P.tiltAttack + g.mom * P.momentum.attack, 0.1, 0.9));
+  const shot = rng.chance((P.shot + levelUp(P, us.s, them.s)) * (attack ? stance.own : stance.opp) * (g.ot ? P.overtime.shot : g.tick ? 1 : P.first));
+  const calm = g.ot ? P.overtime.goal : 1;
   const others = (i: number) => idx.filter((x) => x !== i);
-  let swing: number = (attack ? 1 : -1) * M.momentum.swing * rng.next();
+  let swing: number = (attack ? 1 : -1) * P.momentum.swing * rng.next();
 
   if (shot && attack) {
     const who = rng.weightedPick([...idx], (i) => weight(us.players[i].off) * (i === 0 ? stance.share * SHARE[plan.prio] : 1));
-    let goal = M.goal + d * M.tiltGoal + (us.players[who].off - us.s) * 0.0022;
+    let goal = P.goal * calm + d * P.tiltGoal + (us.players[who].off - us.s) * 0.0022;
     if (who === 0) goal += (plan.prio === "finish" ? 0.02 : 0) + (plan.stance === "attack" ? 0.01 : 0);
     g.box[0][who][BOX.shots] += 1;
     if (rng.chance(clampN(goal, 0.06, 0.72))) {
@@ -284,11 +293,11 @@ function tick(g: Live, rng: Rng, d: number, sides: readonly [MatchSide, MatchSid
       const m = who === 0 ? pickMech(ctx, rng, ["solo", "finish"]) : e.a === 0 ? pickMech(ctx, rng, ["passing"]) : undefined;
       if (m) e.m = m;
       push(e);
-      swing = M.momentum.goal;
-    } else denied(g, push, rng, 1, them.players, who);
+      swing = P.momentum.goal;
+    } else denied(g, push, rng, 1, them.players, who, P.save);
   } else if (shot) {
     const who = rng.weightedPick([...idx], (i) => weight(them.players[i].off));
-    const goal = M.goal - d * M.tiltGoal + (them.players[who].off - them.s) * 0.0022;
+    const goal = P.goal * calm - d * P.tiltGoal + (them.players[who].off - them.s) * 0.0022;
     g.box[1][who][BOX.shots] += 1;
     if (rng.chance(clampN(goal, 0.06, 0.72))) {
       g.score[1] += 1;
@@ -300,10 +309,10 @@ function tick(g: Live, rng: Rng, d: number, sides: readonly [MatchSide, MatchSid
         e.a = a;
       }
       push(e);
-      swing = -M.momentum.goal;
+      swing = -P.momentum.goal;
     } else {
       const mine = (plan.prio === "cover" ? 1.9 : 1) * (plan.stance === "defend" ? 1.35 : plan.stance === "attack" ? 0.75 : 1);
-      if (denied(g, push, rng, 0, us.players, who, mine)) {
+      if (denied(g, push, rng, 0, us.players, who, P.save, mine)) {
         const id = pickMech(ctx, rng, ["cover"]);
         if (id) g.events[g.events.length - 1].m = id;
       }
@@ -318,44 +327,44 @@ function tick(g: Live, rng: Rng, d: number, sides: readonly [MatchSide, MatchSid
       g.box[s][who][BOX.demos] += 1;
       const m = s === 0 && who === 0 ? pickMech(ctx, rng, ["demos"]) : undefined;
       push({ k: "demo", s, p: who, a: rng.int(0, n - 1), ...(m ? { m } : {}) });
-      swing = (s === 0 ? 1 : -1) * M.momentum.swing;
+      swing = (s === 0 ? 1 : -1) * P.momentum.swing;
     } else if (x < 0.48) {
       const s = mine ? 0 : 1;
       const who = s === 0 ? (rng.chance(plan.prio === "boost" ? 0.75 : 0.3) ? 0 : mate()) : rng.int(0, n - 1);
       g.box[s][who][BOX.steals] += 1;
       const m = s === 0 && who === 0 ? pickMech(ctx, rng, ["boost"]) : undefined;
       push({ k: "steal", s, p: who, ...(m ? { m } : {}) });
-      swing = (s === 0 ? 1 : -1) * M.momentum.swing * 0.8;
+      swing = (s === 0 ? 1 : -1) * P.momentum.swing * 0.8;
     } else push({ k: "mid", s: attack ? 0 : 1, p: rng.int(0, n - 1) });
   }
 
-  g.mom = clampN(g.mom * M.momentum.pull + swing, -1, 1);
+  g.mom = clampN(g.mom * P.momentum.pull + swing, -1, 1);
   g.tick += 1;
   if (g.ot) {
     if (g.score[0] !== g.score[1]) g.over = true;
-    else if (g.tick >= M.ticks + M.overtimeMax) {
+    else if (g.tick >= P.ticks + P.overtimeMax) {
       const s = d >= 0 ? 0 : 1;
       g.score[s] += 1;
       g.box[s][0][BOX.goals] += 1;
       g.box[s][0][BOX.shots] += 1;
-      g.events.push({ t: g.tick * M.tickSeconds - 2, k: "goal", s, p: 0 });
+      g.events.push({ t: g.tick * P.tickSeconds - 2, k: "goal", s, p: 0 });
       g.over = true;
     }
-  } else if (g.tick >= M.ticks) {
+  } else if (g.tick >= P.ticks) {
     if (g.score[0] !== g.score[1]) g.over = true;
     else g.ot = true;
   }
 }
 
 /** A shot that did not go in; true when the user is the one who stopped it. */
-function denied(g: Live, push: (e: Omit<MatchEvent, "t">) => void, rng: Rng, by: 0 | 1, keepers: readonly MatchPlayer[], shooter: number, mine = 1): boolean {
+function denied(g: Live, push: (e: Omit<MatchEvent, "t">) => void, rng: Rng, by: 0 | 1, keepers: readonly MatchPlayer[], shooter: number, saved: number, mine = 1): boolean {
   const x = rng.next();
   if (x < 0.2) {
     push({ k: "shot", s: by === 0 ? 1 : 0, p: shooter });
     return false;
   }
   const who = rng.weightedPick(keepers.map((_, i) => i), (i) => weight(keepers[i].def) * (i === 0 && by === 0 ? mine : 1));
-  const save = x < 0.72;
+  const save = x < 0.2 + saved;
   g.box[by][who][save ? BOX.saves : BOX.stops] += 1;
   push({ k: save ? "save" : "stop", s: by, p: who, a: shooter });
   return by === 0 && who === 0;
@@ -381,8 +390,8 @@ export function boxAt(line: GameLine, now: number): GameLine["box"] {
   return box;
 }
 
-/** Alone on the pitch he does everything, so each thing counts for less. */
-const CROWD = { 1: 0.46, 2: 0.74, 3: 1 } as Record<number, number>;
+/** The fewer they are the more each one does, so each thing counts for less; a goal let in too in a 1v1, where they come in fives. */
+const CROWD = { 1: { did: 0.28, conceded: 0.54 }, 2: { did: 0.74, conceded: 1 }, 3: { did: 1, conceded: 1 } } as Record<number, { did: number; conceded: number }>;
 
 /** 0 to 10 from what a player did in a game. */
 export function ratingOf(row: BoxRow, conceded: number, won: boolean, n = 3): number {
@@ -395,7 +404,7 @@ export function ratingOf(row: BoxRow, conceded: number, won: boolean, n = 3): nu
     row[BOX.demos] * r.demo +
     row[BOX.stops] * r.stop +
     row[BOX.steals] * r.steal;
-  return round2(clampN(r.base + did * CROWD[n] + conceded * r.conceded + (won ? r.win : r.loss), 2, 10));
+  return round2(clampN(r.base + did * CROWD[n].did + conceded * CROWD[n].conceded * r.conceded + (won ? r.win : r.loss), 2, 10));
 }
 
 /** The player of the game: the best rating on the pitch, a winner's by a nose. */

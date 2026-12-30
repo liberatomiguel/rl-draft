@@ -70,8 +70,9 @@ export function worthWatching(games: readonly Settled[], i: number, x: MomentCtx
     const tips = rankIndexOf(q, before + (g.mmr ?? 0)) !== rankIndexOf(q, before);
     if (stake && tips) return stake;
   }
-  if (g.line.box[0][0][BOX.goals] >= M.goals) return "hat";
-  if (cameBack(g.line, M.behind)) return "comeback";
+  const big = g.line.box[0].length === 1 ? M.duel : M;
+  if (g.line.box[0][0][BOX.goals] >= big.goals) return "hat";
+  if (cameBack(g.line, big.behind)) return "comeback";
   if (g.line.ot) return "ot";
   return i === x.total - 1 ? "last" : null;
 }

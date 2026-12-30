@@ -19,10 +19,10 @@ import { wayOf } from "./garage";
 import { heal } from "./heal";
 import { catchUp, climbOf, growthOf, idleShare, idleWhat, liveStep, nightOf, routineOpen, setIdleWhat } from "./idle";
 import { buyGear, gearLevel, lentLevel } from "./life";
-import { boxAt, ctxOf, planEdge, playGame, playVs, seriesOver, stanceVs, startSeries, strangers } from "./match";
+import { boxAt, ctxOf, npc, planEdge, playGame, playVs, seriesOver, sideFrom, stanceVs, startSeries, strangers } from "./match";
 import { news, wireNote } from "./news";
 import { acceptOffer, dressTeam, formTrio, indieOffer, passMeet, trioOffers } from "./offers";
-import { coachProgram, mechLevel, programLock, programOpen } from "./programs";
+import { coachProgram, mechLevel, mechOpen, programLock, programOpen } from "./programs";
 import { boardPlace, worldBoard } from "./board";
 import { divisionsUp, gamePoints, heldMmr, lobbyOf, mmrAt, modernMmr, nightQueue, peakPos, peakRank, rankIndexOf, rankView, teamRating } from "./ranked";
 import { calledOff, press } from "./press";
@@ -935,6 +935,24 @@ describe("events", () => {
   });
 });
 
+describe("the psycho", () => {
+  it("opens after the side wall shot, and what he practised is his after a reload", () => {
+    const s = make();
+    s.me.attrs.mechanics = 90;
+    s.me.mechs = {};
+    expect(mechOpen(s, "psycho")).toBe(false);
+    const cost = MECHS.find((m) => m.id === "sidewall")!.cost;
+    s.me.mechs.sidewall = cost;
+    expect(mechOpen(s, "psycho")).toBe(true);
+    s.me.attrs.mechanics = 80;
+    expect(mechOpen(s, "psycho")).toBe(false);
+    s.me.mechs.psycho = 7;
+    s.plan.mech = "psycho";
+    const h = heal(clone(s));
+    expect([h.me.mechs.psycho, h.me.mechs.doubletap, h.plan.mech]).toEqual([7, undefined, "psycho"]);
+  });
+});
+
 describe("the match", () => {
   const plan = { stance: "balanced" as const, prio: "natural" as const };
 
@@ -961,6 +979,35 @@ describe("the match", () => {
       expect(win(0)).toBeGreaterThan(0.42);
       expect(win(0)).toBeLessThan(0.58);
       expect(Math.abs(win(12) - 1 / (1 + Math.exp(-PC_MATCH.k * 12)))).toBeLessThan(0.08);
+    }
+  });
+
+  it("a 1v1 has the goals of a 1v1, and its overtimes end in minutes", { timeout: 30000 }, () => {
+    const s = make();
+    const games = (level: number) =>
+      Array.from({ length: 1500 }, (_, i) => {
+        const side = (id: string) => sideFrom({ id, n: id, r: "SAM", s: level, st: "counter" }, [npc(id, level, "allround")]);
+        return playGame([side("a"), side("b")], { ...ctxOf(s), mechs: [], sign: null, traits: [] }, plan, `duel:${level}:${i}`, 1);
+      });
+    const mean = (l: readonly number[]) => l.reduce((a, b) => a + b, 0) / l.length;
+    const [low, high] = [games(50), games(90)];
+    const goals = (l: typeof low) => mean(l.map((g) => g.score[0] + g.score[1]));
+    // Real ones: 9.3 in Diamond, 12.5 between pros, one in eight to ten in overtime.
+    expect(goals(low)).toBeGreaterThan(8.5);
+    expect(goals(low)).toBeLessThan(10.5);
+    expect(goals(high)).toBeGreaterThan(goals(low) + 1.5);
+    expect(goals(high)).toBeLessThan(14);
+    const over = [...low, ...high].filter((g) => g.ot).map((g) => (g.ev.filter((e) => e.k === "goal").at(-1)!.t - 300) / 60);
+    expect(over.length / 3000).toBeGreaterThan(0.07);
+    expect(over.length / 3000).toBeLessThan(0.2);
+    expect(over.filter((m) => m <= 7).length / over.length).toBeGreaterThan(0.9);
+    expect(Math.max(...over)).toBeLessThanOrEqual(20);
+    // His rating reads the same as in a 3v3: a win is a good game, not a ten.
+    expect(mean(low.map((g) => g.rating))).toBeGreaterThan(6);
+    expect(mean(low.map((g) => g.rating))).toBeLessThan(7);
+    for (const g of low) {
+      const at = g.ev.filter((e) => e.k === "goal").map((e) => e.t);
+      for (let i = 1; i < at.length; i++) expect(at[i] - at[i - 1]).toBeGreaterThanOrEqual(PC_MATCH.duel.goalGap);
     }
   });
 

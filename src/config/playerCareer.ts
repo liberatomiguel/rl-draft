@@ -394,22 +394,51 @@ export const PC_MOMENTS = {
   /** Goals of his that make a game worth seeing, and goals behind that make a comeback. */
   goals: 3,
   behind: 2,
+  /** The same in a 1v1, where three goals are an ordinary game. */
+  duel: { goals: 8, behind: 3 },
 } as const;
 
 export const PC_MATCH = {
   /** Game win probability = 1 / (1 + e^(-k × strength gap)); the tick engine is fitted to it. */
   k: 0.092,
   tickSeconds: 15,
-  /** In a 1v1 a goal comes at least this many seconds after the last one: the 3D stage needs the time to play both. */
-  duelGoalGap: 10,
   /** How well a club plays its own style on the 3D stage, 0..1. */
   styleFit: 0.6,
   ticks: 20,
   overtimeMax: 40,
+  /** Shots and goals in an overtime, times. */
+  overtime: { shot: 1.12, goal: 1 },
+  /**
+   * A 1v1 is a game of its own (PC116): three times the goals of a 3v3. Real ranked games end with 9.3 goals in Diamond, 10.2 in
+   * Champion and 12.2 in Grand Champion, both sides together (unravel.gg/stats, 36,000 replays), and the pros' with 12.5 (50 replays
+   * of the viewer's). These take the place of the numbers of the same name; the win curve `k` holds.
+   */
+  duel: {
+    tickSeconds: 10,
+    ticks: 30,
+    /** The next goal wins and nobody risks: most overtimes end within 3 to 7 minutes, one in thousands gets near the twenty that close it. */
+    overtimeMax: 120,
+    overtime: { shot: 0.8, goal: 0.28 },
+    /** A goal comes at least this many seconds after the last one: the 3D stage needs the time to play both. */
+    goalGap: 10,
+    /** Shots a tick at level 50, and what each point of the two players' mean level adds, up to `top`. */
+    shot: 0.6,
+    /** The same in the first ten seconds, times: a goal straight from the kickoff happens, now and then. */
+    first: 0.3,
+    level: { from: 50, per: 0.0045, top: 90 },
+    goal: 0.54,
+    /** Of the shots that stay out, the ones his rival saved. */
+    save: 0.68,
+    tiltAttack: 0.0055,
+    tiltGoal: 0.0025,
+    /** Every goal goes back to a kickoff for two: nobody carries the pressure over it. */
+    momentum: { pull: 0.72, goal: 0, swing: 0.24, attack: 0.1 },
+  },
   /** Team strength from its three players, best first. */
   weights: { 1: [1], 2: [0.56, 0.44], 3: [0.4, 0.33, 0.27] } as Record<number, readonly number[]>,
   shot: 0.63,
   goal: 0.27,
+  save: 0.52,
   /** How a strength point moves who attacks and who scores. */
   tiltAttack: 0.007,
   tiltGoal: 0.0031,
@@ -486,6 +515,7 @@ export type MechId =
   | "doubletap"
   | "musty"
   | "sidewall"
+  | "psycho"
   | "flipreset"
   | "doublereset";
 
@@ -518,6 +548,7 @@ export const MECHS: readonly MechDef[] = [
   { id: "musty", kind: "ground", serves: "finish", need: { mechanics: 72 }, after: "flick", cost: 4.4, stat: "offense" },
   { id: "sidewall", kind: "aerial", serves: "finish", need: { mechanics: 75 }, after: "doubletap", cost: 4.8, stat: "mechanics" },
   { id: "flipreset", kind: "aerial", serves: "solo", need: { mechanics: 79 }, after: "airdribble", cost: 5.4, stat: "mechanics" },
+  { id: "psycho", kind: "aerial", serves: "finish", need: { mechanics: 84 }, after: "sidewall", cost: 6, stat: "mechanics" },
   { id: "doublereset", kind: "aerial", serves: "solo", need: { mechanics: 88 }, after: "flipreset", cost: 6.6, stat: "mechanics" },
 ];
 
@@ -526,7 +557,6 @@ export const MECH_MOVED: Partial<Record<string, MechId | null>> = {
   starve: "speedflip",
   ceiling: "sidewall",
   pinch: "musty",
-  psycho: "doubletap",
 };
 
 export const PC_MECH = {

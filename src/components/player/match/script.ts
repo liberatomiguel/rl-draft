@@ -4,12 +4,14 @@ import { MATCH_VIEWER } from "@/config/balance";
 import { MECHS, PC_MATCH, PLAY_OF, STYLE_AXES } from "@/config/playerCareer";
 import { tagOf, viewerSkill, type ViewerPlayer, type ViewerScript, type ViewerTeam, type ViewerTheme } from "@/engine/career/viewerScript";
 import type { Watched } from "@/engine/player/preview";
+import { paceOf } from "@/engine/player/match";
 import { mechLevel } from "@/engine/player/programs";
 import type { EventKind, GameLine, MatchPlayer, MatchSide, PlayerSave } from "@/engine/player/types";
 
 export const REGULATION = 300;
 
-export const endOf = (g: GameLine) => Math.max(REGULATION, Math.ceil(((g.ev[g.ev.length - 1]?.t ?? 0) + 1) / PC_MATCH.tickSeconds) * PC_MATCH.tickSeconds);
+export const tickOf = (g: GameLine) => paceOf(g.box[0].length).tickSeconds;
+export const endOf = (g: GameLine) => Math.max(REGULATION, Math.ceil(((g.ev[g.ev.length - 1]?.t ?? 0) + 1) / tickOf(g)) * tickOf(g));
 export const clockText = (now: number) => {
   const v = now >= REGULATION ? now - REGULATION : REGULATION - now;
   return `${now > REGULATION ? "+" : ""}${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, "0")}`;

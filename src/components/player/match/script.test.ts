@@ -89,7 +89,7 @@ describe("player career script", () => {
       for (const g of x.games) {
         const at = g.line.ev.filter((e) => e.k === "goal").map((e) => e.t);
         goals += at.length;
-        for (let i = 1; i < at.length; i++) expect(at[i] - at[i - 1]).toBeGreaterThanOrEqual(PC_MATCH.duelGoalGap);
+        for (let i = 1; i < at.length; i++) expect(at[i] - at[i - 1]).toBeGreaterThanOrEqual(PC_MATCH.duel.goalGap);
         const all = g.line.ev.map((e) => e.t);
         expect([...all].sort((a, b) => a - b)).toEqual(all);
         // A goal of regulation stays in regulation.

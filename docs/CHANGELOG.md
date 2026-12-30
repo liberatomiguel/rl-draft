@@ -30,6 +30,17 @@ Decision #456. `docs/sql/v2412-player-career-saves.sql` ran in production before
 
 ---
 
+## [Unreleased] - A 1v1 with the goals of a 1v1, and the psycho
+
+Decisions PC116, PC117. The match viewer goes to 0.20.0 with it: the tree and the stage ship together. No save changes.
+
+### Added
+- **The psycho in the skill tree**, after the side wall shot (84 of mechanics). On the stage only who learned it does it; it used to come with the double tap.
+
+### Balance
+- **1v1 games of the Player Career have about ten goals, not three and a half** (9.7 at Diamond, 12.4 at the top, both sides), as real ones do. Same chances of winning, same size of rating. Root cause: one goal rate, fitted to 3v3, served every size.
+- **1v1 overtimes**: most end within 3 to 7 minutes, and one in about a thousand passes 15, up to 20. A goal can come in the first seconds.
+
 ## [Unreleased] - Leaderboard guard (SQL only, live since 2026-12-29)
 
 Decision #455. Applied in Supabase (`docs/sql/v225-profile-guard.sql`); the site did not change.

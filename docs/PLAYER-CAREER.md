@@ -110,9 +110,9 @@ presses: they do move the calendar and stop for whatever needs an answer.
   allowance, no starting cash, no pay for a chapter's goals. No rival before his first cup (`rivalOn`). The
   garage is open from day one. The solo trainings have no other car; the four with a team open in chapter 2.
 - **PC63 The stage plays what he has learned.** The script sends the viewer his level in
-  each of the sixteen mechanics (`mechs`, 0 to 4): 0 he never does it, 1 rarely, 4 often. Everybody else, and
-  the other modes, play as before. The tree only has what the viewer can show: starve, ceiling, pinch and
-  psycho went to speedflip, side wall, musty and double tap (`MECH_MOVED`), with the work he had done;
+  each of the seventeen mechanics (`mechs`, 0 to 4): 0 he never does it, 1 rarely, 4 often. Everybody else, and
+  the other modes, play as before. The tree only has what the viewer can show: starve, ceiling and
+  pinch went to speedflip, side wall and musty (`MECH_MOVED`), with the work he had done (the psycho is its own again: PC117);
   a career from before gets aerial and dribble by its attributes (`PC_MECH.old`).
   `mechs` is in the viewer's sources (`sim/mechs.ts`) since 0.12.0.
 - **PC64 The phone.** Under 640 px each page is a strip of views (names in `content/player/phone.*.ts`), the
@@ -209,6 +209,8 @@ presses: they do move the calendar and stop for whatever needs an answer.
 - **PC113 A title weighs by its event in the vote.** `awardTitle` in `playerCareer.ts`: Worlds 3.5, Major 1.2, Regional 0.7. The nominees still close before Worlds (PC110), so a world champion with a modest season before it is not among them.
 - **PC114 One Careers screen (Miguel, 29/12: "3 ou 4 slots, tanto para player ou para manager, na mesma tela").** `/career/saves` shows both modes, last played first. `SAVE_PLACES` (`config/saves.ts`) is four in all, and since v2.4.12 either kind may take any of them (#456); no key changed. More than four from before are kept and shown. A player's career still has no file export; it has had an account copy since v2.4.12.
 - **PC115 The items reach the pitch.** Only a car somebody built sends them (`built` in `useCarSkins`): the clubs' and the dealt cars keep the stage's, so his stands out. The drawings are the garage's, copied into the viewer's `render/garage/`: a new item goes to both.
+- **PC116 A 1v1 has the goals of a 1v1 (Miguel, 29/12: "os jogos estão sendo sempre de 2 gols").** One goal rate, fitted to 3v3, served every size: 3.4 goals a game. `PC_MATCH.duel` is the 1v1's own (`paceOf`): 9.6 goals at Diamond, both sides together, to 12.5 at the top, more with the level. Measured on: 9.3 Diamond, 10.2 Champion, 12.2 Grand Champion (unravel.gg/stats, 36,000 ranked replays), 12.5 the pros (50 replays of the viewer's). The win curve `k` and the size of a rating hold; 3v3 and 2v2 play the same games as before. Overtimes: most end within 3 to 7 minutes, near twenty is one in thousands (his words). A goal in the first seconds can happen.
+- **PC117 The psycho (Miguel, 29/12).** After the side wall shot, 84 of mechanics. On the stage it was part of the double tap: who had the double tap and not this one does not do it any more.
 - **PC112 The amateur year (Miguel, 29/12: "a ideia é sentir uma progressão mesmo, começando de baixo").** The RLCS stays at fifteen, its real age limit. Until then there is a cup every other weekend, each split closes with the Rising Cup and the year with the Season Finals. Prizes go up by the size of the cup and start very low, over the raise of PC105's version.
 
 ## Loop

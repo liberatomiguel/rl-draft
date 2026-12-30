@@ -28,7 +28,7 @@ import { useMatchSkins } from "./garage/useMatchSkins";
 import { ResultCard } from "./match/ResultCard";
 import { MatchStats, stageBox } from "./match/Stats";
 import { Theatre } from "./match/Theatre";
-import { clockText, endOf, fieldOf, hash, scoreAt, scriptOf, sideOf, themeOf } from "./match/script";
+import { clockText, endOf, fieldOf, hash, scoreAt, scriptOf, sideOf, themeOf, tickOf } from "./match/script";
 import { Pitch } from "./Pitch";
 import { PlanPicker, samePlan } from "./Plan";
 
@@ -52,9 +52,9 @@ function Drawn({ C, w, mine, speed, paused, onBox, onEnd }: { C: PlayerCopy; w: 
   }, [w, now]);
   useEffect(() => {
     if (paused) return;
-    const t = setTimeout(() => (now >= end ? call.current.onEnd() : setNow(Math.min(end, now + PC_MATCH.tickSeconds))), ms);
+    const t = setTimeout(() => (now >= end ? call.current.onEnd() : setNow(Math.min(end, now + tickOf(w.line)))), ms);
     return () => clearTimeout(t);
-  }, [paused, now, end, ms]);
+  }, [w, paused, now, end, ms]);
   const score = scoreAt(w.line, now);
   const last = w.line.ev.filter((e) => e.t <= now && e.k !== "mid").pop();
   return (

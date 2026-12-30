@@ -3,7 +3,7 @@
 /** Player Career: the pitch from above, for one, two or three a side. It draws the play the feed is telling. */
 
 import type { GameLine, MatchEvent } from "@/engine/player/types";
-import { PC_MATCH } from "@/config/playerCareer";
+import { tickOf } from "./match/script";
 import { cx } from "@/lib/util";
 
 const W = 160;
@@ -45,7 +45,7 @@ const DEPTH: Record<number, readonly number[]> = { 1: [10], 2: [16, 44], 3: [18,
 
 /** `now`: seconds played. `mine`: his side, 0 blue, 1 orange; it always attacks to the right. */
 export function Pitch({ line, size, now, mine, label, moveMs = 620, className }: { line: GameLine; size: number; now: number; mine: 0 | 1; label: string; moveMs?: number; className?: string }) {
-  const tick = Math.floor(now / PC_MATCH.tickSeconds);
+  const tick = Math.floor(now / tickOf(line));
   const seen = line.ev.filter((e) => e.t <= now);
   const last = seen[seen.length - 1];
   const e = [...seen].reverse().find((x) => x.k !== "demo");
