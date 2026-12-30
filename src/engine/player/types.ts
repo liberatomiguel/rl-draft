@@ -945,6 +945,8 @@ export interface Reel {
   usual?: { money: number; fans: number; views: number; rep: number };
   /** It came out and he has not looked yet. */
   fresh?: true;
+  /** The event it was about, for its cover. */
+  run?: { k: EventKind; place: number };
 }
 /** The pages his friend shows him, one at a time. */
 export type GuidePage = "social" | "training" | "ranked" | "calendar" | "garage" | "news" | "rlcs" | "career" | "house" | "clubs" | "money" | "people" | "content";

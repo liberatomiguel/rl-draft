@@ -10,6 +10,20 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.19] - 2026-12-30 - Player Career: real coaches and real covers
+
+Decisions PC144 (redone) and PC146. Recordings gain one optional field. No change to the manager career.
+
+### Added
+- **The coach is on the team page beside the teammates**, with his country.
+
+### Changed
+- **Clubs have their real coaches**, season by season, from the dataset. A club with none on record gets the one of its nearest season, or a real coach of the region without a club.
+- **New covers for the videos**: nine compositions with a hook in big letters, his trophy and place, his club and mates, his desk and what it cost.
+
+### Fixed
+- **The last pages of the side menu were out of sight on a screen up to about 960 px tall**, Content among them. Root cause: the menu scrolled inside itself with its scrollbar hidden, and its rows did not shrink enough for sixteen pages. It fits from 820 px up, and a shorter screen shows the scrollbar.
+
 ## [2.4.18] - 2026-12-30 - Player Career: a friend who talks, goals that count, a feed and a studio
 
 Decisions PC140 to PC145. Saves only gain fields; older saves are repaired on load (`heal`). No change to the manager career.

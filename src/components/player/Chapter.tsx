@@ -84,7 +84,7 @@ export function TeamGoals({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           return <Row key={i} done={Boolean(a.done)} text={C.ASK.k[a.k](a.to)} tail={a.to > 1 ? (a.k === "rating" ? C.UI.of(num(C, v, 1), num(C, a.to, 1)) : C.UI.of(Math.floor(v), a.to)) : undefined} at={a.to > 1 && v > 0 ? v / a.to : undefined} />;
         })}
       </ul>
-      {coach && s.asks ? <p className="mt-2 text-[13px] text-sub">{C.CLUB.askedBy(coach)}</p> : null}
+      {coach && s.asks ? <p className="mt-2 text-[13px] text-sub">{C.CLUB.askedBy(coach.n)}</p> : null}
     </>
   );
 }

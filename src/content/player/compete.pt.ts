@@ -78,6 +78,8 @@ export const ARENA_PT: typeof ARENA_EN = {
 export const CLUB_PT: typeof CLUB_EN = {
   coach: (n) => `Coach: ${n}`,
   askedBy: (n) => `Os pedidos são de ${n}, o coach.`,
+  staff: "Companheiros e coach",
+  coachRole: "Coach",
   mates: "Quem joga com você",
   write: "Mensagem",
   trainTwo: "Treinar juntos",

@@ -276,7 +276,7 @@ export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
               <h2 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[2.25rem] xl:text-[3rem]">{t.name}</h2>
               <p className="mt-2 text-[15px] font-semibold leading-snug">{K.kind[t.kind === "org" ? "org" : "loose"]}</p>
               <p className="mt-0.5 text-[15px] leading-snug">{[K.plays(C.STYLE[myStyle(s)].n), titles ? K.titles(titles) : ""].filter(Boolean).join(" ")}</p>
-              {coach ? <p className="mt-0.5 text-[15px] leading-snug">{K.coach(coach)}</p> : null}
+              {coach ? <p className="mt-0.5 text-[15px] leading-snug">{K.coach(coach.n)}</p> : null}
               {t.kind === "org" ? null : (
                 <button type="button" className="club-button club-button-quiet mt-3" onClick={() => (sfx.click(), setDressing(true))}>
                   {C.DAY.edit}

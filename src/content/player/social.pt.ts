@@ -110,6 +110,17 @@ export const STUDIO_PT: typeof STUDIO_EN = {
     car: () => "Qual é o melhor carro do jogo?",
     setup: () => "Tour pelo seu setup",
   },
+  hook: {
+    cup: (n) => (n === 1 ? "Campeão!" : n === 2 ? "Quase..." : n > 0 ? `Top ${n}` : "Por dentro"),
+    stage: "Reagindo",
+    move: "Em 5 minutos",
+    friend: "Perdeu, pagou",
+    rival: "A real",
+    team: "24 horas",
+    fans: "1 contra 3",
+    setup: (m) => `${m}?!`,
+    free: "De graça?!",
+  },
   noun: { live: "Live", video: "Vídeo", guide: "Tutorial" },
   short: { cup: "o último campeonato", stage: "campeonato com o chat", move: "a jogada da semana", friend: "1v1 com o amigo", team: "um dia com o time", rival: "o rival", fans: "contra seguidores", car: "o melhor carro", setup: "tour pelo setup" },
 };
