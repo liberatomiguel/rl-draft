@@ -13,7 +13,7 @@ import { rollChat, rollGuide } from "./chat";
 import { settlePosts } from "./social";
 import { answerTrials, callTrial, closeTrial } from "./early";
 import { topPlace } from "./board";
-import { bookSeries, openWeekend, playEventAuto, starts, weekendOf, type SmallCup } from "./events";
+import { bookSeries, openWeekend, playEventAuto, starts, firstDuel, weekendOf, type SmallCup } from "./events";
 import { overallOf } from "./growth";
 import { checkCards, retire } from "./legacy";
 import { payWeek, rollDeals } from "./life";
@@ -267,6 +267,8 @@ export function stopAt(s: PlayerSave, seen: Seen = { offers: [], meet: false, de
   if (s.story.pending || s.invite) return "story";
   if (s.offers.some((o) => !seen.offers.includes(o.id))) return "offer";
   if (s.deals.offers.length && !seen.deal) return "deal";
+  // The 1v1 his first chapter waits for is his to play.
+  if (firstDuel(s)) return "cup";
   if (s.clock.step < LAST) return null;
   const next = weekendOf(s);
   if (next.official) return next.bench && !starts(s) ? null : "official";

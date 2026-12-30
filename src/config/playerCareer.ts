@@ -217,7 +217,7 @@ export type WeekBlocks = readonly [RoutineStep, RoutineStep, RoutineStep];
  * The weeks nobody planned, one after another (PC125): alone, with a team, and the week of an RLCS event or of a big
  * cup. No two trainings in a row inside a week or from one to the next, and with a team there are scrims in every one.
  */
-export const RHYTHM: { solo: readonly WeekBlocks[]; team: readonly WeekBlocks[]; big: WeekBlocks } = {
+export const RHYTHM: { solo: readonly WeekBlocks[]; team: readonly WeekBlocks[]; /** A split is made of these: he trains in all of them, or his mechanics stand still and his coach asks in vain (PC156). */ big: readonly WeekBlocks[] } = {
   solo: [
     [{ a: "train" }, { a: "ranked", q: "3v3" }, { a: "train" }],
     [{ a: "ranked", q: "2v2" }, { a: "train" }, { a: "ranked", q: "3v3" }],
@@ -228,7 +228,10 @@ export const RHYTHM: { solo: readonly WeekBlocks[]; team: readonly WeekBlocks[];
     [{ a: "ranked" }, { a: "scrim" }, { a: "team" }],
     [{ a: "train" }, { a: "scrim" }, { a: "ranked" }],
   ],
-  big: [{ a: "scrim" }, { a: "team" }, { a: "ranked" }],
+  big: [
+    [{ a: "team" }, { a: "train" }, { a: "scrim" }],
+    [{ a: "scrim" }, { a: "train" }, { a: "ranked" }],
+  ],
 };
 
 // ---------------------------------------------------------------------------
@@ -360,16 +363,19 @@ export const PC_RANKED = {
    * Diamond I, 7 Champion I, 10 Grand Champion I, 13 SSL; past it, `past` ranks
    * to the best in the world). Each queue reads its own MMR from it. SSL is for an
    * overall of 84 or more (Miguel, 26/12): it is held at 86, so a good run gets there from 84.
+   * Diamond and Champion go by with the first teams, and Grand Champion is the long one (PC157):
+   * the level of an RLCS event, 69 up, is Grand Champion II or more.
    */
   target: [
     [40, 2.7],
-    [50, 6],
-    [54, 7.1],
-    [59, 8],
-    [65, 9],
-    [70, 10],
-    [75, 11],
-    [80, 12],
+    [46, 4.8],
+    [50, 6.7],
+    [51.5, 7.1],
+    [54.5, 8],
+    [57, 9],
+    [59.5, 10],
+    [69, 11],
+    [79.5, 12],
     [86, 13],
     [90, 14.6],
     [95, 17],
@@ -1210,7 +1216,7 @@ export const PC_SOCIAL = {
  */
 export const PC_CONTENT = {
   kinds: { live: { money: 1.35, fans: 0.65, rep: 0 }, video: { money: 0.8, fans: 1.45, rep: 0 }, guide: { money: 0.8, fans: 0.7, rep: 0.5 } } as Record<ContentKind, { money: number; fans: number; rep: number }>,
-  every: [0, 2, 1, 1],
+  every: [0, 2, 2, 2],
   /** Topics on the page, and what one people talk about and one he has just done are worth. */
   shown: 3,
   hot: 1.3,

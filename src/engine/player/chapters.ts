@@ -18,14 +18,16 @@ import { myTeamStrength } from "./team";
 export type GoalId =
   | "firstTrain" | "firstRanked" | "firstDuel" | "champion" | "firstTrio"
   | "teamWork" | "firstSetup" | "cupRun" | "stepUp"
-  | "openRun" | "champion3" | "noticed" | "firstClub"
+  | "openRun" | "reachGC" | "noticed" | "firstClub"
   | "sponsor" | "coachAsks" | "clubGoal" | "regionalTop8"
-  | "grandChampion" | "regionalTop4" | "regionalFinal" | "firstMajor"
+  | "reachGC2" | "regionalTop4" | "regionalFinal" | "firstMajor"
   | "regionalWin" | "nominee" | "majorTop8" | "playWorlds" | "winWorlds"
   | "majorWin" | "worldsTwice" | "seasonMvp" | "overall95" | "numberOne" | "legend"
   | "worldsFour" | "majorsEight" | "boostThree" | "regionals25" | "fullHouse" | "greatest"
   /** The money for the next place: it counts while he has it, never once and for all. */
   | "move";
+/** Goals of before PC157, still in the saves that met them, and the ones that took their place. */
+const WAS: Partial<Record<GoalId, string>> = { reachGC: "champion3", reachGC2: "grandChampion" };
 
 export interface Progress {
   v: number;
@@ -49,7 +51,7 @@ const pro = (s: PlayerSave) => s.team?.kind === "org" || s.history.some((h) => h
 const TRIO_LEVEL = 66;
 export const GC = 10;
 const CHAMPION = 7;
-const CHAMPION_3 = 9;
+const GC2 = 11;
 /** What the next chapter's place costs, or null when he stays where he is. */
 export const moveCost = (n: number): number | null => PC_PATH.move[n] ?? null;
 const move = (n: number): GoalDef => ({ id: "move", at: (s) => upTo(Math.max(0, s.me.money), moveCost(n)!) });
@@ -91,7 +93,7 @@ export const CHAPTERS: readonly ChapterDef[] = [
     n: 3,
     goals: [
       { id: "openRun", at: (s) => yes(reached(s, "open", 4) || reached(s, "contender", 2) || reached(s, "rising", 4) || reached(s, "finals", 4) || reached(s, "qualifier", 8)) },
-      { id: "champion3", at: (s) => upTo(peakRank(s), CHAMPION_3) },
+      { id: "reachGC", at: (s) => upTo(peakRank(s), GC) },
       { id: "noticed", at: (s) => upTo(Math.floor(s.me.rep), PC_PATH.noticed) },
       { id: "firstClub", at: (s) => yes(pro(s)) },
       move(3),
@@ -110,7 +112,7 @@ export const CHAPTERS: readonly ChapterDef[] = [
   {
     n: 5,
     goals: [
-      { id: "grandChampion", at: (s) => upTo(peakRank(s), GC) },
+      { id: "reachGC2", at: (s) => upTo(peakRank(s), GC2) },
       { id: "regionalTop4", at: (s) => yes(reached(s, "regional", 4)) },
       { id: "regionalFinal", at: (s) => yes(reached(s, "regional", 2)) },
       { id: "firstMajor", at: (s) => yes(reached(s, "major", 16)) },
@@ -151,7 +153,7 @@ export const CHAPTERS: readonly ChapterDef[] = [
   },
 ];
 
-export const goalDone = (s: PlayerSave, id: GoalId): boolean => s.path.done.includes(id);
+export const goalDone = (s: PlayerSave, id: GoalId): boolean => s.path.done.includes(id) || Boolean(WAS[id] && (s.path.done as string[]).includes(WAS[id]));
 export const chapterOf = (n: number): ChapterDef => CHAPTERS[Math.min(CHAPTERS.length, Math.max(1, n)) - 1];
 
 /** The chapter's goals with where he stands in each. */

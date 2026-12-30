@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MECHS, PC_CALENDAR, PC_IDLE, PC_MATCH, PC_MVP, PC_ORG, PC_RANKED, PC_RANKS, PC_RANK_MIN, PC_TIME, PC_TRAIN, PC_WIRE, PLAY_IDS, PROGRAMS, QUEUES, QUEUE_SIZE, REGIONS_PC, STANCES, STATS, STYLES, TRAITS, type ProgramId, type QueueId } from "@/config/playerCareer";
+import { MECHS, PC_CALENDAR, PC_IDLE, PC_MATCH, PC_MVP, PC_ORG, PC_RANKED, PC_RANKS, PC_RANK_MIN, PC_TIME, PC_TRAIN, PC_WIRE, PLAY_IDS, PROGRAMS, QUEUES, QUEUE_SIZE, REGIONS_PC, RHYTHM, STANCES, STATS, STYLES, TRAITS, type ProgramId, type QueueId } from "@/config/playerCareer";
 import { orgById } from "@/data";
 import { PLAYER_EN } from "@/content/copy.player.en";
 import { PLAYER_PT } from "@/content/copy.player.pt";
@@ -14,7 +14,7 @@ import { advance, closeWeek, dismissReport, endSeries, endSession, finishAuto, o
 import { ahead, weekDays } from "./days";
 import { overallOf } from "./growth";
 import { nextMove } from "./guide";
-import { isCup, soloSide, studied } from "./events";
+import { isCup, sideCup, soloSide, studied } from "./events";
 import { wayOf } from "./garage";
 import { heal } from "./heal";
 import { catchUp, climbOf, comingUp, growthOf, idleShare, liveStep, nightOf, planOf, routineOpen, setIdlePlan, startRun } from "./idle";
@@ -22,9 +22,11 @@ import { buyGear, gearLevel, lentLevel } from "./life";
 import { boxAt, ctxOf, npc, planEdge, playGame, playVs, seriesOver, sideFrom, stanceVs, startSeries, strangers } from "./match";
 import { news, wireNote } from "./news";
 import { acceptOffer, callPartner, callsOf, dressTeam, formTrio, indieOffer, passMeet, trioOffers } from "./offers";
-import { coachProgram, mechLevel, mechOpen, programLock, programOpen } from "./programs";
+import { canLearn, coachProgram, mechLevel, mechOpen, mechPart, mechTarget, programDef, programLock, programOpen, runProgram } from "./programs";
+import { mechNow, mechProgram } from "./profileView";
+import { planWeek, rhythmOf } from "./week";
 import { boardPlace, worldBoard } from "./board";
-import { divisionsUp, gamePoints, heldMmr, lobbyOf, mmrAt, modernMmr, nightQueue, peakPos, peakRank, rankIndexOf, rankNews, rankSeen, rankView, teamRating } from "./ranked";
+import { divisionsUp, gamePoints, heldMmr, lobbyOf, mmrAt, mmrOfLevel, modernMmr, nightQueue, peakPos, peakRank, rankIndexOf, rankNews, rankSeen, rankView, teamRating } from "./ranked";
 import { calledOff, press } from "./press";
 import { startSeason } from "./season";
 import { newSession, noteRank, playOut } from "./session";
@@ -178,6 +180,14 @@ describe("day one", () => {
     expect([s.team!.name, s.team!.crest]).toEqual(["Late Shift", crest]);
     expect(dressTeam(s, "Night Shift", { ...crest, id: "round:star" })).toBe(true);
     expect([s.team!.name, s.team!.crest!.id]).toEqual(["Night Shift", "round:star"]);
+    // He may have found his team before his first 1v1: it is on every week until he plays it (PC157).
+    delete s.bests.duel;
+    s.clock.step = 1;
+    delete s.sideOff;
+    s.phase = "week";
+    expect([sideCup(s), stopAt(s), nextMove(s).k]).toEqual(["duel", "cup", "side"]);
+    s.bests.duel = 4;
+    s.me.money = Math.max(s.me.money, moveCost(1)!);
     checkPath(s);
     expect(s.team!.mates.map((m) => m.n)).toContain(partner);
     expect(s.path.ch).toBe(2);
@@ -1312,6 +1322,62 @@ describe("the third pass", () => {
     now.me.attrs.mechanics = 80;
     now.me.mechs = {};
     expect(heal(clone(now)).me.mechs).toEqual({});
+  });
+
+  it("Champion goes by early, and who plays at the RLCS level is a Grand Champion (PC157)", () => {
+    for (const q of ["1v1", "2v2", "3v3"] as const) {
+      const rank = (level: number) => rankIndexOf(q, mmrOfLevel(q, level));
+      expect([rank(52), rank(60), rank(69), rank(80), rank(86)]).toEqual([7, 10, 11, 12, 13]);
+    }
+    // A goal met under its old name stays met.
+    const s = ready();
+    s.path.ch = 3;
+    (s.path.done as string[]).push("champion3");
+    expect(chapterGoals(s).find((g) => g.id === "reachGC")!.done).toBe(true);
+  });
+
+  it("every week of the RLCS leaves him a training, whatever his studio (PC156)", () => {
+    const s = withTrio();
+    s.clock.s = 3;
+    s.gear.studio = 3;
+    let big = 0;
+    for (let w = 1; w <= PC_TIME.weeks; w++) {
+      s.clock.w = w;
+      if (!RHYTHM.big.includes(rhythmOf(s))) continue;
+      big++;
+      s.plan.own = false;
+      planWeek(s);
+      expect(s.plan.blocks.some((b) => b.a === "train")).toBe(true);
+    }
+    expect(big).toBeGreaterThan(5);
+  });
+
+  it("a mastered pick gives way to the next mechanic, and what the page shows is what he trains (PC156)", () => {
+    const s = ready();
+    const cost = (id: string) => MECHS.find((m) => m.id === id)!.cost;
+    s.me.attrs = { offense: 84, defense: 84, mechanics: 84, consistency: 84, experience: 84, clutch: 84 };
+    s.gear.controller = 2;
+    s.me.mechs = Object.fromEntries(MECHS.map((m) => [m.id, m.cost * 4])) as PlayerSave["me"]["mechs"];
+    s.me.mechs.flipreset = cost("flipreset") * 3;
+    // His pick was mastered before the next one opened.
+    s.plan.mech = "airdribble";
+    expect(mechPart(s, "flipreset")).toBeCloseTo(0, 3);
+    expect(mechNow(s)).toBe("flipreset");
+    const p = mechProgram(s, "flipreset")!;
+    expect(mechTarget(s, programDef(p))).toBe("flipreset");
+    s.plan.mech = "flipreset";
+    const was = s.tally.mech ?? 0;
+    for (let i = 0; i < 6; i++) runProgram(s, p, { a: "train", energy: 0, mood: 0, g: {} });
+    expect(mechLevel(s, "flipreset")).toBe(4);
+    expect((s.tally.mech ?? 0) - was).toBeGreaterThan(0);
+    expect(s.plan.mech).toBeNull();
+    // A programme his pick has no place in still teaches something of its own.
+    s.plan.mech = "psycho";
+    s.me.mechs.psycho = 1;
+    s.me.mechs.dribble = 1;
+    expect(mechTarget(s, programDef("freeplay"))).toBe("dribble");
+    s.me.mechs = Object.fromEntries(MECHS.map((m) => [m.id, m.cost * 4])) as PlayerSave["me"]["mechs"];
+    expect(canLearn(s)).toBe(false);
   });
 
   it("a sponsor's offer stops the run of the days until he answers", () => {

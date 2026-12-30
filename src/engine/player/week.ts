@@ -68,7 +68,8 @@ export function rhythmOf(s: PlayerSave): readonly [Block, Block, Block] {
   if (!s.team) return RHYTHM.solo[n % RHYTHM.solo.length];
   const { official, special } = weekInfo(s.clock.w, s.clock.s);
   const big = s.team.kind === "org" || ageAt(s.clock.s) >= PC_TIME.rlcsAge ? official ?? special : special;
-  return big ? RHYTHM.big : RHYTHM.team[n % RHYTHM.team.length];
+  const list = big ? RHYTHM.big : RHYTHM.team;
+  return list[n % list.length];
 }
 /** Monday, or a new team: the week ahead, unless he plans his own. */
 export function planWeek(s: PlayerSave): void {
@@ -84,7 +85,7 @@ export function planWeek(s: PlayerSave): void {
   }
   // With a studio, one training of the week is a day to record (PC139); never in the week of something big.
   const every = PC_CONTENT.every[gearLevel(s, "studio")];
-  const at = s.plan.blocks.findIndex((b) => b.a === "train");
+  const at = RHYTHM.big.includes(rhythmOf(s)) ? -1 : s.plan.blocks.findIndex((b) => b.a === "train");
   if (every && n % every === 0 && at >= 0) s.plan.blocks[at] = { a: "content", c: CONTENT_KINDS[Math.floor(n / every) % CONTENT_KINDS.length] };
 }
 export const CONTENT_KINDS = Object.keys(PC_CONTENT.kinds) as ContentKind[];

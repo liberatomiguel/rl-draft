@@ -3,7 +3,7 @@
 import { BIZ_IDS, GEAR_IDS, LUX_IDS, PC_TIME, PROGRAM_IDS, QUEUES, STAFF_IDS, type ActivityId } from "@/config/playerCareer";
 import type { Block, IdleReport, PlayerSave } from "./types";
 import { weekNo } from "./calendar";
-import { cupLevel, isCup, weekendOf } from "./events";
+import { cupLevel, isCup, openSide, sideNow, weekendOf } from "./events";
 import { chapterGoals, moveCost } from "./chapters";
 import { advance, dismissReport, endSeries, endSession, finishAuto, openSession, playBlock, seriesGame, sessionGame, setPlan, simSession } from "./flow";
 import { nextMove } from "./guide";
@@ -16,7 +16,7 @@ import { rngOf } from "./rand";
 import { startSeason } from "./season";
 import { answerStory, storyOf } from "./story";
 import { myTeamStrength } from "./team";
-import { activityOpen } from "./week";
+import { activityOpen, planWeek } from "./week";
 
 /** "good": follows the guide and plays his drills well. "coach": the routine. "careless": anything goes. */
 export type BotStyle = "good" | "coach" | "careless";
@@ -29,9 +29,9 @@ function plan(s: PlayerSave, style: BotStyle): void {
     s.plan.autoRest = false;
     return;
   }
-  const odd = s.clock.w % 2 === 0;
-  const team: Block = { a: odd ? "scrim" : "team" };
-  s.plan.blocks = [{ a: "train" }, s.team ? team : { a: "ranked", q: "3v3" }, s.me.energy > 70 ? (odd ? { a: "ranked", ...(s.team ? {} : { q: "2v2" as const }) } : { a: "train" }) : { a: "rest" }];
+  // The week the game itself lays out: what somebody who follows the home screen lives.
+  s.plan.own = false;
+  planWeek(s);
   s.plan.autoRest = true;
 }
 
@@ -58,6 +58,7 @@ function shop(s: PlayerSave): void {
 /** What he does by hand with a block, as somebody who follows the home screen. */
 function live(s: PlayerSave): boolean {
   const m = nextMove(s);
+  if (m.k === "side") return openSide(s);
   if (m.k !== "block") return false;
   const { b } = m;
   if (b.a === "ranked" || b.a === "scrim") {
@@ -107,6 +108,7 @@ export function botSeason(s: PlayerSave, style: BotStyle, watch?: (s: PlayerSave
       if (style !== "careless") shop(s);
       s.plan.weekend = s.me.energy < 25 && !weekendOf(s).official ? "rest" : "auto";
     }
+    if (style === "coach" && sideNow(s) && openSide(s)) continue;
     // The routine only does what he has tried: everybody lives each thing once.
     const tries: ActivityId[] = ["train", "ranked", "team", "scrim", "content"];
     const first = tries.find((a) => !s.known.act.includes(a) && activityOpen(s, a));

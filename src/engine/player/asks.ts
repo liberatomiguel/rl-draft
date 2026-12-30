@@ -6,6 +6,7 @@ import { weekInfo } from "./calendar";
 import { addMood, addRep, count, pay } from "./life";
 import { post } from "./mail";
 import { news } from "./news";
+import { canLearn } from "./programs";
 import { clampN, rngOf } from "./rand";
 
 const TALLY: Partial<Record<AskKind, TallyId>> = { team: "team", trains: "train", wins: "seriesWon", mech: "mech", top8: "top8", goals: "goals", saves: "saves", assists: "assists" };
@@ -24,7 +25,7 @@ const met = (s: PlayerSave, a: Ask) => askAt(s, a) >= a.to;
 function drawAsks(s: PlayerSave, key: string): Ask[] {
   const rng = rngOf(s.seed, `asks:${key}`);
   const own = rng.pick<Ask>([{ k: "team", to: 5 }, { k: "team", to: 6 }]);
-  const work = rng.pick<Ask>([{ k: "trains", to: 6 }, { k: "trains", to: 8 }, { k: "mech", to: 1 }]);
+  const work = rng.pick<Ask>([{ k: "trains", to: 5 }, { k: "trains", to: 6 }, canLearn(s) ? { k: "mech", to: 1 } : { k: "trains", to: 5 }]);
   const kind = s.me.archetype;
   const result = rng.pick<Ask>([{ k: "wins", to: 5 }, { k: "rating", to: 6.4 }, { k: "top8", to: 1 }, kind === "anchor" ? { k: "saves", to: 24 } : kind === "playmaker" || kind === "veteranmind" ? { k: "assists", to: 14 } : { k: "goals", to: 18 }]);
   return [own, work, result];

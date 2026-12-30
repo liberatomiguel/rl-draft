@@ -83,6 +83,11 @@ export const gradeOf = (perf: number): number => PC_TRAIN.grades.filter((x) => p
 
 export const mechDef = (id: MechId) => MECHS.find((m) => m.id === id)!;
 export const mechLevel = (s: PlayerSave, id: MechId): number => Math.min(PC_MECH.levels, Math.floor((s.me.mechs[id] ?? 0) / mechDef(id).cost + 1e-6));
+/** How much of the level under way is behind him, of 1 (1 at the last one). */
+export function mechPart(s: PlayerSave, id: MechId): number {
+  const lv = mechLevel(s, id);
+  return lv >= PC_MECH.levels ? 1 : clampN((s.me.mechs[id] ?? 0) / mechDef(id).cost - lv, 0, 1);
+}
 /** Open: his attributes are there and the one it grows from is learned. One he already practised stays open. */
 export function mechOpen(s: PlayerSave, id: MechId): boolean {
   const { need, after } = mechDef(id);
@@ -93,7 +98,7 @@ export function mechOpen(s: PlayerSave, id: MechId): boolean {
 /** What a programme practises: his choice when it fits, else the first open one it works on. */
 export function mechTarget(s: PlayerSave, p: ProgramDef): MechId | null {
   const fits = (id: MechId) => mechOpen(s, id) && mechLevel(s, id) < PC_MECH.levels && p.mechs.includes(mechDef(id).kind);
-  if (s.plan.mech) return fits(s.plan.mech) ? s.plan.mech : null;
+  if (s.plan.mech && fits(s.plan.mech)) return s.plan.mech;
   const list = MECHS.filter((m) => fits(m.id));
   return (list.find((m) => (s.me.mechs[m.id] ?? 0) > 0) ?? list[0])?.id ?? null;
 }
@@ -110,11 +115,16 @@ export function practise(s: PlayerSave, id: MechId, points: number, log?: BlockL
     log.mechPts = round2((log.mechPts ?? 0) + (s.me.mechs[id]! - before));
     if (now > was) log.level = now;
   }
+  // Mastered: his pick is over, and the next one is picked for him until he chooses.
+  if (now >= PC_MECH.levels && s.plan.mech === id) s.plan.mech = null;
   if (now > was) {
     count(s, "mech");
     news(s, "mech", { mech: id, level: now });
   }
 }
+
+/** Something is left to learn in what is open to him. */
+export const canLearn = (s: PlayerSave): boolean => MECHS.some((m) => mechOpen(s, m.id) && mechLevel(s, m.id) < PC_MECH.levels);
 
 export function setSignature(s: PlayerSave, id: MechId | null): void {
   if (id === null || mechLevel(s, id) >= PC_MECH.signature) s.me.sign = id;

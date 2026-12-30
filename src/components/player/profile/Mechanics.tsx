@@ -7,7 +7,7 @@ import { useRef, useState, type CSSProperties } from "react";
 import { MECHS, PC_MECH, PLAY_OF, type MechDef, type MechId, type MechKind } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { mechNow, mechProgram } from "@/engine/player/profileView";
-import { mechDef, mechLevel, mechOpen } from "@/engine/player/programs";
+import { mechDef, mechLevel, mechOpen, mechPart } from "@/engine/player/programs";
 import { hasCoach } from "@/engine/player/team";
 import type { PlayerSave, StatKey } from "@/engine/player/types";
 import { Hint } from "@/components/ui/Hint";
@@ -28,8 +28,6 @@ const missing = (C: PlayerCopy, s: PlayerSave, m: MechDef): string[] => [
     .filter(([k, v]) => s.me.attrs[k as StatKey] < (v as number))
     .map(([k, v]) => C.SELF.has(C.ATTR[k as StatKey], Math.floor(s.me.attrs[k as StatKey]), v as number)),
 ];
-
-const partOf = (s: PlayerSave, m: MechDef, lv: number) => (lv >= PC_MECH.levels ? 1 : ((s.me.mechs[m.id] ?? 0) % m.cost) / m.cost);
 
 /** The four levels in a row, the one under way filling up. */
 function Steps({ C, lv, part }: { C: PlayerCopy; lv: number; part: number }) {
@@ -72,7 +70,7 @@ function Detail({ C, s, m, now, train, inside }: { C: PlayerCopy; s: PlayerSave;
       <div className="min-w-0">
         <p className="mb-2 text-[15px] font-semibold">{done ? S.mastered : !open ? S.closed : now ? S.learning : lv || (s.me.mechs[m.id] ?? 0) ? S.known : S.open}</p>
         {open ? (
-          <Steps C={C} lv={lv} part={partOf(s, m, lv)} />
+          <Steps C={C} lv={lv} part={mechPart(s, m.id)} />
         ) : (
           <ul className="space-y-1 text-[15px] tabular-nums">
             {missing(C, s, m).map((x) => (
@@ -86,7 +84,7 @@ function Detail({ C, s, m, now, train, inside }: { C: PlayerCopy; s: PlayerSave;
               train.lock ? (
                 <p className="text-[15px] font-semibold">{train.lock}</p>
               ) : (
-                <button type="button" className="club-button max-sm:w-full" onClick={() => train.open(p)}>
+                <button type="button" className="club-button max-sm:w-full" onClick={() => (playerActions.learn(m.id), train.open(p))}>
                   {S.trainIn(C.PROGRAM[p].n)}
                 </button>
               )
@@ -97,13 +95,13 @@ function Detail({ C, s, m, now, train, inside }: { C: PlayerCopy; s: PlayerSave;
             )
           ) : null}
           {now && s.plan.mech === m.id ? (
-            <button type="button" className="club-button club-button-quiet max-sm:flex-1" onClick={() => (sfx.click(), playerActions.learn(null))}>
+            <button type="button" className="club-button club-button-quiet max-sm:w-full" onClick={() => (sfx.click(), playerActions.learn(null))}>
               {hasCoach(s) ? S.auto : C.MECH_AUTO}
             </button>
           ) : null}
           {lv >= PC_MECH.signature && !signed ? (
-            <span className="flex items-center gap-2">
-              <button type="button" className={cx("club-button", !done && "club-button-quiet")} onClick={() => (sfx.pick(), playerActions.sign(m.id))}>
+            <span className="flex items-center gap-2 max-sm:w-full">
+              <button type="button" className={cx("club-button max-sm:flex-1", !done && "club-button-quiet")} onClick={() => (sfx.pick(), playerActions.sign(m.id))}>
                 {S.signIt}
               </button>
               <Hint label={S.signIt}>{S.signHint}</Hint>
@@ -119,7 +117,7 @@ function Node({ C, s, m, on, now, onPick }: { C: PlayerCopy; s: PlayerSave; m: M
   const open = mechOpen(s, m.id);
   const lv = mechLevel(s, m.id);
   const done = lv >= PC_MECH.levels;
-  const part = partOf(s, m, lv);
+  const part = mechPart(s, m.id);
   return (
     <button
       type="button"
@@ -174,8 +172,8 @@ export function MechanicsView({ C, s, train }: { C: PlayerCopy; s: PlayerSave; t
   const pick = (x: MechId) => {
     sfx.click();
     setSeen(x);
-    // On a phone it opens under its own line; on the wide board, on the field above.
-    if (!window.matchMedia("(min-width: 640px)").matches) return;
+    // On a phone it opens under its own line, the one he is learning excepted: that one is on the field above.
+    if (!window.matchMedia("(min-width: 640px)").matches && x !== now) return;
     const box = top.current?.getBoundingClientRect();
     if (box && box.top < 0) top.current?.scrollIntoView({ block: "start", behavior: "auto" });
   };
@@ -209,7 +207,7 @@ export function MechanicsView({ C, s, train }: { C: PlayerCopy; s: PlayerSave; t
                     style={{ "--in": x.child ? x.col : 0, "--col": x.col + 1, "--row": x.row + 1, "--up": x.up, "--up-list": x.upList, "--reach": x.up ? "0.75rem" : "1.5rem", "--side": x.up ? "1px" : "0px" } as CSSProperties}
                   >
                     {x.child && !phone ? <Branch lit={mechLevel(s, x.m.after!) >= PC_MECH.after} /> : null}
-                    <Node C={C} s={s} m={x.m} on={x.m.id === id} now={x.m.id === now} onPick={() => (phone && seen === x.m.id ? setSeen(null) : pick(x.m.id))} />
+                    <Node C={C} s={s} m={x.m} on={x.m.id === id} now={x.m.id === now} onPick={() => (phone && seen === x.m.id && x.m.id !== now ? setSeen(null) : pick(x.m.id))} />
                     {seen === x.m.id && x.m.id !== now ? (
                       <div className="mt-1.5 sm:hidden">
                         <Detail C={C} s={s} m={x.m} now={false} train={train} inside />

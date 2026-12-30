@@ -10,6 +10,52 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.25] - 2026-12-30 - Player Career: the end of the road
+
+Decisions PC159 to PC161. Published with 2.4.23 and 2.4.24. Saves: no new field; a retired career moves from chapter 8 to 9 inside the save, and the goal of the attribute at 99, once met, stays met as the new one. BALANCE_VERSION stays 85.
+
+**Added**
+- **Chapter 8, "Among the Greats":** it opens when chapter 7 is done, with its own page and six goals for a whole career, open until he retires.
+- **The world champion joins the Golden Boost nominees** when the ten had left him out. The RLCS writes to the player when it is him.
+
+**Changed**
+- Chapter 7 asks for 95 overall at his best instead of an attribute at 99.
+
+**Balance**
+- The ambition of a good year asks for a 6.6 average (was 6.9).
+
+**Fixed**
+- Chapter 7 never closed, although its page said to meet every goal to move on. Root cause: `checkPath` stopped at the last chapter with goals, and the eighth was only retirement. The attribute at 99 kept most careers from even getting there, because ambition points go to the lowest attribute.
+
+## [2.4.24] - 2026-12-30 - Player Career: the mechanic that would not train, faster ranks up to Grand Champion, livelier covers
+
+Decisions PC156 to PC158. Saves: nothing new; the two rank goals that changed count as met for whoever had met the old ones. BALANCE_VERSION stays 85.
+
+### Mechanics (PC156)
+**Fixed**
+- Flip reset (and any mechanic) could stay at its level for good, and the coach's "learn a mechanic" with it. Root cause: a mechanic picked by hand stayed the pick after it was mastered. The page moved on to the next one, but every training still worked on the mastered one, which takes no more points. A mastered pick is now let go, and the button of a mechanic trains that mechanic.
+- A mechanic exactly at a level showed the bar of the next one full. Root cause: the remainder of a division of decimals (16.2 by 5.4).
+- On a phone, from level 3 up, the signature button and the one beside it were drawn one over the other, and a tap on the mechanic he is learning did nothing. The buttons take a row each, and the tap goes to its card.
+- A training opened from the profile in the middle of a ranked night was played and not counted. Root cause: the page did not know of the open session. It now says to finish the games first.
+- A coach no longer asks for a mechanic when there is none left to learn.
+- The coach's "train" and "learn a mechanic" were out of reach for whoever follows the suggested week: 0 of 230 and 11 of 105 met in the simulations. Root cause: the weeks of the RLCS, a whole split, had no training in them, and with a better studio the day to record took the only one of the other weeks. Every RLCS week has a training now, recording is at most every other week and never in an RLCS one, and the coach asks for 5 or 6 trainings (was 6 or 8): 165 of 235 and 60 of 101 are met.
+
+**Changed**
+- A programme his pick has no place in practises another mechanic of its own, instead of none.
+
+### Ranks (PC157)
+**Balance**
+- Champion I is held at level 51.5 (was 54), Grand Champion I at 59.5 (was 70), II at 69, III at 79.5; SSL stays at 86. In ten simulated careers a style: Diamond lasts about 5 weeks (was 9), Champion about 33 (was 60), Grand Champion about 100. The big amateur cups are now won by Grand Champions: Champions won 57 of 66 Contender, Open, Rising and Finals cups before, and 8 of 72 now ("good" style).
+- Rank goals: chapter 3 asks for Grand Champion (was Champion III), chapter 5 for Grand Champion II (was Grand Champion).
+
+**Fixed**
+- Who found a team before playing a 1v1 cup could stay in chapter 1. Root cause: with a team the 1v1 cups came every four weeks, and skipping days went past them. The first one is on every week until he plays it, and skipping stops at it.
+- The simulated player laid out a week of his own, with hardly any ranked in it. He now lives the week the game suggests and plays the weeknight cups.
+
+### Covers (PC158)
+**Changed**
+- Covers are bright again: flat strong colours, the last word on a plate, the tier list, the torn duel, the circle and the arrow over the replay. A live has his camera over the game and a chat that talks; a guide is a notebook page with a taped photo.
+
 ## [2.4.23] - 2026-12-30 - Player Career: offers side by side, a real social network, the chat in the corner, and better late chapters
 
 Decisions PC152 to PC155. Saves: optional fields only (`clips`, `social.liked`, `social.replies`, `social.said`, a post's `art`); careers go on as they are. BALANCE_VERSION stays 85.

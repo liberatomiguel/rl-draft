@@ -161,12 +161,15 @@ export const isMine = (s: PlayerSave, id: string): boolean => /^(duel|duo):me:/.
 /** He plays the 2v2 beside his friend, once they have played their first game. */
 const duoOpen = (s: PlayerSave): boolean => friendOf(s) !== null && weekNo(s.clock.s, s.clock.w) > PC_DUEL.first;
 
+const owesDuel = (s: PlayerSave): boolean => s.path.ch === 1 && s.bests.duel === undefined;
 /** The cup on a weeknight of a player with a team, beside whatever the weekend holds: 1v1 and 2v2 in turn (PC127). */
 export function sideCup(s: PlayerSave, w = s.clock.w): SmallCup | null {
   if (!s.team) return null;
   const { side } = PC_DUEL;
   const every = s.team.kind === "org" ? side.pro : side.every;
   const n = weekNo(s.clock.s, w);
+  // The first chapter asks for a 1v1: whoever found a team before playing one has it every week until he does (PC157).
+  if (owesDuel(s)) return "duel";
   // Not in the week of the RLCS, nor of a cup worth more than all of these.
   const { official, special } = weekInfo(w, s.clock.s);
   if (n % every !== 0 || (official && rlcsReady(s)) || special === "finals" || special === "invite") return null;
@@ -175,6 +178,9 @@ export function sideCup(s: PlayerSave, w = s.clock.w): SmallCup | null {
 /** It is on tonight: his to enter, or to let go. */
 export const sideNow = (s: PlayerSave): SmallCup | null =>
   s.phase === "week" && s.clock.step === PC_DUEL.side.step && s.me.out <= 0 && s.sideOff !== weekNo(s.clock.s, s.clock.w) ? sideCup(s) : null;
+
+/** The first 1v1 of a player who already has a team, on tonight. */
+export const firstDuel = (s: PlayerSave): boolean => owesDuel(s) && sideNow(s) !== null;
 
 /** The cups the user can enter this weekend, the lowest first. */
 export function cupsOpen(s: PlayerSave, w = s.clock.w): CupId[] {
