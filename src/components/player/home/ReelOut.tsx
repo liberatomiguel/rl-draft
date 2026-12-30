@@ -18,7 +18,7 @@ export function ReelOut({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   if (!x) return null;
   return (
     <button type="button" onClick={() => (sfx.click(), go("life", "content"))} className="panel flex w-full items-center gap-3.5 p-3 text-left transition-colors hover:border-line-strong sm:gap-5 sm:pr-5">
-      <Thumb C={C} s={s} t={x.t} c={x.c} className="w-28 shrink-0 text-[0.6rem] sm:w-40 sm:text-[0.8rem]" />
+      <Thumb C={C} s={s} t={x.t} c={x.c} run={x.run} className="w-28 shrink-0 sm:w-44" />
       <span className="min-w-0 flex-1">
         <span className="block text-[13px] leading-tight text-sub">{K.out[x.c]}</span>
         <span className={cx("display mt-1 block text-xl font-bold leading-tight sm:text-2xl", x.tier === 2 ? "text-good" : "text-ink")}>{K.tier[x.tier]}</span>

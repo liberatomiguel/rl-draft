@@ -121,7 +121,7 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
         </div>
       </div>
 
-      <aside className="career-rail panel z-20 mt-6 hidden overflow-hidden sm:block">
+      <aside className="career-rail panel z-20 mt-6 hidden flex-col overflow-hidden sm:flex [&>*]:shrink-0">
         <button type="button" title={s.me.name} onClick={() => go("player")} className="flex min-h-14 w-full items-center gap-3 border-b border-line p-2.5 text-left transition-colors hover:bg-white/[0.04] max-lg:justify-center max-lg:px-1">
           <Slab s={s} className="size-10 text-xl" />
           <span className="display min-w-0 truncate text-lg font-bold leading-tight text-ink max-lg:sr-only">{s.me.name}</span>
@@ -140,7 +140,7 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
             </span>
           )}
         </div>
-        <button type="button" onClick={() => go("player", "social")} className="grid w-full grid-cols-2 border-b border-line text-left transition-colors hover:bg-white/[0.04] max-lg:hidden">
+        <button type="button" onClick={() => go("player", "social")} className="grid w-full grid-cols-2 border-b border-line text-left transition-colors hover:bg-white/[0.04] max-lg:hidden [@media(max-height:860px)]:hidden">
           <span className="px-3 py-2">
             <span className="block text-sm font-semibold tabular-nums leading-tight text-ink">{compact(C, s.me.fans)}</span>
             <span className="block text-xs leading-tight text-sub">{C.SOCIAL.followers(s.me.fans)}</span>
@@ -151,13 +151,13 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
           </span>
         </button>
         <State C={C} s={s} className="space-y-1 border-b border-line px-3 py-2.5 max-lg:hidden" />
-        <nav aria-label={C.META.title} className="px-2 py-1.5">
+        <nav aria-label={C.META.title} className="min-h-0 !shrink overflow-y-auto px-2 py-1.5 [scrollbar-width:thin]">
           {([undefined, ...GROUPS] as const).map((g) => {
             const list = pages.filter((p) => p.group === g);
             if (!list.length) return null;
             return (
               <div key={g ?? "top"} className={g ? "mt-1.5 border-t border-line pt-1.5 lg:mt-2 lg:border-0 lg:pt-0" : undefined}>
-                {g ? <p className="px-2.5 pb-0.5 text-xs text-faint max-lg:hidden [@media(max-height:820px)]:hidden">{C.NAV.group[g]}</p> : null}
+                {g ? <p className="px-2.5 pb-0.5 text-xs text-faint max-lg:hidden [@media(max-height:960px)]:hidden">{C.NAV.group[g]}</p> : null}
                 {list.map((p) => {
                   const on = at === p.key;
                   const Icon = ICON[p.key];
@@ -169,7 +169,7 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
                       title={C.NAV.page[p.key]}
                       aria-current={on ? "page" : undefined}
                       onClick={() => open(p)}
-                      className={cx("relative flex min-h-9 w-full items-center gap-3 rounded-lg px-2.5 text-left text-[15px] font-semibold transition-colors max-lg:justify-center max-lg:px-0 [@media(max-height:960px)]:min-h-8", on ? "bg-picked text-ink" : "text-sub hover:bg-white/[0.04] hover:text-ink")}
+                      className={cx("relative flex min-h-9 w-full items-center gap-3 rounded-lg px-2.5 text-left text-[15px] font-semibold transition-colors max-lg:justify-center max-lg:px-0 [@media(min-height:921px)_and_(max-height:960px)]:min-h-8 [@media(min-height:861px)_and_(max-height:920px)]:min-h-[1.875rem] [@media(max-height:860px)]:min-h-7", on ? "bg-picked text-ink" : "text-sub hover:bg-white/[0.04] hover:text-ink")}
                     >
                       <Icon className={cx("size-5 shrink-0", on ? "text-ink" : "text-faint")} />
                       <span className="min-w-0 flex-1 truncate max-lg:sr-only">{C.NAV.page[p.key]}</span>

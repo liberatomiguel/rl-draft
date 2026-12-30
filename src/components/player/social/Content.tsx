@@ -68,7 +68,7 @@ function Recorded({ C, s, x, fresh }: { C: PlayerCopy; s: PlayerSave; x: Reel; f
   const wait = reelWaits(x);
   return (
     <li className="flex items-center gap-3.5 py-3.5 first:pt-0 last:pb-0 sm:gap-5">
-      <Thumb C={C} s={s} t={x.t} c={x.c} className={cx("w-28 shrink-0 text-[0.6rem] sm:w-40 sm:text-[0.8rem]", wait && "opacity-60")} />
+      <Thumb C={C} s={s} t={x.t} c={x.c} run={x.run} className={cx("w-28 shrink-0 sm:w-44", wait && "opacity-60")} />
       <span className="min-w-0 flex-1">
         <span className="block text-[13px] leading-tight text-sub">{phone && !wait ? <span className={cx("font-semibold", x.tier === 2 ? "text-good" : "text-ink")}>{fresh ? `${K.fresh}. ${K.tier[x.tier]}` : K.tier[x.tier]}</span> : fresh ? <span className="font-semibold text-good">{K.fresh}</span> : day}</span>
         <span className="mt-1 block text-[15px] font-semibold leading-tight text-ink sm:text-[17px]">{`${K.noun[x.c]}: ${K.short[x.t]}`}</span>
@@ -85,7 +85,6 @@ function Recorded({ C, s, x, fresh }: { C: PlayerCopy; s: PlayerSave; x: Reel; f
 
 export function ContentView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const K = C.STUDIO;
-  const phone = usePhone();
   const topics = topicsNow(s);
   const [topic, setTopic] = useState<ContentTopic | null>(null);
   const [kind, setKind] = useState<ContentKind>("video");
@@ -113,8 +112,6 @@ export function ContentView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const reels = s.reels ?? [];
   const out = reels.filter((x) => !reelWaits(x));
   const best = [...out].sort((a, b) => b.views - a.views)[0];
-  const tagOf = (x: (typeof topics)[number]) =>
-    x.hot || x.again ? <span className={cx("absolute left-2 top-2 rounded px-1.5 py-0.5 text-[13px] font-semibold leading-tight", x.again ? "bg-black/80 text-white" : "bg-good text-bg")}>{x.again ? K.again : K.hot}</span> : null;
   const facts = [
     [K.f.views, rangeOf(C, f.views, (v) => compact(C, v))],
     [K.f.money, rangeOf(C, f.money, money)],
@@ -126,7 +123,7 @@ export function ContentView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
       <Ground c={colorOf(s)} className="rise-in">
         <div className="grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center">
           <div className="p-4 sm:p-6">
-            <p className="text-[15px] font-semibold">{C.SOCIAL.record[kind]}</p>
+            <p className="text-[15px] font-semibold">{[C.SOCIAL.record[kind], t.again ? K.again : t.hot ? K.hot : ""].filter(Boolean).join(". ")}</p>
             <h2 className="display mt-1.5 text-balance text-[1.75rem] font-bold uppercase leading-[0.95] sm:text-[2.5rem]">{topicText(C, s, t.id)}</h2>
             <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3.5" aria-label={K.forecast}>
               {facts.map(([k, v]) => (
@@ -152,7 +149,7 @@ export function ContentView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
             {free ? <p className="mt-2.5 text-[15px]">{K.when(reelDay(C, blockNo(s) + PC_CONTENT.wait))}</p> : null}
           </div>
           <div className="p-3 max-lg:order-first max-lg:pb-0 sm:p-4 lg:pl-0">
-            <Thumb key={t.id} C={C} s={s} t={t.id} c={kind} tag={tagOf(t)} className="w-full rounded-xl text-[1.25rem] sm:text-[1.75rem]" />
+            <Thumb key={t.id} C={C} s={s} t={t.id} c={kind} className="w-full rounded-xl" />
           </div>
         </div>
       </Ground>
@@ -161,10 +158,10 @@ export function ContentView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         <div role="radiogroup" aria-label={K.pickTopic} className="mt-3 grid gap-2.5 sm:grid-cols-3 sm:gap-3">
           {topics.map((x) => (
             <button key={x.id} type="button" role="radio" aria-checked={x.id === t.id} onClick={() => (sfx.click(), setTopic(x.id))} className={cx(CARD, "p-2.5 max-sm:grid max-sm:grid-cols-[8.5rem_minmax(0,1fr)] max-sm:gap-x-3", x.id === t.id ? "picked" : "bg-white/[0.05] hover:bg-white/[0.09]")}>
-              <Thumb C={C} s={s} t={x.id} c={kind} tag={phone ? null : tagOf(x)} className="w-full max-sm:text-[0.7rem]" />
+              <Thumb C={C} s={s} t={x.id} c={kind} className="w-full" />
               <span className="block w-full flex-1 self-center px-1.5 sm:self-auto sm:pt-3">
                 <span className="display block text-balance text-xl font-bold leading-tight text-ink max-sm:text-lg">{topicText(C, s, x.id)}</span>
-                {phone && (x.hot || x.again) ? <span className={cx("mt-1 block text-[13px] font-semibold leading-tight", x.again ? "text-sub" : "text-good")}>{x.again ? K.again : K.hot}</span> : null}
+                {x.hot || x.again ? <span className={cx("mt-1 block text-[13px] font-semibold leading-tight", x.again ? "text-sub" : "text-good")}>{x.again ? K.again : K.hot}</span> : null}
               </span>
               <span className="block w-full px-1.5 pb-1.5 max-sm:col-span-2">
                 <Brings C={C} f={forecastOf(s, kind, x.id)} on={x.id === t.id} />

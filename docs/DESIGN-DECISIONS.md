@@ -2696,7 +2696,7 @@ Status: #378 built on `feat/friends-league` as a prototype for Miguel to play; n
 - **#457 (Miguel, 30/12: "os majors e worlds que você joga devem ser bonitos e especiais").** Paper falls once on the champion of a Major or a Worlds in the Player Career (`.paper`, `BigStage`), the only place in the mode that has it. Transform and opacity only, over in three seconds, and none with reduced motion or the lite effects.
 - **#458 (Miguel, 30/12).** In the Player Career a team without an org wears the draft's standard Octane instead of an invented crest, so a crest or a logo always means an org that pays, or one he drew himself. The rest of the design is in `PLAYER-CAREER.md`, PC125 to PC139.
 
-## 2026-12-30 — Continue is the career played last (v2.4.19)
+## 2026-12-30 — Continue is the career played last (v2.4.20)
 
 - **#459 (Miguel, 30/12: "se a pessoa já tem 4 saves, podemos avisar. o continuar da home, tanto no mobile como no desk, deve puxar sempre o último save jogado").**
   - **Played, not seen.** A player career is ordered by `savedAt`; the manager's already was by `lastPlayedAt`.

@@ -76,6 +76,8 @@ export const ARENA_EN = {
 export const CLUB_EN = {
   coach: (n: string) => `Coach: ${n}`,
   askedBy: (n: string) => `The asks come from ${n}, the coach.`,
+  staff: "Teammates and coach",
+  coachRole: "Coach",
   mates: "Who plays with you",
   write: "Message",
   trainTwo: "Train together",

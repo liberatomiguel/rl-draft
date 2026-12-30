@@ -110,6 +110,17 @@ export const STUDIO_EN = {
     car: (): string => "What is the best car in the game?",
     setup: (): string => "A tour of your setup",
   },
+  hook: {
+    cup: (n: number): string => (n === 1 ? "Champion!" : n === 2 ? "So close..." : n > 0 ? `Top ${n}` : "Inside"),
+    stage: "Reacting",
+    move: "In 5 minutes",
+    friend: "Loser pays",
+    rival: "The truth",
+    team: "24 hours",
+    fans: "1 vs 3",
+    setup: (m: string): string => `${m}?!`,
+    free: "For free?!",
+  },
   noun: { live: "Live", video: "Video", guide: "Tutorial" },
   short: { cup: "the last tournament", stage: "the event with chat", move: "the move of the week", friend: "1v1 with your friend", team: "a day with the team", rival: "the rival", fans: "against followers", car: "the best car", setup: "setup tour" },
 };

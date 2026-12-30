@@ -101,6 +101,8 @@ export function record(s: PlayerSave, c: ContentKind = "video", t?: ContentTopic
   const roll = rngOf(s.seed, `reel:${now(s)}:${s.clock.step}`).next() + (topic.hot ? K.luck : 0);
   const tier = roll < K.odds[0] ? 0 : roll < K.odds[1] ? 1 : 2;
   const reel: Reel = { w: now(s), c, t: topic.id, tier, money: 0, fans: 0, views: 0, due: blockNo(s) + K.wait, usual: reelYield(s, c, topic.id) };
+  const run = s.runs?.at(-1);
+  if (topic.id === "cup" && run) reel.run = { k: run.k, place: run.place };
   s.reels = [reel, ...(s.reels ?? [])].slice(0, K.keep);
   return reel;
 }
