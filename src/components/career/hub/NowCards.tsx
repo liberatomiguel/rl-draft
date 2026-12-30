@@ -25,6 +25,7 @@ import { DECISION_TITLE, prizePoolOf } from "@/components/career/hub/hubShared";
 import { OptionGrid, OptionTile } from "@/components/career/hub/DecisionCard";
 import { EventStage, FIELD_TITLE } from "@/components/career/hub/EventHero";
 import { eventDayViewOf } from "@/components/career/hub/eventDayView";
+import { prizeOf } from "@/store/sagaFlow";
 
 /**
  * RTW-05 (rc.33): the squad is under three and an event is due — the clock
@@ -116,7 +117,7 @@ export function NowEvent({
   // RTW-05 (rc.33): ruled out only while a reserve covers him.
   const unavailable = ruledOutFor(save, def);
   // A league matchday pays at the table's end, and an Open's Swiss group pays nothing itself.
-  const pool = def.club?.round ? 0 : prizePoolOf(def, save.difficulty);
+  const pool = def.club?.round ? 0 : prizeOf(save, prizePoolOf(def, save.difficulty));
   const record = view.record ? T.record(view.record.wins, view.record.losses) : null;
   const opponentRef = view.opponent?.ref ?? clubOpponentOf(save, def);
   const title = eventNameOf(C, def);

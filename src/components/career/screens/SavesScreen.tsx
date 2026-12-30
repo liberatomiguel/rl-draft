@@ -38,6 +38,7 @@ import { downloadSlotFile } from "@/components/career/cloud/downloadSave";
 import { ProDoor } from "@/components/career/pro/ProDoor";
 import { slotMetaFor, useCareerStore, type CareerSlotView } from "@/store/careerStore";
 import { useMounted } from "@/store/useMounted";
+import { CareerBook } from "@/components/saga/CareerBook";
 
 // From md the site's own <main> pads this page: it is not under the career bar.
 const PAGE = "mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6";
@@ -173,6 +174,8 @@ export function SavesScreen() {
             ? `${C.cloud.helpLocal}. ${C.cloud.helpSignIn}`
             : C.cloud.helpLocal}
       </p>
+
+      <CareerBook />
 
       {/* v2.2 Pro (R150): the door into the player career (staging only). */}
       <ProDoor />

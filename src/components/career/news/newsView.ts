@@ -33,6 +33,9 @@ const USER_KEYS = new Set([
   "scrimSkipped",
   "bootcampRun",
   "coachHired",
+  "sagaStoryKept",
+  "sagaStoryLost",
+  "sagaGoalMet",
 ]);
 
 const MINE_TYPES = new Set(["org", "training", "rep"]);

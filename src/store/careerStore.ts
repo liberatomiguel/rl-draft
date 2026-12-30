@@ -182,6 +182,8 @@ import { quietWrites, reportingMigrate, reportMigration, reportSaveError } from 
 import { saveFailing } from "./saveHealth";
 import { followOtherTabs, slotStorage } from "./slotStorage";
 import { claimPendingReferral } from "@/lib/referral";
+import type { EraGoalId } from "@/config/sagas";
+import { managerBookEntry, pickEraGoalFlow } from "./sagaFlow";
 
 /** A popup toast mirrored from a new mail/news item (session-only). */
 export interface CareerToast {
@@ -331,6 +333,8 @@ interface CareerStoreState {
   /** v2.3.0-rc.3 club prep (R337): books the LAN bootcamp of this week's event. */
   bookPrepBootcamp: () => void;
   /** R470: the club's game plan (Squad screen); an absent field stays. */
+  /** The goal of the era, one of the three it offers. */
+  pickEraGoal: (id: EraGoalId) => void;
   setGamePlan: (change: Partial<GamePlan>) => void;
   /** v2.2.16: how the user's series are watched (FEATURES.matchViewer). */
   setMatchView: (view: MatchView) => void;
@@ -552,6 +556,7 @@ export const useCareerStore = create<CareerStoreState>()(
         const profileFacts = useProfileStore.getState();
         const cosmeticMarks = careerCosmeticMarks(save).filter(id => !(profileFacts.careerMarks ?? []).includes(id));
         if (cosmeticMarks.length) profileFacts.addCareerMarks(cosmeticMarks);
+        profileFacts.keepCareers([managerBookEntry(save)]);
         const memory = withProfileMarks(
           get().achievements ?? EMPTY_ACHIEVEMENT_MEMORY,
           useProfileStore.getState().careerMarks ?? [],
@@ -835,6 +840,7 @@ export const useCareerStore = create<CareerStoreState>()(
         setMatchdayLevel: (level) => withSave((s) => setMatchdayLevelFlow(s, level)),
         continueSeries: () => withSave(continueUserSeriesFlow), // rc4 F2
         bookPrepBootcamp: () => withResult((s) => scopedError(bookBootcampFlow(s), "clubPrep")), // club-prep
+        pickEraGoal: (id) => withResult((s) => ({ save: pickEraGoalFlow(s, id) })),
         setGamePlan: (change) => withResult((s) => setGamePlanFlow(s, change)),
         setMatchView: (view) => withSave((s) => setMatchViewFlow(s, view)),
         setSkipReplays: (on) => withSave((s) => ((s.prefs.skipReplays ?? false) === on ? s : { ...s, prefs: { ...s.prefs, skipReplays: on } })),
@@ -1050,6 +1056,7 @@ export const useCareerStore = create<CareerStoreState>()(
             const marks = careerCosmeticMarks(slot).filter(id => !(useProfileStore.getState().careerMarks ?? []).includes(id));
             if (marks.length) profile.addCareerMarks(marks);
           }
+          profile.keepCareers((state.slots ?? []).flatMap((slot) => (slot?.stats && slot.identity ? [managerBookEntry(slot)] : [])));
           state.achievements = withProfileMarks(state.achievements, profile.careerMarks ?? [], Date.now());
           const missing = marksMissingFrom(state.achievements, profile.careerMarks ?? []);
           if (missing.length > 0) profile.addCareerMarks(missing);

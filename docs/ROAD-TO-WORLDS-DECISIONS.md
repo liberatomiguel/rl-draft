@@ -3863,3 +3863,14 @@ Miguel pediu menus fáceis de achar e menos cheios no celular. O envelope com a 
 ## R484 · O plano de jogo fala em vantagem (29/12)
 
 Miguel: um modo de jogo não "vence" o outro, ele tem vantagem. Os rótulos do plano viraram "Vantagem sobre" e "Desvantagem contra" (EN, PT e FR), iguais nas duas carreiras. Nenhuma regra ou número mudou.
+
+## R485 · A carreira nova é outra, e o título abre eras (30/12)
+
+Miguel: o fim de jogo repete, e uma carreira nova depois de uma vitoriosa precisa ser diferente. Vale para as duas carreiras; o desenho inteiro está em `SAGAS.md`.
+
+- **Regras do mundo em vez de números de dificuldade.** Duas por carreira, sorteadas, nunca as da última. Mudam o que ele decide (salário, mercado, atributo), não só a força dos outros.
+- **O campeão volta como rival.** É o único resultado de uma carreira que passa para a outra; nenhum bônus passa.
+- **História é escolha e nunca acaba com a carreira.** Perder custa só as estrelas.
+- **A era não trava o relógio** e não abre pop-up: o card fica no QG até ele escolher.
+- **A primeira carreira não muda** até o primeiro título mundial.
+- **O limite de salários recusa contratação, nunca tira jogador.**

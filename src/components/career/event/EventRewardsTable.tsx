@@ -5,6 +5,7 @@ import { prizeScheduleFor, prizeShapeOf, pointsFor } from "@/engine/career/econo
 import { formatMoney } from "@/lib/format";
 import { BoardHead } from "@/components/ui/BoardHead";
 import { cx } from "@/lib/util";
+import { prizeOf } from "@/store/sagaFlow";
 import { clubRewardRowsOf } from "@/components/career/clubEraUi";
 
 /** Whether the event pays anything to list. */
@@ -34,7 +35,7 @@ export function EventRewardsTable({ save, def, C, compact = false, className }: 
         {rows.map(([placement, prize], i) => (
           <li key={placement} className={cx("flex min-h-9 items-center gap-3 border-line text-[15px] sm:min-h-10", i > 0 && "border-t")}>
             <span className="min-w-0 flex-1 truncate text-sub">{placement === "swiss_exit" && def.layout ? C.event.formats.stageExit[def.layout.stage] : C.common.placement[placement]}</span>
-            <span className="display font-bold tabular-nums text-ink">{formatMoney(prize)}</span>
+            <span className="display font-bold tabular-nums text-ink">{formatMoney(prizeOf(save, prize))}</span>
             {hasPoints ? <span className="display w-14 shrink-0 text-right font-bold tabular-nums text-ink">{pointsOf(placement)}</span> : null}
           </li>
         ))}

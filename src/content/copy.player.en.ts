@@ -23,6 +23,9 @@ import { ARENA_EN, CLUB_EN, DEBRIEF_EN } from "./player/compete.en";
 import { GOLDEN_EN } from "./player/golden.en";
 import { SELF_EN } from "./player/profile.en";
 import { PHONE_EN } from "./player/phone.en";
+import type { EraGoalId, RuleId, StoryId } from "@/config/sagas";
+import { goalTarget } from "@/engine/sagas";
+import { SAGA_EN } from "./saga/en";
 
 export type P = Record<string, string | number>;
 const n = (v: number) => v.toLocaleString("en-US");
@@ -342,7 +345,7 @@ export const PLAYER_EN = {
     team: "Team goals",
     start: "Start the chapter",
     list: [
-      { n: "The Beginning", d: "You are 13, with the family PC, a worn pad and Diamond in ranked. Nobody is watching yet: climb, and somebody will want to play with you." },
+      { n: "The Beginning", d: "You are {age}, with the family PC, a worn pad and Diamond in ranked. Nobody is watching yet: climb, and somebody will want to play with you." },
       { n: "The Underdogs", d: "Three kids and a name, against teams that have done this before. The weekend cups start now, and their prizes pay for your first real setup." },
       { n: "Rising Talent", d: "You play with people you used to watch, and the clubs have started to watch you. From 15, the Open Qualifier is your way into the RLCS." },
       { n: "Going Pro", d: "You have a contract, a wage and a coach who expects things from you. Now the Regionals count, and the club has a goal for the season." },
@@ -776,6 +779,7 @@ export const PLAYER_EN = {
   CREATE: {
     title: "Player Career",
     lead: "RLCS X. You are 13, and nobody knows your tag.",
+    leadLate: "You are 16, and nobody knows your tag.",
     name: "Your tag",
     country: "Country",
     region: "Region",
@@ -790,7 +794,7 @@ export const PLAYER_EN = {
   },
 
   NEWS: {
-    start: () => "RLCS X begins without you. You are 13, and nobody knows your name yet.",
+    start: (p: P) => (Number(p.age ?? 13) > 13 ? "You are 16, and the others started years ago. Nobody knows your name yet." : "RLCS X begins without you. You are 13, and nobody knows your name yet."),
     rank: (p: P) => `First time in ${p.rankName}, in ${p.q}.`,
     birthday: (p: P) => `You turn ${p.age}.`,
     eligible: () => "You are 15. The RLCS is open to you.",
@@ -828,6 +832,13 @@ export const PLAYER_EN = {
     promise: (p: P) => `You signed with ${p.team} for the year you turn 15.`,
     promiseOff: (p: P) => `${p.team} closed its roster, and your contract no longer stands.`,
     ambition: (p: P) => `Ambition of the season met: ${low(p.ambName)}.`,
+    sagaRule: (p: P) => `${SAGA_EN.rule[p.rule as RuleId].n({ id: String(p.rule), region: String(p.region), stat: String(p.stat) })}. ${(SAGA_EN.rule[p.rule as RuleId].me ?? SAGA_EN.rule[p.rule as RuleId].d)({ id: String(p.rule), region: String(p.region), stat: String(p.stat) })}`,
+    sagaSeason: (p: P) => `${SAGA_EN.news.season(SAGA_EN.rule[p.rule as RuleId].n({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }))}. ${(SAGA_EN.rule[p.rule as RuleId].me ?? SAGA_EN.rule[p.rule as RuleId].d)({ id: String(p.rule), region: String(p.region), stat: String(p.stat) })}`,
+    sagaGhost: (p: P) => SAGA_EN.news.ghostPlayer(String(p.name)),
+    sagaEra: (p: P) => `${SAGA_EN.news.era(Number(p.n), p.rule ? SAGA_EN.rule[p.rule as RuleId].n({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }) : "")}. ${SAGA_EN.news.eraBody("")}`,
+    sagaKept: (p: P) => `${SAGA_EN.news.kept(SAGA_EN.story[p.story as StoryId].n)}.`,
+    sagaLost: (p: P) => `${SAGA_EN.news.lost(SAGA_EN.story[p.story as StoryId].n)}. ${SAGA_EN.news.lostBody}`,
+    sagaGoal: (p: P) => `${SAGA_EN.news.met(SAGA_EN.goal[p.goal as EraGoalId](goalTarget(p.goal as EraGoalId, "player")))}.`,
     record: (p: P) => `A personal record: ${low(p.recordName)}, ${p.vText}.`,
   } as Record<NewsKind, (p: P) => string>,
 

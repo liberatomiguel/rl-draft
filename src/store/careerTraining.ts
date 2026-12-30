@@ -131,6 +131,7 @@ function squadTeamRatingOf(save: CareerSave): number {
       seasonIndex: save.clock.seasonIndex,
       careerSeed: save.careerSeed,
       difficulty: save.difficulty,
+      fx: save.world.fx,
       unavailablePlayerId: null,
     }).team.rating.total;
   } catch {
@@ -152,6 +153,7 @@ export function teamChemistryOf(save: CareerSave): number {
       seasonIndex: save.clock.seasonIndex,
       careerSeed: save.careerSeed,
       difficulty: save.difficulty,
+      fx: save.world.fx,
       unavailablePlayerId: null,
     });
     return Math.round(team.chemistry.percent);
@@ -817,6 +819,7 @@ export function simulateScrimSeries(
     seasonIndex: save.clock.seasonIndex,
     careerSeed: save.careerSeed,
     difficulty: save.difficulty,
+    fx: save.world.fx,
   });
   const oppTeam =
     isLocalRef(oppRef) && localAnchor !== undefined

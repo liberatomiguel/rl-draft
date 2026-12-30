@@ -36,6 +36,8 @@ import { lastEraRulesOn, retirementTableOf, type RetirementTable } from "./era";
 import { derivedFloat, streams } from "./seeds";
 import { moraleTrainingCtxOf, type LockerRoomState } from "./lockerRoom"; // v2.3 LOCKER
 import { coachProfileOf, objectiveEffectPct } from "./training";
+import { youthMult } from "./sagaRules";
+import type { WorldFx } from "./types";
 import type {
   ArchetypeId,
   CoachState,
@@ -333,12 +335,12 @@ export function isGrowthContract(model: number | undefined): boolean {
 
 /** DEV-01: a career's growth context right now — its model, today and its seed (see GrowthCtx). */
 export function growthCtxOf(save: {
-  world: { growthModel?: number; eraStart?: number };
+  world: { growthModel?: number; eraStart?: number; fx?: WorldFx };
   careerSeed: number;
   clock: { day: number };
   lockerRoom?: LockerRoomState; // v2.3 LOCKER
-}): { model: number; day: number; careerSeed: number; retire?: RetirementTable; moraleFactors?: Record<string, number> } {
-  const ctx = { model: growthModelOf(save.world), day: save.clock.day, careerSeed: save.careerSeed, ...moraleTrainingCtxOf(save.lockerRoom) }; // v2.3 LOCKER: the morale factors (none when off)
+}): { model: number; day: number; careerSeed: number; retire?: RetirementTable; moraleFactors?: Record<string, number>; fx?: WorldFx } {
+  const ctx = { model: growthModelOf(save.world), day: save.clock.day, careerSeed: save.careerSeed, ...moraleTrainingCtxOf(save.lockerRoom), ...(save.world.fx?.youth ? { fx: save.world.fx } : {}) }; // v2.3 LOCKER: the morale factors (none when off)
   // v2.2 ORGMODE-2027 (E3): a career started at the last era follows the long retirement window.
   return lastEraRulesOn(save.world) ? { ...ctx, retire: retirementTableOf(save.world) } : ctx;
 }
@@ -1582,6 +1584,8 @@ export interface GrowthCtx {
   retire?: RetirementTable;
   /** v2.3 LOCKER: the user's players' morale factors on gain (engine/career/lockerRoom; absent = ×1). */
   moraleFactors?: Readonly<Record<string, number>>;
+  /** The rules of this world: a golden generation grows faster (absent = ×1). */
+  fx?: WorldFx;
 }
 
 /**
@@ -1664,6 +1668,7 @@ function rawGain(p: SquadPlayer, ctx: GainCtx): number {
     (ctx.trainingWeekBonus ? 1 + CAREER_CALENDAR.trainingWeekBonus : 1) *
     Math.max(0, ctx.packageMult ?? 1) * // R471: a rest or study day grows less than a plain one
     (ctx.moraleFactors?.[p.id] ?? 1) * // v2.3 LOCKER
+    youthMult(ctx, ageOf(p.birthYear, ctx.seasonIndex)) *
     ctx.weeks
   );
 }

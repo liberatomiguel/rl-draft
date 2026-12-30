@@ -20,6 +20,7 @@ import {
 import type { CareerDate } from "@/engine/career/calendar";
 import type { CareerSave, ClubSeasonState } from "@/engine/career/types";
 import type { Region } from "@/engine/types";
+import { prizeOf } from "@/store/sagaFlow";
 
 export type ClubRaceTab = "league" | "chal" | "points" | "finale";
 
@@ -123,7 +124,7 @@ export function clubPointsViewOf(save: CareerSave, club: ClubSeasonState): ClubP
     ref: r.ref,
     rank: i + 1,
     points: r.points,
-    payout: clubLeaderboardPrize(i + 1, club.seasonIndex, save.difficulty),
+    payout: prizeOf(save, clubLeaderboardPrize(i + 1, club.seasonIndex, save.difficulty), club.seasonIndex),
     user: r.ref === "user",
   }));
 }

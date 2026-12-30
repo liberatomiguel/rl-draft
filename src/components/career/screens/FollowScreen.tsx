@@ -45,6 +45,7 @@ import { CareerBracket } from "@/components/career/event/CareerBracket";
 import { CareerSwissStandings } from "@/components/career/event/CareerSwissStandings";
 import { followBoardOf } from "@/components/career/event/followView";
 import { eventNameOf } from "@/components/career/clubEraUi";
+import { prizeOf } from "@/store/sagaFlow";
 
 const PAGE = "mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6";
 
@@ -248,7 +249,7 @@ function Results({ save, f, result, C }: { save: CareerSave; f: FollowEventState
         <tbody>
           {rows.map((row) => {
             const label = placementLabelOf(labels, f.def.tier, row.placement, stageExitLabelOf(C, f.def));
-            const prize = row.prize || prizeFor(f.def.tier, row.placement, prizeShapeOf(f.def), save.difficulty, f.def.seasonIndex);
+            const prize = row.prize || prizeOf(save, prizeFor(f.def.tier, row.placement, prizeShapeOf(f.def), save.difficulty, f.def.seasonIndex), f.def.seasonIndex);
             return (
               <tr key={row.ref} className="h-12 border-t border-line">
                 <td className="hidden truncate pr-2 text-sub sm:table-cell" title={label}>{label}</td>

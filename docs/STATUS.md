@@ -34,7 +34,7 @@ American careers rose (0.27 to 0.45 a season over all regions, small sample).
 
 ## Staging
 
-Last built with v2.4.0. The match viewer's sources are committed on its own `main` since 0.18.0.
+**v2.5.0-rc.1** (2026-12-30), branch `feat/legacy-replay`: worlds, stories, eras and the career book in both careers (`SAGAS.md`, `FEATURES.careerSagas`), waiting for Miguel's look. How hard a world with rules is for a good player is not measured. The match viewer's sources are committed on its own `main` since 0.18.0.
 Not merged: `claude/amazing-brown-huvj5v`, a calibration of the old Pro mode (off, replaced by the Player Career).
 The Workers Builds are refused since 29/12: the month's build minutes ran out (confirmed in the API) and renew on 31/12 at 23:59 UTC. After that a push to `main` publishes by itself. Until then: `npm run deploy` on Miguel's computer. A cloud chat: `DEPLOY-CLOUDFLARE.md` §5, "Publishing from a cloud chat".
 
@@ -49,7 +49,8 @@ Off: `careerHardStabilityRule`, `proCareer` (replaced by `playerCareer`).
 On in production except playtest (`RELEASE_BUILD`), off in dev and tests unless
 enabled: `matchdayStyles`, `worldLife`, `matchdayDecisions`, `matchdayBoxScore`,
 `realOrgStart`, `board`, `endlessVariety`, `fanFeed`, `lockerRoom`, `mediaDays`,
-`eventFormats`, `clubEra`, `matchViewer`. `previewTools` follows staging and dev.
+`eventFormats`, `clubEra`, `matchViewer`.
+Staging and dev only: `careerSagas`. `previewTools` follows staging and dev.
 
 ## Open
 

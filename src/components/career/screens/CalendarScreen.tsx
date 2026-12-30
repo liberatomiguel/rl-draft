@@ -54,6 +54,7 @@ import { Button, buttonClass } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
 import { Tabs } from "@/components/ui/Tabs";
 import { ChevronRightIcon, CloseIcon, TrophyIcon } from "@/components/ui/icons";
+import { prizeOf } from "@/store/sagaFlow";
 
 const VIEWS = ["month", "schedule"] as const;
 
@@ -464,7 +465,7 @@ function DayDetail({ ref, save, day, result, followed, onClose }: { ref: React.R
   const stage = event && (role === "swissDay" || role === "championshipSunday") ? roleTitleOf(C, role, event) : null;
   const opponent = event ? opponentOf(save, event) : null;
   const points = event ? (event.club ? clubPointsOf(event) : maxPointsOf(event.tier)) : null;
-  const prize = event ? prizePoolOf(event, save.difficulty) : 0;
+  const prize = event ? prizeOf(save, prizePoolOf(event, save.difficulty)) : 0;
   const booked = save.scheduledScrims.filter((s) => s.day === day.day);
   const played = save.scrimLog.filter((e) => e.seasonIndex === save.clock.seasonIndex && e.day === day.day);
   const plain = [...new Set(day.kinds.filter((k) => k !== "matchday" && k !== "idle" && !(k === "scrim" && booked.length + played.length > 0)).map((k) => kindLabelOf(C, k)).filter((x): x is string => x !== null))];

@@ -1,6 +1,8 @@
 import type { CareerCopy } from "../copy.career.en";
 import type { DeepPartial } from "../i18n/fallback";
 import { de, plural } from "./helpers";
+import type { RuleId } from "@/config/sagas";
+import { SAGA_FR } from "../saga/fr";
 
 /**
  * French, T2, the inbox and the org mode.
@@ -199,6 +201,7 @@ export const FR_CAREER_MAIL: DeepPartial<CareerCopy> = {
       unlock: (p: Params) => `Nouveau pour la structure : ${p.name}`,
       windowReport: (p: Params) => `Bilan du mercato : ${p.n} ${plural(p.n ?? 0, "mouvement", "mouvements")}`,
       unavailable: (p: Params) => `${p.player} forfait pour ${p.event}`,
+      sagaEra: (p: Params) => SAGA_FR.news.era(Number(p.n), p.rule ? SAGA_FR.rule[p.rule as RuleId].n({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }) : ""),
       noReserve: () => "Aucun remplaçant dans l'effectif",
       debtCleared: () => "Prêt d'urgence remboursé",
       retiredToCoach: (p: Params) => `${p.player} prend sa retraite et passe coach`,
@@ -311,6 +314,7 @@ export const FR_CAREER_MAIL: DeepPartial<CareerCopy> = {
         `${p.player} ne peut pas disputer ${p.event}. Le remplaçant prend sa place, et le collectif se calcule avec lui.`,
       unavailableNoReserve: (p: Params) =>
         `${p.player} est forfait pour ${p.event} et il n'y a aucun remplaçant. Les remplaçants ne signent que pendant un mercato : sans mercato ouvert d'ici le tournoi, l'équipe déclare forfait.`,
+      sagaEra: (p: Params) => SAGA_FR.news.eraBody(p.rule ? SAGA_FR.rule[p.rule as RuleId].d({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }) : ""),
       noReserve: () =>
         "Un titulaire peut être déclaré forfait pour un tournoi officiel. Un remplaçant prend alors sa place ; sans remplaçant, l'équipe déclare forfait. Les remplaçants ne signent que pendant un mercato.",
       debtCleared: (p: Params = {}) =>

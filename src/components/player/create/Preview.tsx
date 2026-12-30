@@ -23,6 +23,8 @@ export interface Draft {
   archetype: ArchetypeId;
   origin: OriginId;
   attrs: Attrs;
+  /** The season he starts in (0, the first). */
+  from: number;
 }
 
 export function Preview({ C, d, short, input, onName, actions }: { C: PlayerCopy; d: Draft; short: boolean; input: RefObject<HTMLInputElement | null>; onName: (v: string) => void; /** Under the card: what starts the career. */ actions: ReactNode }) {
@@ -57,7 +59,7 @@ export function Preview({ C, d, short, input, onName, actions }: { C: PlayerCopy
             <CountryChip code={d.country} />
             {country(d.country)}
           </span>
-          <span>{C.SELF.create.day(seasonLabel(0), ageAt(0))}</span>
+          <span>{C.SELF.create.day(seasonLabel(d.from), ageAt(d.from))}</span>
         </p>
         {/* On a phone the level stands beside the car; the choices below say what each one gives. */}
         <div className="max-sm:mt-2 max-sm:flex max-sm:items-center max-sm:gap-3">

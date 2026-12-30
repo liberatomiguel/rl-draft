@@ -8,6 +8,7 @@ import { seasonBudgetOf, seasonMoneyOf } from "@/engine/career/budget";
 import { startersOf } from "@/engine/career/mandate";
 import type { CareerPlayerView, CareerSave, FeeOffer, PotentialBand, SquadPlayer } from "@/engine/career/types";
 import { backerLineOf, justSignedElsewhere, rosterIsShort } from "@/store/careerFlow";
+import { sagaSigningBlock } from "@/store/sagaFlow";
 
 export interface MarketRow {
   view: CareerPlayerView;
@@ -30,7 +31,9 @@ export function lockTextOf(save: CareerSave, C: CareerCopy, r: Pick<MarketRow, "
     return C.market.lockedAtRep(Math.max(repNeededForOverall(signingLevelOf(r.view)), r.orgRef ? CAREER_UNLOCKS.contractedRep : 0));
   }
   // rc.35 (front C): an org signed him in this window: no offer until the next one.
-  return justSignedElsewhere(save, r.view.id) ? C.market.justSignedTag : null;
+  if (justSignedElsewhere(save, r.view.id)) return C.market.justSignedTag;
+  const held = sagaSigningBlock(save, r.view);
+  return held ? C.market.sagaLock[held] : null;
 }
 
 /** The money check of `signingPlanFor` at what he asks (an agreed fee, or their counter, replaces the asking one). */

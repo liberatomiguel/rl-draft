@@ -3,6 +3,7 @@
 /** Player Career: the chapters. The page that opens one, and the board of goals on the home screen (PC28). */
 
 import type { PlayerCopy } from "@/content/playerCopy";
+import { ageAt } from "@/engine/player/calendar";
 import { askAt } from "@/engine/player/asks";
 import { chapterGoals, moveCost, type GoalId } from "@/engine/player/chapters";
 import { goalState } from "@/engine/player/competeView";
@@ -141,7 +142,7 @@ export function ChapterOpening({ C, s, n }: { C: PlayerCopy; s: PlayerSave; n: n
             <span className="block text-[1.375rem] leading-none sm:text-[1.75rem]">{C.CHAPTER.title(n)}</span>
             <span className="mt-2 block">{t.n}</span>
           </h1>
-          <p className="mt-4 text-[17px] leading-snug max-sm:mt-3 max-sm:text-[15px]">{t.d}</p>
+          <p className="mt-4 text-[17px] leading-snug max-sm:mt-3 max-sm:text-[15px]">{t.d.replace("{age}", String(ageAt(s.clock.s)))}</p>
           <section className="mt-5 rounded-xl bg-[#0b1020] p-4 max-sm:mt-3 max-sm:py-3 text-ink sm:mt-6 sm:p-5">
             <h2 className="card-title">{C.CHAPTER.goals}</h2>
             <p className="mt-1 text-[15px] text-sub">{C.CHAPTER.toClose}</p>

@@ -10,6 +10,20 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.5.0-rc.1] - 2026-12-30 - A new career that is another one, and eras after the title (staging)
+
+Decisions R485 and PC152, `SAGAS.md`. Behind `FEATURES.careerSagas`: on in staging and dev, off in production. Saves: optional fields only (`saga`, `wageCap`, `world.fx`, `sagaFx`, the profile's `careerBook`). BALANCE_VERSION stays 85.
+
+**Added**
+- **How does this career start?** Whoever has finished a career, or won Worlds, is asked first. The new world draws two rules that hold for the whole career and are never the ones of the last one: a wage limit, a closed market, a region on the rise, an attribute that decides, lean years and others. One redraw, or an ordinary world.
+- **The champion of the last career comes back**: the club as a rival club, the player as the rival.
+- **Stories**: ten special starts with one goal, such as four seasons to win Worlds, half the money, only players up to 18, or a player who starts at 16. Losing one does not end the career.
+- **Eras**: after a world title, every three seasons bring one more rule and a goal to pick out of three. Careers that already won Worlds enter theirs at the next season.
+- **Season events**: about half of the seasons have a rule of their own.
+- **Career book** on the Careers page: the careers that ended or won, and their stars, which open more stories.
+
+---
+
 ## [2.4.22] - 2026-12-30 - Player Career: no more freezes, fewer chats, a real feed, simpler screens, and French
 
 Decisions PC148 to PC151. Saves: optional fields only (`clip`, `chatPop`); careers go on as they are. No balance change.

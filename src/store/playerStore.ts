@@ -67,6 +67,8 @@ import { quietWrites, reportingMigrate } from "./persistStorage";
 import { saveFailing } from "./saveHealth";
 import { useProfileStore } from "./profileStore";
 import { followOtherTabs, slotStorage } from "./slotStorage";
+import type { EraGoalId } from "@/config/sagas";
+import { pickEraGoal, playerBookEntry } from "@/engine/player/saga";
 
 /** Any of the shared places may be his (`config/saves.ts`). */
 export const PLAYER_SLOTS = SAVE_PLACES;
@@ -217,6 +219,7 @@ function tellAccount(s: PlayerSave): void {
   const { careerMarks, addCareerMarks } = useProfileStore.getState();
   const fresh = accountMarks(s).filter((m) => !careerMarks?.includes(m));
   if (fresh.length) addCareerMarks(fresh);
+  useProfileStore.getState().keepCareers([playerBookEntry(s)]);
 }
 
 /** Playing on closes the answer he gave last. */
@@ -234,6 +237,10 @@ export const playerActions = {
     usePlayerStore.setState({ slots: next, activeSlot: slot, lastSkip: null });
     trackEvent("career_created", createdEvent(save, slot));
     trackOnboardingStep("player_created");
+  },
+  /** Every career here in the book: a new one looks at it to be different. */
+  file(): void {
+    useProfileStore.getState().keepCareers(usePlayerStore.getState().slots.flatMap((s) => (s ? [playerBookEntry(s)] : [])));
   },
   select(slot: number | null): void {
     if (slot !== usePlayerStore.getState().activeSlot) sendVisit(true);
@@ -417,6 +424,7 @@ export const playerActions = {
   counter: (id: string) => act((s) => counter(s, id), undefined, { k: "counter", id }),
   decline: (id?: string) => act((s) => declineOffers(s, id), undefined, { k: "decline" }),
   quitTeam: () => act(quitTeam),
+  pickEraGoal: (id: EraGoalId) => act((s) => pickEraGoal(s, id)),
   askOut: (on: boolean) => act((s) => void (s.wantsOut = on)),
   dream: (org: string | null) => act((s) => setDream(s, org)),
 

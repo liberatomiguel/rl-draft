@@ -58,6 +58,10 @@ import {
   regionForCountry,
   suggestAbbrev,
 } from "@/components/career/wizard/countries";
+import type { StoryId } from "@/config/sagas";
+import { foundingMoney, storyRegions } from "@/engine/sagas";
+import { SagaStartScreen } from "@/components/saga/SagaStartScreen";
+import { useSagaStart } from "@/components/saga/useSagaStart";
 
 const TOTAL_STEPS = 6;
 const REGION_ORDER: Region[] = ["NA", "EU", "SAM", "MENA", "OCE", "APAC", "SSA"];
@@ -106,6 +110,12 @@ function rivalsByRegion(): Record<Region, { orgId: string; name: string }[]> {
 }
 
 
+/** The region asked for, or the first one his story may start in. */
+const placeFor = (story: StoryId | null, wanted: Region): Region => {
+  const allowed = storyRegions(story ?? undefined);
+  return allowed && !allowed.includes(wanted) ? allowed[0] : wanted;
+};
+
 export function WizardScreen() {
   const copy = useCopy();
   const C = useCareerCopy();
@@ -118,6 +128,9 @@ export function WizardScreen() {
   // preview and the created world are the SAME world (passed as customSeed).
   const [seed] = useState(() => randomSeed());
   const [step, setStep] = useState(1);
+  // What makes this career another one (docs/SAGAS.md): asked first, of whoever has finished one before.
+  const start = useSagaStart("manager", seed);
+  const [started, setStarted] = useState(false);
 
   // Step 1 — identity
   const [orgName, setOrgName] = useState("");
@@ -188,7 +201,8 @@ export function WizardScreen() {
   const managerOk = managerName.trim().length >= 2;
   const step1Ok = nameLenOk && !nameTaken && abbrevOk && managerOk;
 
-  const region: Region = regionPick ?? regionForCountry(country) ?? "EU";
+  const story = start.ask && started ? start.story : null;
+  const region = placeFor(story, regionPick ?? regionForCountry(country) ?? "EU");
   const offers = useMemo(() => starterOffersForRegion(region, seed), [region, seed]);
   /** Each founder's per-split wage (the founding deal the flow writes — rc.35: foundingWageOf). */
   const salariesOf = useCallback(
@@ -203,9 +217,9 @@ export function WizardScreen() {
   const budgetOf = useCallback(
     (offer: StarterOffer | undefined) =>
       offer
-        ? startingBudgetFor(difficulty, weeklyWageBill(salariesOf(offer, true), null))
-        : CAREER_ECONOMY.startingBudget[difficulty],
-    [difficulty, salariesOf],
+        ? foundingMoney(story, startingBudgetFor(difficulty, weeklyWageBill(salariesOf(offer, true), null)))
+        : foundingMoney(story, CAREER_ECONOMY.startingBudget[difficulty]),
+    [difficulty, salariesOf, story],
   );
 
   /** A crest by recipe (crest/crestRecipes.ts): step 2's button and the quick start. */
@@ -268,6 +282,7 @@ export function WizardScreen() {
         },
         difficulty,
         rosterKey,
+        ...(start.ask ? { saga: start.draft } : {}),
         ...(FEATURES.matchViewer && FEATURES.matchdayDecisions ? { prefs: matchViewPrefs(matchView) } : {}),
       },
       seed,
@@ -290,6 +305,13 @@ export function WizardScreen() {
   if (!mounted || !linkRead) return <div className="min-h-[60vh]" />;
   if (door === null) return <WayInDoor onPick={setDoor} slotsFull={slots.every(Boolean)} />;
   if (door === "takeover") return <TakeoverPick onBack={() => setDoor(null)} onDone={onFounded} />;
+  const openStart = (on: boolean) => {
+    setStarted(!on);
+    window.scrollTo({ top: 0 });
+  };
+  if (start.ask && !started) {
+    return <SagaStartScreen mode="manager" start={start} back={C.common.back} onBack={() => (FEATURES.realOrgStart ? setDoor(null) : router.push("/career/saves"))} onNext={() => openStart(false)} />;
+  }
 
   const rivals = rivalsByRegion();
   const viewer = FEATURES.matchViewer && FEATURES.matchdayDecisions;
@@ -302,6 +324,7 @@ export function WizardScreen() {
   };
   const back = () => {
     if (step > 1) goTo(step - 1);
+    else if (start.ask) openStart(true);
     // rc.6 (UI-A): step 1 goes back to the door.
     else if (FEATURES.realOrgStart) setDoor(null);
     else router.push("/career/saves");
@@ -441,7 +464,7 @@ export function WizardScreen() {
 
           {step === 4 ? (
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3" role="radiogroup" aria-label={C.wizard.regionTitle}>
-              {REGION_ORDER.map((r) => (
+              {REGION_ORDER.filter((r) => placeFor(story, r) === r).map((r) => (
                 <ChoiceTile key={r} active={region === r} onPick={() => setRegionPick(r)} className="flex flex-col gap-3 max-sm:gap-1.5 max-sm:!px-3.5 max-sm:!py-2.5">
                   <span className="flex w-full items-center justify-between gap-3">
                     <span className="display truncate text-xl font-bold leading-none text-ink">{copy.SETUP.regionNames[r]}</span>

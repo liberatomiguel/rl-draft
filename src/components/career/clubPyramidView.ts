@@ -34,6 +34,7 @@ import { cupBigSideOf, seriesPartnerStop, seriesStandingsOf, seriesUserIn } from
 import type { ActiveEventState, CareerSave, ClubEventRef, ClubSeasonState, LedgerEntry } from "@/engine/career/types";
 import type { Region } from "@/engine/types";
 import { clubSeriesEntryBlockOf, clubStrengthOf, type ClubSeriesEntryBlock } from "@/store/careerFlow";
+import { prizeOf } from "@/store/sagaFlow";
 
 const PYR = CAREER_CLUB.pyramid;
 
@@ -349,7 +350,7 @@ export function clubResultOf(save: CareerSave, ev: ActiveEventState): ClubResult
     const big = cupBigSideOf(club, region);
     return {
       won,
-      money: won ? clubEventPrize(ref, "champion", s, save.difficulty) : 0,
+      money: won ? prizeOf(save, clubEventPrize(ref, "champion", s, save.difficulty)) : 0,
       moneyKind: "cupPrize",
       table: null,
       cup: {

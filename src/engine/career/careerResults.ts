@@ -166,8 +166,11 @@ export function compileEventResult(
     difficulty: CareerDifficulty;
     fieldQuality: number;
     nameOf: (teamId: string) => string;
+    /** What the season pays of a prize (the rules of this world); absent = all of it. */
+    pays?: (amount: number) => number;
   },
 ): CompactEventResult {
+  const pays = ctx.pays ?? ((n: number) => n);
   const rows: CompactPlacementRow[] = Object.keys(state.teams).map((teamId) => {
     const placement = placementOf(state, teamId);
     return {
@@ -176,9 +179,9 @@ export function compileEventResult(
       placement,
       // Club era: no Season Points; the club event's own prize (league rounds pay at the table's end).
       points: def.club ? 0 : pointsFor(def.tier, placement, prizeShapeOf(def)),
-      prize: def.club
+      prize: pays(def.club
         ? clubEventPrize(def.club, placement, def.seasonIndex, ctx.difficulty)
-        : prizeFor(def.tier, placement, prizeShapeOf(def), ctx.difficulty, def.seasonIndex),
+        : prizeFor(def.tier, placement, prizeShapeOf(def), ctx.difficulty, def.seasonIndex)),
     };
   });
   if (state.swissOnly) {

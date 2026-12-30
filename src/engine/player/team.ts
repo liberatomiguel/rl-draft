@@ -7,6 +7,7 @@ import { overallOf } from "./growth";
 import { orgStrength, styleOf } from "./scene";
 import { clubCoach, type ClubCoach } from "./coaches";
 import { clampN, round2 } from "./rand";
+import { myRules } from "./saga";
 
 /** The user's level today: his overall, his form and his legs. */
 export function liveOverall(s: PlayerSave): number {
@@ -68,7 +69,7 @@ export function myTeamStrength(s: PlayerSave): number {
   if (!s.team) return 0;
   const mates = matesOf(s);
   const three = s.team.kind === "org" && s.team.role === "sub" ? [liveOverall(s), ...mates.map((p) => p.o).sort((a, b) => b - a).slice(0, 2)] : [liveOverall(s), ...mates.map((p) => p.o)];
-  return round2(mix(three) + chemBonus(s) + prepBonus(s));
+  return round2(mix(three) + chemBonus(s) + prepBonus(s) + myRules(s));
 }
 
 export function myStyle(s: PlayerSave): StyleId {

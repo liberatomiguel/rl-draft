@@ -19,6 +19,9 @@ import { ARENA_PT, CLUB_PT, DEBRIEF_PT } from "./player/compete.pt";
 import { GOLDEN_PT } from "./player/golden.pt";
 import { SELF_PT } from "./player/profile.pt";
 import { PHONE_PT } from "./player/phone.pt";
+import type { EraGoalId, RuleId, StoryId } from "@/config/sagas";
+import { goalTarget } from "@/engine/sagas";
+import { SAGA_PT } from "./saga/pt";
 
 const n = (v: number) => v.toLocaleString("pt-BR");
 const s = (v: number, one: string, many: string) => `${n(v)} ${v === 1 ? one : many}`;
@@ -336,7 +339,7 @@ export const PLAYER_PT: PlayerCopy = {
     team: "Metas do time",
     start: "Começar o capítulo",
     list: [
-      { n: "O Começo", d: "Você tem 13 anos, o PC da família, um controle gasto e Diamante na ranked. Ninguém está olhando ainda: suba de rank e alguém vai querer jogar com você." },
+      { n: "O Começo", d: "Você tem {age} anos, o PC da família, um controle gasto e Diamante na ranked. Ninguém está olhando ainda: suba de rank e alguém vai querer jogar com você." },
       { n: "Os Azarões", d: "Três jovens e um nome contra times que já fizeram isso antes. As copas de fim de semana começam agora, e os prêmios pagam seu primeiro setup de verdade." },
       { n: "Talento em Ascensão", d: "Você joga com gente que só via pela tela, e os clubes começaram a olhar para você. A partir dos 15, a Qualificatória Aberta é o seu caminho até a RLCS." },
       { n: "Virando Pro", d: "Você tem contrato, salário e um coach que espera coisas de você. Agora os Regionais contam, e o clube tem uma meta para a temporada." },
@@ -769,6 +772,7 @@ export const PLAYER_PT: PlayerCopy = {
   CREATE: {
     title: "Carreira de Jogador",
     lead: "RLCS X. Você tem 13 anos e ninguém conhece a sua tag.",
+    leadLate: "Você tem 16 anos e ninguém conhece a sua tag.",
     name: "Sua tag",
     country: "País",
     region: "Região",
@@ -783,7 +787,7 @@ export const PLAYER_PT: PlayerCopy = {
   },
 
   NEWS: {
-    start: () => "A RLCS X começa sem você. Você tem 13 anos, e ninguém conhece o seu nome ainda.",
+    start: (p) => (Number(p.age ?? 13) > 13 ? "Você tem 16 anos, e os outros começaram anos atrás. Ninguém conhece o seu nome ainda." : "A RLCS X começa sem você. Você tem 13 anos, e ninguém conhece o seu nome ainda."),
     rank: (p) => `Primeira vez no ${p.rankName}, no ${p.q}.`,
     birthday: (p) => `Você faz ${p.age} anos.`,
     eligible: () => "Você tem 15 anos. A RLCS está aberta para você.",
@@ -821,6 +825,13 @@ export const PLAYER_PT: PlayerCopy = {
     promise: (p) => `Você assinou com ${p.team} para o ano em que faz 15.`,
     promiseOff: (p) => `${p.team} fechou o time de RL, e o seu contrato deixou de valer.`,
     ambition: (p) => `Ambição da temporada cumprida: ${low(p.ambName)}.`,
+    sagaRule: (p) => `${SAGA_PT.rule[p.rule as RuleId].n({ id: String(p.rule), region: String(p.region), stat: String(p.stat) })}. ${(SAGA_PT.rule[p.rule as RuleId].me ?? SAGA_PT.rule[p.rule as RuleId].d)({ id: String(p.rule), region: String(p.region), stat: String(p.stat) })}`,
+    sagaSeason: (p) => `${SAGA_PT.news.season(SAGA_PT.rule[p.rule as RuleId].n({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }))}. ${(SAGA_PT.rule[p.rule as RuleId].me ?? SAGA_PT.rule[p.rule as RuleId].d)({ id: String(p.rule), region: String(p.region), stat: String(p.stat) })}`,
+    sagaGhost: (p) => SAGA_PT.news.ghostPlayer(String(p.name)),
+    sagaEra: (p) => `${SAGA_PT.news.era(Number(p.n), p.rule ? SAGA_PT.rule[p.rule as RuleId].n({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }) : "")}. ${SAGA_PT.news.eraBody("")}`,
+    sagaKept: (p) => `${SAGA_PT.news.kept(SAGA_PT.story[p.story as StoryId].n)}.`,
+    sagaLost: (p) => `${SAGA_PT.news.lost(SAGA_PT.story[p.story as StoryId].n)}. ${SAGA_PT.news.lostBody}`,
+    sagaGoal: (p) => `${SAGA_PT.news.met(SAGA_PT.goal[p.goal as EraGoalId](goalTarget(p.goal as EraGoalId, "player")))}.`,
     record: (p) => `Recorde pessoal: ${low(p.recordName)}, ${p.vText}.`,
   },
 

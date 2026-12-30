@@ -69,6 +69,7 @@ import {
 } from "@/data/career/names";
 import { gamertagVariant, orgNamePoolFor, playerNamePoolFor } from "./names";
 import { communityTeamFor } from "./community";
+import { metaOf, sideEdge, wildRange, youthMult } from "./sagaRules";
 import {
   exhaustedBankName,
   isLocalRef,
@@ -135,6 +136,7 @@ import type {
   DeclineRate,
   GearState,
   SquadPlayer,
+  WorldFx,
   WorldOrgState,
   WorldState,
 } from "./types";
@@ -752,6 +754,8 @@ export interface UserTeamInput {
   unavailablePlayerId?: string | null;
   /** rc9 LOCKER (R217): the locker room's temporary match bonus (rating points), on the flat channel. Absent = 0. */
   moraleBonus?: number;
+  /** The rules of this world (save.world.fx). Absent = none. */
+  fx?: WorldFx;
 }
 
 function squadMemberView(p: SquadPlayer, psychologist: boolean): MemberView {
@@ -964,10 +968,11 @@ export function userTeamFor(input: UserTeamInput): {
     ratingBonus:
       gearCompetitiveBonus(input.gear) +
       Math.min(input.bootcampSharp, CAREER_GEAR.tempRatingMax) +
-      (input.moraleBonus ?? 0), // rc9 LOCKER (R217): + 0 when absent, so the sum is unchanged bit for bit
+      (input.moraleBonus ?? 0) + // rc9 LOCKER (R217): + 0 when absent, so the sum is unchanged bit for bit
+      metaOf(input.fx, fielded),
     // rc.32 (BAL-02): the career's own match profile, never the Draft's DIFFICULTY.
     chemistryMaxBonus: careerMatchProfile(input.difficulty).chemistryMaxBonus,
-    rollRange: careerMatchProfile(input.difficulty).userRollRange,
+    rollRange: wildRange(careerMatchProfile(input.difficulty).userRollRange, input.fx),
   });
 
   // R470: the user's side plays the club's game plan, as well as its players have learnt it.
@@ -1065,6 +1070,9 @@ export function orgTeamFor(orgRef: string, ctx: OrgTeamCtx): TournamentTeam {
     };
   });
 
+  const fx = ctx.world.fx;
+  const edge = sideEdge(fx, org, memberViews) + (fx?.ghost?.ref === orgRef && !isFiller ? fx.ghost.margin : 0);
+
   const coach =
     org.coachOverall !== undefined
       ? {
@@ -1102,14 +1110,14 @@ export function orgTeamFor(orgRef: string, ctx: OrgTeamCtx): TournamentTeam {
         }
       : undefined,
     specialIds: [],
-    ...(kit && kit.ratingBonus ? { ratingBonus: kit.ratingBonus } : {}),
+    ...((kit && kit.ratingBonus) || edge ? { ratingBonus: (kit?.ratingBonus ?? 0) + edge } : {}),
     ...(kit?.buffLevel && !isFiller ? { orgBuffLevel: kit.buffLevel } : {}),
     ...(kit?.bench ? projectSubOf(org, viewCtx) : {}),
     difficulty: ctx.difficulty,
     // rc.32 (BAL-02): the career's own match profile, never the Draft's DIFFICULTY.
     difficultyShift: careerMatchProfile(ctx.difficulty).opponentRatingShift,
     chemistryMaxBonus: careerMatchProfile(ctx.difficulty).opponentChemistryMaxBonus,
-    rollRange: careerMatchProfile(ctx.difficulty).aiRollRange,
+    rollRange: wildRange(careerMatchProfile(ctx.difficulty).aiRollRange, fx),
   };
   const team = assembleTournamentTeam(input);
   // rc.32 (30/10, PROVISIONAL — CAREER_WORLD.fillerCapToBestReal): a filler
@@ -1117,11 +1125,13 @@ export function orgTeamFor(orgRef: string, ctx: OrgTeamCtx): TournamentTeam {
   if (!isFiller || !CAREER_WORLD.fillerCapToBestReal) return team;
   const best = bestRealOrgRating(org.region, ctx);
   // rc.33 (BAL-04): the cap sits CAREER_WORLD.fillerCapMargin above that lineup.
-  const cap = best === null ? null : best + CAREER_WORLD.fillerCapMargin;
-  if (cap === null || intrinsicRating(team) <= cap) return team;
+  // The champion of an earlier career is held over it instead: at least that good, always.
+  const ghost = fx?.ghost?.ref === orgRef ? fx.ghost.margin : null;
+  const cap = best === null ? null : best + (ghost ?? CAREER_WORLD.fillerCapMargin);
+  if (cap === null || (ghost === null ? intrinsicRating(team) <= cap : Math.abs(intrinsicRating(team) - cap) < 0.05)) return team;
   // A flat cut lands on the cap; a second pass corrects the superteam
   // compression when the side sat above TEAM_RATING.superteamPivot.
-  let bonus = cap - intrinsicRating(team);
+  let bonus = cap - intrinsicRating(team) + (fx ? (input.ratingBonus ?? 0) : 0);
   let capped = assembleTournamentTeam({ ...input, ratingBonus: bonus });
   const left = intrinsicRating(capped) - cap;
   if (left > 0.05) {
@@ -2117,6 +2127,8 @@ export function agePassAndIntake(
     // v2.2 (fix): former founders keep resolving after a rollover; the base dropped them here,
     // so a sold founder's buyer fielded a stand-in from the next season on.
     ...(world.formerSquad ? { formerSquad: { ...world.formerSquad } } : {}),
+    // The rules of this world stay until the new season sets its own (sagaRollover).
+    ...(world.fx ? { fx: world.fx } : {}),
   };
   for (const ref of Object.keys(world.orgs)) {
     next.orgs[ref] = {
@@ -2405,7 +2417,7 @@ export function worldGrowthWeek(
       plateauYears: profile.plateauYears,
     });
     const grow = Math.min(
-      (pace * CAREER_DEV.worldTrainingMult) / weeks,
+      (pace * CAREER_DEV.worldTrainingMult * youthMult(world, view.age)) / weeks,
       CAREER_DEV.seasonGainCap / weeks,
       Math.max(0, target - view.overall),
     );
@@ -2642,7 +2654,7 @@ export function realOrgIntake(
       (a.rating ?? 0) - (b.rating ?? 0) || a.ref.localeCompare(b.ref);
     const inRegion = Object.values(next.orgs).filter((o) => o.region === lineup.region);
     // R31: the region's weakest filler org.
-    let victim: WorldOrgState | undefined = inRegion.filter((o) => o.ref.startsWith("fill:")).sort(weakestFirst)[0];
+    let victim: WorldOrgState | undefined = inRegion.filter((o) => o.ref.startsWith("fill:") && o.ref !== world.fx?.ghost?.ref).sort(weakestFirst)[0];
     // RTW-03: else the weakest org whose history is over leaves.
     if (!victim && everyOrg) {
       victim = inRegion.filter((o) => orgHistoryOverAt(o.ref, toSeasonIndex)).sort(weakestFirst)[0];

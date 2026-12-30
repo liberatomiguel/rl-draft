@@ -6,6 +6,7 @@
 | `BACKLOG.md` | Open items and decisions that are not current work |
 | `ROAD-TO-WORLDS-STATUS.md` | The career mode today, and its system → file map |
 | `PLAYER-CAREER.md` | The player career mode (`/player`): decisions, numbers, system → file map |
+| `SAGAS.md` | Worlds, stories, eras and the career book, in both careers |
 | `FRIENDS-LEAGUE.md` | The online league and its rooms Worker |
 | `ARCHITECTURE.md` · `DATA-GUIDE.md` · `BALANCE-GUIDE.md` | How the code, the dataset and the numbers work |
 | `DEPLOY-CLOUDFLARE.md` · `ACCOUNTS-SETUP.md` · `ANALYTICS.md` · `ANALYTICS-EVENTS-2.0.md` | Runbooks |

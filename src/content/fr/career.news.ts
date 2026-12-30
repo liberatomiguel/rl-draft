@@ -2,6 +2,9 @@ import type { CareerCopy } from "../copy.career.en";
 import type { DeepPartial } from "../i18n/fallback";
 import { hostFr, kitFr } from "./endless";
 import { de, joinFr, plural, ordinalFr } from "./helpers";
+import type { EraGoalId, RuleId, StoryId } from "@/config/sagas";
+import { goalTarget } from "@/engine/sagas";
+import { SAGA_FR } from "../saga/fr";
 
 /**
  * French, T3, the newsroom (plus the news beats below).
@@ -141,6 +144,13 @@ export const FR_CAREER_NEWS: DeepPartial<CareerCopy> = {
       prospectScouted: (p: P) => `${p.org} recrute l'espoir ${p.player} pour son banc`,
       prodigyRises: (p: P) => `${p.player} (${p.region}) s'impose comme un prodige`,
       endlessProject: (p: P) => `${p.org} construit autour ${de(listFr(p))}`,
+      sagaRule: (p: P) => SAGA_FR.rule[p.rule as RuleId].n({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }),
+      sagaSeason: (p: P) => SAGA_FR.news.season(SAGA_FR.rule[p.rule as RuleId].n({ id: String(p.rule), region: String(p.region), stat: String(p.stat) })),
+      sagaGhost: (p: P) => SAGA_FR.news.ghost(String(p.org), Number(p.n)),
+      sagaEra: (p: P) => SAGA_FR.news.era(Number(p.n), p.rule ? SAGA_FR.rule[p.rule as RuleId].n({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }) : ""),
+      sagaStoryKept: (p: P) => SAGA_FR.news.kept(SAGA_FR.story[p.story as StoryId].n),
+      sagaStoryLost: (p: P) => SAGA_FR.news.lost(SAGA_FR.story[p.story as StoryId].n),
+      sagaGoalMet: (p: P) => SAGA_FR.news.met(SAGA_FR.goal[p.goal as EraGoalId](goalTarget(p.goal as EraGoalId, "manager"))),
       endlessProjectGrows: (p: P) =>
         `${p.org} poursuit sa construction, saison ${p.season} du projet`,
       endlessGeneration: (p: P) =>
@@ -298,6 +308,13 @@ export const FR_CAREER_NEWS: DeepPartial<CareerCopy> = {
         `Le potentiel ${de(p.player)} le place parmi les meilleurs du monde.`,
       endlessProject: (p: P) =>
         `${p.org} (${p.region}) recrute ${listFr(p)} pour la nouvelle saison${p.kit ? ` et s'offre ${kitFr(p.kit)}` : ""}. La note de l'équipe passe de ${dec(p.before)} à ${dec(p.after)}.`,
+      sagaRule: (p: P) => SAGA_FR.rule[p.rule as RuleId].d({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }),
+      sagaSeason: (p: P) => SAGA_FR.rule[p.rule as RuleId].d({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }),
+      sagaGhost: () => SAGA_FR.news.ghostBody,
+      sagaEra: (p: P) => SAGA_FR.news.eraBody(p.rule ? SAGA_FR.rule[p.rule as RuleId].d({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }) : ""),
+      sagaStoryKept: (p: P) => SAGA_FR.news.keptBody(Number(p.stars)),
+      sagaStoryLost: () => SAGA_FR.news.lostBody,
+      sagaGoalMet: (p: P) => SAGA_FR.news.keptBody(Number(p.stars)),
       endlessProjectGrows: (p: P) =>
         `${p.org} (${p.region}) garde son noyau${p.p1 ? `${p.kit ? "," : " et"} recrute ${p.p1}` : ""}${p.kit ? ` et s'offre ${kitFr(p.kit)}` : ""}. La note de l'équipe est de ${dec(p.after)}.`,
       endlessHosts: (p: P) =>

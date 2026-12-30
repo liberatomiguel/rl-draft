@@ -1,5 +1,6 @@
 /** Player Career: the save and its parts (docs/PLAYER-CAREER.md). Plain JSON, no classes. */
 
+import type { SagaState } from "@/engine/sagas/types";
 import type { Milestone } from "@/config/playerGarage";
 import type { ArchetypeId } from "@/engine/career/types";
 import type { Region, StatKey } from "@/engine/types";
@@ -557,7 +558,14 @@ export type NewsKind =
   | "released"
   | "promise"
   | "promiseOff"
-  | "ambition";
+  | "ambition"
+  | "sagaRule"
+  | "sagaGhost"
+  | "sagaEra"
+  | "sagaSeason"
+  | "sagaKept"
+  | "sagaLost"
+  | "sagaGoal";
 
 export interface NewsItem {
   id: number;
@@ -654,7 +662,8 @@ export type WireKind =
   | "meRecord"
   | "meTryout"
   | "meName"
-  | "meBoard";
+  | "meBoard"
+  | "meSaga";
 
 /** A tournament that is over, as it is kept (PC132). */
 export interface Show {
@@ -1157,6 +1166,10 @@ export interface PlayerSave {
   /** The nominees for the Golden Boost of season `s`, by name; `ME` for him. Announced before Worlds. */
   shortlist?: { s: number; names: string[] };
   ambition?: Ambition | null;
+  /** The world this career has, its story and its eras (docs/SAGAS.md). */
+  saga?: SagaState;
+  /** What its rules do this season. */
+  sagaFx?: { rise?: Partial<Record<Region, number>>; hunted?: true; meta?: StatKey[]; wild?: true };
   /** Legacy points of the ambitions met. */
   drive?: number;
   /** A contract that starts when he turns fifteen. */

@@ -51,6 +51,7 @@ import { isSeriesOver } from "@/engine/match";
 import { upcomingUserPairing } from "@/engine/tournament";
 import type { Region, SeriesResult, TournamentState, TournamentTeam } from "@/engine/types";
 import { backerLineOf, pendingUserSeriesOf, userSeriesTeamsOf } from "./careerFlow";
+import { prizeOf } from "./sagaFlow";
 
 // ---------------------------------------------------------------------------
 // Scope
@@ -180,7 +181,7 @@ function stakesMoneyOf(save: CareerSave, def: CareerEventDef): Partial<Pick<Stak
   if (ref.kind === "cup") {
     const left = clubCupTeamsLeftOf(region, ref.round ?? 1);
     const roundLabel = left <= 2 ? "final" : left === 4 ? "sf" : left === 8 ? "qf" : `r${left}`;
-    return { cup: { advancePrize: clubEventPrize(ref, "champion", s, save.difficulty), roundLabel } };
+    return { cup: { advancePrize: prizeOf(save, clubEventPrize(ref, "champion", s, save.difficulty)), roundLabel } };
   }
   return {};
 }

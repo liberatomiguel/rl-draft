@@ -154,6 +154,8 @@ function fromNews(s: PlayerSave, n: NewsItem): Draft | null {
   if (n.k === "eligible") return s.me.rep < W.fame.star ? null : { k: "meEligible", p, refs: s.team ? myRef(s, s.team.name) : [] };
   if (n.k === "award" || n.k === "nominee") return { k: "meAward", p: { ...p, won: n.k === "award" ? 1 : 0 }, refs: s.team ? myRef(s, s.team.name) : [], x: n.k === "award" ? 1 : 0.6 };
   if (n.k === "record") return { k: "meRecord", p, refs: [] };
+  // His world, his story and his era (docs/SAGAS.md). The rules of day one are on the home.
+  if (n.k.startsWith("saga") && n.k !== "sagaRule") return { k: "meSaga", p: { ...p, what: n.k }, refs: [] };
   if (n.k === "tryout") return { k: "meTryout", p, refs };
   if (n.k === "transfer" && p.out) return { k: "mateMove", p, refs };
   if (n.k === "matePoached") return { k: "poached", p, refs: s.team ? myRef(s, s.team.name) : [] };

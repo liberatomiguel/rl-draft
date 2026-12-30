@@ -18,6 +18,7 @@ import { knownNames, mix, tierOf } from "./team";
 import { checkAsks } from "./asks";
 import { planWeek } from "./week";
 import { PC_RANKED } from "@/config/playerCareer";
+import { friendsCeiling, sagaSigned } from "./saga";
 
 /** What the scouts see: his level, his form and what he has just won. */
 export function valueOf(s: PlayerSave): number {
@@ -39,7 +40,7 @@ const nextId = (s: PlayerSave, n: number) => `o${s.clock.s}-${s.clock.w}-${n}`;
 
 function mateFor(s: PlayerSave, region: Region, o: number, rng: Rng, also: string[]): ScenePlayer {
   const mine = ageAt(s.clock.s);
-  const p = makePlayer(s.scene, s.seed, region, clampN(o, 42, T.trioCeiling), clampN(mine + rng.int(-1, 3), 13, 24), s.clock.s, rng, also);
+  const p = makePlayer(s.scene, s.seed, region, clampN(o, 42, friendsCeiling(s)), clampN(mine + rng.int(-1, 3), 13, 24), s.clock.s, rng, also);
   also.push(p.n);
   return p;
 }
@@ -50,7 +51,7 @@ function trioOffer(s: PlayerSave, rng: Rng, n: number, level: number, spread: re
   const also = [s.me.name, s.rival.name];
   const mates = spread.map((d) => {
     const m = mateFor(s, region, level + d + rng.range(-0.7, 0.7), rng, also);
-    m.p = round2(clampN(m.p + ceiling, Math.min(m.o + 1, T.trioCeiling), T.trioCeiling));
+    m.p = round2(clampN(m.p + ceiling + (friendsCeiling(s) - T.trioCeiling), Math.min(m.o + 1, friendsCeiling(s)), friendsCeiling(s)));
     return m;
   });
   const name = names[rng.int(0, names.length - 1)];
@@ -84,7 +85,7 @@ export function trioOffers(s: PlayerSave, count = 3): Offer[] {
   const list = kinds.slice(0, count).map((k, i) => trioOffer(s, rng, i, o, k.d, k.c));
   // Somebody he met in ranked is in the first of them.
   const met = s.contacts.find((c) => !isReal(c.p.id));
-  if (met && list[0]) list[0].mates[0] = { ...met.p, o: round2(Math.min(T.trioCeiling, Math.max(met.p.o, o - 1))) };
+  if (met && list[0]) list[0].mates[0] = { ...met.p, o: round2(Math.min(friendsCeiling(s), Math.max(met.p.o, o - 1))) };
   return list;
 }
 
@@ -109,7 +110,7 @@ export function callPartner(s: PlayerSave): void {
   // Ready now, even, or with the most to grow: the ceiling says it.
   const thirds = ([[2.2, 6], [0.4, 11], [-1.8, 19]] as const).map(([d, room]) => {
     const p = mateFor(s, s.me.region, o + d, rng, also);
-    p.p = round2(clampN(p.o + room, p.o, T.trioCeiling));
+    p.p = round2(clampN(p.o + room + (friendsCeiling(s) - T.trioCeiling), p.o, friendsCeiling(s)));
     return p;
   });
   const kinds = ["mechanical", "anchor", "playmaker"] as const;
@@ -127,7 +128,7 @@ export function callPartner(s: PlayerSave): void {
       rating: t.rating,
       mates: t.mates.map((p, i) => {
         const now = round2(clampN(p.o, o - 1, o + (i ? 1.4 : 2)));
-        return { ...p, o: now, p: round2(Math.max(p.p, i ? Math.min(now + 11, T.trioCeiling) : o + 8)) };
+        return { ...p, o: now, p: round2(Math.max(p.p, i ? Math.min(now + 11, friendsCeiling(s)) : o + 8)) };
       }),
     })),
   ];
@@ -579,7 +580,10 @@ export function acceptOffer(s: PlayerSave, id: string, paid = false): boolean {
   s.offers = [];
   s.wantsOut = false;
   s.meet = null;
-  if (o.kind === "org" && o.why !== "renewal") count(s, "clubs");
+  if (o.kind === "org" && o.why !== "renewal") {
+    count(s, "clubs");
+    sagaSigned(s, o.org);
+  }
   dreamSigned(s);
   planWeek(s);
   checkAsks(s);

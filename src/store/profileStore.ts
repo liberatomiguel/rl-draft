@@ -98,6 +98,8 @@ import type {
   RunMode,
   RunResults,
 } from "@/engine/types";
+import { mergeBooks, worthKeeping } from "@/engine/sagas/book";
+import type { BookEntry } from "@/engine/sagas/types";
 
 export interface DailyResult {
   placement: Placement;
@@ -184,6 +186,8 @@ export interface ProfileState {
    *  were paid — a replayed stretch (an older save file / copy) pays nothing.
    *  Optional in old saves: read it as `careerFrontier ?? {}`. */
   careerFrontier?: CareerFrontiers;
+  /** The careers worth keeping, both kinds (docs/SAGAS.md). Absent in old saves. */
+  careerBook?: BookEntry[];
   /** v2.2.5 (#372): when moderation reset this account's progress on the server
    *  (ISO time). A synced copy that carries a NEWER stamp replaces this whole
    *  profile instead of being merged, and the server refuses a write stamped
@@ -303,6 +307,8 @@ export interface ProfileState {
   /** rc.4: a career save just won `count` World Championship(s) — lifetime and season counters. */
   addCareerWorlds: (count: number) => void;
   /** v2.2.5 (#370): move a career's reward frontier to this save's point (never back). */
+  /** Careers for the book: the new ones and the ones that got further. */
+  keepCareers: (entries: readonly BookEntry[]) => void;
   advanceCareerFrontier: (save: Pick<CareerSave, "careerSeed" | "clock" | "seq">) => void;
   /** Choose what the profile shows (locker, v2.0). Unknown / unowned ids are dropped;
    *  null = auto (best owned), `NONE` = hide the slot. */
@@ -1008,6 +1014,18 @@ export const useProfileStore = create<ProfileState>()(
           const careerFrontier = advanceFrontier(state.careerFrontier, save);
           return careerFrontier === state.careerFrontier ? {} : { careerFrontier };
         }),
+
+      keepCareers: (entries) => {
+        if (!FEATURES.careerSagas) return;
+        const book = get().careerBook ?? [];
+        // `at` moves every day of a career: by itself it is no news.
+        const fresh = entries.filter((e) => {
+          const had = book.find((b) => b.id === e.id);
+          return worthKeeping(e) && (!had || JSON.stringify({ ...had, at: 0 }) !== JSON.stringify({ ...e, at: 0 }));
+        });
+        // Asked every day of every career: nothing new writes nothing.
+        if (fresh.length) set({ careerBook: mergeBooks(book, fresh) });
+      },
 
       grantXp: (amount) =>
         set((state) => {

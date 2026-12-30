@@ -4,6 +4,9 @@ import type { PlayerCopy } from "../copy.player.en";
 import type { DeepPartial } from "../i18n/fallback";
 import { de, ordinalFr } from "./helpers";
 import { auEv, count, leEv, low, num, usd } from "./player.helpers";
+import type { EraGoalId, RuleId, StoryId } from "@/config/sagas";
+import { goalTarget } from "@/engine/sagas";
+import { SAGA_FR } from "../saga/fr";
 
 export const FR_PLAYER_CORE: DeepPartial<PlayerCopy> = {
   META: { title: "Carrière de joueur", desc: "Commencez à 13 ans en RLCS X et voyez jusqu'où un joueur peut aller." },
@@ -257,7 +260,7 @@ export const FR_PLAYER_CORE: DeepPartial<PlayerCopy> = {
     team: "Objectifs de l'équipe",
     start: "Commencer le chapitre",
     list: [
-      { n: "Les débuts", d: "Vous avez 13 ans, le PC familial, une manette usée et le rang Diamond en ranked. Personne ne regarde encore : montez, et quelqu'un voudra jouer avec vous." },
+      { n: "Les débuts", d: "Vous avez {age} ans, le PC familial, une manette usée et le rang Diamond en ranked. Personne ne regarde encore : montez, et quelqu'un voudra jouer avec vous." },
       { n: "Les outsiders", d: "Trois gamins et un nom, contre des équipes qui ont déjà vécu tout ça. Les coupes du week-end commencent, et leurs gains paient votre premier vrai setup." },
       { n: "Talent en devenir", d: "Vous jouez avec des gens que vous regardiez, et les clubs commencent à vous regarder. À partir de 15 ans, les Qualifications ouvertes mènent à la RLCS." },
       { n: "Passer pro", d: "Vous avez un contrat, un salaire et un coach qui attend des choses de vous. Les Régionaux comptent désormais, et le club a un objectif pour la saison." },
@@ -689,6 +692,7 @@ export const FR_PLAYER_CORE: DeepPartial<PlayerCopy> = {
   CREATE: {
     title: "Carrière de joueur",
     lead: "RLCS X. Vous avez 13 ans, et personne ne connaît votre pseudo.",
+    leadLate: "Vous avez 16 ans, et personne ne connaît votre pseudo.",
     name: "Votre pseudo",
     country: "Pays",
     region: "Région",
@@ -703,7 +707,7 @@ export const FR_PLAYER_CORE: DeepPartial<PlayerCopy> = {
   },
 
   NEWS: {
-    start: () => "RLCS X commence sans vous. Vous avez 13 ans, et personne ne connaît encore votre nom.",
+    start: (p) => (Number(p.age ?? 13) > 13 ? "Vous avez 16 ans, et les autres ont commencé il y a des années. Personne ne connaît encore votre nom." : "RLCS X commence sans vous. Vous avez 13 ans, et personne ne connaît encore votre nom."),
     rank: (p) => `Première fois à ${p.rankName}, en ${p.q}.`,
     birthday: (p) => `Vous fêtez vos ${p.age} ans.`,
     eligible: () => "Vous avez 15 ans. La RLCS vous est ouverte.",
@@ -741,6 +745,13 @@ export const FR_PLAYER_CORE: DeepPartial<PlayerCopy> = {
     promise: (p) => `Vous avez signé avec ${p.team} pour l'année de vos 15 ans.`,
     promiseOff: (p) => `${p.team} a fermé son roster, et votre contrat ne tient plus.`,
     ambition: (p) => `Ambition de la saison remplie : ${low(p.ambName)}.`,
+    sagaRule: (p) => `${SAGA_FR.rule[p.rule as RuleId].n({ id: String(p.rule), region: String(p.region), stat: String(p.stat) })}. ${(SAGA_FR.rule[p.rule as RuleId].me ?? SAGA_FR.rule[p.rule as RuleId].d)({ id: String(p.rule), region: String(p.region), stat: String(p.stat) })}`,
+    sagaSeason: (p) => `${SAGA_FR.news.season(SAGA_FR.rule[p.rule as RuleId].n({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }))}. ${(SAGA_FR.rule[p.rule as RuleId].me ?? SAGA_FR.rule[p.rule as RuleId].d)({ id: String(p.rule), region: String(p.region), stat: String(p.stat) })}`,
+    sagaGhost: (p) => SAGA_FR.news.ghostPlayer(String(p.name)),
+    sagaEra: (p) => `${SAGA_FR.news.era(Number(p.n), p.rule ? SAGA_FR.rule[p.rule as RuleId].n({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }) : "")}. ${SAGA_FR.news.eraBody("")}`,
+    sagaKept: (p) => `${SAGA_FR.news.kept(SAGA_FR.story[p.story as StoryId].n)}.`,
+    sagaLost: (p) => `${SAGA_FR.news.lost(SAGA_FR.story[p.story as StoryId].n)}. ${SAGA_FR.news.lostBody}`,
+    sagaGoal: (p) => `${SAGA_FR.news.met(SAGA_FR.goal[p.goal as EraGoalId](goalTarget(p.goal as EraGoalId, "player")))}.`,
     record: (p) => `Un record personnel : ${low(p.recordName)}, ${p.vText}.`,
   },
 };

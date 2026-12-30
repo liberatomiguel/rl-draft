@@ -1353,7 +1353,7 @@ export const PC_WIRE = {
   weight: {
     result: 34, upset: 27, mvp: 20, through: 20, eve: 32, soon: 24, cupEve: 16, window: 14, opening: 34, race: 18, world: 16, rising: 13, ladder: 10,
     move: 16, lineup: 22, relocate: 24, exit: 24, prodigy: 30, rumour: 28, worldsOff: 90, rivalMove: 24, rivalWin: 30, duel: 28, award: 26, mateMove: 26, poached: 28, shortlist: 60, meShortlist: 90,
-    meResult: 44, meUpset: 40, meMvp: 46, meSigned: 44, meLeft: 26, meSeat: 28, meLadder: 26, meEligible: 36, meAward: 54, meRecord: 18, meTryout: 24, meName: 30, meBoard: 24,
+    meResult: 44, meUpset: 40, meMvp: 46, meSigned: 44, meLeft: 26, meSeat: 28, meLadder: 26, meEligible: 36, meAward: 54, meRecord: 18, meTryout: 24, meName: 30, meBoard: 24, meSaga: 80,
   } satisfies Record<WireKind, number>,
   /** The bigger the stage, the bigger the story. */
   stage: { duel: 0.2, duo: 0.2, local: 0.5, community: 0.6, contender: 0.8, open: 0.9, rising: 0.95, invite: 1, finals: 1.05, qualifier: 0.85, regional: 1.1, major: 1.4, worlds: 1.8 } as Record<CupId | OfficialId, number>,

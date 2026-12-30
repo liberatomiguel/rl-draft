@@ -43,6 +43,10 @@ import { takeoverPreviewOf, type TakeoverPreview } from "@/store/takeoverPreview
 import { ArrivalSplash } from "./ArrivalSplash";
 import { MANAGER_NAME_MAX, managerNameFor, takeoverInputOf } from "./takeoverInput";
 import { freePlace } from "@/lib/homeCareers";
+import type { StoryId } from "@/config/sagas";
+import { storyRegions } from "@/engine/sagas";
+import { SagaStartScreen } from "@/components/saga/SagaStartScreen";
+import { useSagaStart } from "@/components/saga/useSagaStart";
 
 /** The orgs a region opens on (the strongest first); the rest behind "Show more". */
 const FIRST_ORGS = 10;
@@ -223,6 +227,9 @@ function Line({ label, children }: { label: string; children: React.ReactNode })
 // The screen
 // ---------------------------------------------------------------------------
 
+/** Its three are signed to a champion's level already: no story in winning with them. */
+const HIDDEN: readonly StoryId[] = ["sameThree"];
+
 export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: () => void }) {
   const C = useCareerCopy();
   const copy = useCopy();
@@ -231,6 +238,10 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
   const createCareer = useCareerStore((s) => s.createCareer);
   const [seed] = useState(() => randomSeed());
   const [era] = useState(startEraOfPage);
+  const start = useSagaStart("manager", seed, HIDDEN);
+  const [started, setStarted] = useState(false);
+  const saga = start.ask ? start.draft : undefined;
+  const allowed = storyRegions(saga?.story);
   const [managerDefault] = useState(() => QUICKSTART_MANAGER_NAMES[Math.floor(Math.random() * QUICKSTART_MANAGER_NAMES.length)]);
   // v2.1.2 (#313): a link from the career landing or a team page opens on its org (its region's tab, its file).
   const [linkedOrg] = useState(linkedOrgOfPage);
@@ -260,7 +271,7 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
     () => REGIONS.map((r) => ({ region: r, refs: realOrgChoicesFor(r, { careerSeed: seed, seasonIndex: era, difficulty: "normal", world }).map((c) => c.ref) })),
     [seed, era, world],
   );
-  const regions = useMemo(() => regionLists.filter((l) => l.refs.length > 0).map((l) => l.region), [regionLists]);
+  const regions = useMemo(() => regionLists.filter((l) => l.refs.length > 0 && (!allowed || allowed.includes(l.region))).map((l) => l.region), [regionLists, allowed]);
   const linkedRegion = linkedOrg ? (regionLists.find((l) => l.refs.includes(linkedOrg))?.region ?? null) : null;
   // Until the player picks a tab: the linked org's region, else the one the browser's country suggests.
   const suggested = linkedRegion ?? homeRegion;
@@ -274,8 +285,8 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
 
   // The dossier: the save this org's takeover creates (memoized per org, difficulty and seed).
   const preview = useMemo(
-    () => (chosen ? takeoverPreviewOf(takeoverInputOf(chosen, difficulty, managerDefault, era), seed) : null),
-    [chosen, difficulty, managerDefault, seed, era],
+    () => (chosen ? takeoverPreviewOf({ ...takeoverInputOf(chosen, difficulty, managerDefault, era), ...(saga ? { saga } : {}) }, seed) : null),
+    [chosen, difficulty, managerDefault, seed, era, saga],
   );
 
   // The three suggestions' first problem: a day-one file each, one per idle slice.
@@ -304,7 +315,7 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
       setFull(true);
       return;
     }
-    const input = takeoverInputOf(chosen, difficulty, managerNameFor(manager, managerDefault), era, country ?? chosen.country);
+    const input = { ...takeoverInputOf(chosen, difficulty, managerNameFor(manager, managerDefault), era, country ?? chosen.country), ...(saga ? { saga } : {}) };
     // v2.2.16: the match view chosen here (the viewer's flag on), over the preset's prefs.
     const viewer = FEATURES.matchViewer && FEATURES.matchdayDecisions;
     createCareer(slot, viewer ? { ...input, prefs: { ...(input.prefs ?? {}), ...matchViewPrefs(matchView) } } : input, seed);
@@ -337,6 +348,12 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
     setSetup(true);
     window.scrollTo({ top: 0 });
   };
+
+  const openStart = (on: boolean) => {
+    setStarted(!on);
+    window.scrollTo({ top: 0 });
+  };
+  if (start.ask && !started) return <SagaStartScreen mode="manager" start={start} back={P.back} onBack={onBack} onNext={() => openStart(false)} />;
 
   if (setup && chosen && preview) {
     const D = C.takeover.dossier;
@@ -392,7 +409,7 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
   const reading = phoneStep === "file" && !!chosen;
   return (
     <div className="mx-auto max-w-6xl px-3 py-3 sm:px-4 sm:py-6">
-      <BackButton onClick={onBack} label={P.back} className={cx(reading && "max-lg:hidden")} />
+      <BackButton onClick={start.ask ? () => openStart(true) : onBack} label={P.back} className={cx(reading && "max-lg:hidden")} />
       <BackButton onClick={() => setPhoneStep("list")} label={P.allOrgs} className={cx("lg:hidden", !reading && "hidden")} />
       <PageTitle title={P.title} className={cx("!mb-2 sm:!mb-3", reading && "max-lg:hidden")} />
       <Tabs

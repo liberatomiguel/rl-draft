@@ -33,6 +33,9 @@ import { NowFollow } from "@/components/career/hub/SundayCard";
 import { UpdateNotice22 } from "@/components/career/hub/UpdateNotice22";
 import { ErrorBanner } from "@/components/career/hub/hubShared";
 import { Panel } from "@/components/ui/Panel";
+import { HubWorld } from "@/components/career/hub/HubWorld";
+import { EraPick } from "@/components/saga/SagaCard";
+import { useCareerStore } from "@/store/careerStore";
 
 export function HubScreen() {
   const copy = useCopy();
@@ -41,6 +44,7 @@ export function HubScreen() {
   const mounted = useMounted();
   const save = useCareerSave();
   const router = useRouter();
+  const pickEraGoal = useCareerStore((s) => s.pickEraGoal);
   // On a phone the upgrades live in Finances alone, so a letter's link to them goes there.
   useEffect(() => {
     if (window.location.hash === "#career-progression" && window.matchMedia("(max-width: 639px)").matches) router.replace("/career/finances?part=build");
@@ -81,6 +85,7 @@ export function HubScreen() {
         <div data-tour="hub-day" className="flex min-w-0 flex-col gap-3 max-sm:contents sm:gap-4 lg:col-span-8 [&>*:last-child]:flex-1">
           <div className={cx("contents", phone.only("team"))}>
             <DecisionBlock save={save} C={C} />
+            <EraPick saga={save.saga} s={save.clock.seasonIndex} mode="manager" onPick={pickEraGoal} />
             <NowLocker save={save} C={C} />
             {/* A phone asks one thing at a time: a notice waits for the decision above it. */}
             <div className={cx("contents", asks && "max-sm:hidden")}>
@@ -98,6 +103,7 @@ export function HubScreen() {
           <MoneyBoard save={save} C={C} />
           <div className={cx("contents", phone.only("team"))}>
             <SeasonGoalBlock save={save} C={C} />
+            <HubWorld save={save} C={C} />
           </div>
           <NextUpgrade save={save} C={C} />
           <div className={cx("contents", phone.only("mail"))}>

@@ -150,6 +150,7 @@ import {
 } from "@/components/career/event/eventPlayback";
 import { clubOpponentOf, clubPlacementLabel, eventNameOf } from "@/components/career/clubEraUi";
 import { clubSeasonOf, clubTableViewOf } from "@/components/career/clubRaceView";
+import { prizeOf } from "@/store/sagaFlow";
 
 // ---------------------------------------------------------------------------
 // Router component — decides lobby / playback / digest
@@ -1125,7 +1126,7 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
   const clubRef = def.club ?? null;
   const clubPtsKind = clubRef?.kind === "london" || clubRef?.kind === "finale" ? clubRef.kind : null;
   const prizeAt = (pl: Placement) =>
-    clubRef ? clubEventPrize(clubRef, pl, def.seasonIndex, save.difficulty) : prizeFor(def.tier, pl, prizeShapeOf(def), save.difficulty, def.seasonIndex);
+    prizeOf(save, clubRef ? clubEventPrize(clubRef, pl, def.seasonIndex, save.difficulty) : prizeFor(def.tier, pl, prizeShapeOf(def), save.difficulty, def.seasonIndex));
   const pointsAt = (pl: Placement) => (clubRef ? (clubPtsKind ? clubEventPoints(clubPtsKind, pl) : 0) : pointsFor(def.tier, pl, prizeShapeOf(def)));
   const prize = prizeAt(placement);
   // The players' share finishEvent books out of a podium prize (rc.33 ECO-10: each played contract's own share).

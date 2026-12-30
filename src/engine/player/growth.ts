@@ -4,6 +4,7 @@ import { PC_AGING, PC_CREATE, PC_DIFFICULTY, PC_GROWTH as G, PC_MOOD, STATS, TRA
 import type { ArchetypeId, Attrs, PlayerSave, StatKey } from "./types";
 import { ageAt } from "./calendar";
 import { clampN, round2, rngOf, stepTable } from "./rand";
+import { youthRules } from "./saga";
 
 export const overallOf = (a: Attrs): number => STATS.reduce((sum, k) => sum + a[k], 0) / STATS.length;
 
@@ -34,7 +35,7 @@ export function blockGain(s: PlayerSave, k: StatKey, mult = 1): number {
   const trait = s.me.traits.includes("fastLearner") ? 1 + TRAIT_FX.fastLearner : 1;
   const early = 1 + G.early.mult * clampN((G.early.to - v) / (G.early.to - G.early.from), 0, 1);
   const mood = 1 + ((s.me.mood - PC_MOOD.even) / 100) * PC_MOOD.work;
-  return G.base * reach * early * mood * stepTable(G.age, age) * tired * affinity * trait * PC_DIFFICULTY[s.diff].train * mult;
+  return G.base * reach * early * mood * stepTable(G.age, age) * tired * affinity * trait * PC_DIFFICULTY[s.diff].train * youthRules(s) * mult;
 }
 
 /** Add a gain to the save and to the log it belongs to. */

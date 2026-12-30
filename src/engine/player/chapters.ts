@@ -13,6 +13,7 @@ import { clampN } from "./rand";
 import { topPlace } from "./board";
 import { peakRank } from "./ranked";
 import { myTeamStrength } from "./team";
+import { storyOpen } from "./saga";
 
 export type GoalId =
   | "firstTrain" | "firstRanked" | "firstDuel" | "champion" | "firstTrio"
@@ -100,7 +101,7 @@ export const CHAPTERS: readonly ChapterDef[] = [
       { id: "sponsor", at: (s) => yes(s.deals.live.length > 0 || s.path.done.includes("sponsor")) },
       { id: "coachAsks", at: (s) => upTo(s.tally.asks ?? 0, PC_PATH.asks) },
       { id: "clubGoal", at: (s) => yes(s.team?.goal?.done === true) },
-      { id: "regionalTop8", at: (s) => yes(s.proRegional && reached(s, "regional", 8)) },
+      { id: "regionalTop8", at: (s) => yes((s.proRegional || storyOpen(s, "trio")) && reached(s, "regional", 8)) },
       move(4),
     ],
   },
@@ -140,9 +141,11 @@ export const CHAPTERS: readonly ChapterDef[] = [
 export const goalDone = (s: PlayerSave, id: GoalId): boolean => s.path.done.includes(id);
 export const chapterOf = (n: number): ChapterDef => CHAPTERS[Math.min(CHAPTERS.length, Math.max(1, n)) - 1];
 
+/** What only a club can give: not asked of whoever plays never to sign (docs/SAGAS.md). */
+const CLUB_GOALS: readonly GoalId[] = ["firstClub", "coachAsks", "clubGoal"];
 /** The chapter's goals with where he stands in each. */
 export const chapterGoals = (s: PlayerSave, n = s.path.ch): (Progress & { id: GoalId })[] =>
-  chapterOf(n).goals.map((g) => {
+  chapterOf(n).goals.filter((g) => !(CLUB_GOALS.includes(g.id) && storyOpen(s, "trio"))).map((g) => {
     const p = g.at(s);
     return { id: g.id, ...p, done: p.done || goalDone(s, g.id) };
   });

@@ -297,6 +297,7 @@ export const FR_CAREER_SQUAD: DeepPartial<CareerCopy> = {
     filterRegion: "Région",
     allRegions: "Toutes les régions",
     justSignedTag: "Vient de signer",
+    sagaLock: { sagaAge: "Plus de 18 ans", sagaClosed: "Fenêtre épuisée", sagaCap: "Au-dessus de la limite" },
     noResults: "Aucun joueur ne correspond aux filtres",
     lockedAtRep: (rep: number) => `Accessible à ${rep} de réputation`,
     lockedHint: "Il faut plus de réputation",
@@ -390,6 +391,9 @@ export const FR_CAREER_SQUAD: DeepPartial<CareerCopy> = {
       tradeRegion: "Les échanges restent dans une même région. Votre joueur doit être de la même région que sa structure.",
       tradePending: "Une proposition d'échange à la fois. Attendez la réponse ou retirez-la.",
       buyBack: "Il a quitté votre club il y a moins d'une saison. Il ne signera pas encore chez vous.",
+      sagaAge: "Votre histoire ne recrute personne de plus de 18 ans.",
+      sagaClosed: "Marché fermé : vous avez déjà recruté dans cette fenêtre.",
+      sagaCap: "Son salaire vous fait dépasser la limite de la ligue.",
       tradeGone: "L'un des deux joueurs n'est plus disponible.",
     },
     transferList: {

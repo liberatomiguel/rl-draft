@@ -96,7 +96,10 @@ export function rivalCrestFor(ref: string, name?: string): { crestId: string; co
 }
 
 /** The generated crest an AI org wears in THIS career: draw it, or take its colours, from here only. */
-export function orgCrestFor(save: Pick<CareerSave, "identity">, ref: string, name?: string) {
+export function orgCrestFor(save: Pick<CareerSave, "identity" | "saga">, ref: string, name?: string) {
+  // The champion of an earlier career comes back in its own crest.
+  const back = save.saga?.ghost;
+  if (back?.ref === ref && back.crestId && back.colors) return { crestId: back.crestId, colors: back.colors as CareerColors, abbrev: back.abbrev ?? rivalCrestFor(ref, back.name).abbrev };
   // A club that came with its manager from the player career keeps the crest it had there (drawn from its name).
   if (name && /^fill:[A-Z]+:pc/.test(ref)) return rivalCrestFor(name, name);
   return (save.identity.crestBuild === 2 ? rivalCrestFor : proceduralCrestFor)(ref, name);

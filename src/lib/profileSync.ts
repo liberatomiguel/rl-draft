@@ -30,6 +30,7 @@ import {
 } from "@/engine/season";
 import { mergeGarage } from "@/engine/onlineGarage";
 import type { DailyResult, ProfileState } from "@/store/profileStore";
+import { mergeBooks } from "@/engine/sagas/book";
 
 /** The durable, sync-worthy slice of the profile (no action methods). */
 export type DurableProfile = Pick<
@@ -54,6 +55,7 @@ export type DurableProfile = Pick<
   | "careerMarks"
   | "careerWorldsWon"
   | "careerFrontier"
+  | "careerBook"
   | "resetAt"
   | "regionTitles"
   | "tours"
@@ -94,6 +96,7 @@ const DURABLE_KEYS: (keyof DurableProfile)[] = [
   "careerMarks",
   "careerWorldsWon",
   "careerFrontier",
+  "careerBook",
   "resetAt",
   "regionTitles",
   "tours",
@@ -295,6 +298,7 @@ export function mergeProfiles(localIn: DurableProfile, cloudIn: DurableProfile):
     garage: mergeGarage(local.garage, cloud.garage),
     careerWorldsWon,
     careerFrontier,
+    ...(local.careerBook || cloud.careerBook ? { careerBook: mergeBooks(local.careerBook, cloud.careerBook) } : {}),
     // Same stamp on both sides here (a different one returned early, above). It
     // must ride on every push: the server refuses a write stamped before it.
     ...(localReset ? { resetAt: localReset } : {}),

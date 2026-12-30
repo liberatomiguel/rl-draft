@@ -6522,6 +6522,13 @@ export const FEATURES = {
     process.env.NEXT_PUBLIC_PLAYTEST !== "1" &&
     (process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_NOINDEX === "1"),
   /**
+   * Worlds, stories and eras (docs/SAGAS.md): a new career after a finished one
+   * plays by other rules, and a world champion's career goes on in eras. In
+   * both careers. ON in the staging build and in dev, OFF in production, the
+   * playtest and tests until Miguel's gate; probes: NEXT_PUBLIC_CAREER_SAGAS=1.
+   */
+  careerSagas: STAGING_BUILD || process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_CAREER_SAGAS === "1",
+  /**
    * v2.2 FRENCH (docs/FRENCH-PLAN.md): French in the language toggles, the
    * browser detection (`initialLang`) and the one-time "disponible en
    * français" line. On in every build (production included, Miguel 30/11)

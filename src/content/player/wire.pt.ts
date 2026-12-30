@@ -1,6 +1,8 @@
 /** Player Career strings (PT-BR): the RLCS newsroom. Keyed exactly like `wire.en.ts`. */
 
 import type { WIRE_EN, WireWords as W } from "./wire.en";
+import { SAGA_PT } from "../saga/pt";
+import { sagaWire } from "../saga/wire";
 
 const run = (p: W) => (p.kind === "qualifier" ? (Number(p.place) <= 8 ? 5 : 4) : p.place === "1" ? 1 : p.place === "2" ? 2 : Number(p.place) <= 8 ? 3 : 4);
 /** Events that take the feminine: a Copa, a Qualificatória; and the plural: as Finais. */
@@ -243,6 +245,7 @@ export const WIRE_PT: typeof WIRE_EN = {
       t: (p) => [`${p.me} concorre ao Boost de Ouro`, `${p.me} está entre os dez indicados ao Boost de Ouro`],
       b: (p) => `${p.x}, ${p.y} e ${p.z} também concorrem. A votação fecha depois do Mundial.`,
     },
+    meSaga: sagaWire(SAGA_PT),
     meRecord: {
       t: (p) => [`Recorde pessoal de ${p.me}`, `${p.me} supera uma marca antiga`, `${p.me} tem uma nova melhor marca`],
       b: (p) => `${p.recordName}: ${p.vText}.`,

@@ -47,6 +47,7 @@ function userRatingOf(save: CareerSave): number {
     seasonIndex: save.clock.seasonIndex,
     careerSeed: save.careerSeed,
     difficulty: save.difficulty,
+    fx: save.world.fx,
     unavailablePlayerId: null,
   }).team.rating.total;
 }

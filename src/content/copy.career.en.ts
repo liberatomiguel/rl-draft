@@ -16,6 +16,9 @@ import { CAREER_LOCKER_EN } from "./copy.career.locker.en"; // v2.3 LOCKER
 import { CAREER_MEDIA_EN } from "./copy.career.media.en"; // v2.3 MEDIA
 import { CAREER_DECISIONS_EN } from "./copy.career.decisions.en"; // rc4 F3
 import { CAREER_RC4_OFFERS_EN } from "./copy.career.rc4Offers.en"; // rc4 F4
+import type { EraGoalId, RuleId, StoryId } from "@/config/sagas";
+import { goalTarget } from "@/engine/sagas";
+import { SAGA_EN } from "./saga/en";
 
 /** v2.2 ENDLESS: the host cities a season draws its Majors and Worlds from (indexes are stored in the save). */
 const ENDLESS_HOSTS_EN = [
@@ -647,6 +650,7 @@ export const CAREER_EN = {
       unlock: (p: Record<string, string | number>) => `New for the org: ${p.name}`,
       windowReport: (p: Record<string, string | number>) => `Window report: ${p.n} moves`,
       unavailable: (p: Record<string, string | number>) => `${p.player} out for ${p.event}`,
+      sagaEra: (p: Record<string, string | number>) => SAGA_EN.news.era(Number(p.n), p.rule ? SAGA_EN.rule[p.rule as RuleId].n({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }) : ""),
       noReserve: () => `No reserve in the squad`,
       debtCleared: () => `Emergency loan repaid`,
       // DEV-02 (R48): the user's own retiree — which way he went.
@@ -783,6 +787,7 @@ export const CAREER_EN = {
         `${p.player} can't play ${p.event}. The sub takes his seat with his chemistry.`,
       unavailableNoReserve: (p: Record<string, string | number>) =>
         `${p.player} is out of ${p.event} and there is no reserve. Reserves only sign in a transfer window: without one open before the event, the team misses it.`,
+      sagaEra: (p: Record<string, string | number>) => SAGA_EN.news.eraBody(p.rule ? SAGA_EN.rule[p.rule as RuleId].d({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }) : ""),
       noReserve: () =>
         `A starter can be ruled out of an official event. A reserve steps in; without one the team misses it. Reserves only sign in a transfer window.`,
       // rc.34 review: with what the next breach does (the career's last loan repaid: the end) — an older mail reads as sent.
@@ -1268,6 +1273,7 @@ export const CAREER_EN = {
     comparedWith: (name: string) => `Compared with ${name}`,
     /** rc.35 (front C): an org signed him in this window. */
     justSignedTag: "Just signed",
+    sagaLock: { sagaAge: "Over 18", sagaClosed: "Window used up", sagaCap: "Over the wage limit" },
     noResults: "No players match the filters",
     // v0.3 rep-gated signings (visible lock)
     lockedAtRep: (rep: number) => `Signs at ${rep} reputation`,
@@ -1376,6 +1382,9 @@ export const CAREER_EN = {
       tradeRegion: "Trades stay inside a region. Your player must be from the same region as his org.",
       tradePending: "One trade proposal at a time. Wait for the answer or withdraw it.",
       buyBack: "He left your club under a season ago. He will not sign for you again yet.",
+      sagaAge: "Your story signs nobody over 18.",
+      sagaClosed: "Closed market: you have made your signing of this window.",
+      sagaCap: "His wage takes you over the league's limit.",
       tradeGone: "One of the two players is no longer available.",
     },
     /** R135 (ECO-06): the transfer list, on the Market's deals tab and the Squad screen. */
@@ -1985,6 +1994,13 @@ export const CAREER_EN = {
       prodigyRises: (p: Record<string, string | number>) => `${p.player} (${p.region}) breaks out as a prodigy`,
       // v2.2 ENDLESS
       endlessProject: (p: Record<string, string | number>) => `${p.org} build around ${listEn(p)}`,
+      sagaRule: (p: Record<string, string | number>) => SAGA_EN.rule[p.rule as RuleId].n({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }),
+      sagaSeason: (p: Record<string, string | number>) => SAGA_EN.news.season(SAGA_EN.rule[p.rule as RuleId].n({ id: String(p.rule), region: String(p.region), stat: String(p.stat) })),
+      sagaGhost: (p: Record<string, string | number>) => SAGA_EN.news.ghost(String(p.org), Number(p.n)),
+      sagaEra: (p: Record<string, string | number>) => SAGA_EN.news.era(Number(p.n), p.rule ? SAGA_EN.rule[p.rule as RuleId].n({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }) : ""),
+      sagaStoryKept: (p: Record<string, string | number>) => SAGA_EN.news.kept(SAGA_EN.story[p.story as StoryId].n),
+      sagaStoryLost: (p: Record<string, string | number>) => SAGA_EN.news.lost(SAGA_EN.story[p.story as StoryId].n),
+      sagaGoalMet: (p: Record<string, string | number>) => SAGA_EN.news.met(SAGA_EN.goal[p.goal as EraGoalId](goalTarget(p.goal as EraGoalId, "manager"))),
       endlessProjectGrows: (p: Record<string, string | number>) => `${p.org} keep building, season ${p.season} of the project`,
       endlessGeneration: (p: Record<string, string | number>) => `A stronger generation: ${p.player} (${p.region}) leads ${p.n} new prodigies`,
       endlessHosts: (p: Record<string, string | number>) => `${p.season}: the Majors go to ${hostEn(p.h1)}, ${hostEn(p.h2)} and ${hostEn(p.h3)}`,
@@ -2178,6 +2194,13 @@ export const CAREER_EN = {
       // v2.2 ENDLESS: what the save shows, nothing more (the signings and the rating before and after).
       endlessProject: (p: Record<string, string | number>) =>
         `${p.org} (${p.region}) signs ${listEn(p)} for the new season${p.kit ? ` and adds ${kitEn(p.kit)}` : ""}. The team rating goes from ${p.before} to ${p.after}.`,
+      sagaRule: (p: Record<string, string | number>) => SAGA_EN.rule[p.rule as RuleId].d({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }),
+      sagaSeason: (p: Record<string, string | number>) => SAGA_EN.rule[p.rule as RuleId].d({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }),
+      sagaGhost: () => SAGA_EN.news.ghostBody,
+      sagaEra: (p: Record<string, string | number>) => SAGA_EN.news.eraBody(p.rule ? SAGA_EN.rule[p.rule as RuleId].d({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }) : ""),
+      sagaStoryKept: (p: Record<string, string | number>) => SAGA_EN.news.keptBody(Number(p.stars)),
+      sagaStoryLost: () => SAGA_EN.news.lostBody,
+      sagaGoalMet: (p: Record<string, string | number>) => SAGA_EN.news.keptBody(Number(p.stars)),
       endlessProjectGrows: (p: Record<string, string | number>) =>
         `${p.org} (${p.region}) keep the core together${p.p1 ? `, sign ${p.p1}` : ""}${p.kit ? ` and add ${kitEn(p.kit)}` : ""}. The team rating is ${p.after}.`,
       endlessHosts: (p: Record<string, string | number>) =>

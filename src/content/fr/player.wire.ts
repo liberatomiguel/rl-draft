@@ -5,6 +5,8 @@ import type { WireWords as W } from "../player/wire.en";
 import type { DeepPartial } from "../i18n/fallback";
 import { de, que } from "./helpers";
 import { auEv, duEv, leEv } from "./player.helpers";
+import { SAGA_FR } from "../saga/fr";
+import { sagaWire } from "../saga/wire";
 
 /** How an event went: 1 the title, 2 the final, 3 the top eight, 4 less; 5 through the Open Qualifier, which nobody wins. */
 const run = (p: W) => (p.kind === "qualifier" ? (Number(p.place) <= 8 ? 5 : 4) : p.place === "1" ? 1 : p.place === "2" ? 2 : Number(p.place) <= 8 ? 3 : 4);
@@ -246,6 +248,7 @@ export const FR_PLAYER_WIRE: DeepPartial<PlayerCopy> = {
         t: (p) => [`${p.me} est en lice pour le Golden Boost`, `${p.me} est parmi les dix nommés pour le Golden Boost`],
         b: (p) => `${p.x}, ${p.y} et ${p.z} sont nommés aussi. Le vote se termine après les Worlds.`,
       },
+      meSaga: sagaWire(SAGA_FR),
       meRecord: {
         t: (p) => [`Un record personnel pour ${p.me}`, `${p.me} dépasse une ancienne marque`, `${p.me} établit un nouveau record`],
         b: (p) => `${p.recordName} : ${p.vText}.`,

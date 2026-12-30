@@ -28,6 +28,9 @@ import { useSkip } from "./home/useSkip";
 import { cx } from "@/lib/util";
 import { prepareRoom } from "./room/roomApi";
 import { Meter, energyTone, formTone } from "./shared";
+import { seasonLabel } from "@/engine/player/calendar";
+import { EraPick, SagaCard } from "@/components/saga/SagaCard";
+import { playerActions } from "@/store/playerStore";
 
 /** How he is today: on the rail where there is one, here on a phone. */
 function State({ C, s, className }: { C: PlayerCopy; s: PlayerSave; className?: string }) {
@@ -83,6 +86,7 @@ export function HomeArea({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         {s.session || told ? null : <div className={cx("empty:hidden", only("day"))}><LetterWaits C={C} s={s} /></div>}
         {s.session || told ? null : <div className={cx("empty:hidden", only("day"))}><ReelOut C={C} s={s} /></div>}
         <div className={cx("empty:hidden", only("day"))}>{told ? <Results key={`${s.clock.w}:${s.clock.step}`} C={C} s={s} d={told} /> : asked ? <Ask C={C} s={s} /> : move.k === "weekend" && !s.session ? <WeekendMove C={C} s={s} /> : move.k === "side" && !s.session ? <SideMove C={C} s={s} cup={move.cup} /> : <Day C={C} s={s} skip={canSkip ? skip : null} move={move.k === "block" ? move : null} />}</div>
+        {s.session || told ? null : <div className={cx("empty:hidden", only("day"))}><EraPick saga={s.saga} s={s.clock.s} mode="player" onPick={playerActions.pickEraGoal} /></div>}
         <div className={cx("max-lg:order-2", only("week"))}>
           <Weeks C={C} s={s} open={canSkip} skip={skip} />
         </div>
@@ -95,6 +99,9 @@ export function HomeArea({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         </div>
         <div className={cx("max-lg:order-4", only("chapter"))}>
           <ChapterBoard C={C} s={calm(s)} />
+        </div>
+        <div className={cx("empty:hidden max-lg:order-4", only("chapter"))}>
+          <SagaCard saga={s.saga} s={s.clock.s} mode="player" seasonLabel={seasonLabel} />
         </div>
         {dock}
       </div>

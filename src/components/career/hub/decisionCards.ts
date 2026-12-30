@@ -37,6 +37,7 @@ import { eventNameOf } from "@/components/career/clubEraUi";
 import { formatDateShort, formatDaysAway } from "@/components/career/dateText";
 import { prizePoolOf } from "@/components/career/hub/hubShared";
 import { decisionCategoryOf, type MailCategory } from "@/components/career/news/mailCategory";
+import { prizeOf } from "@/store/sagaFlow";
 
 // ---------------------------------------------------------------------------
 // The model
@@ -327,7 +328,7 @@ function inviteCard(save: CareerSave, d: PendingDecision, C: CareerCopy): Decisi
   if (!def) return null;
   const X = C.rc4Decisions;
   const when = dateText(C, save, def.seasonIndex, def.day);
-  const pool = prizePoolOf(def, save.difficulty);
+  const pool = prizeOf(save, prizePoolOf(def, save.difficulty));
   const prize: DecisionLine = { text: X.fx.prizePool, value: formatMoney(pool, { compact: true }) };
   const side = sideTalkOfInvite(save);
   const asker = side ? save.squad.find((p) => p.id === side.playerId) : undefined;

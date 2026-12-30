@@ -18,10 +18,13 @@ import { noteMarket, press } from "./press";
 import { clampN, rngOf, round2 } from "./rand";
 import { bestQueue } from "./ranked";
 import { ageFriend, friendOf } from "./early";
-import { evolveScene, orgStrength, rivalOverall, seatRival } from "./scene";
+import { evolveScene, orgStrength, seatRival } from "./scene";
 import { emptyStats, meanRating } from "./stats";
 import { followClub, knownNames, matesOf } from "./team";
 import { bestOf, bestSide, isNominee, voteRows, worldBest, type VoteRow } from "./vote";
+import { FEATURES } from "@/config/balance";
+import { topPlace } from "./board";
+import { rivalLevel, sagaYear, sagaYearEnds } from "./saga";
 
 /** The awards night: who is up for what, and why. */
 function galaOf(s: PlayerSave, top: readonly Nominee[]): GalaAward[] {
@@ -113,6 +116,7 @@ export function endSeason(s: PlayerSave): void {
     const { n, team, org, me } = top[0];
     s.golden = [{ s: s.clock.s, n, team, org, ...(me ? { me } : {}), at: place !== null && place <= PC_GOLDEN.places ? place : null }, ...(s.golden ?? [])].slice(0, PC_GOLDEN.keep);
   }
+  sagaYearEnds(s, { boost: awards.includes("mvp"), first: topPlace(s)?.place === 1 });
   renewClubGoal(s);
   const w = s.worldsWinners.find((x) => x.s === s.clock.s);
   const from = prev ? prev.ovr : s.startOvr;
@@ -157,7 +161,7 @@ export function startSeason(s: PlayerSave, trait: TraitId | null, ambition: Ambi
   evolveScene(s.scene, s.seed, next, [ME, s.rival.id, ...(friend ? [friend.id] : [])], overallOf(s.me.attrs), locked);
   if (rival) {
     s.scene.players[s.rival.id] = rival;
-    rival.o = rivalOverall(s.seed, next);
+    rival.o = rivalLevel(s, next);
     seatRival(s.scene, s.seed, s.rival.id, next);
   }
   ageFriend(s, friend, next);
@@ -190,6 +194,7 @@ export function startSeason(s: PlayerSave, trait: TraitId | null, ambition: Ambi
   s.report = null;
   s.lastLog = [];
   setAmbition(s, wants);
+  sagaYear(s, FEATURES.careerSagas);
   news(s, "season", { season: next });
   news(s, "birthday", { age: ageAt(next) });
   if (ageAt(next) === PC_TIME.rlcsAge) news(s, "eligible", {});

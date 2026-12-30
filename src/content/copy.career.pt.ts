@@ -15,6 +15,9 @@ import { CAREER_LOCKER_PT } from "./copy.career.locker.pt"; // v2.3 LOCKER
 import { CAREER_MEDIA_PT } from "./copy.career.media.pt"; // v2.3 MEDIA
 import { CAREER_DECISIONS_PT } from "./copy.career.decisions.pt"; // rc4 F3
 import { CAREER_RC4_OFFERS_PT } from "./copy.career.rc4Offers.pt"; // rc4 F4
+import type { EraGoalId, RuleId, StoryId } from "@/config/sagas";
+import { goalTarget } from "@/engine/sagas";
+import { SAGA_PT } from "./saga/pt";
 
 /** v2.2 ENDLESS: as cidades-sede que uma temporada sorteia para os Majors e o Worlds (o save guarda os índices). */
 /** v2.2 board front: a board objective's chance, in words (CAREER_BOARD.bands sets the cut points). */
@@ -627,6 +630,7 @@ export const CAREER_PT: CareerCopy = {
       unlock: (p: Record<string, string | number>) => `Novidade para a org: ${p.name}`,
       windowReport: (p: Record<string, string | number>) => `Relatório da janela: ${p.n} trocas`,
       unavailable: (p: Record<string, string | number>) => `${p.player} fora do ${p.event}`,
+      sagaEra: (p: Record<string, string | number>) => SAGA_PT.news.era(Number(p.n), p.rule ? SAGA_PT.rule[p.rule as RuleId].n({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }) : ""),
       noReserve: () => `Elenco sem reserva`,
       debtCleared: () => `Empréstimo emergencial quitado`,
       // DEV-02 (R48): o aposentado do próprio elenco — para onde ele foi.
@@ -763,6 +767,7 @@ export const CAREER_PT: CareerCopy = {
         `${p.player} não joga o ${p.event}. O reserva assume a vaga com a química dele.`,
       unavailableNoReserve: (p: Record<string, string | number>) =>
         `${p.player} está fora do ${p.event} e não há reserva. Reserva só assina na janela de transferências: sem uma aberta antes do evento, o time não joga.`,
+      sagaEra: (p: Record<string, string | number>) => SAGA_PT.news.eraBody(p.rule ? SAGA_PT.rule[p.rule as RuleId].d({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }) : ""),
       noReserve: () =>
         `Um titular pode ficar fora de um evento oficial. Um reserva entra no lugar; sem ele, o time não joga. Reserva só assina na janela de transferências.`,
       // rc.34 review: com o que a próxima quebra faz (o último empréstimo da carreira quitado: o fim) — um e-mail antigo lê como saiu.
@@ -1243,6 +1248,7 @@ export const CAREER_PT: CareerCopy = {
     comparedWith: (name: string) => `Comparado com ${name}`,
     /** rc.35 (front C): uma org o contratou nesta janela. */
     justSignedTag: "Recém-contratado",
+    sagaLock: { sagaAge: "Acima de 18 anos", sagaClosed: "Janela esgotada", sagaCap: "Acima do limite de salários" },
     noResults: "Nenhum jogador com esses filtros",
     // v0.3 contratações travadas por reputação (cadeado visível)
     lockedAtRep: (rep: number) => `Assina com ${rep} de reputação`,
@@ -1347,6 +1353,9 @@ export const CAREER_PT: CareerCopy = {
       tradeRegion: "As trocas ficam dentro da região. Seu jogador precisa ser da mesma região da org dele.",
       tradePending: "Uma proposta de troca por vez. Espere a resposta ou retire a proposta.",
       buyBack: "Ele saiu do seu clube há menos de uma temporada. Ainda não assina com você de novo.",
+      sagaAge: "Sua história não contrata ninguém acima de 18 anos.",
+      sagaClosed: "Mercado fechado: você já fez a contratação desta janela.",
+      sagaCap: "O salário dele passa do limite da liga.",
       tradeGone: "Um dos dois jogadores não está mais disponível.",
     },
     /** R135 (ECO-06): a lista de transferências, na aba de negociações do Mercado e na tela do Elenco. */
@@ -1951,6 +1960,13 @@ export const CAREER_PT: CareerCopy = {
       prodigyRises: (p: Record<string, string | number>) => `${p.player} (${p.region}) desponta como prodígio`,
       // v2.2 ENDLESS
       endlessProject: (p: Record<string, string | number>) => `${p.org} monta o time em torno de ${listPt(p)}`,
+      sagaRule: (p: Record<string, string | number>) => SAGA_PT.rule[p.rule as RuleId].n({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }),
+      sagaSeason: (p: Record<string, string | number>) => SAGA_PT.news.season(SAGA_PT.rule[p.rule as RuleId].n({ id: String(p.rule), region: String(p.region), stat: String(p.stat) })),
+      sagaGhost: (p: Record<string, string | number>) => SAGA_PT.news.ghost(String(p.org), Number(p.n)),
+      sagaEra: (p: Record<string, string | number>) => SAGA_PT.news.era(Number(p.n), p.rule ? SAGA_PT.rule[p.rule as RuleId].n({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }) : ""),
+      sagaStoryKept: (p: Record<string, string | number>) => SAGA_PT.news.kept(SAGA_PT.story[p.story as StoryId].n),
+      sagaStoryLost: (p: Record<string, string | number>) => SAGA_PT.news.lost(SAGA_PT.story[p.story as StoryId].n),
+      sagaGoalMet: (p: Record<string, string | number>) => SAGA_PT.news.met(SAGA_PT.goal[p.goal as EraGoalId](goalTarget(p.goal as EraGoalId, "manager"))),
       endlessProjectGrows: (p: Record<string, string | number>) => `${p.org} segue montando, temporada ${p.season} do projeto`,
       endlessGeneration: (p: Record<string, string | number>) => `Uma geração mais forte: ${p.player} (${p.region}) lidera ${p.n} novos prodígios`,
       endlessHosts: (p: Record<string, string | number>) => `${p.season}: os Majors vão para ${hostPt(p.h1)}, ${hostPt(p.h2)} e ${hostPt(p.h3)}`,
@@ -2143,6 +2159,13 @@ export const CAREER_PT: CareerCopy = {
       // v2.2 ENDLESS: só o que o save mostra (as contratações e o rating antes e depois).
       endlessProject: (p: Record<string, string | number>) =>
         `${p.org} (${p.region}) contrata ${listPt(p)} para a nova temporada${p.kit ? ` e soma ${kitPt(p.kit)}` : ""}. O rating do time vai de ${p.before} para ${p.after}.`,
+      sagaRule: (p: Record<string, string | number>) => SAGA_PT.rule[p.rule as RuleId].d({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }),
+      sagaSeason: (p: Record<string, string | number>) => SAGA_PT.rule[p.rule as RuleId].d({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }),
+      sagaGhost: () => SAGA_PT.news.ghostBody,
+      sagaEra: (p: Record<string, string | number>) => SAGA_PT.news.eraBody(p.rule ? SAGA_PT.rule[p.rule as RuleId].d({ id: String(p.rule), region: String(p.region), stat: String(p.stat) }) : ""),
+      sagaStoryKept: (p: Record<string, string | number>) => SAGA_PT.news.keptBody(Number(p.stars)),
+      sagaStoryLost: () => SAGA_PT.news.lostBody,
+      sagaGoalMet: (p: Record<string, string | number>) => SAGA_PT.news.keptBody(Number(p.stars)),
       endlessProjectGrows: (p: Record<string, string | number>) =>
         `${p.org} (${p.region}) mantém a base${p.p1 ? `, contrata ${p.p1}` : ""}${p.kit ? ` e soma ${kitPt(p.kit)}` : ""}. O rating do time é ${p.after}.`,
       endlessHosts: (p: Record<string, string | number>) =>

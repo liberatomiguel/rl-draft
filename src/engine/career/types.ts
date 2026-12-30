@@ -504,7 +504,25 @@ export interface WorldOrgState {
   returningFrom?: number;
 }
 
+/** What the rules of this world do to its matches this season (engine/career/sagaWorld; absent = nothing). */
+export interface WorldFx {
+  /** Rating every side of a region gains. */
+  rise?: Partial<Record<Region, number>>;
+  /** The young grow faster. */
+  youth?: true;
+  /** The user is the world champion and everybody raises their game. */
+  hunted?: true;
+  /** Attributes the game asks for this season. */
+  meta?: StatKey[];
+  /** Form swings wider. */
+  wild?: true;
+  /** The champion of an earlier career, held at this margin over its region's best. */
+  ghost?: { ref: string; margin: number };
+}
+
 export interface WorldState {
+  /** Additive, optional: only a career with a saga has it. */
+  fx?: WorldFx;
   /** Every active AI org this season, keyed by ref (~16 per region). */
   orgs: Record<string, WorldOrgState>;
   /** Sparse overall drift vs the derived baseline (AI training/aging). */
@@ -2194,6 +2212,11 @@ export interface CareerSave {
    * board yet (an older save starts one at its next rollover).
    */
   board?: import("./boardTypes").BoardState;
+
+  /** Worlds, stories and eras (FEATURES.careerSagas, store/sagaFlow). Optional, additive: absent = an ordinary career. */
+  saga?: import("@/engine/sagas/types").SagaState;
+  /** The wages the league allows this season, per week (the `cap` rule, the tight belt). */
+  wageCap?: number;
   /** v2.2 board front: the manager's own reputation, record and job offers. Optional, additive. */
   manager?: import("./boardTypes").ManagerState;
   /** The manager played before (a player career handed over, engine/player/chair). Optional, additive: absent in every other career. */

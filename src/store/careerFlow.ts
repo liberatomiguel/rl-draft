@@ -460,6 +460,8 @@ import {
   marketCoachRetiredBy, // rc9 ENDGAME
   marketCoachAge, // rc9 ENDGAME
 } from "@/engine/career/worldLife";
+import type { SagaDraft } from "@/engine/sagas/types";
+import { prizeOf, sagaDay, sagaOnCreate, sagaOnTitle, sagaRollover, sagaSeasonSet, sagaSigningBlock, sagaWorldAt } from "./sagaFlow";
 import { endlessEliteBonus, endlessGenerationNews, endlessOffer, endlessProjectBid, endlessRollover, legendNameOf, withEndlessDraw } from "./endlessFlow";
 import type {
   CareerDifficulty,
@@ -776,6 +778,7 @@ export function userSeedRatingFor(save: CareerSave): number {
     seasonIndex: save.clock.seasonIndex,
     careerSeed: save.careerSeed,
     difficulty: save.difficulty,
+    fx: save.world.fx,
     unavailablePlayerId: null,
   }).team.rating.total;
 }
@@ -797,6 +800,7 @@ export function localAnchorRatingFor(save: CareerSave): number {
     seasonIndex: save.clock.seasonIndex,
     careerSeed: save.careerSeed,
     difficulty: save.difficulty,
+    fx: save.world.fx,
   });
 }
 
@@ -1360,6 +1364,7 @@ function stampBlockbusterRefusal(save: CareerSave, offer: TransferOffer): void {
 export function processDayArrival(input: CareerSave): CareerSave {
   const save = clone(input);
   boardOnDayArrival(save); // v2.2 board front: the season's offer once the squad has three players
+  sagaDay(save);
   const { seasonIndex, day } = save.clock;
   const week = weekOfDay(day);
   const dow = dayOfWeekOf(day);
@@ -2075,6 +2080,7 @@ function resolveAiEvent(save: CareerSave, def: CareerEventDef): void {
     difficulty: save.difficulty,
     fieldQuality: 1,
     nameOf: (id) => nameOfRef(save, id),
+    pays: (n) => prizeOf(save, n),
   });
   ingestResult(save, result);
   ingestClubEvent(save, def, result, state);
@@ -3788,6 +3794,7 @@ export function userTeamForEvent(
     seasonIndex: save.clock.seasonIndex,
     careerSeed: save.careerSeed,
     difficulty: save.difficulty,
+    fx: save.world.fx,
     unavailablePlayerId: unavailable,
   };
   const built = userTeamFor(input);
@@ -4470,6 +4477,7 @@ export function userSeriesSubFlow(input: CareerSave, outId: string, inId: string
       seasonIndex: save.clock.seasonIndex,
       careerSeed: save.careerSeed,
       difficulty: save.difficulty,
+      fx: save.world.fx,
       unavailablePlayerId: null,
       moraleBonus: lockerMatchBonusFor(save, starterIds), // rc9 LOCKER (R217): the new trio's moods
     });
@@ -4610,6 +4618,7 @@ export function finishEvent(input: CareerSave): CareerSave {
     difficulty: save.difficulty,
     fieldQuality: ev.fieldQuality,
     nameOf: (id) => nameOfRef(save, id),
+    pays: (n) => prizeOf(save, n),
   });
   ingestResult(save, result);
   ingestClubEvent(save, def, result, ev.tournament);
@@ -5369,11 +5378,13 @@ export function rolloverToNextSeason(input: CareerSave): CareerSave {
   // rc.34 review: a camp bought in W31–32 is last season's — the new season's first split may run one.
   save.finances.bootcampUsedThisSplit = false;
   endlessRollover(save, nextSeason); // v2.2 ENDLESS: rival projects, the season's hosts
+  sagaRollover(save, nextSeason);
   save.world = computeStars(save.world, {
     seasonIndex: nextSeason,
     careerSeed: save.careerSeed,
     difficulty: save.difficulty,
   });
+  sagaSeasonSet(save);
   // v2.1 M1 (R139): the local scene's ceiling for the season, from the refreshed ratings.
   if (worldLifeOn(nextSeason)) save.competition.localCap = localCapsFor(save.world);
   // rc.36 (UX-02): the season's goal, once the new season's world and clock are set.
@@ -5419,6 +5430,8 @@ export interface CreateCareerInput {
    * club starts at 0 in this stage (its founding money is season-0 money).
    */
   startSeasonIndex?: number;
+  /** The world, the returning champion and the story it is asked to be (FEATURES.careerSagas). */
+  saga?: SagaDraft;
   /** A retired player's hand-over (engine/player/chair): his world and season instead of a dataset era. */
   heir?: CareerHeir;
 }
@@ -5556,6 +5569,8 @@ export function createCareerSave(input: CreateCareerInput, careerSeed: number): 
   let world = heir ? structuredClone(heir.world) : takeover ? buildWorldAtTakeover(careerSeed, start) : buildWorldAtCreation(careerSeed);
   if (takeover && !world.orgs[input.realOrgRef!]) throw new Error(`Organization unavailable: ${input.realOrgRef}`);
   world = computeStars(world, { seasonIndex: start, careerSeed, difficulty: input.difficulty });
+  const own = sagaWorldAt(world, input.saga, { seasonIndex: start, careerSeed, difficulty: input.difficulty }, { orgName: input.identity.orgName, realOrgRef: takeover ? input.realOrgRef : undefined });
+  if (own) world = own.world;
 
   const offers = starterRosterOffers(input.identity.region, careerSeed);
   const offer = offers.find((o) => o.key === input.rosterKey) ?? offers[0];
@@ -5667,6 +5682,7 @@ export function createCareerSave(input: CreateCareerInput, careerSeed: number): 
   if (heir && FEATURES.clubEra) save.competition.clubPrev = structuredClone(heir.clubPrev);
   boardOnCreate(save, input); // v2.2 board front (store/boardFlow)
   seedGamePlanOn(save); // R470: the squad of day one (a takeover's is the org's) has a plan
+  sagaOnCreate(save, own?.saga ?? null);
   // v2.2 ORGMODE-2027: a career born inside the world-life era gets the caps its rollover would have set.
   if (start > 0 && worldLifeOn(start)) save.competition.localCap = localCapsFor(save.world);
   attachSeasonGoal(save, start, null);
@@ -5953,6 +5969,7 @@ function titleCountsFromResults(results: readonly CompactEventResult[]): SeasonT
 function noteUserTitle(save: CareerSave, tier: CareerEventDef["tier"]): void {
   const major = tier === "major" || tier === "worlds";
   if (!major && tier !== "regional") return;
+  sagaOnTitle(save, tier as "regional" | "major" | "worlds");
   if (save.userTitlesBySeason === undefined) {
     save.userTitlesBySeason = titleCountsFromResults(save.eventResults);
     return;
@@ -6195,6 +6212,8 @@ export function signingPlanFor(
   if (!signableFor(save, view)) return { error: "repGate" };
   // rc.35 (front C): a player an org signed in this window takes no other offer before it closes.
   if (justSignedElsewhere(save, playerId)) return { error: "justSigned" };
+  const held = sagaSigningBlock(save, view);
+  if (held) return { error: held };
   // R135: a player the user sold or traded away does not come back within a season.
   if (buyBackLocked(save.soldOn?.[playerId], save.clock.seasonIndex, save.clock.day)) return { error: "buyBack" };
   // rc4 F4 (R397): no instant buy. A player under contract signs only on the fee his org agreed to
@@ -6251,6 +6270,8 @@ export function signingPlanFor(
     add: [talk.offered.wagePerSplit],
   });
   if (!fillsEmptySeat && backerLocks(save, cost, bill.after - bill.now)) return { error: "loanRunway" };
+  const dear = sagaSigningBlock(save, view, bill);
+  if (dear) return { error: dear };
 
   const openSeats =
     3 - save.starterIds.filter((id) => id !== leaver?.id && save.squad.some((p) => p.id === id)).length;
@@ -7011,6 +7032,8 @@ export function feeOfferPlanFor(save: CareerSave, playerId: string, fee: number)
   if (!isCompetitiveAge(view.age)) return { error: "tooYoung" };
   if (!signableFor(save, view)) return { error: "repGate" };
   if (justSignedElsewhere(save, playerId)) return { error: "justSigned" };
+  const held = sagaSigningBlock(save, view);
+  if (held) return { error: held };
   if (buyBackLocked(save.soldOn?.[playerId], seasonIndex, day)) return { error: "buyBack" };
   const open = feeOffersOf(save);
   if (open.some((o) => o.playerId === playerId)) return { error: "feeOfferOpen" };
@@ -8610,9 +8633,9 @@ function clubMonday(save: CareerSave, week: number): void {
     const rank = sortTable(table).findIndex((r) => r.ref === "user") + 1;
     if (rank < 1) continue;
     const name = clubSeatEventName(kind, region);
-    const prize = club.pyramid
+    const prize = prizeOf(save, club.pyramid
       ? clubTableEndPrize(kind, region, rank, seasonIndex, save.difficulty)
-      : clubTablePrize(kind, region, rank, seasonIndex, save.difficulty);
+      : clubTablePrize(kind, region, rank, seasonIndex, save.difficulty));
     if (prize > 0) {
       const { fin } = applyPrize(save.finances, prize, {
         seasonIndex,
@@ -8703,7 +8726,7 @@ function settleClubLeaderboard(save: CareerSave): void {
   const rank = board.findIndex((r) => r.ref === "user") + 1;
   if (rank < 1) return;
   // rc.3 (§2.4): the partner share's installments already paid part of it.
-  const prize = Math.max(0, clubLeaderboardPrize(rank, save.clock.seasonIndex, save.difficulty) - (club.shareAdvanced ?? 0));
+  const prize = Math.max(0, prizeOf(save, clubLeaderboardPrize(rank, save.clock.seasonIndex, save.difficulty)) - (club.shareAdvanced ?? 0));
   if (prize > 0) {
     const { fin } = applyPrize(save.finances, prize, {
       seasonIndex: save.clock.seasonIndex,

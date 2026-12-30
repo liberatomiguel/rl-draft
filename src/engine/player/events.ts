@@ -49,10 +49,11 @@ import { freeReals, orgStrength, styleOf } from "./scene";
 import { clampN, rngOf, round2 } from "./rand";
 import { mmrOfLevel, rankIndexOf, teamRating } from "./ranked";
 import { FRIEND_TEAM, friendOf, friendSide, isFriendSide } from "./early";
-import { expectedRating, knownNames, liveOverall, mix, moveFormBy, moveTrust, mySide, myTeamStrength, rivalOn, teamId } from "./team";
+import { expectedRating, knownNames, liveOverall, mix, moveFormBy, moveTrust, matesOf, mySide, myTeamStrength, rivalOn, teamId } from "./team";
 import { checkClubGoal } from "./offers";
 import { mechOpen, practise } from "./programs";
 import { note } from "./records";
+import { prizeRules, sagaTitle, sideRules } from "./saga";
 
 export const RIVAL_TEAM = "rival";
 const CUP_LIST = Object.keys(CUPS) as CupId[];
@@ -67,7 +68,7 @@ export function amateurSide(s: PlayerSave, id: string): Side {
   const names = looseNames(region, s.seed);
   const h = deriveSeed(s.seed, `pc:am:${region}:${s.clock.s}`);
   const lvl = O.amateur.level + PC_CUPS.regionShift[region] + PC_DIFFICULTY[s.diff].pros + rng.range(-1, 1) * O.amateur.spread;
-  return { id, n: names[(h + Number(n) * 13) % names.length], r: region, s: round2(lvl), st: STYLES[deriveSeed(s.seed, `pc:st:${id}`) % STYLES.length] };
+  return { id, n: names[(h + Number(n) * 13) % names.length], r: region, s: round2(lvl + sideRules(s, id, region, true)), st: STYLES[deriveSeed(s.seed, `pc:st:${id}`) % STYLES.length] };
 }
 
 /** `without`: the user's org as it plays with him on the bench. */
@@ -77,7 +78,7 @@ export function sideOf(s: PlayerSave, id: string, without = false): Side {
   const org = s.scene.orgs[id];
   if (!org) return { id, n: id, r: s.me.region, s: 60, st: styleOf(s.seed, id) };
   const rivals = org.ids.includes(ME) ? 0 : PC_DIFFICULTY[s.diff].pros;
-  return { id, n: org.n, r: org.r, s: round2(orgStrength(s.scene, org, overallOf(s.me.attrs)) + rivals), st: org.st, ...(org.real ? { real: 1 as const } : {}) };
+  return { id, n: org.n, r: org.r, s: round2(orgStrength(s.scene, org, overallOf(s.me.attrs)) + rivals + (org.ids.includes(ME) ? 0 : sideRules(s, id, org.r))), st: org.st, ...(org.real ? { real: 1 as const } : {}) };
 }
 
 export const rivalTeam = (s: PlayerSave): string | null => Object.values(s.scene.orgs).find((o) => o.ids.includes(s.rival.id))?.ref ?? null;
@@ -638,7 +639,7 @@ function finishEvent(s: PlayerSave, at: number): void {
   const small = isSmall(ev.kind);
   const name = small ? ev.teams[at].n : s.team!.name;
   const share = isSmall(ev.kind) ? (ev.kind === "duo" ? 1 / 2 : 1) : s.team!.kind === "org" ? PC_OFFERS.prizeShare * (played ? 1 : 0.5) : 1 / 3;
-  const prize = purse > 0 ? pay(s, "prize", purse * share * PC_DIFFICULTY[s.diff].money, ev.kind) : 0;
+  const prize = purse > 0 ? pay(s, "prize", purse * share * PC_DIFFICULTY[s.diff].money * prizeRules(s), ev.kind) : 0;
 
   let points = 0;
   if (cup) {
@@ -700,7 +701,10 @@ function finishEvent(s: PlayerSave, at: number): void {
   if (played && !cup && ev.kind !== "qualifier" && place <= 8) count(s, "top8");
   if (played) {
     s.bests[ev.kind] = Math.min(s.bests[ev.kind] ?? 99, place);
-    if (place === 1 && ev.kind !== "qualifier") s.titles.unshift({ kind: ev.kind, s: s.clock.s, split: ev.split, team: name, mvp });
+    if (place === 1 && ev.kind !== "qualifier") {
+      s.titles.unshift({ kind: ev.kind, s: s.clock.s, split: ev.split, team: name, mvp });
+      if (!cup) sagaTitle(s, ev.kind, matesOf(s));
+    }
     if (!s.best || weightOf(ev.kind, place) > weightOf(s.best.kind, s.best.place)) s.best = { kind: ev.kind, place };
     if (!s.seasonBest || weightOf(ev.kind, place) > weightOf(s.seasonBest.kind, s.seasonBest.place)) s.seasonBest = { kind: ev.kind, place };
   }

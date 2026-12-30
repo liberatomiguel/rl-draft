@@ -30,6 +30,7 @@ import { AppLink } from "@/components/ui/AppLink";
 import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
 import { ChevronRightIcon } from "@/components/ui/icons";
+import { prizeOf } from "@/store/sagaFlow";
 
 export function ClubPrepCard({ save, C }: { save: CareerSave; C: CareerCopy }) {
   const view = useMemo(() => clubPrepWeekOf(save), [save]);
@@ -99,7 +100,7 @@ export function SeriesEntryLine({ save, C }: { save: CareerSave; C: CareerCopy }
   if (nextSkipStop(save).event?.id !== clubEventDef(s, ref).id) return null;
   return (
     <>
-      <span>{E.prize} <span className="tabular-nums">{formatMoney(clubEventPrize(ref, "champion", s, save.difficulty), { compact: true })}</span></span>
+      <span>{E.prize} <span className="tabular-nums">{formatMoney(prizeOf(save, clubEventPrize(ref, "champion", s, save.difficulty)), { compact: true })}</span></span>
       {entry.entered || entry.block ? null : (
         <button type="button" className="-my-2 min-h-11 underline underline-offset-4" onClick={() => setEntry(entry.stop, true)}>{E.enter}</button>
       )}

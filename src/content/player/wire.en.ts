@@ -5,6 +5,8 @@
  */
 
 import type { WireKind } from "@/engine/player/types";
+import { SAGA_EN } from "../saga/en";
+import { sagaWire } from "../saga/wire";
 
 /** What a story carries, in words (`wireText.ts`): `ev` is an event with its article, `reg` a region. */
 export type WireWords = Record<string, string>;
@@ -256,6 +258,7 @@ export const WIRE_EN = {
       t: (p) => [`${p.me} is up for the Golden Boost`, `${p.me} is among the ten nominees for the Golden Boost`],
       b: (p) => `${p.x}, ${p.y} and ${p.z} are nominated too. The vote closes after Worlds.`,
     },
+    meSaga: sagaWire(SAGA_EN),
     meRecord: {
       t: (p) => [`A personal record for ${p.me}`, `${p.me} goes past an old mark`, `${p.me} sets a new best`],
       b: (p) => `${p.recordName}: ${p.vText}.`,

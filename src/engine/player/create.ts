@@ -11,6 +11,10 @@ import { rngOf } from "./rand";
 import { newQueue, rankIndexOf } from "./ranked";
 import { buildScene, makePlayer, rivalOverall } from "./scene";
 import { emptyStats } from "./stats";
+import { SAGA } from "@/config/sagas";
+import type { SagaDraft } from "@/engine/sagas/types";
+import { ageAt } from "./calendar";
+import { sagaBegins } from "./saga";
 
 export interface CreateInput {
   seed: number;
@@ -24,6 +28,8 @@ export interface CreateInput {
   diff: PcDifficulty;
   mentor: string | null;
   dream?: string | null;
+  /** The world, the story and the champion this career starts with. */
+  saga?: SagaDraft;
 }
 
 export const cleanName = (n: string): string => n.replace(/\s+/g, " ").trim().slice(0, P.nameMax);
@@ -134,7 +140,8 @@ export function createSave(i: CreateInput): PlayerSave {
     ladder: 3,
     retired: null,
   };
-  news(s, "start", {});
+  news(s, "start", { age: i.saga?.story === "lateStart" ? SAGA.story.lateAge : ageAt(0) });
+  if (i.saga) sagaBegins(s, i.saga);
   return s;
 }
 

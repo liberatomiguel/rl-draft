@@ -23,6 +23,12 @@ import { sfx } from "@/lib/sfx";
 import { Preview, type Draft } from "./create/Preview";
 import { num } from "./shared";
 import { freePlace } from "@/lib/homeCareers";
+import { randomSeed } from "@/lib/rng";
+import { SAGA } from "@/config/sagas";
+import { ageAt } from "@/engine/player/calendar";
+import { storyRegions } from "@/engine/sagas";
+import { SagaStartScreen } from "@/components/saga/SagaStartScreen";
+import { useSagaStart } from "@/components/saga/useSagaStart";
 
 const COLORS = ["#ff6a1a", "#3b82f6", "#34d399", "#f43f5e", "#a78bfa", "#facc15", "#67c5fb", "#e9eef8"];
 const ARCHES = Object.keys(ARCHETYPE_STATS) as ArchetypeId[];
@@ -79,12 +85,13 @@ function originPerks(C: PlayerCopy, id: OriginId): string[] {
 }
 const any = <T,>(l: readonly T[]): T => l[Math.floor(Math.random() * l.length)];
 
-function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, diff: PcDifficulty) => void; onBack?: () => void }) {
+function NewCareer({ C, late, onStart, onBack, regions }: { /** He starts at 16, already a decent player. */ late: boolean; C: PlayerCopy; onStart: (d: Draft, diff: PcDifficulty) => void; onBack?: () => void; /** Where his story may start; null: anywhere. */ regions: readonly Region[] | null }) {
   const T = C.SELF.create;
   const field = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
   const [short, setShort] = useState(false);
-  const [region, setRegion] = useState<Region>("SAM");
+  const [picked, setRegion] = useState<Region>("SAM");
+  const region = regions && !regions.includes(picked) ? regions[0] : picked;
   const [country, setCountry] = useState("BR");
   const [color, setColor] = useState(COLORS[0]);
   const [archetype, setArchetype] = useState<ArchetypeId>("mechanical");
@@ -94,7 +101,8 @@ function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, 
 
   const attrs = startAttrs(archetype);
   for (const [k, v] of Object.entries(ORIGINS[origin].stat ?? {})) attrs[k as StatKey] += v ?? 0;
-  const draft: Draft = { name, country, region, color, archetype, origin, attrs };
+  if (late) for (const k of STATS) attrs[k] += SAGA.story.lateLift;
+  const draft: Draft = { name, country, region, color, archetype, origin, attrs, from: late ? SAGA.story.lateAge - ageAt(0) : 0 };
 
   const surprise = () => {
     sfx.reroll();
@@ -116,7 +124,7 @@ function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, 
       <div className="mb-4 flex items-start justify-between gap-4">
         <div>
           <PageTitle title={C.CREATE.title} className="sm:!mb-2" />
-          <p className="text-[17px] text-sub max-sm:text-[15px]">{C.CREATE.lead}</p>
+          <p className="text-[17px] text-sub max-sm:text-[15px]">{late ? C.CREATE.leadLate : C.CREATE.lead}</p>
         </div>
         {onBack ? (
           <Button variant="ghost" onClick={onBack}>
@@ -168,8 +176,8 @@ function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, 
                 ))}
               </Group>
               <div className="sm:col-span-2">
-                <Group label={C.CREATE.region} className={cx(BOARD, "grid-cols-7")}>
-                  {REGIONS_PC.map((r) => (
+                <Group label={C.CREATE.region} className={cx(BOARD, regions ? "grid-cols-4" : "grid-cols-7")}>
+                  {(regions ?? REGIONS_PC).map((r) => (
                     <button
                       key={r}
                       type="button"
@@ -262,14 +270,23 @@ export function CreateScreen() {
   useEffect(() => {
     if (slot === null) router.replace("/career/saves");
   }, [slot, router]);
+  // What makes this career another one (docs/SAGAS.md): asked first, of whoever has finished one before.
+  const [seed] = useState(randomSeed);
+  const start = useSagaStart("player", seed);
+  const [started, setStarted] = useState(false);
+  useEffect(() => playerActions.file(), []);
+  const leave = taken ? () => router.push("/career/saves") : undefined;
   if (slot === null) return <div aria-hidden className="min-h-[80svh]" />;
+  if (start.ask && !started) return <SagaStartScreen mode="player" start={start} back={C.CREATE.back} onBack={() => router.push(taken ? "/career/saves" : "/career")} onNext={() => (setStarted(true), window.scrollTo({ top: 0 }))} />;
   return (
     <NewCareer
       C={C}
-      onBack={taken ? () => router.push("/career/saves") : undefined}
+      late={start.ask && start.draft.story === "lateStart"}
+      onBack={start.ask ? () => setStarted(false) : leave}
+      regions={storyRegions(start.ask ? start.draft.story : undefined)}
       onStart={(d, diff) => {
         sfx.start();
-        playerActions.create(slot, { name: cleanName(d.name), country: d.country, region: d.region, archetype: d.archetype, origin: d.origin, color: d.color, diff, mentor: null });
+        playerActions.create(slot, { name: cleanName(d.name), country: d.country, region: d.region, archetype: d.archetype, origin: d.origin, color: d.color, diff, mentor: null, ...(start.ask ? { saga: start.draft } : {}) }, seed);
       }}
     />
   );

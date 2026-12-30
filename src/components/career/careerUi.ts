@@ -520,6 +520,7 @@ export function userTeamPreview(save: CareerSave): TournamentTeam {
     seasonIndex: save.clock.seasonIndex,
     careerSeed: save.careerSeed,
     difficulty: save.difficulty,
+    fx: save.world.fx,
     unavailablePlayerId: null,
   }).team;
 }

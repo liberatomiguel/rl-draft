@@ -77,6 +77,7 @@ function regionStandingOf(save: CareerSave): number {
     seasonIndex: save.clock.seasonIndex,
     careerSeed: save.careerSeed,
     difficulty: save.difficulty,
+    fx: save.world.fx,
     unavailablePlayerId: null,
   }).team.rating.total;
   return rivals.filter((o) => (o.rating ?? 70 + o.prestige * 6) < ours).length / rivals.length;
