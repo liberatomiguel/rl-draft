@@ -3,7 +3,7 @@
 Written from scratch on 2026-12-22, redesigned on 2026-12-23 after Miguel's
 second design document (GDD v2: chapters, flow, calendar, training, matches,
 economy), every screen made again on 2026-12-24, and the days,
-ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC113 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
+ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC120 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
 discarded. This file is the design and the map; numbers live in
 `src/config/playerCareer.ts`.
 
@@ -209,6 +209,11 @@ presses: they do move the calendar and stop for whatever needs an answer.
 - **PC113 A title weighs by its event in the vote.** `awardTitle` in `playerCareer.ts`: Worlds 3.5, Major 1.2, Regional 0.7. The nominees still close before Worlds (PC110), so a world champion with a modest season before it is not among them.
 - **PC114 One Careers screen (Miguel, 29/12: "3 ou 4 slots, tanto para player ou para manager, na mesma tela").** `/career/saves` shows both modes, last played first. `SAVE_PLACES` (`config/saves.ts`) is four in all, and since v2.4.12 either kind may take any of them (#456); no key changed. More than four from before are kept and shown. A player's career still has no file export; it has had an account copy since v2.4.12.
 - **PC115 The items reach the pitch.** Only a car somebody built sends them (`built` in `useCarSkins`): the clubs' and the dealt cars keep the stage's, so his stands out. The drawings are the garage's, copied into the viewer's `render/garage/`: a new item goes to both.
+- **PC116 The autopilot has the whole screen (Miguel, 29/12: "um pop up de tela inteira, que não deixe você continuar mexendo").** `Autopilot` in `home/LiveDock.tsx`: a portal over the page, with only Stop. It wins over PC60 and PC69 on the bar that ran beside the page.
+- **PC117 One plan, both things (Miguel, 29/12).** `idle.mix`, `idle.qs`, `idle.p` (null: all he knows, in turn), set in one modal (`home/AutoPlan.tsx`). Nobody left him at it (quiet page, page closed): always ranked and training. Closing the page in the middle of a run set by hand keeps that plan. `q` and `all` are still written for older versions.
+- **PC118 A training can be simulated** once he has played the first one: worth a training left to himself, no hand bonus. Chapter 1 no longer asks for the same drill by hand several times.
+- **PC119 A new rank is a moment.** `rankNews` compares each queue with `view.ranks`, the last rank he saw. Won by hand, a rank lost and won back counts again; by himself only a rank never seen does. `home/RankUp.tsx`, by the draft's `CeremonyPortal`.
+- **PC120 One board for what he did alone** (`report/RunResult.tsx`): the autopilot's results and the time away read the same way. The order shown in the plan is the engine's (`comingUp`), not a drawing of it.
 - **PC112 The amateur year (Miguel, 29/12: "a ideia é sentir uma progressão mesmo, começando de baixo").** The RLCS stays at fifteen, its real age limit. Until then there is a cup every other weekend, each split closes with the Rising Cup and the year with the Season Finals. Prizes go up by the size of the cup and start very low, over the raise of PC105's version.
 
 ## Loop

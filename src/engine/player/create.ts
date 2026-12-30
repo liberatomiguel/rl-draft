@@ -8,7 +8,7 @@ import { makeFriend } from "./early";
 import { bestPlay } from "./match";
 import { news } from "./news";
 import { rngOf } from "./rand";
-import { newQueue } from "./ranked";
+import { newQueue, rankIndexOf } from "./ranked";
 import { buildScene, makePlayer, rivalOverall } from "./scene";
 import { emptyStats } from "./stats";
 
@@ -74,7 +74,7 @@ export function createSave(i: CreateInput): PlayerSave {
     path: { ch: 1, done: [], fresh: 1, at: [{ n: 1, s: 0, w: 1 }] },
     plan: { blocks: [{ a: "train" }, { a: "ranked", q: "3v3" }, { a: "train" }], mech: null, focus: "auto", weekend: "auto", autoRest: true, call: { stance: NATURAL.stance, prio: bestPlay({ attrs, ovr: overallOf(attrs), mechs: [], sign: null, arch: i.archetype }) } },
     known: { act: [], prog: {} },
-    view: newView(),
+    view: { ...newView(), ranks: Object.fromEntries(QUEUES.map((q) => [q, rankIndexOf(q, PC_RANKED.start[q] + (o.mmr ?? 0))])) as Record<QueueId, number> },
     team: null,
     offers: [],
     contacts: [],
@@ -129,7 +129,7 @@ export function createSave(i: CreateInput): PlayerSave {
     tally: {},
     asks: null,
     mail: [],
-    idle: { on: true, anchor: i.now, report: null, boost: 0, mix: "ranked", p: null, q: "3v3", all: true },
+    idle: { on: true, anchor: i.now, report: null, boost: 0, mix: "both", p: null, qs: [...QUEUES], q: "3v3", all: true },
     ladder: 3,
     retired: null,
   };

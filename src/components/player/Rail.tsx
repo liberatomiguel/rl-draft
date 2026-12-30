@@ -17,7 +17,6 @@ import { ArrowLeftIcon, CalendarIcon, CarIcon, ContactsIcon, DumbbellIcon, GearI
 import { formatMoney } from "@/lib/format";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
-import { LiveLine } from "./home/LiveDock";
 import { GROUPS, lockedPages, pagesOf, phonePages, type PageDef, type PageKey } from "./pages";
 import { Meter, colorOf, energyTone, formTone, go, ovrText } from "./shared";
 
@@ -162,7 +161,6 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
           )}
         </div>
         <State C={C} s={s} className="space-y-1 border-b border-line px-3 py-2.5 max-lg:hidden" />
-        {at === "home" ? null : <LiveLine C={C} s={s} className="border-b border-line px-3 py-2 max-lg:hidden" />}
         <nav aria-label={C.META.title} className="px-2 py-1.5">
           {([undefined, ...GROUPS] as const).map((g) => {
             const list = pages.filter((p) => p.group === g);

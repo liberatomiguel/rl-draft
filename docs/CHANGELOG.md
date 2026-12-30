@@ -10,6 +10,26 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.13] - 2026-12-29 - Player Career: simulate trainings, the autopilot on the whole screen, a new rank celebrated
+
+Decisions PC116 to PC120. Saves only gain fields (`idle.qs`, `view.ranks`, `live.auto`), no persist version change.
+
+### Added
+- **Trainings can be simulated**, like ranked: "Simulate" beside the training of the day once the first one was played, and "straight to the result" inside a training game. Auto mode takes trainings too.
+- **A new rank is celebrated** on the whole screen, a queue at a time, like in the draft. On autopilot it closes by itself after five seconds.
+- **The order of the autopilot**: the plan shows the next things he does, from the queues and trainings picked. Trainings not played yet show with "Play it once to unlock".
+
+### Changed
+- **The autopilot takes the whole screen** and only "Stop" can be touched until it ends.
+- **One place to set it**: ranked and training each turn on or off, any of the three queues, one training or all in turn. Left alone (a quiet page, or the page closed), he does both.
+- **The plan and the results are drawn again**: queue cards with badge, division and what is left; trainings with their picture; one results board (MMR, each queue, last games, overall, attributes) for the autopilot and for the time away.
+
+### Fixed
+- **The rank shown in a 1v1 cup was not the player's.** Root cause: `duelId` in `events.ts` turned the overall into a rank, instead of reading the MMR of the 1v1 queue.
+- With two queues picked, the first one got twice the games of the second. Root cause: the queue was chosen by the count of turns, trainings included; each now keeps its own count (`turnAt` in `idle.ts`).
+
+---
+
 ## [2.4.12] - 2026-12-29 - Both careers on every device
 
 Decision #456. `docs/sql/v2412-player-career-saves.sql` ran in production before the release. No persist key or version changes.

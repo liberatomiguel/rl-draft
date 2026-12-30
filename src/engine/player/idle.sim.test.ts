@@ -4,12 +4,12 @@
  */
 import { appendFileSync } from "node:fs";
 import { describe, it } from "vitest";
-import { PC_IDLE } from "@/config/playerCareer";
+import { PC_IDLE, QUEUES } from "@/config/playerCareer";
 import { awayEvery, botSeason } from "./bot";
 import { createSave } from "./create";
 import { openSession, playBlock, simSession } from "./flow";
 import { overallOf } from "./growth";
-import { catchUp, nightOf } from "./idle";
+import { catchUp, liveStep, nightOf, setIdlePlan, startRun } from "./idle";
 import { peakRank } from "./ranked";
 import type { IdleReport, PlayerSave } from "./types";
 
@@ -63,11 +63,14 @@ describe.skipIf(!process.env.PC_SIM)("the time away", () => {
         playBlock(s, { a: "train", p: "freeplay" }, 0.8);
         openSession(s, "ranked", { q: "3v3" });
         simSession(s);
-        s.idle.mix = mix;
+        setIdlePlan(s, { mix, qs: [...QUEUES], p: null });
         s.idle.anchor = 0;
         ovr[0] = (ovr[0] ?? 0) + overallOf(s.me.attrs) / N;
         for (let d = 1; d <= 30; d++) {
           s.idle.anchor = d * 24 * 3_600_000;
+          // The page closes on the plan he left him at.
+          startRun(s);
+          liveStep(s, s.idle.anchor);
           catchUp(s, s.idle.anchor + NIGHT * 3_600_000);
           const r = s.idle.report!;
           if (r.ranked) won.push(nightOf(r.ranked.q, r.ranked.line).won / nightOf(r.ranked.q, r.ranked.line).games);

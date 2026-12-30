@@ -38,11 +38,12 @@ import {
 } from "@/engine/player/flow";
 import { endLesson, endTalk, passTrial } from "@/engine/player/early";
 import { accountMarks, clubGift, fitCar, paintSide, seeGarage } from "@/engine/player/garage";
-import { catchUp, liveOpen, liveStep, restRun, startRun, switchRun, type IdleWhat } from "@/engine/player/idle";
+import { catchUp, liveOpen, liveStep, restRun, setIdlePlan, startRun, type IdlePlan } from "@/engine/player/idle";
 import { heal } from "@/engine/player/heal";
 import { buyBiz, buyGear, buyLux, fireStaff, hireStaff, passDeals, signDeal, takeTrip } from "@/engine/player/life";
 import { acceptOffer, counter, declineOffers, dressTeam, formTrio, passMeet } from "@/engine/player/offers";
 import { setSignature } from "@/engine/player/programs";
+import { rankSeen } from "@/engine/player/ranked";
 import { setDream } from "@/engine/player/scouts";
 import { startSeason } from "@/engine/player/season";
 import { answerStory } from "@/engine/player/story";
@@ -310,18 +311,16 @@ export const playerActions = {
     if (on) notePlayer(aloneCounts(save, draft));
   },
   /** Leave him at something by himself with the page open. */
-  leaveAlone(why: "hand" | "quiet", what?: IdleWhat): void {
+  leaveAlone(why: "hand" | "quiet", plan?: IdlePlan): void {
     const save = activePlayer(usePlayerStore.getState());
     if (!save || !liveOpen(save)) return;
     act((s) => {
-      startRun(s);
-      if (what) switchRun(s, what);
+      if (plan) setIdlePlan(s, plan);
+      startRun(s, why === "quiet");
     });
     usePlayerStore.setState({ alone: why });
     this.live(true);
   },
-  /** Something else, without stopping. */
-  aloneAt: (what: IdleWhat) => act((s) => switchRun(s, what)),
   /** He is done by himself, and the page tells what it gave. `quietly`: he sat down to play, and that comes first. */
   stopAlone(quietly = false): void {
     const { alone } = usePlayerStore.getState();
@@ -332,7 +331,9 @@ export const playerActions = {
   },
   closeAlone: () => usePlayerStore.setState({ aloneTold: null }),
   closeIdle: () => act((s) => void (s.idle.report = null)),
-  setIdle: (x: Partial<Pick<PlayerSave["idle"], "on" | "mix" | "p" | "q" | "all">>) => act((s) => void Object.assign(s.idle, x)),
+  setIdle: (x: Partial<Pick<PlayerSave["idle"], "on">>) => act((s) => void Object.assign(s.idle, x)),
+  /** The new rank was shown. */
+  seeRank: (q: QueueId) => act((s) => rankSeen(s, q)),
 
   // ---- the week. Whatever he does himself ends what he was left at (PC76).
   seeChapter: () => act(openChapter),

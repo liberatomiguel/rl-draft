@@ -24,7 +24,6 @@ import { Newsroom } from "./home/Newsroom";
 import { Weeks } from "./home/Weeks";
 import { useSkip } from "./home/useSkip";
 import { cx } from "@/lib/util";
-import { usePlayerStore } from "@/store/playerStore";
 import { prepareRoom } from "./room/roomApi";
 import { Meter, energyTone, formTone } from "./shared";
 
@@ -50,7 +49,6 @@ function calm(s: PlayerSave): PlayerSave {
 export function HomeArea({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const skip = useSkip();
   useEffect(() => prepareRoom(s.gear.home), [s.gear.home]);
-  const alone = usePlayerStore((x) => x.alone) !== null;
   const phone = usePhoneView(["day", "week", "chapter"] as const);
   // A game on takes the page.
   const only = (v: "day" | "week" | "chapter") => (s.session || resultOf(s) ? (v === "day" ? undefined : "max-sm:hidden") : phone.only(v));
@@ -58,9 +56,8 @@ export function HomeArea({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   // What waits for his answer takes the lead, as in the manager's HQ; the rest of the page stays (PC79).
   const asked = asks(s) && !s.session && !told;
   const move = nextMove(s);
-  // While he plays by himself it comes first, beside a result left open too.
-  const dock = s.session || (told && !alone) ? null : (
-    <div className={cx("empty:hidden max-lg:order-1", alone ? undefined : cx("max-sm:order-3", only("week")))}>
+  const dock = s.session || told ? null : (
+    <div className={cx("empty:hidden max-lg:order-1 max-sm:order-3", only("week"))}>
       <LiveDock C={C} s={s} />
     </div>
   );
@@ -89,14 +86,13 @@ export function HomeArea({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
       </div>
       <div className="contents lg:block lg:min-w-0 lg:space-y-4">
         <State C={C} s={s} className={only("day")} />
-        {alone ? dock : null}
         <div className={cx("max-lg:order-3 max-sm:order-5", only("chapter"))}>
           <MyCard C={C} s={calm(s)} />
         </div>
         <div className={cx("max-lg:order-4", only("chapter"))}>
           <ChapterBoard C={C} s={calm(s)} />
         </div>
-        {alone ? null : dock}
+        {dock}
       </div>
     </div>
     </>

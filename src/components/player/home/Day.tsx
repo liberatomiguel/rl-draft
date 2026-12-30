@@ -206,6 +206,9 @@ function Hands({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
+/** Any training can go straight to its result, once he has done his first one (PC116). */
+const canSim = (s: PlayerSave): boolean => s.known.act.includes("train");
+
 /** The kinds of thing a day can be spent on. */
 type Kind = "ranked" | "train" | "team" | "other";
 
@@ -229,7 +232,14 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
     return (
       <Field c={c} className="p-3 sm:p-4">
         <Hands>
-          <h1 className="display mb-3 text-[1.75rem] font-bold uppercase leading-none">{C.PROGRAM[drill.p].n}</h1>
+          <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-2">
+            <h1 className="display text-[1.75rem] font-bold uppercase leading-none">{C.PROGRAM[drill.p].n}</h1>
+            {canSim(s) ? (
+              <button type="button" onClick={() => (playerActions.play({ a: "train", p: drill.p }, null), setDrill(null))} className="club-button club-button-quiet">
+                {D.auto}
+              </button>
+            ) : null}
+          </div>
           <DrillInline
             C={C}
             s={s}
@@ -257,7 +267,7 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
   };
   const train = (p: ProgramId) => {
     sfx.start();
-    if (auto && programKnown(s, p)) playerActions.play({ a: "train", p }, null);
+    if (auto && canSim(s)) playerActions.play({ a: "train", p }, null);
     else setDrill({ p, seed: deriveSeed(s.seed, `drill:${p}:${s.clock.s}:${s.clock.w}:${s.clock.step}`) });
   };
   const does = (b: Block) => {
@@ -281,6 +291,7 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
   const offered = [first, ...programmes(s).filter((p) => p !== first)].slice(0, 3);
   const b: Block = training ? { a: "train", p: program && offered.includes(program) ? program : first } : move.b;
   const { why } = move;
+  const ranked = b.a === "ranked";
   const beside: "train" | "ranked" | null = s.path.ch > 1 ? null : b.a === "ranked" ? "train" : training ? "ranked" : null;
   const run = () => {
     if (b.a === "ranked") searchRanked(s, queues);
@@ -288,6 +299,16 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
     else if (b.a === "train") train(b.p ?? "freeplay");
     else if (b.a === "team") work(teamFocusOf(s));
     else does(b);
+  };
+  /** The same, without playing it. */
+  const sim = () => {
+    if (ranked) {
+      searchRanked(s, queues);
+      if (!auto) playerActions.simSession();
+    } else {
+      sfx.start();
+      playerActions.play({ a: "train", p: b.p }, null);
+    }
   };
   const reason: Record<MoveWhy, string | null> = {
     out: D.out,
@@ -309,7 +330,6 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
     ...(open("content") || open("camp") ? [{ value: "other" as const, label: D.other }] : []),
   ];
   const at = kinds.find((x) => x.value === kind) ?? kinds[0];
-  const ranked = b.a === "ranked";
   /** Ranked and training: something to pick on the lead, then its buttons in a row. */
   const wide = ranked || training;
   const facts = b.a === "team" ? C.TEAM.focus[teamFocusOf(s)] : null;
@@ -327,6 +347,11 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
         {ranked ? D.plays(queuesText(C, queues)) : training ? D.trainAt(C.PROGRAM[b.p!].n) : D.go[b.a as Exclude<ActivityId, "ranked">]}
         <span className={small}>{b.a === "camp" ? formatMoney(campPrice(s)) : cost(b)}</span>
       </button>
+      {wide && !auto && (ranked ? s.known.act.includes("ranked") : canSim(s)) ? (
+        <button type="button" onClick={sim} className={cx(quiet, "sm:!min-h-14 sm:flex-1", !beside && b.a === "rest" && "max-sm:col-span-2")}>
+          {D.sim}
+        </button>
+      ) : null}
       {beside ? (
         <button type="button" onClick={() => (beside === "train" ? train(coachProgram(s, false)) : searchRanked(s, queues))} className={cx(quiet, "sm:!min-h-14 sm:flex-1")}>
           {beside === "train" ? D.trainAt(C.PROGRAM[coachProgram(s, false)].n) : D.plays(queuesText(C, queues))}
@@ -405,7 +430,7 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
                 <Button onClick={() => searchRanked(s, queues)} className="max-sm:flex-1 max-sm:!px-2">
                   {D.plays(queuesText(C, queues))}
                 </Button>
-                <LeaveAt C={C} s={s} what={queues.length === 1 ? queues[0] : "all"} className="max-sm:flex-1 max-sm:!px-2" />
+                <LeaveAt C={C} s={s} qs={queues} className="max-sm:flex-1 max-sm:!px-2" />
                 <span className="ml-auto text-[13px] text-sub max-sm:hidden">{D.pickQueues}</span>
               </div>
             </>
@@ -423,7 +448,7 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
                     {D.allPrograms(list.length)}
                   </Button>
                 ) : null}
-                <LeaveAt C={C} s={s} what="free" className="max-sm:flex-1 max-sm:!px-2" />
+                <LeaveAt C={C} s={s} train className="max-sm:flex-1 max-sm:!px-2" />
               </div>
             </>
           ) : at.value === "team" ? (

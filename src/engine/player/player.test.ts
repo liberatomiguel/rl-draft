@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MECHS, PC_CALENDAR, PC_IDLE, PC_MATCH, PC_MVP, PC_ORG, PC_RANKED, PC_RANKS, PC_TIME, PC_TRAIN, PC_WIRE, PLAY_IDS, PROGRAMS, QUEUES, QUEUE_SIZE, REGIONS_PC, STANCES, STATS, STYLES, TRAITS } from "@/config/playerCareer";
+import { MECHS, PC_CALENDAR, PC_IDLE, PC_MATCH, PC_MVP, PC_ORG, PC_RANKED, PC_RANKS, PC_RANK_MIN, PC_TIME, PC_TRAIN, PC_WIRE, PLAY_IDS, PROGRAMS, QUEUES, QUEUE_SIZE, REGIONS_PC, STANCES, STATS, STYLES, TRAITS, type ProgramId, type QueueId } from "@/config/playerCareer";
 import { orgById } from "@/data";
 import { PLAYER_EN } from "@/content/copy.player.en";
 import { PLAYER_PT } from "@/content/copy.player.pt";
@@ -14,17 +14,17 @@ import { advance, closeWeek, dismissReport, endSeries, endSession, finishAuto, o
 import { ahead, weekDays } from "./days";
 import { overallOf } from "./growth";
 import { nextMove } from "./guide";
-import { isCup, studied } from "./events";
+import { isCup, soloSide, studied } from "./events";
 import { wayOf } from "./garage";
 import { heal } from "./heal";
-import { catchUp, climbOf, growthOf, idleShare, idleWhat, liveStep, nightOf, routineOpen, setIdleWhat } from "./idle";
+import { catchUp, climbOf, comingUp, growthOf, idleShare, liveStep, nightOf, planOf, routineOpen, setIdlePlan, startRun } from "./idle";
 import { buyGear, gearLevel, lentLevel } from "./life";
 import { boxAt, ctxOf, planEdge, playGame, playVs, seriesOver, stanceVs, startSeries, strangers } from "./match";
 import { news, wireNote } from "./news";
 import { acceptOffer, dressTeam, formTrio, indieOffer, passMeet, trioOffers } from "./offers";
 import { coachProgram, mechLevel, programLock, programOpen } from "./programs";
 import { boardPlace, worldBoard } from "./board";
-import { divisionsUp, gamePoints, heldMmr, lobbyOf, mmrAt, modernMmr, nightQueue, peakPos, peakRank, rankIndexOf, rankView, teamRating } from "./ranked";
+import { divisionsUp, gamePoints, heldMmr, lobbyOf, mmrAt, modernMmr, nightQueue, peakPos, peakRank, rankIndexOf, rankNews, rankSeen, rankView, teamRating } from "./ranked";
 import { calledOff, press } from "./press";
 import { startSeason } from "./season";
 import { newSession, noteRank, playOut } from "./session";
@@ -721,7 +721,13 @@ describe("the time away", () => {
   };
 
   /** One queue, with a training now and then. */
-  const mixed = (s: PlayerSave) => Object.assign(s.idle, { mix: "both", all: false });
+  const mixed = (s: PlayerSave) => setIdlePlan(s, { mix: "both", qs: ["3v3"], p: null });
+  /** The page closes on what he left him at. */
+  const leave = (s: PlayerSave, mix: "ranked" | "train", qs: QueueId[] = [...QUEUES], p: ProgramId | null = null) => {
+    setIdlePlan(s, { mix, qs, p });
+    startRun(s);
+    liveStep(s, 0);
+  };
 
   it("is many games and some training, and nothing else of the career moves", () => {
     const s = ready();
@@ -772,6 +778,7 @@ describe("the time away", () => {
       return s;
     };
     const s = under();
+    leave(s, "ranked");
     const q = { ...s.me.q["3v3"] };
     const { line } = night(s, 9)!.ranked!;
     const { min, max } = PC_RANKED.alone;
@@ -824,25 +831,101 @@ describe("the time away", () => {
 
   it("does what he asked for, with what he knows", () => {
     const s = ready();
-    s.idle.mix = "ranked";
-    s.idle.q = "1v1";
-    s.idle.all = false;
+    leave(s, "ranked", ["1v1"]);
     const r = night(s, 3)!;
     expect([r.ranked!.q, r.train]).toEqual(["1v1", []]);
     expect(r.after.q["2v2"]).toBe(r.before.q["2v2"]);
     // Every queue in turn: each one moves, and the report counts them all.
     const every = ready();
-    setIdleWhat(every, "all");
     const e = night(every, 9)!;
     expect(QUEUES.every((q) => e.after.q[q] !== e.before.q[q])).toBe(true);
     expect(e.ranked!.games).toBeGreaterThan(e.ranked!.line.length);
     // A programme he never did is the coach's call.
-    s.idle.mix = "train";
-    s.idle.p = "pressure";
+    leave(s, "train", [], "pressure");
     const t = night(s, 3)!;
     expect(t.ranked).toBeNull();
     for (const x of t.train) expect(s.known.prog[x.p]).toBeDefined();
     expect(t.train.map((x) => x.p)).not.toContain("pressure");
+  });
+
+  it("goes round the picked queues evenly, and plays what the plan said it would (PC120)", () => {
+    const s = ready();
+    startRun(s);
+    const plan = { mix: "both" as const, qs: ["1v1", "3v3"] as const, p: null };
+    setIdlePlan(s, { ...plan, qs: [...plan.qs] });
+    const list = comingUp(s, planOf(s), 24);
+    const of = (q: string) => list.filter((x) => x.a === "ranked" && x.q === q).length;
+    expect(of("1v1")).toBe(of("3v3"));
+    expect(of("2v2")).toBe(0);
+    expect(list.some((x) => x.a === "train")).toBe(true);
+    let now = 1_000_000;
+    for (const x of list.slice(0, 5)) {
+      liveStep(s, now);
+      const on = s.idle.live!.now!;
+      expect(on.a === "ranked" ? on.q : on.p).toBe(x.a === "ranked" ? x.q : x.p);
+      now = on.at + on.ms;
+    }
+  });
+
+  it("does both when nobody left him at it, whatever the plan says (PC117)", () => {
+    const s = ready();
+    setIdlePlan(s, { mix: "train", qs: ["2v2"], p: null });
+    const r = night(s, 6)!;
+    expect(r.ranked!.q).toBe("2v2");
+    expect(r.train.length).toBeGreaterThan(0);
+    // The same on screen, and by hand it is the plan.
+    const seen = (auto: boolean) => {
+      startRun(s, auto);
+      const acts = new Set<string>();
+      let now = 0;
+      for (let i = 0; i < 8; i++) {
+        liveStep(s, now);
+        acts.add(s.idle.live!.now!.a);
+        now += s.idle.live!.now!.ms;
+      }
+      return [...acts].sort();
+    };
+    expect(seen(true)).toEqual(["ranked", "train"]);
+    expect(seen(false)).toEqual(["train"]);
+    // A save from before the plan opens with both.
+    const old = ready();
+    delete old.idle.qs;
+    old.idle.mix = "ranked";
+    expect(planOf(heal(old))).toEqual({ mix: "both", qs: [...QUEUES], p: null });
+  });
+
+  it("a new rank is news once; one lost and won back only when he plays for it (PC119)", () => {
+    const s = ready();
+    const m = s.me.q["2v2"];
+    m.mmr = m.peak = PC_RANK_MIN["2v2"][5] - 1;
+    s.view.ranks!["2v2"] = 4;
+    expect(rankNews(s).filter((x) => x.q === "2v2")).toEqual([]);
+    m.mmr = m.peak = PC_RANK_MIN["2v2"][5];
+    expect(rankNews(s).filter((x) => x.q === "2v2")).toEqual([{ q: "2v2", from: 4, to: 5 }]);
+    rankSeen(s, "2v2");
+    m.mmr -= 20;
+    m.mmr += 20;
+    expect(rankNews(s).filter((x) => x.q === "2v2")).toEqual([]);
+    // Down a rank, then a night of his own that wins it back.
+    m.mmr = PC_RANK_MIN["2v2"][5] - 1;
+    s.clock.step = 0;
+    openSession(s, "ranked", { q: "2v2" });
+    sessionGame(s);
+    m.mmr = PC_RANK_MIN["2v2"][5] + 5;
+    endSession(s);
+    expect(rankNews(s).filter((x) => x.q === "2v2")).toEqual([{ q: "2v2", from: 4, to: 5 }]);
+    // An old save has no news waiting.
+    const old = ready();
+    delete old.view.ranks;
+    expect(rankNews(heal(old))).toEqual([]);
+  });
+
+  it("in a 1v1 cup he stands with the rank of his 1v1 ladder (PC118)", () => {
+    const s = ready();
+    for (const at of [2, 6, 11]) {
+      s.me.q["1v1"].mmr = PC_RANK_MIN["1v1"][at];
+      expect(soloSide(s).id).toBe(`duel:me:${at}`);
+    }
   });
 
   it("leaves an open night of ranked its own account", () => {
@@ -1201,8 +1284,6 @@ describe("the third pass", () => {
     openSession(one, "ranked", { q: "3v3" });
     simSession(one);
     expect(s.me.energy).toBe(one.me.energy);
-    setIdleWhat(s, "free");
-    expect(idleWhat(s)).toBe("free");
     sane(s);
   });
 
@@ -1216,7 +1297,7 @@ describe("the third pass", () => {
 
   it("alone on screen: one thing after another at the pace of a game, worth less than playing", () => {
     const s = ready();
-    Object.assign(s.idle, { mix: "both", all: false });
+    setIdlePlan(s, { mix: "both", qs: ["3v3"], p: null });
     const a = clone(s);
     let now = 1_000_000;
     expect(liveStep(s, now)).toBe(true);
