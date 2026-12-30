@@ -36,7 +36,7 @@ const NONE: Held = { l: false, r: false, u: false, d: false, go: false };
 type Clicked = Pick<Input, "goHit" | "xHit" | "yHit"> & { tap: readonly [number, number] | null };
 const QUIET: Clicked = { goHit: false, xHit: 0, yHit: 0, tap: null };
 
-export function CanvasDrill({ entry, drill, level, seed, tone, live, onReady, onDone, onFail }: DrillProps & { entry: CanvasEntry }) {
+export function CanvasDrill({ entry, drill, level, v, seed, tone, live, onReady, onDone, onFail }: DrillProps & { entry: CanvasEntry }) {
   const C = usePlayerCopy();
   const L = C.LAB;
   const touch = useTouch();
@@ -95,7 +95,7 @@ export function CanvasDrill({ entry, drill, level, seed, tone, live, onReady, on
           flame: (...a) => stage.flame(...a),
           shake: (v) => stage.shake(v),
         };
-        const game: Game = make({ rng: createRng(seed), level, fx, w: words });
+        const game: Game = make({ rng: createRng(seed), level, v, fx, w: words });
         const above = FROM_ABOVE.includes(drill);
         const size = () => {
           const box = c.getBoundingClientRect();
@@ -181,7 +181,7 @@ export function CanvasDrill({ entry, drill, level, seed, tone, live, onReady, on
       cancelAnimationFrame(frame);
       stop();
     };
-  }, [entry, drill, level, seed, tone]);
+  }, [entry, drill, level, v, seed, tone]);
 
   // What was pressed during the countdown is not a move.
   useEffect(() => {

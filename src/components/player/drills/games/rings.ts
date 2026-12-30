@@ -1,14 +1,14 @@
 /** Aerials, from the side, on one button: hold to climb, let go to drop. Ring to ring, and the ball into the goal at the end. */
 
-import { DRILLS, byLevel } from "@/config/playerDrills";
+import { byLevel, varied } from "@/config/playerDrills";
 import type { Game, Input, Make } from "../game";
 import { RL, STEP, ballAt, clamp, floorBounce, flyBall, mix, strike, toward, touch } from "../physics";
 import { INK, track, type Stage } from "../stage";
 
-const D = DRILLS.rings;
 const GROUND = 42;
 
-export const rings: Make = ({ rng, level, fx, w }): Game => {
+export const rings: Make = ({ rng, level, fx, w, v }): Game => {
+  const D = varied("rings", v);
   const r = byLevel(D.radius, level);
   const drift = byLevel(D.drift, level);
   let y = 330;

@@ -3,7 +3,7 @@
 import { CUPS, OBJECTIVES, PC_CALENDAR, PC_CUPS, PC_OFFICIAL, PC_RANKED, PC_TIME, QUEUES, type CupId, type OfficialId, type QueueId } from "@/config/playerCareer";
 import type { EventKind, EventReport, EventRun, IdleReport, PlayerSave, Region, WireRef } from "./types";
 import { nextWeek, weekInfo, weekNo, type WeekInfo } from "./calendar";
-import { cupsOpen, isCup, isIn, prospectPlace, rlcsReady, sideOf, slotsOf } from "./events";
+import { cupsOpen, isCup, isIn, isSmall, prospectPlace, rlcsReady, sideOf, slotsOf } from "./events";
 import { overallOf } from "./growth";
 import { calledOff } from "./press";
 import { rankIndexOf } from "./ranked";
@@ -56,7 +56,7 @@ export function seasonTrack(s: PlayerSave): SeasonPart[] {
   const mark = (w: number): WeekMark => {
     const i = weekInfo(w, s.clock.s);
     const split = i.split ?? 0;
-    const run = s.runs?.find((r) => r.w === w) ?? null;
+    const run = s.runs?.find((r) => r.w === w && !r.side) ?? null;
     let won: WireRef | null = null;
     if (i.official && i.official !== "qualifier" && w <= s.clock.w) {
       const no = i.official === "regional" ? (PC_CALENDAR.regional as readonly number[]).indexOf(i.offset) : 0;
@@ -90,7 +90,7 @@ export function nextStop(s: PlayerSave): { w: number; kind: EventKind; split: nu
       if (!x.official) return false;
       const go = !first || isIn(s, x.official);
       first = false;
-      return go && !(x.w === s.clock.w && s.runs?.some((r) => r.w === x.w));
+      return go && !(x.w === s.clock.w && s.runs?.some((r) => r.w === x.w && !r.side));
     });
     return i ? { w: i.w, kind: i.official!, split: i.split ?? 0, his: true } : null;
   }
@@ -206,7 +206,7 @@ export function meaningOf(s: PlayerSave, r: EventReport): Meaning | null {
     const next = nextWeek(r.w + 1, s.clock.s, (i) => i.official === "qualifier");
     return next ? { k: "nextQualifier", weeks: next.w - r.w } : { k: "over" };
   }
-  if (isCup(r.kind)) return s.team?.kind === "org" || r.kind === "duel" ? null : { k: "amateur", place: prospectPlace(s.prospect), next: nextCup(s) };
+  if (isCup(r.kind)) return s.team?.kind === "org" || isSmall(r.kind) ? null : { k: "amateur", place: prospectPlace(s.prospect), next: nextCup(s) };
   if (r.kind === "worlds") return { k: "over" };
   const to = r.kind === "regional" ? "major" : "worlds";
   const race = raceOf(s, homeRegion(s), to === "major" ? "split" : "season");

@@ -315,7 +315,7 @@ describe("the week on screen", () => {
       }
       if (stop === "season") startSeason(s, null);
     }
-    for (const x of ["limit", "cup", "season"]) expect(stops).toContain(x);
+    for (const x of ["cup", "season"]) expect(stops).toContain(x);
     // One block at a time, as Home does it: what waits for him comes back at every press until he deals with it.
     const h = withTrio({ seed: 9 });
     h.path.fresh = 2;
@@ -690,10 +690,11 @@ describe("the team", () => {
     expect(from).toBeLessThan(held - 300);
   });
 
-  it("a night nobody chose is 3v3 most weeks, and only 3v3 before there is a team", () => {
+  it("a night nobody chose is 3v3 half the weeks, the other two now and then, and only 3v3 before there is a team", () => {
     const queues = (s: PlayerSave) => Array.from({ length: 12 }, (_, i) => ((s.clock.w = i + 1), nightQueue(s)));
     expect(new Set(queues(make()))).toEqual(new Set(["3v3"]));
-    expect(queues(withTrio()).filter((q) => q === "2v2")).toHaveLength(4);
+    expect(queues(withTrio()).filter((q) => q === "2v2")).toHaveLength(3);
+    expect(queues(withTrio()).filter((q) => q === "3v3")).toHaveLength(6);
   });
 
   it("scrims leave a report, and the plan it asks for is worth more", () => {

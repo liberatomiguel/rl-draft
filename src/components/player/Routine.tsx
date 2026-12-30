@@ -42,7 +42,9 @@ export function RoutineModal({ C, s, open, onClose }: { C: PlayerCopy; s: Player
         </Button>
       }
     >
-      <p className="text-[15px] text-sub">{H.routineNote}</p>
+      <Toggle checked={!plan.own} onChange={(on) => (on ? playerActions.letPlan() : playerActions.setBlocks([...plan.blocks] as WeekPlan["blocks"]))} label={H.own} />
+      <p className="mt-1 text-[13px] text-sub">{H.ownD}</p>
+      <p className="mt-4 text-[15px] text-sub">{H.routineNote}</p>
       {ready.length ? (
         <div role="radiogroup" aria-label={H.presets} className="mt-4 grid grid-cols-2 gap-2">
           {ready.map((r) => {

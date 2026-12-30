@@ -15,12 +15,14 @@ import { CountryChip } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { RankBadge } from "@/components/ui/RankBadge";
 import { TeamLogo } from "@/components/ui/TeamLogo";
-import { ChatIcon, CheckIcon, ChevronRightIcon, HandshakeIcon, HeartPulseIcon, SwordsIcon, DumbbellIcon, TentIcon, WhistleIcon } from "@/components/ui/icons";
+import { VideoIcon, CheckIcon, ChevronRightIcon, HandshakeIcon, HeartPulseIcon, SwordsIcon, DumbbellIcon, TentIcon, WhistleIcon } from "@/components/ui/icons";
 import { formatMoney } from "@/lib/format";
 import { clubColorOf, type ClubColor } from "@/lib/orgColor";
+import { isClubName } from "@/engine/player/names";
+import { orgLogoSrc } from "@/lib/assets";
 import { cx } from "@/lib/util";
 import { activePlayer, usePlayerStore } from "@/store/playerStore";
-import { crestOfName } from "./crest";
+import { crestOfName, madeCrest } from "./crest";
 
 export const usePlayerSave = (): PlayerSave | null => usePlayerStore(activePlayer);
 
@@ -139,21 +141,28 @@ const LOGO_BOX = { xs: "!size-5", sm: "!size-7", md: "!size-10", lg: "!size-16" 
 /** Logos drawn in near-black alone: on the night they are drawn in white. */
 const DARK = new Set(["team-envy", "alpine-esports", "sapphire", "solary"]);
 
-/** A real org's logo, or a crest drawn from the name. */
+/**
+ * An org wears its logo, or a crest drawn from its name when it has none. A team without an org (PC138) wears the game's
+ * standard mark, the Octane; his own, the crest he made for it.
+ */
 export function TeamMark({ id, name, size = "sm", className }: { id: string | null; name: string; size?: "xs" | "sm" | "md" | "lg"; className?: string }) {
   // In a 1v1 cup the side is a person: the rank in its id stands for a crest.
-  if (id?.startsWith("duel:")) return <RankBadge rank={rankBadge(Number(id.split(":")[2]))} variant="menu" size="sm" className={cx(LOGO_BOX[size], className)} />;
+  if (id && /^(duel|duo):/.test(id)) return <RankBadge rank={rankBadge(Number(id.split(":")[2]))} variant="menu" size="sm" className={cx(LOGO_BOX[size], className)} />;
   // A logo takes the box a crest has, so names line up in a list of both.
-  if (id && orgById.has(id)) return <TeamLogo orgId={id} size={size === "xs" ? "sm" : size} className={cx(!className?.includes("size-") && LOGO_BOX[size], DARK.has(id) && "brightness-0 invert", className)} />;
-  return <NamedCrest name={name} size={size} className={className} />;
+  if (id && orgById.has(id) && orgLogoSrc(id, 64)) return <TeamLogo orgId={id} size={size === "xs" ? "sm" : size} className={cx(!className?.includes("size-") && LOGO_BOX[size], DARK.has(id) && "brightness-0 invert", className)} />;
+  return <NamedCrest org={id} name={name} size={size} className={className} />;
 }
 
-function NamedCrest({ name, size, className }: { name: string; size: "xs" | "sm" | "md" | "lg"; className?: string }) {
+function NamedCrest({ org, name, size, className }: { org: string | null; name: string; size: "xs" | "sm" | "md" | "lg"; className?: string }) {
   // His own team wears the crest he made.
   const made = usePlayerStore((st) => {
     const t = activePlayer(st)?.team;
-    return t && t.name === name ? t.crest : undefined;
+    return t && t.name === name ? madeCrest(name, t.crest) : undefined;
   });
+  const club = usePlayerStore((st) => isClubName(name) || Object.values(activePlayer(st)?.scene.orgs ?? {}).some((o) => o.ref === org || o.n === name));
+  const plain = !made && !club ? orgLogoSrc("_octane-fallback", 72) : null;
+  // eslint-disable-next-line @next/next/no-img-element
+  if (plain) return <img src={plain} alt={name} title={name} width={72} height={72} loading="lazy" decoding="async" className={cx("shrink-0 object-contain", !className?.includes("size-") && LOGO_BOX[size], className)} />;
   const crest = crestOfName(name, made);
   return <UserCrest crestId={crest.crestId} colors={crest.colors} abbrev={crest.abbrev} size={size} className={className} />;
 }
@@ -163,7 +172,7 @@ const ACT_ICON: Record<ActivityId, (p: { className?: string }) => ReactNode> = {
   train: DumbbellIcon,
   team: WhistleIcon,
   scrim: HandshakeIcon,
-  content: ChatIcon,
+  content: VideoIcon,
   camp: TentIcon,
   rest: HeartPulseIcon,
 };

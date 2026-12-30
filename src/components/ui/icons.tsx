@@ -806,3 +806,21 @@ export function SofaIcon({ className }: { className?: string }) {
     </Glyph>
   );
 }
+
+export function MegaphoneIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 10v4h3l9 4.5v-13L7 10z" />
+      <path d="M7.5 14.2 9 19.5h2.2L10 15.4M19 9.5a3.6 3.6 0 0 1 0 5" />
+    </svg>
+  );
+}
+
+export function VideoIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="6.5" width="12" height="11" rx="2" />
+      <path d="m15 11 6-3.5v9L15 13" />
+    </svg>
+  );
+}

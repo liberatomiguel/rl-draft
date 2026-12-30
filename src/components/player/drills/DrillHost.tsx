@@ -12,7 +12,7 @@ import type { ProgramId } from "@/config/playerCareer";
 import { DRILL_FLOW } from "@/config/playerDrills";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { deriveSeed } from "@/engine/career/seeds";
-import { gradeOf, programDef, programLevel } from "@/engine/player/programs";
+import { gradeOf, programDef, programLevel, variantNow } from "@/engine/player/programs";
 import type { PlayerSave } from "@/engine/player/types";
 import { Button } from "@/components/ui/Button";
 import { CloseIcon } from "@/components/ui/icons";
@@ -66,6 +66,7 @@ export function DrillStage({ C, s, program, seed, onFinish, onCancel }: DrillSta
   const entry = REGISTRY[id];
   // The level and the colour it started with: the save may move on under it.
   const [level] = useState(() => Math.max(1, programLevel(s, program)));
+  const [v] = useState(() => variantNow(s, program));
   const [tone] = useState(() => colorOf(s).accent);
   const [phase, setPhase] = useState<Phase>("load");
   const [left, setLeft] = useState(3);
@@ -129,6 +130,7 @@ export function DrillStage({ C, s, program, seed, onFinish, onCancel }: DrillSta
   const drill = {
     drill: id,
     level,
+    v,
     seed,
     tone,
     live: phase === "play",
@@ -219,6 +221,7 @@ export function DrillHost({ C, s, p, onBack, onDone, onSkip }: { C: PlayerCopy; 
       <div className="mx-auto flex min-h-full max-w-6xl flex-col justify-center gap-3 p-3 sm:p-6">
         <div className="flex min-h-11 items-center justify-between gap-4">
           <h2 className="display text-2xl font-bold uppercase leading-none text-ink">{C.PROGRAM[p].n}</h2>
+          <p className="mt-1 text-[15px] text-sub">{C.LAB.variant[programDef(p).drill][variantNow(s, p)]}</p>
           {onSkip ? <Button onClick={onSkip}>{C.DAY.auto}</Button> : null}
         </div>
         <DrillStage C={C} s={s} program={p} seed={seed} onFinish={onDone} onCancel={onBack} />

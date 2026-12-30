@@ -101,7 +101,8 @@ function Solo({ C, s, o }: { C: PlayerCopy; s: PlayerSave; o: Offer }) {
           <Crest t={ref} size="xl" />
           <div className="min-w-0">
             <h2 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[2.25rem] xl:text-[3rem]">{o.name}</h2>
-            <p className="mt-2 text-[15px] font-semibold leading-snug">{T.why[o.why]}</p>
+            <p className="mt-2 text-[15px] font-semibold leading-snug">{K.kind[o.kind === "org" ? "org" : "loose"]}</p>
+            <p className="mt-0.5 text-[15px] leading-snug">{T.why[o.why]}</p>
             {place ? <p className="mt-0.5 text-[15px] leading-snug">{K.strength(C.ARENA.nth(place), C.WIRE.region[o.region])}</p> : null}
             {o.whole ? (
               <p className="mt-2 flex items-center gap-2 text-[15px] font-semibold">
@@ -153,7 +154,8 @@ function OfferCard({ C, s, o, best, className }: { C: PlayerCopy; s: PlayerSave;
           <Crest t={ref} size="lg" />
           <div className="min-w-0">
             <h2 className="display text-balance text-2xl font-bold uppercase leading-[1] [overflow-wrap:anywhere]">{o.name}</h2>
-            <p className="mt-1.5 text-[15px] leading-snug">{T.why[o.why]}</p>
+            <p className="mt-1.5 text-[15px] font-semibold leading-snug">{K.kind[o.kind === "org" ? "org" : "loose"]}</p>
+            <p className="text-[15px] leading-snug">{T.why[o.why]}</p>
           </div>
         </div>
         <div className="flex items-end justify-between gap-4 border-t border-line px-4 py-3.5 max-sm:py-2.5 sm:px-5">

@@ -27,8 +27,7 @@ import type {
   StyleId,
   TeamFocus,
   TraitId,
-  WatchId,
-} from "@/config/playerCareer";
+  WatchId, PostId, ContentKind } from "@/config/playerCareer";
 import type { CarConfig } from "@/lib/garage/config";
 
 export type { ArchetypeId, PaceId, Region, StatKey };
@@ -119,10 +118,18 @@ export interface Block {
   a: ActivityId;
   q?: QueueId;
   p?: ProgramId;
+  /** Scrims against stronger teams. */
+  up?: true;
+  /** A team session with one mate alone: his id. */
+  m?: string;
+  /** What he records (PC139). */
+  c?: ContentKind;
 }
 
 export interface WeekPlan {
   blocks: [Block, Block, Block];
+  /** He set the week himself: nobody changes it (PC125). False: a new one comes every Monday. */
+  own?: boolean;
   /** The mechanic he is practising. */
   mech: MechId | null;
   /** What the team works on, or "auto" (the last scrims' worst). */
@@ -163,6 +170,8 @@ export interface PcTeam {
   missed?: number;
   /** What the last scrims showed: how each part went, 0 to 100, and the one to work on. */
   report: { v: Record<TeamFocus, number>; worst: TeamFocus; used?: true } | null;
+  /** The week a mate last left for another player. */
+  swapAt?: number;
   /** The crest he drew for it; absent, one drawn from the name. A club has its own. */
   crest?: TeamCrest;
 }
@@ -273,6 +282,8 @@ export interface EventState {
   /** Final place by team index (0 = still in). */
   place: number[];
   done: boolean;
+  /** On a weeknight, in the place of a block: the week goes on after it (PC127). */
+  side?: true;
 }
 
 export interface MatchPlayer {
@@ -285,6 +296,8 @@ export interface MatchPlayer {
   exp: number;
   clu: number;
   k: ArchetypeId;
+  /** A real player: his id. */
+  real?: string;
 }
 
 export interface MatchSide {
@@ -399,7 +412,16 @@ export interface EventReport {
 
 /** The chats with his friend: before their first game, and after it. */
 export type TalkId = "hello" | "after";
-export type SessionKind = "ranked" | "scrim" | "tryout" | "friend" | "trial";
+export type SessionKind = "ranked" | "scrim" | "tryout" | "friend" | "trial" | "story";
+
+/** A game inside one of the week's events (PC134): who is on the other side, and beside him in twos and threes. */
+export interface StoryGame {
+  q: QueueId;
+  vs: "friend" | "rival" | "mate" | "pro" | "fan" | "kid" | "cousin" | "bot" | "same" | "older" | "crew" | "club";
+  with?: "friend" | "rival" | "pro" | "club" | "same";
+  /** Best of. */
+  bo: 1 | 3;
+}
 
 export interface SessionGame {
   sides: [MatchSide, MatchSide];
@@ -425,6 +447,8 @@ export interface SessionState {
   up?: true;
   /** The club of a tryout. */
   org?: string;
+  /** The event it belongs to, the answer that opened it and who it is about. */
+  story?: { id: string; choice: number; g: StoryGame; p: Record<string, string | number> };
   /** Ranked: the game that is on the 3D stage, and whether the night has had one (PC84). */
   stage?: number;
   staged?: true;
@@ -434,6 +458,13 @@ export interface SessionState {
 
 export interface BlockLog {
   a: ActivityId;
+  /** The cup he played in this block instead (`a` is then "ranked"), and where he ended. */
+  cup?: CupId;
+  place?: number;
+  /** The mate he worked with alone. */
+  mate?: string;
+  /** What he recorded. */
+  c?: ContentKind;
   q?: QueueId;
   p?: ProgramId;
   /** Points by attribute. */
@@ -480,6 +511,8 @@ export interface BlockDone {
   org?: string;
   /** The team of a trial. */
   team?: string;
+  /** The event whose game it was. */
+  story?: string;
   won?: boolean;
 }
 
@@ -502,6 +535,7 @@ export type NewsKind =
   | "chapter"
   | "season"
   | "matePoached"
+  | "mateSwap"
   | "burnout"
   | "card"
   | "eligible"
@@ -621,6 +655,25 @@ export type WireKind =
   | "meName"
   | "meBoard";
 
+/** A tournament that is over, as it is kept (PC132). */
+export interface Show {
+  key: string;
+  kind: EventKind;
+  split: number;
+  s: number;
+  w: number;
+  region?: Region;
+  teams: { id: string; n: string; r: Region }[];
+  mine: number;
+  rec: number[][];
+  rounds: { k: EventRound["k"]; n: number; pairs: Pair[] }[];
+  /** The champion, by index. */
+  won: number;
+  /** Its three, when it is a club. */
+  names?: string[];
+  mvp?: { n: string; team: string; rating: number };
+}
+
 /** A team in a story: the org's id for its logo, or null and the name for a crest. */
 export interface WireRef {
   id: string | null;
@@ -708,6 +761,8 @@ export interface EventRun {
   /** 0 when he watched from the bench. */
   rating: number;
   through?: boolean;
+  /** On a weeknight, beside the weekend's. */
+  side?: true;
 }
 
 export interface SeasonLine {
@@ -831,6 +886,55 @@ export interface StoryFx {
   mech?: number;
 }
 
+// ---- the chats (PC126) ------------------------------------------------------
+
+export type ChatWho = "friend" | "mate" | "rival";
+export interface ChatLine {
+  no: number;
+  /** Its subject: the words are the copy's. */
+  k: string;
+  /** The week of the career. */
+  w: number;
+  p?: Record<string, string | number>;
+  /** What he answered. */
+  pick?: number;
+  /** He wrote first. */
+  mine?: true;
+}
+export interface ChatThread {
+  /** "friend", "rival", or the id of the mate. */
+  id: string;
+  who: ChatWho;
+  n: string;
+  lines: ChatLine[];
+  /** How many of them he has read. */
+  read: number;
+  /** A real player: he gets messages and never speaks. */
+  real?: true;
+  /** The last week he wrote to him. */
+  wrote?: number;
+  /** The rival: the count between them when they last spoke. */
+  mark?: string;
+}
+/** Something he posted (PC137). */
+export interface Post {
+  /** The week of the career. */
+  w: number;
+  k: PostId;
+  /** 0 quiet, 1 as usual, 2 viral. */
+  tier: 0 | 1 | 2;
+  fans: number;
+  rep: number;
+  likes: number;
+  p: Record<string, string | number>;
+  /** Not settled yet: "week", or the count with his rival when he posted. */
+  open?: string;
+  end?: { won: boolean; fans: number; rep: number };
+}
+export type { PostId, ContentKind };
+/** The pages his friend shows him, one at a time. */
+export type GuidePage = "social" | "training" | "ranked" | "calendar" | "garage" | "news" | "rlcs" | "career" | "house" | "clubs" | "money" | "people";
+
 // ---- idle -------------------------------------------------------------------
 
 /** Why the weeks stopped when he skipped ahead. */
@@ -936,6 +1040,21 @@ export interface PlayerSave {
   team: PcTeam | null;
   offers: Offer[];
   contacts: Contact[];
+  /** His posts, the newest first; `at`: the week of the last one; `fresh`: one was settled and he has not seen it. */
+  social?: { at: number; posts: Post[]; fresh?: true };
+  chats?: ChatThread[];
+  /** The last line's number. */
+  chatNo?: number;
+  /** When each subject was last talked about, by person. */
+  said?: Record<string, number>;
+  /** His friend showing him around: the pages open so far, the ones he has not seen, and the lessons given. Absent: every page is open. */
+  guide?: { open: GuidePage[]; fresh: GuidePage[]; done: string[]; at: number };
+  /** The tournaments kept with their bracket, the newest first (PC132). */
+  shows?: Show[];
+  /** The Major or the Worlds played without him that he has not looked at. */
+  watch?: string;
+  /** The week whose 1v1 or 2v2 cup he let go. */
+  sideOff?: number;
   meet: Meet | null;
   /** He said "not now": the week the idea comes back. */
   meetAgain?: number;

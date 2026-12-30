@@ -7,25 +7,28 @@ import { useCopy } from "@/content/copy";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { dateOfWeek, seasonLabel } from "@/engine/player/calendar";
 import { freshInGarage } from "@/engine/player/garage";
-import type { PlayerSave } from "@/engine/player/types";
+import type { GuidePage, PlayerSave } from "@/engine/player/types";
+import { unreadChats } from "@/engine/player/chat";
 import { unreadMail } from "@/engine/player/mail";
 import { unreadNews } from "@/engine/player/wire";
 import { Count } from "@/components/ui/Count";
 import { MoreFoot, MoreGroup, MoreSheet, MoreTile } from "@/components/ui/MoreSheet";
 import { NewDot } from "@/components/ui/NewDot";
-import { ArrowLeftIcon, CalendarIcon, CarIcon, ContactsIcon, DumbbellIcon, GearIcon, HistoryIcon, HomeNavIcon, LockIcon, MailIcon, MoreIcon, NewsIcon, ProfileIcon, SaveIcon, ShieldIcon, SofaIcon, SwordsIcon, TeamIcon, TrophyIcon, WalletIcon } from "@/components/ui/icons";
+import { ArrowLeftIcon, CalendarIcon, CarIcon, ChatIcon, ContactsIcon, DumbbellIcon, GearIcon, HistoryIcon, HomeNavIcon, LockIcon, MailIcon, MegaphoneIcon, MoreIcon, NewsIcon, ProfileIcon, SaveIcon, ShieldIcon, SofaIcon, SwordsIcon, TeamIcon, TrophyIcon, WalletIcon } from "@/components/ui/icons";
 import { formatMoney } from "@/lib/format";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
-import { GROUPS, lockedPages, pagesOf, phonePages, type PageDef, type PageKey } from "./pages";
-import { Meter, colorOf, energyTone, formTone, go, ovrText } from "./shared";
+import { GROUPS, lockedPages, phonePages, railPages, type PageDef, type PageKey } from "./pages";
+import { Meter, colorOf, compact, energyTone, formTone, go, ovrText } from "./shared";
 
 const ICON: Record<PageKey, (p: { className?: string }) => React.ReactNode> = {
   home: HomeNavIcon,
+  chat: ChatIcon,
   mail: MailIcon,
   news: NewsIcon,
   profile: ProfileIcon,
   training: DumbbellIcon,
+  social: MegaphoneIcon,
   career: HistoryIcon,
   ranked: SwordsIcon,
   calendar: CalendarIcon,
@@ -58,9 +61,10 @@ const open = (p: PageDef) => go(p.area, p.views[0]);
 function marks(C: PlayerCopy, s: PlayerSave, at: PageKey) {
   const unread = at === "news" ? 0 : unreadNews(s);
   const mail = at === "mail" ? 0 : unreadMail(s);
-  const count = (k: PageKey) => (k === "news" && unread ? { n: unread, label: C.NAV.unread(unread) } : k === "mail" && mail ? { n: mail, label: C.MAIL.unread(mail) } : null);
-  const asks = (k: PageKey): string | null => (k === at ? null : k === "clubs" && s.offers.length ? C.TEAM.offers : k === "money" && s.deals.offers.length ? C.LIFE.sponsors : k === "garage" && freshInGarage(s).length ? C.GARAGE.fresh : null);
-  return { unread, mail, count, asks };
+  const chats = at === "chat" ? 0 : unreadChats(s);
+  const count = (k: PageKey) => (k === "chat" && chats ? { n: chats, label: C.CHAT.unread(chats) } : k === "news" && unread ? { n: unread, label: C.NAV.unread(unread) } : k === "mail" && mail ? { n: mail, label: C.MAIL.unread(mail) } : null);
+  const asks = (k: PageKey): string | null => (k === at ? null : k === "clubs" && s.offers.length ? C.TEAM.offers : k === "money" && s.deals.offers.length ? C.LIFE.sponsors : k === "garage" && freshInGarage(s).length ? C.GARAGE.fresh : (k === "social" && s.social?.fresh) || s.guide?.fresh.includes(k as GuidePage) ? C.CHAT.fresh : null);
+  return { unread, mail, chats, count, asks };
 }
 
 /** How he is today, one line each. The icons-only rail and a phone have it on the home. */
@@ -104,11 +108,11 @@ const FEW_PLACES = 6;
 export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }) {
   const [more, setMore] = useState(false);
   const t = useCopy();
-  const pages = pagesOf(s);
-  const { unread, mail, count, asks } = marks(C, s, at);
+  const pages = railPages(s);
+  const { unread, mail, chats, count, asks } = marks(C, s, at);
   const date = dateText(C, s);
   const money = formatMoney(s.me.money, { compact: true });
-  const phone = phonePages(s).map((k) => pages.find((p) => p.key === k)!);
+  const phone = phonePages(s).flatMap((k) => pages.find((p) => p.key === k) ?? []);
   // On a phone the inbox is on the strip on top, always in sight.
   const rest = pages.filter((p) => !phone.includes(p) && p.key !== "mail");
   const few = rest.length + lockedPages(s).length <= FEW_PLACES;
@@ -160,6 +164,16 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
             </span>
           )}
         </div>
+        <button type="button" onClick={() => go("player", "social")} className="grid w-full grid-cols-2 border-b border-line text-left transition-colors hover:bg-white/[0.04] max-lg:hidden">
+          <span className="px-3 py-2">
+            <span className="block text-sm font-semibold tabular-nums leading-tight text-ink">{compact(C, s.me.fans)}</span>
+            <span className="block text-xs leading-tight text-sub">{C.SOCIAL.followers(s.me.fans)}</span>
+          </span>
+          <span className="border-l border-line px-3 py-2 text-right">
+            <span className="block text-sm font-semibold tabular-nums leading-tight text-ink">{Math.floor(s.me.rep)}</span>
+            <span className="block text-xs leading-tight text-sub">{C.UI.rep}</span>
+          </span>
+        </button>
         <State C={C} s={s} className="space-y-1 border-b border-line px-3 py-2.5 max-lg:hidden" />
         <nav aria-label={C.META.title} className="px-2 py-1.5">
           {([undefined, ...GROUPS] as const).map((g) => {
@@ -202,7 +216,7 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
       </aside>
 
       <nav aria-label={C.META.title} className="career-tab-bar fixed inset-x-0 bottom-0 z-40 bg-surface pb-[env(safe-area-inset-bottom)] sm:hidden">
-        <div className="grid grid-cols-5">
+        <div className="grid" style={{ gridTemplateColumns: `repeat(${phone.length + 1}, minmax(0, 1fr))` }}>
           {phone.map((p) => {
             const Icon = ICON[p.key];
             const on = at === p.key;
@@ -216,7 +230,7 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
           <button type="button" aria-haspopup="dialog" aria-expanded={more} onClick={() => setMore(true)} className={cx(item, rest.some((p) => p.key === at) ? lit : "text-sub")}>
             <span className="relative">
               <MoreIcon className="size-[22px]" />
-              {rest.some((p) => asks(p.key)) ? <NewDot className="absolute -right-1 -top-0.5" label={rest.map((p) => asks(p.key)).find(Boolean) ?? undefined} /> : null}
+              {chats ? <Count n={chats} label={C.CHAT.unread(chats)} className="absolute -right-3 -top-1.5" /> : rest.some((p) => asks(p.key)) ? <NewDot className="absolute -right-1 -top-0.5" label={rest.map((p) => asks(p.key)).find(Boolean) ?? undefined} /> : null}
             </span>
             <span className="max-w-full truncate text-[11px] font-semibold leading-none">{C.NAV.more}</span>
           </button>
@@ -246,7 +260,7 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
               {list.map((p) => {
                 const wait = asks(p.key);
                 // Stories ask nothing of him: a quiet dot, no count.
-                const mark = wait ? <NewDot label={wait} /> : p.key === "news" && unread ? <span role="status" aria-label={C.NAV.unread(unread)} className="block size-2 rounded-full bg-blue-bright" /> : null;
+                const mark = p.key === "chat" && chats ? <Count n={chats} label={C.CHAT.unread(chats)} /> : wait ? <NewDot label={wait} /> : p.key === "news" && unread ? <span role="status" aria-label={C.NAV.unread(unread)} className="block size-2 rounded-full bg-blue-bright" /> : null;
                 return <MoreTile key={p.key} icon={ICON[p.key]} label={C.NAV.page[p.key]} wide={!g} on={at === p.key} mark={mark} onClick={() => (setMore(false), open(p))} />;
               })}
               {shut.map((p) => (

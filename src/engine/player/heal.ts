@@ -13,11 +13,14 @@ import { openSeries } from "./events";
 import { healGarage, newGarage, seeGarage } from "./garage";
 import { overallOf } from "./growth";
 import { bestPlay, ctxOf } from "./match";
+import { moveHome } from "./life";
+import { clubName, isClubName } from "./names";
 import { mechDef, mechLevel } from "./programs";
 import { clampN, round2 } from "./rand";
 import { modernMmr, newQueue, oldRank, peakRank, rankIndexOf } from "./ranked";
 import { postOpen } from "./mail";
 import { newView, noGear } from "./create";
+import { planWeek } from "./week";
 
 type Old = Omit<PlayerSave, "me" | "gear" | "team" | "idle"> & {
   me: Omit<PlayerSave["me"], "q"> & { mmr?: number; peakMmr?: number };
@@ -96,18 +99,31 @@ function refit(s: PlayerSave): PlayerSave {
   s.view.ranks ??= Object.fromEntries(QUEUES.map((q) => [q, rankIndexOf(q, s.me.q[q].peak)])) as Record<QueueId, number>;
   strangers(s);
   followClub(s);
+  // An org is called like one (PC138).
+  for (const o of Object.values(s.scene.orgs)) {
+    if (o.real || isClubName(o.n)) continue;
+    o.n = clubName(o.n);
+    if (s.team?.org === o.ref) s.team.name = o.n;
+  }
   // Six games a night, always (PC57).
   delete (s.plan as { games?: unknown }).games;
   if (s.session?.kind === "ranked") s.session.total = Math.max(s.session.games.length, PC_RANKED.full);
   // A scene that is not told any more (PC82) leaves with its question.
   if (s.story.pending && !storyOf(s.story.pending.id)) s.story.pending = null;
   healGarage(s);
+  // The house goes with the chapter (PC135).
+  moveHome(s);
   // What waits when the inbox comes (PC90) gets its letter.
   if (!s.mail) {
     s.mail = [];
     postOpen(s);
   }
   const { plan } = s;
+  // The week plans itself unless he had changed it (PC125).
+  if (plan.own === undefined) {
+    plan.own = !plan.blocks.every((b, i) => b.p === undefined && (b.a === ["train", "ranked", "train"][i] || (i === 2 && b.a === "rest")) && (b.q ?? "3v3") === "3v3");
+    planWeek(s);
+  }
   moveMechs(s);
   if (old) firstSteps(s);
   // The manager's three plays: what he had picked becomes one of them.

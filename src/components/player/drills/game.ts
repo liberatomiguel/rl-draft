@@ -61,6 +61,8 @@ export interface Setup {
   rng: Rng;
   /** 1 to 5. */
   level: number;
+  /** Which variation of it: 0 the base one (PC136). */
+  v?: number;
   fx: Fx;
   w: Words;
 }

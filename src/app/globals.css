@@ -3305,3 +3305,25 @@ html.reduce-fx .news-ticker-track { animation: none; }
 .brk-slab { animation: brk-slab 260ms ease-out 300ms backwards; }
 @media (prefers-reduced-motion: reduce) { .brk-left, .brk-right, .brk-slab { animation: none; } }
 html.reduce-fx :is(.brk-left, .brk-right, .brk-slab) { animation: none; }
+
+/* Player Career: paper falling on the champion of a Major or a Worlds (PC133). Once, transform and opacity only. */
+.paper { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.paper i {
+  position: absolute;
+  top: -1rem;
+  width: 0.5rem;
+  height: 0.9rem;
+  background: var(--club-ink, #fff);
+  opacity: 0;
+  animation: paper-fall 3s linear 1 both;
+}
+.paper i[data-tint="1"] { background: #fcd34d; }
+.paper i[data-tint="2"] { background: #0b1020; }
+.paper i[data-tint="3"] { width: 0.35rem; height: 0.6rem; }
+@keyframes paper-fall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0.9; }
+  80% { opacity: 0.9; }
+  100% { transform: translateY(34rem) rotate(var(--turn, 300deg)); opacity: 0; }
+}
+.reduce-fx .paper, .lite-fx .paper { display: none; }
+@media (prefers-reduced-motion: reduce) { .paper { display: none; } }

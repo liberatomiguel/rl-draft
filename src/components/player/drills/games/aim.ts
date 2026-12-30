@@ -4,7 +4,7 @@
  * He lines the car up and goes: where the car meets the ball is where the shot goes.
  */
 
-import { DRILLS, byLevel } from "@/config/playerDrills";
+import { DRILLS, byLevel, varied } from "@/config/playerDrills";
 import { arrow, type Game, type Input, type Make } from "../game";
 import { STEP, clamp, loft, mix, toward } from "../physics";
 import { share } from "../score";
@@ -21,7 +21,8 @@ const RUSH = 6000;
 const RUN = D.dash / RUSH + (LINE - TOUCH - (D.dash * D.dash) / (2 * RUSH)) / D.dash;
 const FLIGHT = (GOAL - LINE) / D.speed;
 
-export const aim: Make = ({ rng, level, fx, w }): Game => {
+export const aim: Make = ({ rng, level, fx, w, v }): Game => {
+  const D = varied("aim", v);
   const guide = byLevel(D.guide, level);
   const half = byLevel(D.target, level);
   const pace = byLevel(D.keeper, level);

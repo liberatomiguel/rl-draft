@@ -13,6 +13,7 @@ import { overallOf } from "@/engine/player/growth";
 import { chemBonus, matesOf, myStyle, myTeamStrength, teamFacility, teamId } from "@/engine/player/team";
 import type { PcTeam, PlayerSave } from "@/engine/player/types";
 import { blockCost } from "@/engine/player/week";
+import { madeCrest } from "../crest";
 import { ClubField } from "@/components/career/ClubField";
 import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
@@ -26,6 +27,7 @@ import { Contacts } from "../compete/Ranked";
 import { Crest, Ground } from "../compete/bits";
 import { dayText } from "../compete/day";
 import { colorOf, go, num, signed } from "../shared";
+import { Lineup } from "./Lineup";
 import { Near } from "./Near";
 import { EditBadge } from "./TeamBadge";
 import { Fact, Seat, identityOf, refOfOrg, roomOf } from "./parts";
@@ -264,13 +266,14 @@ export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   return (
     <div className="space-y-4">
       <PhoneTabs label={C.NAV.page.team} value={phone.view} onChange={phone.setView} items={[{ value: "team", label: C.PHONE.team }, { value: "work", label: C.PHONE.work }, { value: "deal", label: C.PHONE.deal }]} />
-      <ClubField identity={identityOf(ref)} className={cx("club-lead rise-in", phone.only("team"))} markClassName="-right-16 -top-10 size-72 sm:-top-24 sm:right-40 sm:size-[26rem]">
+      <ClubField identity={identityOf(ref)} bare={t.kind !== "org" && !madeCrest(t.name, t.crest)} className={cx("club-lead rise-in", phone.only("team"))} markClassName="-right-16 -top-10 size-72 sm:-top-24 sm:right-40 sm:size-[26rem]">
         <div className="flex flex-wrap items-center gap-x-8 gap-y-4 p-4 sm:p-6">
           <div className="flex min-w-0 flex-1 basis-80 items-center gap-4 sm:gap-6">
             <Crest t={ref} size="xl" />
             <div className="min-w-0">
               <h2 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[2.25rem] xl:text-[3rem]">{t.name}</h2>
-              <p className="mt-2 text-[15px] leading-snug">{[K.plays(C.STYLE[myStyle(s)].n), titles ? K.titles(titles) : ""].filter(Boolean).join(" ")}</p>
+              <p className="mt-2 text-[15px] font-semibold leading-snug">{K.kind[t.kind === "org" ? "org" : "loose"]}</p>
+              <p className="mt-0.5 text-[15px] leading-snug">{[K.plays(C.STYLE[myStyle(s)].n), titles ? K.titles(titles) : ""].filter(Boolean).join(" ")}</p>
               {t.kind === "org" ? null : (
                 <button type="button" className="club-button club-button-quiet mt-3" onClick={() => (sfx.click(), setDressing(true))}>
                   {C.DAY.edit}
@@ -290,6 +293,7 @@ export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           ))}
         </ul>
       </ClubField>
+      {mates.length ? <div className={phone.only("team")}><Lineup C={C} s={s} /></div> : null}
       <div className={cx("grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]", t.kind === "org" ? phone.only("work") : phone.only("work", "deal"))}>
         <div className={cx("min-w-0", phone.only("work"))}><Work C={C} s={s} t={t} /></div>
         {t.kind === "org" ? (

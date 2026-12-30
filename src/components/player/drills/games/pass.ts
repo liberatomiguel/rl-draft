@@ -1,13 +1,12 @@
 /** Team play, from above: he has the ball. Two mates run and the goal is ahead: one of the three opens for a moment. */
 
-import { DRILLS, byLevel } from "@/config/playerDrills";
+import { byLevel, varied } from "@/config/playerDrills";
 import type { Game, Input, Make } from "../game";
 import { STEP, clamp, hypot, lerp, mix, toward } from "../physics";
 import { share } from "../score";
 import { INK, type Stage } from "../stage";
 import { BALL, CAR, FIELD, dist, drive, self } from "./cover";
 
-const D = DRILLS.pass;
 interface P {
   x: number;
   y: number;
@@ -21,7 +20,8 @@ export function offLine(p: P, a: P, b: P): number {
   return hypot(p.x - a.x - dx * u, p.y - a.y - dy * u);
 }
 
-export const pass: Make = ({ rng, level, fx, w }): Game => {
+export const pass: Make = ({ rng, level, fx, w, v }): Game => {
+  const D = varied("pass", v);
   const time = byLevel(D.time, level);
   const press = byLevel(D.press, level);
   const lanes = byLevel(D.lanes, level);

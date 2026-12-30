@@ -3,7 +3,7 @@
 /** Player Career: one page of the rail. Its name on the slab, the switch of a page with two views beside it, and the page itself. */
 
 import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { MENTOR_FROM } from "@/engine/player/programs";
 import type { PlayerSave } from "@/engine/player/types";
@@ -11,6 +11,9 @@ import { NewDot } from "@/components/ui/NewDot";
 import { PageTitle } from "@/components/ui/PageTitle";
 import { Tabs, type TabItem } from "@/components/ui/Tabs";
 import { cx } from "@/lib/util";
+import { playerActions } from "@/store/playerStore";
+import { Social } from "./social/Social";
+import { Chats } from "./chat/Chats";
 import { Calendar } from "./compete/Calendar";
 import { News } from "./compete/News";
 import { Inbox } from "./mail/Inbox";
@@ -145,6 +148,11 @@ function House({ C, s, page, view }: Props) {
 
 export function PlayerPage(props: Props) {
   const { C, s, page, view } = props;
+  // A page his friend has just opened is new until he sees it.
+  const fresh = s.guide?.fresh.some((k) => k === page.key) ?? false;
+  useEffect(() => {
+    if (fresh) playerActions.seePage(page.key);
+  }, [fresh, page.key]);
   const title = C.NAV.page[page.key];
   switch (page.key) {
     case "profile":
@@ -157,7 +165,11 @@ export function PlayerPage(props: Props) {
     default:
       return (
         <Page title={title} right={page.key === "news" ? <NewsBy C={C} /> : undefined}>
-          {page.key === "mail" ? (
+          {page.key === "chat" ? (
+            <Chats C={C} s={s} at={view.slice(5)} />
+          ) : page.key === "social" ? (
+            <Social C={C} s={s} />
+          ) : page.key === "mail" ? (
             <Inbox C={C} s={s} />
           ) : page.key === "news" ? (
             <News C={C} s={s} />

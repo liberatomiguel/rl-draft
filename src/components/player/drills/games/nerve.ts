@@ -1,18 +1,18 @@
 /** Pressure, from the side: 0:00 on the clock, one man to beat, and the ball must not touch the ground. From the ground he keeps it up, with a jump it goes over the other car, and the flip is the shot. */
 
-import { DRILLS, byLevel } from "@/config/playerDrills";
+import { byLevel, varied } from "@/config/playerDrills";
 import { arrow, type Game, type Input, type Make } from "../game";
 import { STEP, ballAt, clamp, flyBall, hypot, mix, strike, toward, touch } from "../physics";
 import { share } from "../score";
 import { INK, track, type Stage } from "../stage";
 
-const D = DRILLS.nerve;
 const GROUND = 40;
 const LEN = 150;
 /** The box that meets the ball is a little longer than the car he sees. */
 const REACH = 190;
 
-export const nerve: Make = ({ rng, level, fx, w }): Game => {
+export const nerve: Make = ({ rng, level, fx, w, v }): Game => {
+  const D = varied("nerve", v);
   let G = 0;
   const ball = ballAt(0, 0);
   const car = { x: 0, y: GROUND, vx: 0, vy: 0, a: 0, jumps: 0, spin: 0 };

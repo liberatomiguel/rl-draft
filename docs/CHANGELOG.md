@@ -10,6 +10,39 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.17] - 2026-12-30 - Player Career: chapters 2 and 3 with a team, a friend, a scene and an audience
+
+Decisions PC125 to PC139. Saves only gain fields; older saves are repaired on load (`heal`). No change to the manager career.
+
+### Added
+- **Chats** with his friend, his teammates and his rival. In the first weeks the friend opens the pages of the game one at a time and says what each is for, and can be told to stop.
+- **A Social page**: followers, reputation and the name he has in the scene, and one post a week out of three, with consequences. Followers and reputation are also in the side bar.
+- **Content in sight**: with a studio, a Content tab on Home, a day for it in the suggested week, three kinds (a live, a video, teaching a play) with what each brings, and an explanation on the Social page.
+- **1v1 and 2v2 cups beside the team's**, on weeknights. The 2v2 is with his friend, from chapter 1.
+- **The bracket of every cup**, during it, in its report and in the calendar.
+- **A stage of its own for Majors and Worlds**, and a page to watch the ones he does not play: champion, bracket, MVP, headline.
+- **Games inside the week's events are played in the viewer**, with new events of that kind (18 in all).
+- **Variations of each training** as its level goes up, three for each.
+- **Another player in a mate's place**, and an afternoon with one mate alone.
+
+### Changed
+- **The suggested week has a rhythm**: with a team, scrims every week and never two trainings in a row; a cup every weekend.
+- **The house comes with each chapter.** The things in it are still bought.
+- **Teams without an org and orgs read apart**: the first have a loose name, no wage and the standard Octane, unless he draws a crest; the second a wage, a logo or crest and a name with Gaming or Esports.
+- **More real players** on the ladder, in amateur lineups and among the replacements.
+
+### Balance
+- One sponsor at a time until chapter 5, two in chapter 6, three in chapter 7 (it was 1, 2, 3, 3 from chapter 4).
+- Chapter 2 lasts longer: 14 to 31 weeks in the simulations.
+- Ranked pays more to who is under his level. Training levels come sooner (3, 7, 14, 24 sessions; it was 4, 10, 20, 36).
+
+### Fixed
+- **Form fell by itself.** Root cause: it asked for a rating of 6.7 of everybody against anybody, and an even 3v3 gives 6.34 on average. It now asks what his level does against those opponents.
+- **Chapters 2 and 3 were training after training** (36 trainings and 1 scrim in chapter 2). Root cause: the suggested week was one fixed list that did not know he had a team.
+- **Content was hidden** in "Off the pitch" and never suggested. Root cause: the suggested week had no content in it at any point.
+
+---
+
 ## [2.4.16] - 2026-12-30 - The match in full screen, and a goal as a video
 
 The match viewer goes to 0.21.0. No save changes, no balance change.

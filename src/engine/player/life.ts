@@ -26,8 +26,7 @@ import {
   type GearId,
   type LuxId,
   type StaffId,
-  type TripId,
-} from "@/config/playerCareer";
+  type TripId, PC_CONTENT, type ContentKind } from "@/config/playerCareer";
 import type { Deal, MoneyLine, PlayerSave, TallyId } from "./types";
 import { ageAt, weekInfo } from "./calendar";
 import { news } from "./news";
@@ -90,11 +89,17 @@ export const gearPrice = (s: PlayerSave, id: GearId): number | null => GEAR[id].
 export const gearChapter = (s: PlayerSave, id: GearId): number | null => GEAR[id].chapter[s.gear[id] + 1] ?? null;
 export const gearOpen = (s: PlayerSave, id: GearId): boolean => (gearChapter(s, id) ?? 99) <= s.path.ch;
 
+/** Where he lives goes up with the chapter, by itself (PC135); never down. */
+export function moveHome(s: PlayerSave): void {
+  s.gear.home = Math.max(s.gear.home, GEAR.home.chapter.filter((c) => c <= s.path.ch).length - 1);
+}
+
 export function buyGear(s: PlayerSave, id: GearId): boolean {
+  if (id === "home") return false;
   const price = gearPrice(s, id);
   if (price === null || !gearOpen(s, id) || s.me.money < price) return false;
   s.gear[id] += 1;
-  pay(s, id === "home" ? "home" : "gear", -price, id);
+  pay(s, "gear", -price, id);
   return true;
 }
 
@@ -159,11 +164,20 @@ export function takeTrip(s: PlayerSave, id: TripId): boolean {
 
 // ---- content ----------------------------------------------------------------
 
-export function makeContent(s: PlayerSave): { money: number; fans: number } {
+/** What a session of that kind brings him today, for its button and for the session itself. */
+export function contentYield(s: PlayerSave, kind?: ContentKind): { money: number; fans: number; rep: number } {
+  const k = kind ? PC_CONTENT.kinds[kind] : { money: 1, fans: 1, rep: 0 };
   const o = 1 + (ORIGINS[s.me.origin].content ?? 0) + gearStep(s, "studio") + (s.me.traits.includes("showman") ? TRAIT_FX.showman : 0);
-  const money = pay(s, "content", (L.contentBase + Math.pow(s.me.fans, L.contentPower) * L.contentRate) * o * PC_DIFFICULTY[s.diff].money * 0.5);
-  const fans = addFans(s, (L.contentFansFlat + s.me.fans * L.contentFans * clampN(1 - s.me.fans / 2_500_000, 0.1, 1)) * o);
-  return { money, fans };
+  return {
+    money: (L.contentBase + Math.pow(s.me.fans, L.contentPower) * L.contentRate) * o * PC_DIFFICULTY[s.diff].money * 0.5 * k.money,
+    fans: (L.contentFansFlat + s.me.fans * L.contentFans * clampN(1 - s.me.fans / 2_500_000, 0.1, 1)) * o * k.fans,
+    rep: k.rep,
+  };
+}
+export function makeContent(s: PlayerSave, kind?: ContentKind): { money: number; fans: number } {
+  const x = contentYield(s, kind);
+  if (x.rep) addRep(s, x.rep);
+  return { money: pay(s, "content", x.money), fans: addFans(s, x.fans) };
 }
 
 // ---- sponsors ---------------------------------------------------------------

@@ -25,6 +25,7 @@ import {
   openChapter,
   openSession,
   playBlock,
+  playStory,
   quitTeam,
   retireNow,
   runRoutine,
@@ -41,7 +42,13 @@ import { accountMarks, clubGift, fitCar, paintSide, seeGarage } from "@/engine/p
 import { catchUp, liveOpen, liveStep, restRun, setIdlePlan, startRun, type IdlePlan } from "@/engine/player/idle";
 import { heal } from "@/engine/player/heal";
 import { buyBiz, buyGear, buyLux, fireStaff, hireStaff, passDeals, signDeal, takeTrip } from "@/engine/player/life";
-import { acceptOffer, counter, declineOffers, dressTeam, formTrio, passMeet } from "@/engine/player/offers";
+import { acceptOffer, counter, declineOffers, dressTeam, formTrio, passMeet, swapMate } from "@/engine/player/offers";
+import { planWeek } from "@/engine/player/week";
+import { answerChat, endGuide, readChat, seePage, writeTo, type Write } from "@/engine/player/chat";
+import { openSide, passSide } from "@/engine/player/events";
+import { post, seeSocial } from "@/engine/player/social";
+import type { PostId } from "@/config/playerCareer";
+import { endWatch } from "@/engine/player/show";
 import { setSignature } from "@/engine/player/programs";
 import { rankSeen } from "@/engine/player/ranked";
 import { setDream } from "@/engine/player/scouts";
@@ -343,8 +350,20 @@ export const playerActions = {
   weekend: () => byHand((s) => (moveOn(s), (s.done = null), advance(s)), clearSkip),
   skip: (weeks: number) => byHand((s) => (moveOn(s), skipAhead(s, weeks)), (r) => ({ lastSkip: r }), { k: "skip" }),
   closeDone: () => act((s) => void (s.done = null)),
-  setBlock: (i: number, b: Block) => act((s) => void (s.plan.blocks[i as 0 | 1 | 2] = b)),
-  setBlocks: (b: readonly [Block, Block, Block]) => act((s) => void (s.plan.blocks = [{ ...b[0] }, { ...b[1] }, { ...b[2] }])),
+  setBlock: (i: number, b: Block) => act((s) => {
+      s.plan.blocks[i as 0 | 1 | 2] = b;
+      s.plan.own = true;
+    }),
+  setBlocks: (b: readonly [Block, Block, Block]) => act((s) => {
+      s.plan.blocks = [{ ...b[0] }, { ...b[1] }, { ...b[2] }];
+      s.plan.own = true;
+    }),
+  /** The weeks plan themselves again. */
+  letPlan: () =>
+    act((s) => {
+      s.plan.own = false;
+      planWeek(s);
+    }),
   set: (p: Partial<Omit<WeekPlan, "blocks">>) => act((s) => void Object.assign(s.plan, p)),
   setView: (v: Partial<PlayerSave["view"]>) => act((s) => void Object.assign(s.view, v)),
 
@@ -366,6 +385,7 @@ export const playerActions = {
   endSeries: () => act(endSeries),
   finishEvent: () => act(finishAuto, undefined, { k: "finish" }),
   closeReport: () => act(dismissReport),
+  endWatch: () => act(endWatch),
 
   // ---- teams
   formTrio: (call: number, name: string, crest?: TeamCrest) => act((s) => formTrio(s, call, name, crest)),
@@ -373,8 +393,25 @@ export const playerActions = {
   passTrial: () => act(passTrial),
   /** The call is over, with what he said he wants. */
   endTalk: (aim: number) => act((s) => endTalk(s, aim)),
-  endLesson: (watch: "quick" | "full") => act((s) => endLesson(s, watch)),
-  dressTeam: (name: string, crest: TeamCrest) => act((s) => dressTeam(s, name, crest)),
+  endLesson: (watch: "quick" | "full", knows: boolean) => act((s) => endLesson(s, watch, knows)),
+  // ---- the chats
+  answerChat: (id: string, pick: number) => act((s) => answerChat(s, id, pick)),
+  readChat: (id: string) => act((s) => readChat(s, id)),
+  writeTo: (mate: string, what: Write) => act((s) => writeTo(s, mate, what)),
+  post: (k: PostId) => act((s) => post(s, k)),
+  seeSocial: () => act(seeSocial),
+  seePage: (page: string) => act((s) => seePage(s, page)),
+  /** He knows his way around: the rest of the pages at once. */
+  endGuide: (id: string) =>
+    act((s) => {
+      readChat(s, id);
+      endGuide(s);
+    }),
+  // ---- the cup on a weeknight, and the lineup
+  side: () => byHand((s) => (moveOn(s), openSide(s)), clearSkip),
+  passSide: () => act(passSide),
+  swapMate: (mate: string, id: string) => act((s) => swapMate(s, mate, id)),
+  dressTeam: (name: string, crest?: TeamCrest) => act((s) => dressTeam(s, name, crest)),
   accept: (id: string) => act((s) => (acceptOffer(s, id), clubGift(s)), undefined, { k: "accept", id }),
   counter: (id: string) => act((s) => counter(s, id), undefined, { k: "counter", id }),
   decline: () => act(declineOffers, undefined, { k: "decline" }),
@@ -399,7 +436,11 @@ export const playerActions = {
   passDeals: () => act(passDeals),
   invest: (id: BizId) => act((s) => buyBiz(s, id), undefined, { k: "spend", on: "Business" }),
 
-  answer: (choice: number) => act((s) => answerStory(s, choice)),
+  /** An answer that is a game opens on the stage; with an arm in plaster nobody plays, and it is settled. */
+  answer: (choice: number) =>
+    act((s) => {
+      if (!playStory(s, choice)) answerStory(s, choice);
+    }),
   closeStory: () => act((s) => void (s.story.last = null)),
   readMail: (id: number) =>
     act((s) => {

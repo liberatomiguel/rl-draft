@@ -1,7 +1,8 @@
 /** Player Career: the year's end, the awards night and the next year's start. Pure (a draft save is changed). */
 
 import { PC_AGING, PC_CUPS, PC_GOLDEN, PC_REP, PC_SEASON as P, PC_TEAM, PC_TIME, STATS, TRAITS, type AmbitionId, type TraitId } from "@/config/playerCareer";
-import { orgNamePoolFor, playerNamePoolFor } from "@/engine/career/names";
+import { playerNamePoolFor } from "@/engine/career/names";
+import { looseNames } from "./names";
 import type { AwardId, GalaAward, Nominee, PlayerSave, SeasonLine } from "./types";
 import { ME } from "./types";
 import { ambitionPicks, checkAmbition, setAmbition } from "./ambitions";
@@ -53,7 +54,7 @@ function amateurs(s: PlayerSave, place: number): Nominee[] {
   const rng = rngOf(s.seed, `amateurs:${s.clock.s}`);
   const known = knownNames(s);
   const names = rng.shuffle(playerNamePoolFor(s.me.region, s.seed, "local", 4).filter((n) => n !== s.me.name)).filter((n) => !known.has(n));
-  const teams = orgNamePoolFor(s.me.region, s.seed, "local", 4);
+  const teams = looseNames(s.me.region, s.seed);
   const list: Nominee[] = [];
   for (let i = 0; i < P.nominees; i++) list.push({ n: names[i], team: rng.pick(teams), org: null, pts: Math.max(20, Math.round(s.prospect + (place - 1 - i) * 18 - (i >= place - 1 ? 12 : 0))), rating: round2(rng.range(6.7, 7.6)), titles: 0 });
   list.splice(place - 1, place <= P.nominees ? 1 : 0, { n: s.me.name, team: s.team?.name ?? "", org: null, me: true, pts: s.prospect, rating: meanRating(s.season), titles: s.titles.filter((t) => t.s === s.clock.s).length });

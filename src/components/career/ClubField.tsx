@@ -16,12 +16,15 @@ const MARK_PX = 256;
 export function ClubField({
   identity,
   className,
+  bare,
   markClassName = "-right-10 -top-10 size-72 sm:-top-16 sm:right-6 sm:size-[26rem]",
   children,
 }: {
   identity: UserOrgIdentity;
   className?: string;
   markClassName?: string;
+  /** No crest behind it: a team that has none. */
+  bare?: boolean;
   children: React.ReactNode;
 }) {
   const color = clubColorOf(identity);
@@ -38,7 +41,7 @@ export function ClubField({
       {logo ? (
         // eslint-disable-next-line @next/next/no-img-element -- a static-export asset URL from assets.ts
         <img src={logo} alt="" data-kind="logo" className={cx("club-field-mark object-contain", markClassName)} />
-      ) : orgId ? null : (
+      ) : orgId || bare ? null : (
         <span data-kind={crest === identity.colors ? "crest" : "crest-ink"} aria-hidden className={cx("club-field-mark [&>*]:!size-full", markClassName)}>
           <UserCrest crestId={identity.crestId} colors={crest} abbrev="" size="xl" />
         </span>

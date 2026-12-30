@@ -5,10 +5,11 @@
 
 import { QUEUES } from "@/config/playerCareer";
 import { MENTOR_FROM } from "@/engine/player/programs";
+import { pageShown } from "@/engine/player/chat";
 import type { PlayerSave } from "@/engine/player/types";
 import type { Area } from "./shared";
 
-export type PageKey = "home" | "mail" | "news" | "profile" | "training" | "career" | "ranked" | "calendar" | "rlcs" | "team" | "clubs" | "house" | "people" | "money" | "garage";
+export type PageKey = "home" | "chat" | "social" | "mail" | "news" | "profile" | "training" | "career" | "ranked" | "calendar" | "rlcs" | "team" | "clubs" | "house" | "people" | "money" | "garage";
 export type PageGroup = "player" | "compete" | "life";
 
 export interface PageDef {
@@ -25,10 +26,12 @@ export interface PageDef {
 
 export const PAGES: readonly PageDef[] = [
   { key: "home", area: "home", views: [""], from: 1 },
+  { key: "chat", area: "home", views: ["chat"], from: 1 },
   { key: "mail", area: "home", views: ["mail"], from: 1 },
   { key: "news", area: "compete", views: ["news"], from: 1 },
   { key: "profile", area: "player", views: ["", "overview", "skills", "inspiration"], group: "player", from: 1 },
   { key: "training", area: "player", views: ["training", "mechanics"], group: "player", from: 1 },
+  { key: "social", area: "player", views: ["social"], group: "player", from: 1 },
   { key: "career", area: "player", views: ["career", "legacy"], group: "player", from: 2 },
   { key: "ranked", area: "compete", views: ["ranked", "", ...QUEUES], group: "compete", from: 1 },
   { key: "calendar", area: "compete", views: ["calendar"], group: "compete", from: 1 },
@@ -44,6 +47,9 @@ export const PAGES: readonly PageDef[] = [
 export const GROUPS: readonly PageGroup[] = ["player", "compete", "life"];
 
 export const pagesOf = (s: PlayerSave): readonly PageDef[] => PAGES.filter((p) => s.path.ch >= p.from);
+
+/** The ones on the rail: his friend shows them one at a time (PC126). A link to any other still opens it. */
+export const railPages = (s: PlayerSave): readonly PageDef[] => pagesOf(s).filter((p) => pageShown(s, p.key));
 
 /** What waits behind a lock on the rail: the house, then the money. */
 export const lockedPages = (s: PlayerSave): readonly PageDef[] => PAGES.filter((p) => p.shown && s.path.ch < p.from);

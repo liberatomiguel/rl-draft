@@ -23,11 +23,13 @@ import { playerActions } from "@/store/playerStore";
 import { Crest, Dock, Ground, colorOfTeam } from "../compete/bits";
 import { Row } from "../compete/Rlcs";
 import { dayText } from "../compete/day";
+import { Paper, isBigEvent } from "../event/BigStage";
+import { Draw, drawnOf } from "../event/Bracket";
 import { FieldRow } from "../home/Lead";
 import { Gains, TeamMark, colorOf, compact, eventName, go, num } from "../shared";
 
 /** A real org's id, whatever the report kept. */
-const refOf = (s: PlayerSave, id: string | null, n: string) => ({ id: id && (id.startsWith("duel:") || s.scene.orgs[id]?.real) ? id : null, n });
+const refOf = (s: PlayerSave, id: string | null, n: string) => ({ id: id && (/^(duel|duo):/.test(id) || s.scene.orgs[id]?.real) ? id : null, n });
 /** Whose report it is: his team, or himself in a 1v1 cup. */
 const mineOf = (s: PlayerSave, r: EventReport) => (isSolo(r.kind) ? { id: soloSide(s).id, n: r.team } : refOf(s, s.team?.org ?? null, r.team));
 const groundOf = (s: PlayerSave, r: EventReport) => (isSolo(r.kind) ? colorOf(s) : colorOfTeam(mineOf(s, r)));
@@ -68,12 +70,14 @@ function ReportLead({ C, s, r, good, onGo }: { C: PlayerCopy; s: PlayerSave; r: 
   const first = s.event ? standing(s.event)[0] : null;
   const champ = first && first.n === r.champion ? refOf(s, first.id, first.n) : { id: null, n: r.champion };
   return (
-    <Ground c={groundOf(s, r)} className="rise-in">
+    <Ground c={groundOf(s, r)} className="rise-in relative overflow-hidden">
+      {isBigEvent(r.kind) ? <TrophyIcon className="pointer-events-none absolute -right-8 -top-10 -z-[1] size-72 opacity-15 sm:size-[26rem]" /> : null}
+      {isBigEvent(r.kind) && r.place === 1 ? <Paper /> : null}
       <div className="flex flex-wrap items-center gap-x-8 gap-y-5 p-4 sm:p-6">
         <div className="flex min-w-0 flex-1 basis-80 items-center gap-4 sm:gap-6">
           <Crest t={t} size="xl" />
           <div className="min-w-0">
-            <h1 className={cx("display text-balance font-bold uppercase leading-[0.9]", qual ? "text-[2rem] sm:text-[3.5rem]" : "text-[2.25rem] sm:text-[5rem]")}>{qual ? (r.qualified ? R.qualified : R.notQualified) : r.place === 1 ? (isSolo(r.kind) ? C.EARLY.champion : R.champions) : C.place(r.place)}</h1>
+            <h1 className={cx("display text-balance font-bold uppercase leading-[0.9]", qual ? "text-[2rem] sm:text-[3.5rem]" : "text-[2.25rem] sm:text-[5rem]")}>{qual ? (r.qualified ? R.qualified : R.notQualified) : r.place === 1 ? (r.kind === "worlds" ? C.SHOW.worldChampion : r.kind === "major" ? C.SHOW.majorChampion : isSolo(r.kind) ? C.EARLY.champion : R.champions) : C.place(r.place)}</h1>
             <p className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[15px] leading-snug">
               <span className="font-semibold">{eventName(C, r.kind, r.split)}</span>
               <span>{isSolo(r.kind) ? C.EARLY.among(r.teams) : D.of(r.team, r.teams)}</span>
@@ -303,6 +307,7 @@ export function Report({ C, s, r }: { C: PlayerCopy; s: PlayerSave; r: EventRepo
     <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 max-sm:space-y-3 sm:px-4 sm:py-6">
       <ReportLead C={C} s={s} r={r} good={good} onGo={on} />
       <Takings C={C} r={r} />
+      {s.event && s.event.key === r.key ? <Draw C={C} d={drawnOf(s, s.event)} /> : null}
       {!m && !rows.length ? <Played C={C} r={r} /> : <>
       <PhoneTabs keepScroll label={C.REPORT.on} value={phone.view} onChange={phone.setView} items={(rows.length ? (["race", "played", "mvp"] as const) : (["race", "played"] as const)).map((x) => ({ value: x, label: C.PHONE[x] }))} />
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">

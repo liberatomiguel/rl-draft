@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { GEAR, HOME_COMFORT, LUX, LUX_IDS, PC_MOOD, TRIPS, type LuxId, type TripId } from "@/config/playerCareer";
+import { GEAR, LUX, LUX_IDS, PC_MOOD, TRIPS, type LuxId, type TripId } from "@/config/playerCareer";
 import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { CheckIcon } from "@/components/ui/icons";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { ageAt } from "@/engine/player/calendar";
-import { comfortOf, gearChapter, gearOpen, gearPrice, luxOpen, tripMood, tripPrice, tripUsed } from "@/engine/player/life";
+import { comfortOf, luxOpen, tripMood, tripPrice, tripUsed } from "@/engine/player/life";
 import type { PlayerSave } from "@/engine/player/types";
 import { formatMoney } from "@/lib/format";
 import { sfx } from "@/lib/sfx";
@@ -17,7 +17,6 @@ import { playerActions } from "@/store/playerStore";
 import { go, num } from "../shared";
 import { ItemArt } from "./ItemArt";
 import type { RoomThing } from "./roomApi";
-import { gearPick } from "./SetupView";
 import { Lock, Showroom, Tile, price, showRoom, type Effect, type Pick } from "./Showroom";
 
 const ROOM = "life-home";
@@ -54,51 +53,28 @@ function luxPick(C: PlayerCopy, s: PlayerSave, id: LuxId): Pick {
   return { id, title: C.LUX[id], effects, price: L.price, lock: own ? undefined : luxLock(C, s, id), done: own ? C.LIFE.owned : undefined, buy: () => playerActions.buyLux(id) };
 }
 
-function homePick(C: PlayerCopy, s: PlayerSave): Pick {
-  // The homes stand in a row below: the panel shows the next one alone.
-  const p = { ...gearPick(C, s, "home"), steps: undefined };
-  p.title = C.GEAR.home.steps[Math.min(HOME_COMFORT.length - 1, s.gear.home + 1)];
-  const next = { ...s, gear: { ...s.gear, home: Math.min(HOME_COMFORT.length - 1, s.gear.home + 1) } };
-  if (settles(next) !== settles(s)) p.effects.push({ label: C.ROOM.settles, from: String(settles(s)), to: String(settles(next)) });
-  return p;
-}
-
-function Homes({ C, s, on, onPick }: { C: PlayerCopy; s: PlayerSave; on: boolean; onPick: () => void }) {
+function Homes({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   return (
     <section className="panel p-4 sm:p-5">
       <h2 className="card-title">{C.ROOM.homes}</h2>
+      <p className="mt-1 text-[15px] text-sub">{C.ROOM.homesD}</p>
       <ol className="-mx-1 mt-3 flex snap-x gap-1 overflow-x-auto pb-1 [scrollbar-width:none] lg:grid lg:grid-cols-6">
         {C.GEAR.home.steps.map((name, i) => {
           const here = i === s.gear.home;
-          const next = i === s.gear.home + 1;
-          const body = (
-            <>
-              <ItemArt id="home" level={i} className={cx("aspect-[760/500] w-full", !here && !next && "opacity-70")} />
-              <span className={cx("mt-1.5 line-clamp-2 text-[15px] leading-tight max-[1400px]:min-h-[2.5em]", here || next ? "font-semibold text-ink" : "text-sub")}>{name}</span>
+          return (
+            <li key={name} aria-current={here ? "true" : undefined} className={cx("block w-36 shrink-0 snap-start rounded-lg p-1.5 lg:w-auto", here && "bg-picked")}>
+              <ItemArt id="home" level={i} className={cx("aspect-[760/500] w-full", i > s.gear.home && "opacity-60")} />
+              <span className={cx("mt-1.5 line-clamp-2 text-[15px] leading-tight max-[1400px]:min-h-[2.5em]", here ? "font-semibold text-ink" : "text-sub")}>{name}</span>
               <span className="mt-0.5 flex min-h-5 items-center text-[13px]">
                 {here ? (
                   <span className="flex items-center gap-1 text-good">
                     <CheckIcon className="size-4" />
                     {C.ROOM.here}
                   </span>
-                ) : i < s.gear.home ? null : GEAR.home.chapter[i] > s.path.ch ? (
+                ) : i < s.gear.home ? null : (
                   <Lock>{C.LIFE.chapter(GEAR.home.chapter[i])}</Lock>
-                ) : (
-                  <span className="tabular-nums text-sub">{price(GEAR.home.price[i])}</span>
                 )}
               </span>
-            </>
-          );
-          const box = "block w-36 shrink-0 snap-start rounded-lg p-1.5 text-left lg:w-auto";
-          return (
-            <li key={name} className="contents">
-              {next ? (
-                <button type="button" aria-pressed={on} onClick={onPick} className={cx(box, "transition-colors", on ? "bg-picked" : "hover:bg-white/[0.04]")}>
-                  {body}
-                </button>
-              ) : (
-                <div className={box}>{body}</div>
-              )}
             </li>
           );
         })}
@@ -162,15 +138,11 @@ export const HOME_VIEWS = ["things", "homes", "rest"] as const;
 type HomePart = (typeof HOME_VIEWS)[number];
 
 export function HomeView({ C, s, only }: { C: PlayerCopy; s: PlayerSave; only: (...own: HomePart[]) => string | undefined }) {
-  const [on, setOn] = useState<"home" | LuxId>(() => {
-    const cost = gearPrice(s, "home");
-    if (cost !== null && gearOpen(s, "home") && cost <= s.me.money) return "home";
-    return LUX_IDS.find((id) => !s.lux.includes(id) && luxOpen(s, id) && LUX[id].price <= s.me.money) ?? (cost !== null && (gearChapter(s, "home") ?? 99) <= s.path.ch + 1 ? "home" : (LUX_IDS.find((id) => !s.lux.includes(id)) ?? "home"));
-  });
+  const [on, setOn] = useState<LuxId>(() => LUX_IDS.find((id) => !s.lux.includes(id) && luxOpen(s, id) && LUX[id].price <= s.me.money) ?? LUX_IDS.find((id) => !s.lux.includes(id)) ?? LUX_IDS[0]);
   const [focus, setFocus] = useState<RoomThing | null>(null);
-  const pick = (id: "home" | LuxId) => {
+  const pick = (id: LuxId) => {
     setOn(id);
-    setFocus(id !== "home" && s.lux.includes(id) ? id : null);
+    setFocus(s.lux.includes(id) ? id : null);
     showRoom(ROOM);
   };
   const near = LUX_IDS.filter((id) => s.lux.includes(id) || LUX[id].chapter <= s.path.ch);
@@ -179,8 +151,8 @@ export function HomeView({ C, s, only }: { C: PlayerCopy; s: PlayerSave; only: (
   const later = LUX_IDS.length - near.length;
   return (
     <div className="space-y-4">
-      <div className={only("things", "homes")}><Showroom id={ROOM} C={C} s={s} focus={focus} pick={on === "home" ? homePick(C, s) : luxPick(C, s, on)} onPick={(x) => (isLux(x) ? pick(x) : go("life", "setup"))} /></div>
-      <div className={only("homes")}><Homes C={C} s={s} on={on === "home"} onPick={() => pick("home")} /></div>
+      <div className={only("things", "homes")}><Showroom id={ROOM} C={C} s={s} focus={focus} pick={luxPick(C, s, on)} onPick={(x) => (isLux(x) ? pick(x) : go("life", "setup"))} /></div>
+      <div className={only("homes")}><Homes C={C} s={s} /></div>
       <div className={cx("grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1fr)_19.5rem]", only("things", "rest"))}>
         <section className={cx("min-w-0", only("things"))}>
           <h2 className="card-title max-sm:sr-only">{C.ROOM.things}</h2>

@@ -4,7 +4,7 @@
  */
 
 import { PC_FRIEND as F, PC_RANKED, PC_TIME, PC_TRIAL as T } from "@/config/playerCareer";
-import { orgNamePoolFor } from "@/engine/career/names";
+import { looseNames } from "./names";
 import type { PlayerSave, Region, ScenePlayer, Side, TalkId } from "./types";
 import { ageAt, weekNo } from "./calendar";
 import { overallOf } from "./growth";
@@ -46,7 +46,7 @@ export function ageFriend(s: PlayerSave, p: ScenePlayer | null, season: number):
 
 /** The first weeks went by: he has a team of his own from here on. */
 export function friendJoins(s: PlayerSave): string {
-  const names = orgNamePoolFor(s.me.region, s.seed, "local", 4).filter((n) => n !== s.team?.name && !s.trials?.some((t) => t.team === n));
+  const names = looseNames(s.me.region, s.seed).filter((n) => n !== s.team?.name && !s.trials?.some((t) => t.team === n));
   s.friend!.team ??= rngOf(s.seed, "friendTeam").pick(names);
   return s.friend!.team;
 }
@@ -65,8 +65,10 @@ export function friendSide(s: PlayerSave, level: number): Side | null {
 /** He is in a chat with him before anything else: the first day, until the game is played or left (PC91), then what he makes of it (PC95). */
 export const talkOf = (s: PlayerSave): TalkId | null => (s.friend?.talk && s.phase === "week" && !s.session && !s.path.fresh && s.clock.s === 0 && s.clock.w === 1 && s.clock.step === 0 && s.log.length === 0 ? s.friend.talk : null);
 /** After their game he shows him around; how he wants to watch the next ones is kept. */
-export function endLesson(s: PlayerSave, watch: "quick" | "full"): void {
+/** `knows`: he needs no guide, so every page is open. */
+export function endLesson(s: PlayerSave, watch: "quick" | "full", knows = false): void {
   if (s.friend?.talk !== "after") return;
+  if (knows) delete s.guide;
   delete s.friend.talk;
   s.done = null;
   s.view.cup = s.view.official = watch;
@@ -102,7 +104,7 @@ export function callTrial(s: PlayerSave): void {
     also.push(p.n);
     return p;
   });
-  const names = orgNamePoolFor(s.me.region, s.seed, "local", 4).filter((n) => n !== s.friend?.team && !done.some((t) => t.team === n));
+  const names = looseNames(s.me.region, s.seed).filter((n) => n !== s.friend?.team && !done.some((t) => t.team === n));
   s.invite = { team: rng.pick(names), mates };
   postOpen(s);
 }

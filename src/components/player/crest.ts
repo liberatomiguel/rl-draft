@@ -15,5 +15,12 @@ const his = (name: string): TeamCrest | undefined => {
   return t && t.name === name ? t.crest : undefined;
 };
 
+/** The crest he drew, or none: the one a name comes with is not his (PC138). */
+export const madeCrest = (name: string, crest?: TeamCrest): TeamCrest | undefined => {
+  if (!crest) return undefined;
+  const plain = rivalCrestFor(name, name);
+  return crest.id === plain.crestId && JSON.stringify(crest.colors) === JSON.stringify(plain.colors) ? undefined : crest;
+};
+
 /** Seeded by the name alone: the same team wears the same crest in an offer, on his card and in a bracket. */
 export const crestOfName = (name: string, made: TeamCrest | undefined = his(name)) => (made ? { crestId: made.id, colors: made.colors, abbrev: letters(name) } : rivalCrestFor(name, name));

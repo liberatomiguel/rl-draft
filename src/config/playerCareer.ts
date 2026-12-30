@@ -38,8 +38,6 @@ export const PC_CALENDAR = {
   qualifier: [1, 5],
   regional: [2, 6],
   open: [4, 8],
-  /** The smaller amateur cups: with the opens, about one weekend in two. */
-  cup: [2, 6],
   invite: 7,
   major: 9,
   window: 10,
@@ -133,10 +131,11 @@ export const PC_AGING = {
 export const PC_ENERGY = {
   max: 100,
   cost: { ranked: 13, train: 15, team: 12, scrim: 14, content: 9, rest: -34, camp: 24 } as Record<ActivityId, number>,
-  weekly: 8,
+  weekly: 11,
   cup: 9,
   /** The community's 1v1 cup, an evening from his room. */
   duel: 6,
+  duo: 6,
   official: 14,
   tryout: 12,
   trial: 8,
@@ -167,7 +166,31 @@ export const PC_MOOD = {
   out: -3,
 } as const;
 
-export const PC_FORM = { max: 10, decay: 0.82, perRating: 2.6, expected: 6.7 } as const;
+/**
+ * Recent performance. An event asks of him what a player of his level does against those opponents (`even` by size of
+ * the match, `perGap` for each point his side is ahead): playing as expected leaves it where it was. Every week it goes
+ * back a little towards the middle, and what he does himself moves it too.
+ */
+export const PC_FORM = {
+  max: 10,
+  decay: 0.85,
+  perRating: 3.6,
+  /** The mean rating of an even game, one, two and three a side (measured, PC129). */
+  even: { 1: 6.6, 2: 6.44, 3: 6.34 } as Record<number, number>,
+  perGap: 0.053,
+  /** The rating that keeps the coach's trust where it is. */
+  trust: 6.7,
+  gapMax: 8,
+  /** Going further than the bracket expected, a place in it. */
+  over: 0.35,
+  /** What a week leaves of it. */
+  week: 0.93,
+  /** A ranked night, the scrims, a training played well (grade B or over), a rest when he is tired. */
+  night: { good: 0.6, bad: -0.4 },
+  scrim: 0.4,
+  drill: 0.25,
+  rest: 0.4,
+} as const;
 
 // ---------------------------------------------------------------------------
 // The week
@@ -177,7 +200,7 @@ export type ActivityId = "ranked" | "train" | "team" | "scrim" | "content" | "re
 export const ACTIVITIES: readonly ActivityId[] = ["ranked", "train", "team", "scrim", "content", "camp", "rest"];
 
 export type RoutineId = "balanced" | "grinder" | "mechanics" | "team" | "recovery" | "creator";
-export type RoutineStep = { a: ActivityId; q?: QueueId; p?: ProgramId };
+export type RoutineStep = { a: ActivityId; q?: QueueId; p?: ProgramId; /** Scrims against stronger teams. */ up?: true };
 /** A week ready to use. "coach": the programme his weakest attribute asks for. */
 export const ROUTINES: Record<RoutineId, { chapter: number; blocks: readonly [RoutineStep, RoutineStep, RoutineStep] }> = {
   balanced: { chapter: 1, blocks: [{ a: "train" }, { a: "ranked", q: "3v3" }, { a: "rest" }] },
@@ -188,6 +211,25 @@ export const ROUTINES: Record<RoutineId, { chapter: number; blocks: readonly [Ro
   creator: { chapter: 4, blocks: [{ a: "content" }, { a: "ranked", q: "3v3" }, { a: "rest" }] },
 };
 export const ROUTINE_IDS = Object.keys(ROUTINES) as RoutineId[];
+
+export type WeekBlocks = readonly [RoutineStep, RoutineStep, RoutineStep];
+/**
+ * The weeks nobody planned, one after another (PC125): alone, with a team, and the week of an RLCS event or of a big
+ * cup. No two trainings in a row inside a week or from one to the next, and with a team there are scrims in every one.
+ */
+export const RHYTHM: { solo: readonly WeekBlocks[]; team: readonly WeekBlocks[]; big: WeekBlocks } = {
+  solo: [
+    [{ a: "train" }, { a: "ranked", q: "3v3" }, { a: "train" }],
+    [{ a: "ranked", q: "2v2" }, { a: "train" }, { a: "ranked", q: "3v3" }],
+  ],
+  team: [
+    [{ a: "scrim" }, { a: "train" }, { a: "ranked" }],
+    [{ a: "team" }, { a: "scrim", up: true }, { a: "train" }],
+    [{ a: "ranked" }, { a: "scrim" }, { a: "team" }],
+    [{ a: "train" }, { a: "scrim" }, { a: "ranked" }],
+  ],
+  big: [{ a: "scrim" }, { a: "team" }, { a: "ranked" }],
+};
 
 // ---------------------------------------------------------------------------
 // Training programmes
@@ -230,7 +272,7 @@ export const PC_TRAIN = {
   /** Played by hand, the block is worth up to this much more (nothing at a C). */
   hand: 0.25,
   /** Runs that open each level of a programme, and what a level adds to it. */
-  levels: [1, 4, 10, 20, 36],
+  levels: [1, 3, 7, 14, 24],
   perLevel: 0.02,
   /** Replays cost less energy than the rest. */
   light: 0.5,
@@ -241,6 +283,9 @@ export const PC_TRAIN = {
 // ---------------------------------------------------------------------------
 // Ranked
 // ---------------------------------------------------------------------------
+
+export type ContentKind = "live" | "video" | "guide";
+export type PostId = "win" | "learn" | "call" | "rival" | "clip" | "team" | "thanks" | "setup" | "rant" | "day";
 
 export type QueueId = "1v1" | "2v2" | "3v3";
 export const QUEUES: readonly QueueId[] = ["1v1", "2v2", "3v3"];
@@ -271,6 +316,13 @@ export const PC_RANK_MIN: Record<QueueId, readonly number[]> = {
   "3v3": [0, 595, 675, 755, 835, 915, 995, 1075, 1195, 1315, 1435, 1575, 1712, 1862],
 };
 
+/**
+ * Real people outside the RLCS (PC131): the pros of his region on the ladder, near the level they have, and the ones no
+ * team has this season, years before they are who they are. `ranked`: the chance of each seat of a game being one of them
+ * (`top`: at a pro's level). `cup`: the seats of an amateur lineup that has any; `teams`: the share of a field that does.
+ */
+export const PC_REAL = { ranked: 0.22, top: 0.55, near: 3.5, topFrom: 78, room: 1, cup: 2, teams: 0.6, small: 0.35 } as const;
+
 export const PC_RANKED = {
   /** Divisions in every rank but the last, each the same share of it. */
   divisions: 4,
@@ -284,6 +336,8 @@ export const PC_RANKED = {
   points: { mid: 10.5, by: 1.5, min: 6, max: 15 },
   /** The same for a game he plays by himself, with nobody at the controls: it moves him slowly, about as much up as down. */
   alone: { mid: 4, by: 1, min: 3, max: 5 },
+  /** Under what his level holds, a win pays more: a point for every `per` of MMR past `from`, up to `max` (PC130). */
+  climb: { from: 15, per: 14, max: 6 },
   /** Who the search finds: within half a rank of him, and now and then (`far`) up to `reach` times that. */
   lobby: { half: { "1v1": 30, "2v2": 55, "3v3": 55 } as Record<QueueId, number>, far: 0.18, reach: 2.6 },
   /** MMR a point of form is worth, up or down: about the same part of a rank in every queue. */
@@ -347,8 +401,8 @@ export const PC_RANKED = {
   partner: { rank: 7, again: 4 },
   /** Playing with the team pulls his 3v3 up to what his level holds: this share of the way for each block or series, from `min` points up. */
   team: { share: 0.05, min: 3 },
-  /** With a team, the coach's ranked night is 2v2 one week in so many; the others are 3v3. */
-  duosEvery: 3,
+  /** With a team, the queue of a ranked night nobody chose, by week: the three ladders in turn. */
+  nights: ["2v2", "3v3", "3v3", "1v1"] as readonly QueueId[],
   trail: 40,
 } as const;
 
@@ -594,7 +648,7 @@ export const PC_MECH = {
 // Events
 // ---------------------------------------------------------------------------
 
-export type CupId = "duel" | "local" | "community" | "open" | "contender" | "rising" | "finals" | "invite";
+export type CupId = "duel" | "duo" | "local" | "community" | "open" | "contender" | "rising" | "finals" | "invite";
 export interface CupDef {
   id: CupId;
   teams: 8 | 16;
@@ -608,6 +662,7 @@ export interface CupDef {
 }
 export const CUPS: Record<CupId, CupDef> = {
   duel: { id: "duel", teams: 8, level: 48.5, spread: 3, bo: 3, prize: 40, points: 0, xp: 0.45 },
+  duo: { id: "duo", teams: 8, level: 51, spread: 3, bo: 3, prize: 60, points: 0, xp: 0.45 },
   local: { id: "local", teams: 8, level: 52, spread: 4, bo: 3, prize: 150, points: 8, xp: 0.8 },
   community: { id: "community", teams: 8, level: 59, spread: 4, bo: 3, prize: 420, points: 18, xp: 0.9 },
   open: { id: "open", teams: 16, level: 63, spread: 5.5, bo: 5, prize: 900, points: 40, xp: 1 },
@@ -620,10 +675,12 @@ export const PC_CUPS = {
   /** Amateur level against the main regions. */
   regionShift: { NA: 0, EU: 0.5, SAM: 0, MENA: -1.5, OCE: -3, APAC: -4.5, SSA: -6 } as Record<Region, number>,
   /** Amateur points that open the higher cups. */
-  need: { duel: 0, local: 0, community: 8, open: 0, contender: 60, rising: 20, finals: 110, invite: 0 } as Record<CupId, number>,
+  need: { duel: 0, duo: 0, local: 0, community: 16, open: 0, contender: 100, rising: 40, finals: 160, invite: 0 } as Record<CupId, number>,
   /** The amateur ranking: place = 1 + places × e^(-points / scale). */
-  ranking: { places: 240, scale: 140 },
+  ranking: { places: 240, scale: 210 },
   keep: 0.7,
+  /** How far under a cup his team may be and still be sent to it: the weekly ones, and the big ones. */
+  reach: { weekly: 2, open: 4.5, rising: 6 },
 } as const;
 
 export type OfficialId = "qualifier" | "regional" | "major" | "worlds";
@@ -668,7 +725,7 @@ export const PC_OFFICIAL = {
 
 /** People who start following after an event the user wins, and the share of it by place. */
 export const PC_FANS = {
-  win: { duel: 5, local: 9, community: 26, open: 150, contender: 160, rising: 240, finals: 650, invite: 1600, qualifier: 260, regional: 2800, major: 11000, worlds: 40000 } as Record<
+  win: { duel: 5, duo: 6, local: 9, community: 26, open: 150, contender: 160, rising: 240, finals: 650, invite: 1600, qualifier: 260, regional: 2800, major: 11000, worlds: 40000 } as Record<
     CupId | OfficialId,
     number
   >,
@@ -683,7 +740,7 @@ export const PC_FANS = {
 
 /** Reputation, 0 to 100: what a result adds, by place as the fans, before what he already has slows it. */
 export const PC_REP = {
-  win: { duel: 0.2, local: 0.5, community: 1.1, open: 3.5, contender: 3, rising: 4, finals: 6, invite: 6, qualifier: 3, regional: 9, major: 18, worlds: 30 } as Record<CupId | OfficialId, number>,
+  win: { duel: 0.2, duo: 0.2, local: 0.5, community: 1.1, open: 3.5, contender: 3, rising: 4, finals: 6, invite: 6, qualifier: 3, regional: 9, major: 18, worlds: 30 } as Record<CupId | OfficialId, number>,
   mvp: 0.3,
   /** Every year some of it is forgotten. */
   keep: 0.86,
@@ -764,6 +821,10 @@ export const PC_TEAM = {
   poach: 0.4,
   scrims: 3,
   /** A bootcamp: weeks of wage, a floor, weeks between two, and what it is worth against a team session. */
+  /** A session with one mate: what he grows, the chemistry, and the share of the team's own session on the three parts. */
+  duo: { grow: 0.45, chem: 5, prep: 0.35 },
+  /** Another player in the place of a mate, in a team without a club: weeks between two, and the chemistry it costs. */
+  swap: { gap: 6, chem: 12, shown: 3, /** How far under the one who leaves he may be. */ under: 2.5 },
   camp: { wages: 1.5, floor: 1500, gap: 8, prep: 16, chem: 9, growth: 1.7 },
   /** Opponents of a scrim against his own team, by the level asked for. */
   scrimGap: { even: 0, up: 3.5 },
@@ -830,7 +891,7 @@ export const PC_OFFERS = {
   call: { value: 72, chance: 0.12 },
   counter: { base: 0.42, perPoint: 0.09, raise: 1.22 },
   /** The established lineup: his level, the cups behind him, and the odds a week. */
-  indie: { value: 60, cups: 4, points: 30, chance: 0.4, up: [1.5, 4], margin: [3, 16] },
+  indie: { value: 61, cups: 9, points: 60, weeks: 14, chance: 0.4, up: [1.5, 4], margin: [3, 16] },
   /** A club signs the whole lineup when its strength is this near the club's own. */
   whole: 2.5,
 } as const;
@@ -867,7 +928,8 @@ export const GEAR: Record<GearId, GearDef> = {
   /** His own training centre. */
   center: { price: [0, 220000, 700000, 1800000], step: [0, 0.06, 0.1, 0.13], chapter: [1, 6, 7, 7] },
   /** Energy a rest gives back, and comfort. */
-  home: { price: [0, 400, 5200, 34000, 180000, 750000], step: [0, 0.06, 0.12, 0.18, 0.24, 0.3], chapter: [1, 3, 4, 5, 6, 7] },
+  /** Not for sale (PC135): each chapter moves him. */
+  home: { price: [0, 0, 0, 0, 0, 0], step: [0, 0.06, 0.12, 0.18, 0.24, 0.3], chapter: [1, 2, 3, 4, 5, 6] },
 };
 export const GEAR_IDS = Object.keys(GEAR) as GearId[];
 /** The setup's tier shown for the room: Basic, Competitive, Professional, Performance. */
@@ -940,7 +1002,7 @@ export const BRANDS: Record<BrandId, { name: string; from: number }> = {
 export type DealGoal = "series" | "content" | "top8" | "goals";
 export const PC_DEALS = {
   /** Deals at the same time, by chapter. */
-  slots: { 4: 1, 5: 2, 6: 3, 7: 3 } as Record<number, number>,
+  slots: { 4: 1, 5: 1, 6: 2, 7: 3 } as Record<number, number>,
   chance: 0.3,
   offers: 2,
   /** Long enough that the brands write two or three times a season, not every month. */
@@ -1081,6 +1143,60 @@ export const PC_SCORE = {
 /** His inbox (PC90): how many letters it keeps. */
 export const PC_MAIL = { keep: 40 } as const;
 
+/**
+ * The chats (PC126). `keep` lines and `threads` people; one new subject a week at most (`chance`), and the same one not
+ * before `again` weeks. The guide: `late`, the week he shows training and ranked even to somebody who has done neither by hand; `space` blocks between two lessons, over after `guideTill`; `lead`: how many before he
+ * writes about anything else; `tired` and `form`: what makes him talk about them.
+ */
+export const PC_CHAT = { keep: 30, threads: 7, chance: 0.6, again: 14, space: 2, guideTill: 4, lead: 5, late: 3, tired: 45, form: 2.5 } as const;
+
+/**
+ * His posts (PC137), one a week at most, `shown` to pick from. `fans` + `pct` of the followers, times the `tier` it lands
+ * on (quiet, usual, viral); `later`: settled on the pitch with `end`. `patience`: weeks a word about the rival waits for him.
+ */
+const POST = { fans: 4, pct: 0.004, rep: 0, mood: 0, chem: 0, trust: 0, later: false };
+export const PC_SOCIAL = {
+  shown: 3,
+  keep: 12,
+  thanks: 200,
+  viral: 0.12,
+  quiet: 0.24,
+  perForm: 0.02,
+  tier: [0.35, 1, 4],
+  likes: 0.07,
+  patience: 20,
+  posts: {
+    win: { ...POST, fans: 10, pct: 0.012, rep: 0.3, mood: 2 },
+    learn: { ...POST, rep: 0.4, mood: 5 },
+    call: { ...POST, fans: 8, pct: 0.012, later: true },
+    rival: { ...POST, fans: 9, pct: 0.014, rep: -0.3, later: true },
+    clip: { ...POST, fans: 9, pct: 0.008 },
+    team: { ...POST, chem: 3 },
+    thanks: { ...POST, pct: 0.006, rep: 0.4, mood: 2 },
+    setup: { ...POST, fans: 6, pct: 0.006 },
+    rant: { ...POST, fans: 10, pct: 0.018, rep: -1.2, mood: 3, trust: -4 },
+    day: { ...POST, fans: 3, pct: 0.003, mood: 2 },
+  } as Record<PostId, typeof POST>,
+  end: { won: { fans: 14, pct: 0.02, rep: 1, mood: 4, trust: 1 }, lost: { fans: -4, pct: -0.012, rep: -1, mood: -5, trust: -2 } },
+  /** The reputation each name in the scene starts at. */
+  rep: [0, 5, 15, 30, 50, 70, 88],
+} as const;
+
+/**
+ * What he records with a studio (PC139): what each kind pays and brings of a session's money and followers, and the
+ * reputation. `every`: weeks between two days of it in a week nobody planned, by the studio's level.
+ */
+export const PC_CONTENT = {
+  kinds: { live: { money: 1.35, fans: 0.65, rep: 0 }, video: { money: 0.8, fans: 1.45, rep: 0 }, guide: { money: 0.8, fans: 0.7, rep: 0.5 } } as Record<ContentKind, { money: number; fans: number; rep: number }>,
+  every: [0, 2, 1, 1],
+} as const;
+
+/** The tournaments kept with their bracket (PC132): Majors and Worlds, and the rest. */
+export const PC_SHOW = { big: 6, rest: 4 } as const;
+
+/** The games inside the week's events (PC134): how far each opponent is from his own level; the others play at theirs. */
+export const PC_STORY_GAME = { fan: -6, kid: -4, cousin: -9, bot: 5, same: 0.5, older: 2, crew: -3, club: 0, proMost: 6 } as const;
+
 /** The friend who called him to play (PC84). */
 export const PC_FRIEND = {
   /** His overall by season. */
@@ -1109,8 +1225,22 @@ export const PC_TRIAL = {
   mates: [2, 0.6],
 } as const;
 
-/** The community's 1v1 cups, for somebody without a team: every other week from the first one, a little harder each time he wins one. */
-export const PC_DUEL = { first: 1, every: 2, perTitle: 2, most: 8, /** After this chapter he has better things to do. */ until: 2 } as const;
+/**
+ * The community's cups of one and of two: a little harder each time he wins one, and never under his own level by more
+ * than `under`. Without a team they are his weekends, in turn. With one they are on a weeknight, `side.every` weeks
+ * apart, whatever the weekend holds (`side.pro`: with a club). The 2v2 is always beside his friend.
+ */
+export const PC_DUEL = {
+  first: 1,
+  every: 2,
+  perTitle: 2,
+  most: 8,
+  under: 1.5,
+  /** Prize times this for every point of level over the first one, up to `prizeMax` times. */
+  prizeLevel: 0.12,
+  prizeMax: 8,
+  side: { every: 2, pro: 4, /** The block of the week it takes the place of (1: Wednesday and Thursday). */ step: 1 },
+} as const;
 
 export const PC_STORY = {
   /** The first chapter has less going on, so more happens. */
@@ -1189,7 +1319,7 @@ export const PC_WIRE = {
     meResult: 44, meUpset: 40, meMvp: 46, meSigned: 44, meLeft: 26, meSeat: 28, meLadder: 26, meEligible: 36, meAward: 54, meRecord: 18, meTryout: 24, meName: 30, meBoard: 24,
   } satisfies Record<WireKind, number>,
   /** The bigger the stage, the bigger the story. */
-  stage: { duel: 0.2, local: 0.5, community: 0.6, contender: 0.8, open: 0.9, rising: 0.95, invite: 1, finals: 1.05, qualifier: 0.85, regional: 1.1, major: 1.4, worlds: 1.8 } as Record<CupId | OfficialId, number>,
+  stage: { duel: 0.2, duo: 0.2, local: 0.5, community: 0.6, contender: 0.8, open: 0.9, rising: 0.95, invite: 1, finals: 1.05, qualifier: 0.85, regional: 1.1, major: 1.4, worlds: 1.8 } as Record<CupId | OfficialId, number>,
 } as const;
 
 /** The ambition of a season, one of three he picks at the end of the year before. Its prize goes to the attributes he is behind in, past what training still gives him. */

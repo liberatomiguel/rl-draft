@@ -1,5 +1,6 @@
 /** Player Career: the ten training programmes and the mechanics practised in them (PC31). Pure (a draft save is changed). */
 
+import { VARIANT_AT } from "@/config/playerDrills";
 import {
   MECHS,
   ORIGINS,
@@ -41,6 +42,10 @@ export const programKnown = (s: PlayerSave, id: ProgramId): boolean => s.known.p
 
 const levelAt = (runs: number): number => PC_TRAIN.levels.filter((n) => runs >= n).length;
 export const programLevel = (s: PlayerSave, id: ProgramId): number => levelAt(s.known.prog[id]?.n ?? 0);
+/** How many variations of its game he has, and the one the next run is (PC136): one after another. */
+export const variantsOf = (s: PlayerSave, id: ProgramId): number => VARIANT_AT.filter((n) => Math.max(1, programLevel(s, id)) >= n).length;
+export const variantNow = (s: PlayerSave, id: ProgramId): number => (s.known.prog[id]?.n ?? 0) % variantsOf(s, id);
+
 /** Runs into the level and what the next one asks, for a bar; null at the last. */
 export function programNext(s: PlayerSave, id: ProgramId): { at: number; of: number } | null {
   const n = s.known.prog[id]?.n ?? 0;

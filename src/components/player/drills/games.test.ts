@@ -13,10 +13,10 @@ const idle: Hand = () => ({});
 const good: Hand = (g) => g.ideal();
 const finger: Hand = (g) => g.ideal(true);
 
-async function play(id: DrillId, level: number, seed: number, hand: Hand): Promise<{ v: number; sec: number; marks: number; of: number }> {
+async function play(id: DrillId, level: number, seed: number, hand: Hand, v = 0): Promise<{ v: number; sec: number; marks: number; of: number }> {
   const entry = REGISTRY[id];
   const make = await (entry.kind === "canvas" ? entry : entry.fallback).load();
-  const g = make({ rng: createRng(seed), level, fx: quiet, w: PLAYER_EN.LAB.play });
+  const g = make({ rng: createRng(seed), level, v, fx: quiet, w: PLAYER_EN.LAB.play });
   let n = 0;
   for (; g.done === null && n < 60 / STEP; n++) g.step({ ...NO_INPUT, ...hand(g, n) });
   expect(g.done, `${id} ends`).not.toBeNull();
@@ -37,6 +37,19 @@ describe.each(Object.keys(REGISTRY) as DrillId[])("%s", (id) => {
     expect(mean(best.map((x) => x.sec))).toBeLessThan(30);
     // Doing nothing does not hold him there either.
     expect(mean(none.map((x) => x.sec))).toBeLessThan(33);
+  });
+
+  it.each([1, 2].flatMap((v) => [v + 1, 5].map((level) => [v, level] as const)))("variation %i at level %i is fair by key and by finger (PC136)", async (v, level) => {
+    const best = await Promise.all(SEEDS.map((x) => play(id, level, x, good, v)));
+    const touch = await Promise.all(SEEDS.map((x) => play(id, level, x, finger, v)));
+    const none = await Promise.all(SEEDS.map((x) => play(id, level, x, idle, v)));
+    const [a, b, c] = [best, touch, none].map((l) => mean(l.map((x) => x.v)));
+    if (process.env.DRILLS) console.log(id, "v", v, level, "good", a.toFixed(2), `${mean(best.map((x) => x.sec)).toFixed(1)}s`, "finger", b.toFixed(2), "idle", c.toFixed(2));
+    expect(a).toBeGreaterThan(level === 5 ? 0.8 : 0.9);
+    expect(b).toBeGreaterThan(0.78);
+    expect(c).toBeLessThan(0.15);
+    expect(mean(best.map((x) => x.sec))).toBeGreaterThan(17);
+    expect(mean(best.map((x) => x.sec))).toBeLessThan(33);
   });
 
   it("is played with arrows and space alone, and with a finger as well (PC97)", async () => {

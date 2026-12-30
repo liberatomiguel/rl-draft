@@ -2,13 +2,15 @@
 
 /** Player Career: the calendar. The next event leads; under it the season as a track, split by split, with who won what and how he did. */
 
+import { useState } from "react";
 import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { CUPS, PC_CUPS, PC_OFFICIAL, PC_TIME, type CupId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { seasonLabel } from "@/engine/player/calendar";
 import { homeRegion, nextCup, nextStop, seasonTrack, strongest, type SeasonPart, type WeekMark } from "@/engine/player/competeView";
-import { cupLevel, fieldOf, isCup, prospectPlace, sideOf } from "@/engine/player/events";
-import type { EventKind, PlayerSave } from "@/engine/player/types";
+import { showAt } from "@/engine/player/show";
+import { cupLevel, fieldOf, isCup, isSmall, prospectPlace, sideOf } from "@/engine/player/events";
+import type { EventKind, PlayerSave, Show } from "@/engine/player/types";
 import { teamId } from "@/engine/player/team";
 import { Hint } from "@/components/ui/Hint";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -18,6 +20,7 @@ import { cx } from "@/lib/util";
 import { FieldRow } from "../home/Lead";
 import { colorOf, eventName, num, placeText } from "../shared";
 import { Crest, Ground } from "./bits";
+import { DrawWindow } from "../event/DrawWindow";
 import { dayText } from "./day";
 
 function NextLead({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
@@ -63,7 +66,7 @@ function NextLead({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
 }
 
 /** One week of a split on the track. */
-function Stop({ C, s, m }: { C: PlayerCopy; s: PlayerSave; m: WeekMark }) {
+function Stop({ C, s, m, onOpen }: { C: PlayerCopy; s: PlayerSave; m: WeekMark; onOpen: (x: Show) => void }) {
   const A = C.ARENA;
   const now = m.state === "now";
   const past = m.state === "past" || (now && m.won !== null);
@@ -71,10 +74,12 @@ function Stop({ C, s, m }: { C: PlayerCopy; s: PlayerSave; m: WeekMark }) {
   const his = m.run && m.run.k === kind ? m.run : null;
   const big = m.rlcs === "regional" || m.rlcs === "major";
   const name = kind ? (isCup(kind) ? A.short.cup : A.short[kind]) : m.window ? A.short.window : null;
+  const show = past ? showAt(s, m.w, kind) : null;
   return (
     <li aria-current={now ? "date" : undefined} title={kind ? eventName(C, kind) : undefined} className={cx("relative flex min-w-0 flex-col items-center gap-1.5 text-center", !m.rlcs && !now && "max-sm:hidden", !m.rlcs && now && "max-sm:order-last max-sm:col-span-5 max-sm:mt-1 max-sm:flex-row max-sm:gap-3 max-sm:text-left")}>
       {/* the line he moves along */}
       <span aria-hidden className={cx("absolute inset-x-0 top-6 h-0.5", past ? "bg-line-strong" : "bg-line", !m.rlcs && "max-sm:hidden")} />
+      {show ? <button type="button" aria-label={`${eventName(C, show.kind, show.split)}: ${C.SHOW.draw}`} title={C.SHOW.draw} onClick={() => onOpen(show)} className="absolute inset-0 z-10 rounded-lg hover:bg-white/[0.06]" /> : null}
       <span className="relative grid h-12 place-items-center">
         {m.won ? (
           <Crest t={m.won} size="sm" className={cx("!size-12", now && "ring-2 ring-ink")} />
@@ -119,6 +124,7 @@ function Finals({ C, s, part }: { C: PlayerCopy; s: PlayerSave; part: SeasonPart
 
 function Track({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const A = C.ARENA;
+  const [open, setOpen] = useState<Show | null>(null);
   const parts = seasonTrack(s);
   const now = parts.find((p) => p.now)!;
   const splits = parts.filter((p) => p.split);
@@ -138,7 +144,7 @@ function Track({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
               <h3 className={cx("display text-lg font-bold leading-none max-sm:mb-1 max-sm:text-base sm:pt-4", p.now ? "text-ink" : "text-sub")}>{C.UI.split(p.split)}</h3>
               <ol className="grid grid-cols-5 gap-y-3 sm:grid-cols-10">
                 {p.weeks.map((m) => (
-                  <Stop key={m.w} C={C} s={s} m={m} />
+                  <Stop key={m.w} C={C} s={s} m={m} onOpen={setOpen} />
                 ))}
               </ol>
             </div>
@@ -146,6 +152,7 @@ function Track({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         </div>
         <Finals C={C} s={s} part={parts[4]} />
       </div>
+      <DrawWindow C={C} s={s} x={open} onClose={() => setOpen(null)} />
     </section>
   );
 }
@@ -220,7 +227,7 @@ function Amateur({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const T = C.COMPETE;
   const A = C.ARENA;
   const next = nextCup(s);
-  const cups = (Object.keys(CUPS) as CupId[]).filter((c) => c !== "invite" && c !== "open" && c !== "duel").sort((a, b) => PC_CUPS.need[a] - PC_CUPS.need[b]);
+  const cups = (Object.keys(CUPS) as CupId[]).filter((c) => c !== "invite" && c !== "open" && !isSmall(c)).sort((a, b) => PC_CUPS.need[a] - PC_CUPS.need[b]);
   return (
     <section className="panel p-4 sm:p-5">
       <h2 className="card-title flex items-center gap-1.5">

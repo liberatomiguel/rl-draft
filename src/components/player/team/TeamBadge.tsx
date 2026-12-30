@@ -16,13 +16,15 @@ import { clubColorOf } from "@/lib/orgColor";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
-import { crestOfName } from "../crest";
+import { crestOfName, madeCrest } from "../crest";
+import { orgLogoSrc } from "@/lib/assets";
 
 const CrestMaker = dynamic(() => import("@/components/career/wizard/CrestMaker"), { ssr: false, loading: () => <div aria-hidden className="h-96" /> });
 
 export interface Dress {
   name: string;
-  crest: TeamCrest;
+  /** The crest he drew; without one the team wears the standard mark (PC138). */
+  crest?: TeamCrest;
 }
 
 /** The crest a name comes with; `n`: another one of the same creator. */
@@ -31,10 +33,13 @@ export function readyCrest(name: string, n = 0): TeamCrest {
   return { id: crestId, colors };
 }
 
-export const dressColor = (d: Dress) => clubColorOf({ colors: d.crest.colors });
+export const dressColor = (d: Dress) => clubColorOf({ colors: crestOfName(d.name || "?", d.crest).colors });
 
 export function DressMark({ d, className }: { d: Dress; className?: string }) {
   const x = crestOfName(d.name || "?", d.crest);
+  const plain = d.crest ? null : orgLogoSrc("_octane-fallback", 128);
+  // eslint-disable-next-line @next/next/no-img-element
+  if (plain) return <img src={plain} alt="" width={128} height={128} className={cx("object-contain", className)} />;
   return <UserCrest crestId={x.crestId} colors={x.colors} abbrev={x.abbrev} size="lg" className={className} />;
 }
 
@@ -56,7 +61,7 @@ export function MakeCrest({ d, onChange }: { d: Dress; onChange: (d: Dress) => v
   const [n, setN] = useState(1);
   return (
     <CrestMaker
-      value={d.crest}
+      value={d.crest ?? readyCrest(d.name || "team")}
       abbrev={crestOfName(d.name || "?", d.crest).abbrev}
       onChange={(crest) => onChange({ ...d, crest })}
       onRandomize={() => {
@@ -70,7 +75,7 @@ export function MakeCrest({ d, onChange }: { d: Dress; onChange: (d: Dress) => v
 /** Later, from the team's page. */
 export function EditBadge({ C, s, onClose }: { C: PlayerCopy; s: PlayerSave; onClose: () => void }) {
   const t = s.team!;
-  const [d, setD] = useState<Dress>({ name: t.name, crest: t.crest ?? readyCrest(t.name) });
+  const [d, setD] = useState<Dress>({ name: t.name, crest: madeCrest(t.name, t.crest) });
   const ok = d.name.trim() === t.name || teamNameOk(s, d.name);
   return (
     <Modal
@@ -98,6 +103,11 @@ export function EditBadge({ C, s, onClose }: { C: PlayerCopy; s: PlayerSave; onC
         </span>
         <div className="min-w-0 flex-1">
           <NameField C={C} s={s} d={d} onChange={setD} />
+          {d.crest ? (
+            <Button variant="ghost" onClick={() => (sfx.click(), setD({ name: d.name }))} className="mt-2">
+              {C.DAY.plainCrest}
+            </Button>
+          ) : null}
         </div>
       </div>
       <MakeCrest d={d} onChange={setD} />

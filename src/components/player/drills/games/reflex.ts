@@ -1,12 +1,11 @@
 /** Defending, from inside the goal, like a training pack: the ball waits somewhere on the pitch and comes, sometimes off the side wall. He reads it, goes there and dives. */
 
-import { DRILLS, byLevel } from "@/config/playerDrills";
+import { byLevel, varied } from "@/config/playerDrills";
 import { arrow, type Game, type Input, type Make } from "../game";
 import { STEP, clamp, hypot, lerp, loft, mix, toward } from "../physics";
 import { share } from "../score";
 import { INK, track, type Stage } from "../stage";
 
-const D = DRILLS.reflex;
 const EYE = -1250;
 const FROM = 2500;
 /** The side wall, as near as the picture shows it. */
@@ -18,7 +17,8 @@ const JUMP = 285;
 /** The ring closes on the ball for this long before it comes. */
 const WAIT = 0.75;
 
-export const reflex: Make = ({ rng, level, fx, w }): Game => {
+export const reflex: Make = ({ rng, level, fx, w, v }): Game => {
+  const D = varied("reflex", v);
   const marks: number[] = [];
   const car = { x: 0, y: 0, vx: 0, vy: 0, to: null as number | null, up: 0 };
   const ball = { x: 0, y: 93, z: FROM, vx: 0, vy: 0, vz: 0, roll: 0 };

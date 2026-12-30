@@ -22,6 +22,8 @@ export interface DrillProps {
   drill: DrillId;
   /** 1 to 5: the programme's level. */
   level: number;
+  /** The variation (PC136). */
+  v?: number;
   /** The same seed is the same run. */
   seed: number;
   /** His colour, `#rrggbb`. */

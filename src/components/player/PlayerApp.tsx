@@ -9,6 +9,7 @@
 import { useEffect, useLayoutEffect } from "react";
 import { usePlayerCopy, type PlayerCopy } from "@/content/playerCopy";
 import { talkOf } from "@/engine/player/early";
+import { watchOf } from "@/engine/player/show";
 import type { PlayerSave, SessionState } from "@/engine/player/types";
 import { whenClockSettled } from "@/lib/gameClock";
 import { later, readyWhenIdle } from "@/lib/later";
@@ -93,6 +94,7 @@ const CreateScreen = later(() => import("./CreateScreen").then((m) => m.CreateSc
 const PlayerPage = later(() => import("./PlayerPage").then((m) => m.PlayerPage), <div className="min-h-[70svh]" />);
 const EventScreen = later(() => import("./EventScreen").then((m) => m.EventScreen), <StageWait />);
 const SessionStage = later(() => import("./SessionStage").then((m) => m.SessionStage), <StageWait />);
+const Watched = later(() => import("./event/BigStage").then((m) => m.Watched), <StageWait />);
 const EventReportPage = later(() => import("./report/EventReport").then((m) => m.Report), <StageWait />);
 const SeasonReviewPage = later(() => import("./SeasonReview").then((m) => m.SeasonReviewPage), <StageWait />);
 const Talk = later(() => import("./friend/Talk").then((m) => m.Talk), <StageWait />);
@@ -115,12 +117,15 @@ function Stage({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   if (s.phase === "event" && s.series) return <EventScreen C={C} s={s} />;
   if (s.session && onStage(s.session)) return <SessionStage key={`${s.session.key}:${s.session.stage ?? 0}`} C={C} s={s} />;
   if (s.report) return <EventReportPage key={s.report.key} C={C} s={s} r={s.report} />;
+  if (showsWatch(s)) return <Watched key={s.watch} C={C} s={s} x={watchOf(s)!} />;
   if (s.phase === "review" && s.review) return <SeasonReviewPage key={s.clock.s} C={C} s={s} />;
   if (s.path.fresh && !resultOf(s)) return <ChapterOpening key={s.path.fresh} C={C} s={s} n={s.path.fresh} />;
   if (talkOf(s)) return <Talk key={talkOf(s)} C={C} s={s} />;
   return null;
 }
-const staged = (s: PlayerSave) => s.phase === "retired" || Boolean((s.phase === "event" && s.series) || (s.session && onStage(s.session)) || s.report || (s.phase === "review" && s.review) || (s.path.fresh && !resultOf(s)) || talkOf(s));
+/** A Major or a Worlds he only watched, once nothing else is on. */
+const showsWatch = (s: PlayerSave) => s.phase === "week" && !s.session && !resultOf(s) && watchOf(s) !== null;
+const staged = (s: PlayerSave) => s.phase === "retired" || Boolean((s.phase === "event" && s.series) || (s.session && onStage(s.session)) || s.report || showsWatch(s) || (s.phase === "review" && s.review) || (s.path.fresh && !resultOf(s)) || talkOf(s));
 
 function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const where = useWhere();
@@ -168,7 +173,7 @@ function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     };
   }, [strip]);
   // A new page of the career starts at its top.
-  const page = `${staged(s)}:${s.session?.stage ?? 0}:${s.session?.key ?? s.series?.key ?? s.report?.key ?? talkOf(s) ?? (resultOf(s) ? "told" : null) ?? s.path.fresh ?? s.phase}`;
+  const page = `${staged(s)}:${s.session?.stage ?? 0}:${s.session?.key ?? s.series?.key ?? s.report?.key ?? (showsWatch(s) ? s.watch : null) ?? talkOf(s) ?? (resultOf(s) ? "told" : null) ?? s.path.fresh ?? s.phase}`;
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [page]);

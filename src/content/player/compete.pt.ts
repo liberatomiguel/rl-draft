@@ -76,6 +76,17 @@ export const ARENA_PT: typeof ARENA_EN = {
 };
 
 export const CLUB_PT: typeof CLUB_EN = {
+  mates: "Quem joga com você",
+  write: "Mensagem",
+  trainTwo: "Treinar juntos",
+  realOne: "Jogador real",
+  swap: "Trocar",
+  swapT: (n) => `Quem entra no lugar de ${n}?`,
+  swapD: (n) => `O trio recomeça em parte: o entrosamento cai ${n} pontos.`,
+  swapGo: "Trazer para o time",
+  swapMet: "vocês se conheceram na ranked",
+  swapIn: (w) => (w === 1 ? "Você pode trocar alguém na semana que vem." : `Você pode trocar alguém em ${w} semanas.`),
+  swapHint: "Em um time seu, quem joga é escolha sua. Um jogador novo custa entrosamento, e só dá para trocar um a cada poucas semanas.",
   // Team
   alone: "Livre para assinar",
   aloneD: (day) => `${stop(`A próxima janela abre em ${day}`)} Times independentes podem ligar antes.`,
@@ -86,6 +97,7 @@ export const CLUB_PT: typeof CLUB_EN = {
   yourSeat: "Joga quando você não joga",
   scrims: (v, weak) => (weak ? `Scrims: ${v}, o ponto fraco` : `Scrims: ${v}`),
   noScrims: "Ainda sem scrims",
+  kind: { loose: "Time sem org, sem salário", org: "Org profissional, paga salário" },
   fix: (f) => `As últimas scrims pediram ${f.toLowerCase()}. Treinar isso agora vale 35% mais.`,
   askScrims: "As scrims mostram o que trabalhar em seguida.",
   train: (f) => `Treinar ${f.toLowerCase()}`,

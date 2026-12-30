@@ -83,7 +83,7 @@ describe("the best of the world", () => {
       }
     }
   });
-  it("an amateur season has a cup every other weekend, and each split its own final", () => {
+  it("an amateur season has a cup every weekend or two, and each split its own final", () => {
     const x = structuredClone(kid);
     x.team = { ...x.team!, kind: "trio" };
     x.prospect = 500;
@@ -95,7 +95,7 @@ describe("the best of the world", () => {
     expect(weeks.filter((w) => cupsOpen(x, w).includes("rising"))).toEqual([12, 22, 32]);
     // A season from before the finals moved plays them once.
     x.runs = [{ k: "finals", split: 0, w: 34, team: "", place: 4, rating: 6 }];
-    expect(cupsOpen(x, 36)).toEqual([]);
+    expect(cupsOpen(x, 36)).not.toContain("finals");
   });
   it("knows where he stands, on the list or under it", () => {
     const s = reviews[reviews.length - 1];

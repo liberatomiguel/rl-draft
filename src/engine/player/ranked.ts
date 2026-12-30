@@ -130,9 +130,12 @@ export function gamePoints(s: PlayerSave, won: boolean, lobby: number, alone = f
   return (won ? 1 : -1) * Math.round(clampN(mid + (won ? by : -by) * lobby, min, max) + owl);
 }
 
+/** What a win pays on top while his rank is behind his level. */
+export const climbOf = (s: PlayerSave, q: QueueId): number => Math.round(clampN((heldMmr(s, q) - s.me.q[q].mmr - R.climb.from) / R.climb.per, 0, R.climb.max));
+
 /** Where a game would leave his MMR. */
 export function afterGame(s: PlayerSave, q: QueueId, won: boolean, lobby: number, alone = false): number {
-  return s.me.q[q].mmr + gamePoints(s, won, lobby, alone);
+  return s.me.q[q].mmr + gamePoints(s, won, lobby, alone) + (won && !alone ? climbOf(s, q) : 0);
 }
 
 /** Book a game against that lobby. `alone`: he was not there to play it. Returns what it moved. */
@@ -169,7 +172,7 @@ export function teamRating(s: PlayerSave): number {
 }
 
 /** The queue of a ranked night nobody chose one for. */
-export const nightQueue = (s: PlayerSave): QueueId => (s.team && weekNo(s.clock.s, s.clock.w) % R.duosEvery === 0 ? "2v2" : "3v3");
+export const nightQueue = (s: PlayerSave): QueueId => (s.team ? R.nights[weekNo(s.clock.s, s.clock.w) % R.nights.length] : "3v3");
 
 /** What a queue teaches today: less when he plays far under his level. */
 export function rankedXp(s: PlayerSave, q: QueueId): number {

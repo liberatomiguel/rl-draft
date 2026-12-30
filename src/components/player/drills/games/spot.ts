@@ -1,13 +1,12 @@
 /** Replay analysis, from above: the play runs and stops. Find the man out of place, or say where the ball crosses the line; then it runs on and shows it. */
 
-import { DRILLS, byLevel } from "@/config/playerDrills";
+import { byLevel, varied } from "@/config/playerDrills";
 import { type Game, type Input, type Make } from "../game";
 import { STEP, clamp, lerp } from "../physics";
 import { share } from "../score";
 import { INK, type Stage } from "../stage";
 import { BALL, CAR, FIELD, dist, places } from "./cover";
 
-const D = DRILLS.spot;
 interface P {
   x: number;
   y: number;
@@ -33,7 +32,8 @@ export function along(list: readonly P[], k: number): P {
   }
   return list[0];
 }
-export const spot: Make = ({ rng, level, fx, w }): Game => {
+export const spot: Make = ({ rng, level, fx, w, v }): Game => {
+  const D = varied("spot", v);
   const run = byLevel(D.run, level);
   const think = byLevel(D.think, level);
   const marks: number[] = [];

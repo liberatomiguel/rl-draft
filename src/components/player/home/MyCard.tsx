@@ -11,13 +11,14 @@ import type { PlayerCopy } from "@/content/playerCopy";
 import { baseRarityOf } from "@/engine/cards";
 import { ageAt } from "@/engine/player/calendar";
 import { overallOf } from "@/engine/player/growth";
+import { repLevel } from "@/engine/player/social";
 import { bestQueue } from "@/engine/player/ranked";
 import type { PlayerSave } from "@/engine/player/types";
 import { CountryChip } from "@/components/ui/Badge";
 import { RankBadge } from "@/components/ui/RankBadge";
 import { cx } from "@/lib/util";
 import { CarStage } from "../garage/CarStage";
-import { TeamMark, colorOf, go, num, ovrText, rankOf, rankFull } from "../shared";
+import { TeamMark, colorOf, compact, go, num, ovrText, rankOf, rankFull } from "../shared";
 
 export function MyCard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const D = C.DAY;
@@ -68,6 +69,16 @@ export function MyCard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
               <span className="block truncate text-[15px] font-semibold text-ink">{C.MECH[sign].n}</span>
             </span>
           ) : null}
+        </span>
+      </button>
+      <button type="button" onClick={() => go("player", "social")} className="panel mt-2 grid w-full grid-cols-2 px-4 py-2.5 text-left transition-colors hover:bg-white/[0.04] lg:hidden">
+        <span>
+          <span className="display block text-xl font-bold tabular-nums leading-none text-ink">{compact(C, s.me.fans)}</span>
+          <span className="mt-1 block text-[13px] leading-tight text-sub">{C.SOCIAL.followers(s.me.fans)}</span>
+        </span>
+        <span>
+          <span className="display block text-xl font-bold tabular-nums leading-none text-ink">{Math.floor(s.me.rep)}</span>
+          <span className="mt-1 block text-[13px] leading-tight text-sub">{C.SOCIAL.repName[repLevel(s.me.rep)]}</span>
         </span>
       </button>
     </section>

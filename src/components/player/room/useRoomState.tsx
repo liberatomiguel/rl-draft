@@ -36,7 +36,7 @@ export function useRoomState(s: PlayerSave): { state: RoomState; crest: ReactNod
     chapter: s.path.ch,
     color: c.accent,
     ink: c.ink,
-    crest: org ? orgLogoSrc(org, 256) : drawn,
+    crest: org ? orgLogoSrc(org, 256) : (drawn ?? (club ? orgLogoSrc("_octane-fallback", 256) : null)),
     emblem: rankSrc("profile", PC_RANKS[peakRank(s)].art),
     screen: SCREEN_SRC,
     titles,

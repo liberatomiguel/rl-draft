@@ -6,7 +6,7 @@
 
 import { PC_ORG, PC_PATH, type CupId } from "@/config/playerCareer";
 import type { EventKind, PlayerSave } from "./types";
-import { addMood } from "./life";
+import { addMood, moveHome } from "./life";
 import { news } from "./news";
 import { legacyOf, legacyTier } from "./legacy";
 import { clampN } from "./rand";
@@ -162,6 +162,7 @@ export function checkPath(s: PlayerSave): void {
   if (to > s.path.ch) {
     s.path.ch = to;
     s.path.fresh = to;
+    moveHome(s);
     s.path.at.push({ n: to, s: s.clock.s, w: s.clock.w });
     news(s, "chapter", { n: to });
   }

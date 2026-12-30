@@ -5,7 +5,7 @@
 import { MECHS, PROGRAMS, type ProgramDef, type ProgramId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { mechNow, nextWork } from "@/engine/player/profileView";
-import { mechLevel, mechTarget, programKnown, programLevel, programNext, programOpen } from "@/engine/player/programs";
+import { mechLevel, mechTarget, programKnown, programLevel, programNext, programOpen, variantNow, variantsOf } from "@/engine/player/programs";
 import type { PlayerSave, StatKey } from "@/engine/player/types";
 import { blockCost } from "@/engine/player/week";
 import { PhoneTabs } from "@/components/ui/PhoneTabs";
@@ -54,6 +54,7 @@ function Lead({ C, s, train, p, k }: { C: PlayerCopy; s: PlayerSave; train: Trai
             <>
               <span className="tabular-nums">{S.level(programLevel(s, p.id))}</span>
               <span className="tabular-nums">{toNext(C, s, p.id)}</span>
+              {variantsOf(s, p.id) > 1 ? <span>{C.LAB.today(C.LAB.variant[p.drill][variantNow(s, p.id)])}</span> : null}
               <span>{S.grade(C.DRILL.grade[known.best])}</span>
             </>
           ) : (

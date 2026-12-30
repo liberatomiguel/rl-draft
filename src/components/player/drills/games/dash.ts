@@ -1,16 +1,16 @@
 /** Mechanics, from the side: a line of ramps, each throws him a different height. The flip on the landing is a wavedash: it keeps him fast. */
 
-import { DRILLS, byLevel } from "@/config/playerDrills";
+import { byLevel, varied } from "@/config/playerDrills";
 import type { Game, Input, Make } from "../game";
 import { STEP, clamp, mix, toward } from "../physics";
 import { share } from "../score";
 import { INK, track, type Stage } from "../stage";
 
-const D = DRILLS.dash;
 const GROUND = 40;
 const RAMP = { l: 230, h: 74 } as const;
 
-export const dash: Make = ({ rng, level, fx, w }): Game => {
+export const dash: Make = ({ rng, level, fx, w, v }): Game => {
+  const D = varied("dash", v);
   const guide = byLevel(D.guide, level);
   const car = { x: 0, y: GROUND, vx: D.speed[0] + 200, vy: 0, a: 0, spin: 0 };
   const marks: number[] = [];

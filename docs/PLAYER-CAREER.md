@@ -3,7 +3,7 @@
 Written from scratch on 2026-12-22, redesigned on 2026-12-23 after Miguel's
 second design document (GDD v2: chapters, flow, calendar, training, matches,
 economy), every screen made again on 2026-12-24, and the days,
-ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC124 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
+ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC139 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
 discarded. This file is the design and the map; numbers live in
 `src/config/playerCareer.ts`.
 
@@ -218,6 +218,22 @@ presses: they do move the calendar and stop for whatever needs an answer.
 - **PC122 The psycho (Miguel, 29/12).** After the side wall shot, 84 of mechanics. On the stage it was part of the double tap: who had the double tap and not this one does not do it any more.
 - **PC123 The first team comes whole (Miguel, 29/12: "já vir com dois players que te chamaram").** `meet.calls`: every team whose trial he passed, with the two who tried him out; with none, somebody he met in ranked and one more. It replaces the choice of a third. `callsOf` reads the saves from before; `partner`, `thirds` and `names` are still written for older versions.
 - **PC124 The arena follows the game's number (Miguel, 29/12).** `viewerArenaOf`, the same rotation in the three modes: Night Stadium, Temple, Arc Dome, Park, Downtown, Neon District, Grand Stadium. Game 4 is always Park, games skipped or not.
+- **PC125 to PC139 (Miguel, 30/12): chapters 2 and 3 were repetitive.** Measured before touching anything: chapter 2 had 1 scrim and 36 trainings, up to 6.7 in a row, 14 weekends with nothing and a form of -4.8; chapter 3 had no scrim at all.
+- **PC125 The week has a rhythm.** `RHYTHM`: weeks alone, with a team, and of something big, one after the other. With a team there are scrims in every one and never two trainings in a row. Every weekend has a cup from the first team on (`reach` says which cup his team is sent to); a club keeps the RLCS calendar. A week he planned himself (`plan.own`) is never touched.
+- **PC126 Chats, and his friend as the guide.** `chat.ts`: his friend, his mates and his rival write, and he answers. In the first weeks the friend opens the pages one at a time, when each starts to matter (`LESSONS`), and "I know all this" ends it. A real player never speaks in a chat (PC90): his row has no conversation.
+- **PC127 Cups of one and of two beside the team's.** Without a team they are the weekends; with one, a weeknight every second week (every fourth in a club). The 2v2 is always with his friend, from chapter 1.
+- **PC128 Another player in a mate's place**, in a team without a club: three names, one of them a real player when there is any near, at the cost of chemistry. An afternoon with one mate makes that one better.
+- **PC129 A fair form.** It asked for a rating of 6.7 of everybody, against anybody, and an even 3v3 gives 6.34: it fell on its own. It now asks what his level does against those opponents, fades to the middle, and scrims, good drills, ranked nights and rest move it.
+- **PC130 The ladder pays more to who is under his level** (`PC_RANKED.climb`), and the three queues take turns.
+- **PC131 More real people**: on the ladder near the level they have, in the lineups of amateur cups and among the replacements. Before their RLCS years they are nobody's players, so they fit.
+- **PC132 Every cup keeps its bracket**, during it, in its report and in the calendar.
+- **PC133 A stage for the Majors and Worlds.** The ones he plays open with the field, the group and the season's road; the ones he misses can be watched: champion, bracket, MVP, headline.
+- **PC134 A game inside an event is played on the stage**, with the consequences told before for a win and a loss. Eighteen events have one.
+- **PC135 The house comes with the chapter**, never bought and never down; the things in it are.
+- **PC136 A training has variations by level** (three each, `VARIANT_AT`): once open they take turns. The levels come sooner.
+- **PC137 The Social page**: followers, the name he has in the scene, and one post a week out of three. It can go quiet, usual or viral, and what he promised is settled on the pitch, for or against.
+- **PC138 A team without an org is not a club.** No org: no wage, a loose name, and the standard Octane of the draft, unless he draws a crest. An org: a wage, its logo or crest, and a name that says so (Gaming, Esports). `names.ts`; `heal` renames the invented orgs of older saves. One sponsor at a time until chapter 5, two in 6, three in 7.
+- **PC139 Content is in sight.** With a studio, Home has a Content tab, the week puts a day for it in the place of a training (never in the week of something big), and the Social page says what it is and what each kind brings: a live pays more, a video brings more people, teaching a play gives reputation.
 - **PC112 The amateur year (Miguel, 29/12: "a ideia é sentir uma progressão mesmo, começando de baixo").** The RLCS stays at fifteen, its real age limit. Until then there is a cup every other weekend, each split closes with the Rising Cup and the year with the Season Finals. Prizes go up by the size of the cup and start very low, over the raise of PC105's version.
 
 ## Loop
@@ -317,6 +333,9 @@ Screens are in `src/components/player`; the area and the view live in the URL's 
 | Chapters, what to do next | `chapters`, `guide` | `Chapter`, `HomeArea`, `home/`, `Rail` (pages in `pages.ts`, drawn by `PlayerPage`) |
 | Week, routine | `week`, `flow`, `days` | `home/Day`, `home/Weeks`, `Routine` |
 | Decisions | `story`, `offers`, `life` | `home/Ask` |
+| Chats, the guide | `chat` | `chat/` |
+| Posts, reputation, content | `social`, `life` (`contentYield`) | `social/` |
+| Majors and Worlds, kept brackets | `show` | `event/`, `report/` |
 | Training, mechanics | `programs`, `growth`, `config/playerDrills` | `Drills`, `drills/`, `profile/` |
 | Ranked, scrims, tryouts | `ranked`, `session`, `scouts`, `board` (top 100) | `home/Score`, `compete/Ranked` |
 | Events, matches | `bracket`, `events`, `match`, `moments`, `preview` | `EventScreen`, `MatchRun`, `match/`, `Plan`, `report/EventReport` |

@@ -2690,3 +2690,8 @@ Status: #378 built on `feat/friends-league` as a prototype for Miguel to play; n
   - **The loss this accepts:** when both devices played the same career apart, the shorter branch is dropped. The last copy replaced or removed with play the account never saw stays in `rocket-draft:career-cloud-backup:v1` (one copy, no screen).
   - **Rows of `career_saves` must never be pruned by hand** (BACKLOG: its size): a missing row now reads as "deleted on another device".
   - **Records from before this version are read with care** (`bySlot`): a row that now holds another career may only mean that the player had answered "keep this device's", so the career here is kept, not removed.
+
+## 2026-12-30 — a champion's paper, a team without an org (v2.4.17)
+
+- **#457 (Miguel, 30/12: "os majors e worlds que você joga devem ser bonitos e especiais").** Paper falls once on the champion of a Major or a Worlds in the Player Career (`.paper`, `BigStage`), the only place in the mode that has it. Transform and opacity only, over in three seconds, and none with reduced motion or the lite effects.
+- **#458 (Miguel, 30/12).** In the Player Career a team without an org wears the draft's standard Octane instead of an invented crest, so a crest or a logo always means an org that pays, or one he drew himself. The rest of the design is in `PLAYER-CAREER.md`, PC125 to PC139.

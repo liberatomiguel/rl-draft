@@ -3,13 +3,12 @@
  * far post. When the ball moves on they turn: the first goes out wide and back to the far post, and the other two step up.
  */
 
-import { DRILLS, byLevel } from "@/config/playerDrills";
+import { byLevel, varied } from "@/config/playerDrills";
 import { arrow, type Game, type Input, type Make } from "../game";
 import { STEP, clamp, hypot, lerp, mix, toward, turnTo } from "../physics";
 import { share } from "../score";
 import { INK, type Stage } from "../stage";
 
-const D = DRILLS.cover;
 /** The pitch in its real shape, 8 by 10, with cars three times their size so that they read. */
 export const FIELD = { hw: 2050, end: 2560, goal: 450 } as const;
 export const CAR = 370;
@@ -55,7 +54,8 @@ const [FIRST, SECOND, THIRD] = [0, 1, 2] as const;
 /** Who was first is third next, and the others step up. */
 const turned = (role: number) => (role + 2) % 3;
 
-export const cover: Make = ({ rng, level, fx, w }): Game => {
+export const cover: Make = ({ rng, level, fx, w, v }): Game => {
+  const D = varied("cover", v);
   let time = byLevel(D.time, level);
   const show = byLevel(D.show, level);
   const call = byLevel(D.call, level);

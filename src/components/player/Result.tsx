@@ -8,11 +8,12 @@ import { Badge } from "@/components/ui/Badge";
 import { formatMoney } from "@/lib/format";
 import { cx } from "@/lib/util";
 import { GameChips } from "./match/Numbers";
-import { ActIcon, Gains, compact, num, rankText, signed } from "./shared";
+import { ActIcon, Gains, compact, eventName, num, rankText, signed } from "./shared";
 
 /** The one figure of a block, for the week's strip. */
 export function blockFigure(C: PlayerCopy, b: BlockLog): { t: string; good?: boolean } {
   if (b.out) return { t: C.DONE.out };
+  if (b.cup) return { t: C.place(b.place ?? 0), good: b.place === 1 };
   if (b.a === "ranked") return { t: C.DONE.mmr(b.mmr ?? 0), good: (b.mmr ?? 0) > 0 };
   if (b.a === "scrim") return { t: C.DONE.record(b.wins ?? 0, (b.games ?? 0) - (b.wins ?? 0)) };
   if (b.a === "content") return { t: `+${formatMoney(b.money ?? 0)}`, good: true };
@@ -21,7 +22,7 @@ export function blockFigure(C: PlayerCopy, b: BlockLog): { t: string; good?: boo
   return top ? { t: `${C.ATTR[top[0] as keyof PlayerCopy["ATTR"]]} ${signed(C, top[1] ?? 0, 2)}`, good: true } : { t: C.HOME.done };
 }
 
-export const blockName = (C: PlayerCopy, b: Pick<BlockLog, "a" | "q" | "p">): string => (b.a === "ranked" && b.q ? `${C.ACT.ranked.n} ${C.QUEUE[b.q]}` : b.a === "train" && b.p ? C.PROGRAM[b.p].n : C.ACT[b.a].n);
+export const blockName = (C: PlayerCopy, b: Pick<BlockLog, "a" | "q" | "p" | "c"> & { cup?: BlockLog["cup"] }): string => (b.cup ? eventName(C, b.cup) : b.a === "ranked" && b.q ? `${C.ACT.ranked.n} ${C.QUEUE[b.q]}` : b.a === "content" && b.c ? C.SOCIAL.record[b.c] : b.a === "train" && b.p ? C.PROGRAM[b.p].n : C.ACT[b.a].n);
 
 export function Result({ C, s, d }: { C: PlayerCopy; s: PlayerSave; d: BlockDone }) {
   const D = C.DONE;

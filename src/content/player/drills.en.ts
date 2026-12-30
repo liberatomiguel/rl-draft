@@ -1,6 +1,21 @@
 /** Player Career strings (EN): the training games. PT twin: `drills.pt.ts`. */
 
 export const LAB_EN = {
+  /** The variations of each game, in the order they open (PC136). */
+  variant: {
+    rings: ["Ring to ring", "Narrow tunnel", "Up and down"],
+    aim: ["Open goal", "Slow ball, small corner", "Ball on the run"],
+    reflex: ["Shots from anywhere", "Off the side wall", "Straight rockets"],
+    combo: ["Ball on the roof", "Uneven boards", "Rough ground"],
+    dash: ["Ramps", "High ramps", "Low and fast"],
+    beat: ["Wall on the beat", "Slow and exact", "Double time"],
+    cover: ["First, second, third", "Fast rotation", "Nobody calls it"],
+    pass: ["Find the open mate", "Marked close", "One moment to pass"],
+    nerve: ["Zero seconds", "Heavy ball", "Man on your back"],
+    spot: ["Find the mistake", "Fast replay", "Less time to answer"],
+  },
+  today: (n: string) => `Today: ${n}`,
+  newVariant: (n: string) => `New variation of this training: ${n}`,
   // `d`: what to do, in one line, with the control under it. `keys`: on a computer. `touch`: on a phone.
   how: {
     combo: { n: "Roof carry", d: "Keep the ball on the roof and flick it over each board", keys: [["←→", "Balance"], ["Space", "Flick"]], touch: "Arrows to balance, Flick before each board" },

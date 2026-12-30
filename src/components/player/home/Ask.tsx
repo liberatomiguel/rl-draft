@@ -9,7 +9,7 @@ import { useState, type ReactNode } from "react";
 import { PC_ENERGY, STATS } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { mmrOfLevel } from "@/engine/player/ranked";
-import { settleFx, storyOf } from "@/engine/player/story";
+import { gameFx, settleFx, storyOf } from "@/engine/player/story";
 import { callsOf, teamNameOk } from "@/engine/player/offers";
 import type { Meet, PlayerSave, StoryFx, TrialTeam } from "@/engine/player/types";
 import { CountryChip } from "@/components/ui/Badge";
@@ -26,7 +26,7 @@ import { Dock } from "../compete/bits";
 import { Field } from "../profile/Field";
 import { colorOf, go, num, ovrText, rankOf, rankText } from "../shared";
 import { Offers } from "../team/Offers";
-import { AGAIN, DressMark, MakeCrest, NameField, dressColor, readyCrest, type Dress } from "../team/TeamBadge";
+import { AGAIN, DressMark, MakeCrest, NameField, dressColor, type Dress } from "../team/TeamBadge";
 import { HeavyTap } from "@/components/ui/HeavyTap";
 
 /** What an effect does, one thing on each line. */
@@ -116,7 +116,19 @@ function StoryAsk({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
               playerActions.answer(i);
             }}
           >
-            {c.risk ? (
+            {c.game ? (
+              <span className="block">
+                <span className="block text-[15px] font-semibold">{C.STORY.game(c.game.bo, C.QUEUE[c.game.q])}</span>
+                <span className="mt-3 grid grid-cols-2 gap-4">
+                  {[true, false].map((won) => (
+                    <span key={String(won)} className="block">
+                      <span className="mb-1 block text-[13px] text-sub">{won ? D.ifWin : D.ifLose}</span>
+                      <Lines C={C} fx={gameFx(s, c, won)} />
+                    </span>
+                  ))}
+                </span>
+              </span>
+            ) : c.risk ? (
               <span className="block">
                 <span className="block text-[15px] font-semibold">{D.risk(Math.round(c.risk.p * 100))}</span>
                 <span aria-hidden className="mt-2 flex h-2 overflow-hidden rounded-full bg-bad/70">
@@ -152,7 +164,7 @@ export function StoryResult({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     <section role="status" className="rise-in panel flex flex-wrap items-baseline gap-x-6 gap-y-1.5 px-4 py-3 text-ink">
       <h2 className="text-[17px] font-semibold">
         {t.c[x.choice]}
-        {x.won === undefined ? null : <span className={cx("ml-2", x.won ? "text-good" : "text-bad")}>{x.won ? C.STORY.good : C.STORY.bad}</span>}
+        {x.won === undefined ? null : <span className={cx("ml-2", x.won ? "text-good" : "text-bad")}>{storyOf(x.id)?.choices[x.choice]?.game ? (x.won ? C.STORY.gameWon : C.STORY.gameLost) : x.won ? C.STORY.good : C.STORY.bad}</span>}
       </h2>
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[15px] font-semibold">
         {fxLines(C, x.fx).map((l) => (
@@ -189,7 +201,7 @@ function Seat({ C, name, country, o, you }: { C: PlayerCopy; name: string; count
 function MeetAsk({ C, s, m }: { C: PlayerCopy; s: PlayerSave; m: Meet }) {
   const D = C.DAY;
   const calls = callsOf(m);
-  const dressOf = (i: number): Dress => ({ name: calls[i].team, crest: readyCrest(calls[i].team) });
+  const dressOf = (i: number): Dress => ({ name: calls[i].team, });
   const [at, setAt] = useState(0);
   const [d, setD] = useState<Dress>(() => dressOf(0));
   const [own, setOwn] = useState(false);

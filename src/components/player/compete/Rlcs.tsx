@@ -13,12 +13,13 @@ import { rivalTeam, rlcsReady } from "@/engine/player/events";
 import { overallOf } from "@/engine/player/growth";
 import { calledOff } from "@/engine/player/press";
 import { rivalOn } from "@/engine/player/team";
-import type { PlayerSave, Region } from "@/engine/player/types";
+import type { PlayerSave, Region, Show } from "@/engine/player/types";
 import { CountryChip } from "@/components/ui/Badge";
 import { Tabs } from "@/components/ui/Tabs";
 import { TrophyIcon } from "@/components/ui/icons";
 import { cx } from "@/lib/util";
 import { TeamMark, colorOf, eventName, go, num, turn } from "../shared";
+import { DrawWindow } from "../event/DrawWindow";
 import { dayText } from "./day";
 import { Crest, Ground, barOf, colorOfTeam } from "./bits";
 import { WorldBest } from "./WorldBest";
@@ -197,8 +198,10 @@ function Rival({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
 
 function Shelf({ C, s, region }: { C: PlayerCopy; s: PlayerSave; region: Region }) {
   const T = C.COMPETE;
+  const drawOf = (c: PlayerSave["champions"][number]) => s.shows?.find((x) => x.s === s.clock.s && x.kind === c.k && x.split === c.split && (c.r === null || x.region === c.r)) ?? null;
   // The newest first; the same event of the other regions belongs to their own tab.
   const now = s.champions.filter((c) => c.r === null || c.r === region).reverse();
+  const [open, setOpen] = useState<Show | null>(null);
   const refOf = (ref: string, n: string) => ({ id: s.scene.orgs[ref]?.real ? ref : null, n });
   return (
     <section className="panel p-4 sm:p-5">
@@ -213,6 +216,11 @@ function Shelf({ C, s, region }: { C: PlayerCopy; s: PlayerSave; region: Region 
                 <span className="min-w-0">
                   <span className="block truncate text-[15px] font-semibold leading-tight text-ink">{c.n}</span>
                   <span className="mt-0.5 block text-[13px] leading-tight text-sub">{eventName(C, c.k, c.split)}</span>
+                  {drawOf(c) ? (
+                    <button type="button" onClick={() => setOpen(drawOf(c))} className="mt-1 text-[13px] font-semibold text-ink underline underline-offset-4">
+                      {C.SHOW.draw}
+                    </button>
+                  ) : null}
                 </span>
               </li>
             );
@@ -221,6 +229,7 @@ function Shelf({ C, s, region }: { C: PlayerCopy; s: PlayerSave; region: Region 
       ) : (
         <p className="mt-2 text-[15px] text-sub">{T.noChampions}</p>
       )}
+      <DrawWindow C={C} s={s} x={open} onClose={() => setOpen(null)} />
       {s.worldsWinners.length ? (
         <>
           <h3 className="mt-5 flex items-center gap-2 border-t border-line pt-4 text-[15px] font-semibold text-ink">

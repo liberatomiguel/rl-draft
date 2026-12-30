@@ -7,9 +7,10 @@
 
 import type { ReactNode } from "react";
 import { PC_MECH, PC_TIME, PC_TRAIN, STATS, type QueueId } from "@/config/playerCareer";
+import { VARIANT_AT } from "@/config/playerDrills";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { BOX } from "@/engine/player/match";
-import { mechDef, programLevel } from "@/engine/player/programs";
+import { mechDef, programDef, programLevel } from "@/engine/player/programs";
 import type { BlockDone, PlayerSave } from "@/engine/player/types";
 import { RankBadge } from "@/components/ui/RankBadge";
 import { sfx } from "@/lib/sfx";
@@ -21,7 +22,7 @@ import { divisionsUp } from "@/engine/player/ranked";
 import { colorOf, compact, num, RankBar, rankFull, rankOf, rankText, signed } from "../shared";
 import { queuesText, searchRanked } from "./queues";
 
-const TOLD: readonly BlockDone["kind"][] = ["ranked", "train", "scrim", "tryout", "friend", "trial"];
+const TOLD: readonly BlockDone["kind"][] = ["ranked", "train", "scrim", "tryout", "friend", "trial", "story"];
 /** A result waits to be read. */
 export const resultOf = (s: PlayerSave): BlockDone | null => (s.done && !s.session && TOLD.includes(s.done.kind) ? s.done : null);
 
@@ -104,6 +105,7 @@ export function Results({ C, s, d }: { C: PlayerCopy; s: PlayerSave; d: BlockDon
   const pts = log.mech ? (s.me.mechs[log.mech] ?? 0) : 0;
   const lines = [
     ...(log.prog ? [C.DONE.level(log.prog)] : []),
+    ...(log.prog && log.p && (VARIANT_AT as readonly number[]).includes(log.prog) && log.prog > 1 ? [C.LAB.newVariant(C.LAB.variant[programDef(log.p).drill][log.prog - 1])] : []),
     ...(log.first ? [C.DONE.learned] : []),
     ...(log.met ? [C.DONE.met(log.met)] : []),
     ...(log.fans ? [`+${compact(C, log.fans)} ${C.UI.fans.toLowerCase()}`] : []),
@@ -120,7 +122,7 @@ export function Results({ C, s, d }: { C: PlayerCopy; s: PlayerSave; d: BlockDon
     <Field c={colorOf(s)} className="rise-in max-sm:!overflow-clip">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 p-4 sm:p-6">
         <div className="min-w-0">
-          <h1 className="display text-balance text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{log.p ? C.PROGRAM[log.p].n : ranked && list.length ? C.DESK.ranked(queuesText(C, list)) : C.DONE.title[d.kind]}</h1>
+          <h1 className="display text-balance text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{d.story ? (C.STORY.s[d.story]?.t ?? C.DONE.title.story) : log.p ? C.PROGRAM[log.p].n : ranked && list.length ? C.DESK.ranked(queuesText(C, list)) : C.DONE.title[d.kind]}</h1>
           {games.length ? <p className="mt-2 text-[17px] font-semibold">{C.DONE.record(wins, games.length - wins)}</p> : null}
         </div>
         {ranked ? (

@@ -143,7 +143,7 @@ function fromNews(s: PlayerSave, n: NewsItem): Draft | null {
     if (!Number(p.played ?? 1)) return null;
     const place = Number(p.place);
     // The league's desk does not cover a 1v1 cup among friends of a server.
-    if (n.k === "cup" && (place > 4 || p.kind === "duel")) return null;
+    if (n.k === "cup" && (place > 4 || p.kind === "duel" || p.kind === "duo")) return null;
     if (p.kind === "qualifier") return { k: "meResult", p, refs, x: place <= 8 ? 0.8 : 0.45 };
     return { k: "meResult", p, refs, x: stage * (place === 1 ? 1.4 : place === 2 ? 1.05 : place <= 4 ? 0.85 : place <= 8 ? 0.7 : 0.45) };
   }

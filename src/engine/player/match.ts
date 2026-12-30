@@ -9,6 +9,7 @@ import {
   NATURAL,
   PC_MATCH as M,
   PC_MECH,
+  PC_REAL,
   PLAY_IDS,
   PLAY_OF,
   PRIORITIES,
@@ -24,6 +25,7 @@ import {
   type TraitId,
 } from "@/config/playerCareer";
 import { playerNamePoolFor } from "@/engine/career/names";
+import { looseNames } from "./names";
 import { deriveSeed } from "@/engine/career/seeds";
 import type { Rng } from "@/lib/rng";
 import type { ArchetypeId, Attrs, BoxRow, EventRound, GameLine, MatchEvent, MatchPlayer, MatchSide, PlayerSave, Region, SeriesState, Side } from "./types";
@@ -31,6 +33,7 @@ import { ME } from "./types";
 import { overallOf } from "./growth";
 import { gearLevel } from "./life";
 import { clampN, rngOf, round2 } from "./rand";
+import { freeReals } from "./scene";
 import { hasCoach, knownNames, liveOverall, matesOf, mySide } from "./team";
 
 export const BOX = { goals: 0, assists: 1, saves: 2, shots: 3, demos: 4, stops: 5, steals: 6 } as const;
@@ -78,10 +81,61 @@ export function strangers(s: PlayerSave, tag: string, region: Region, level: num
   });
 }
 
+/** The people of a night on the ladder or of a small cup: strangers, and real players among them (PC131). `share`: the chance of each. */
+export function crowd(s: PlayerSave, tag: string, region: Region, level: number, count: number, avoid: readonly string[] = [], share?: number): MatchPlayer[] {
+  const list = strangers(s, tag, region, level, count, avoid);
+  const rng = rngOf(s.seed, `real:${tag}`);
+  const chance = share ?? (level >= PC_REAL.topFrom ? PC_REAL.top : PC_REAL.ranked);
+  const seats = list.map(() => rng.chance(chance));
+  if (!seats.some(Boolean)) return list;
+  const known = knownNames(s);
+  const free = (n: string) => !known.has(n) && !avoid.includes(n);
+  const pros = Object.values(s.scene.players).filter((p) => p.id.startsWith("r:") && p.r === region && Math.abs(p.o - level) <= PC_REAL.near && free(p.n)).map((p) => ({ id: p.id, n: p.n, k: p.k as ArchetypeId | undefined }));
+  const young = freeReals(s.scene, region, s.clock.s, []).filter((p) => p.full >= level + PC_REAL.room && free(p.name)).map((p) => ({ id: p.id, n: p.name, k: undefined as ArchetypeId | undefined }));
+  const pool = pros.length >= 4 ? pros : [...pros, ...young];
+  return list.map((x, i) => {
+    if (!seats[i] || !pool.length) return x;
+    const [who] = pool.splice(rng.int(0, pool.length - 1), 1);
+    return { ...npc(who.n, x.o, who.k ?? x.k), real: who.id };
+  });
+}
+
+/** The names of the scene's lineups that have real players this season, one after another down the list of them. */
+export function realTeams(s: PlayerSave, region: Region): string[] {
+  const names = looseNames(region, s.seed);
+  return rngOf(s.seed, `realTeams:${s.clock.s}`)
+    .shuffle(names)
+    .slice(0, Math.floor(freeReals(s.scene, region, s.clock.s, []).length / PC_REAL.cup));
+}
+/** Lineups for a field or a night of scrims, in the order they are asked: more than half with somebody real. */
+export function lineups(s: PlayerSave, region: Region, rng: Rng, not: (name: string) => boolean): string[] {
+  const names = rng.shuffle(looseNames(region, s.seed).filter((n) => !not(n)));
+  const top = new Set(realTeams(s, region));
+  const [known, rest] = [names.filter((n) => top.has(n)), names.filter((n) => !top.has(n))];
+  const out: string[] = [];
+  while (known.length || rest.length) out.push((known.length && (!rest.length || rng.chance(PC_REAL.teams)) ? known : rest).pop()!);
+  return out;
+}
+
+/**
+ * A lineup without a club: the same people under the same name all season, so he meets them again. Many have
+ * real players nobody has signed that year; nobody is in two of them.
+ */
+export function amateurs(s: PlayerSave, name: string, region: Region, level: number): MatchPlayer[] {
+  const list = strangers(s, `team:${name}:${s.clock.s}`, region, level, 3);
+  const mates = new Set(knownNames(s));
+  const pool = freeReals(s.scene, region, s.clock.s, []);
+  const at = realTeams(s, region).indexOf(name);
+  return list.map((x, i) => {
+    const who = at >= 0 && i < PC_REAL.cup ? pool[at * PC_REAL.cup + i] : undefined;
+    return who && who.full >= level + PC_REAL.room && !mates.has(who.name) ? { ...npc(who.name, x.o, x.k), real: who.id } : x;
+  });
+}
+
 /** The three who play for a side of a field. */
 export function sidePlayers(s: PlayerSave, side: Side): MatchPlayer[] {
   const org = s.scene.orgs[side.id];
-  if (!org) return strangers(s, side.id, side.r, side.s, 3);
+  if (!org) return amateurs(s, side.n, side.r, side.s);
   const list = org.ids.filter((id) => id !== ME).map((id) => s.scene.players[id]).filter(Boolean).sort((a, b) => b.o - a.o);
   const three = list.slice(0, 3).map((p) => npc(p.n, p.o, p.k));
   while (three.length < 3) three.push(npc(side.n, side.s, "allround"));
@@ -98,17 +152,27 @@ export function ourSide(s: PlayerSave): MatchSide {
   return sideFrom(mySide(s), [meAsPlayer(s), ...two]);
 }
 
-/** `solo`: his side of a 1v1 cup, where every side is a person. */
-export function startSeries(s: PlayerSave, opp: Side, key: string, bo: number, round: EventRound["k"], roundNo: number, solo?: Side): SeriesState {
+/** Two people under one name: the pair of a 2v2 cup. */
+const AND = " + ";
+export const pairName = (a: string, b: string): string => `${a}${AND}${b}`;
+/** The people of a side of a 1v1 or 2v2 cup: they are its name. */
+function peopleOf(s: PlayerSave, side: Side): MatchPlayer[] {
+  const names = side.n.split(AND);
+  return names.map((n, i) => npc(n, side.s + (names.length > 1 ? (i ? -0.8 : 0.8) : 0), KINDS[deriveSeed(s.seed, `duel:${n}`) % KINDS.length]));
+}
+
+/** `small`: his side of a 1v1 or 2v2 cup, where a side is the people in it. */
+export function startSeries(s: PlayerSave, opp: Side, key: string, bo: number, round: EventRound["k"], roundNo: number, small?: Side): SeriesState {
+  const friend = small?.id.startsWith("duo:") ? s.scene.players[s.friend?.id ?? ""] : undefined;
   const series: SeriesState = {
     key,
     bo,
     round,
     roundNo,
-    sides: solo ? [sideFrom(solo, [meAsPlayer(s)]), sideFrom(opp, [npc(opp.n, opp.s, KINDS[deriveSeed(s.seed, `duel:${opp.n}`) % KINDS.length])])] : [ourSide(s), sideFrom(opp, sidePlayers(s, opp))],
+    sides: small ? [sideFrom(small, [meAsPlayer(s), ...(friend ? [npc(friend.n, friend.o, friend.k)] : [])]), sideFrom(opp, peopleOf(s, opp))] : [ourSide(s), sideFrom(opp, sidePlayers(s, opp))],
     wins: [0, 0],
     games: [],
-    plan: solo ? { ...s.plan.call, prio: "solo" } : { ...s.plan.call },
+    plan: small && !friend ? { ...s.plan.call, prio: "solo" } : { ...s.plan.call },
     read: s.staff.includes("analyst") || gearLevel(s, "screen2") >= 1 || s.log.some((b) => b.p === "replay"),
     tip: { ...NATURAL },
   };

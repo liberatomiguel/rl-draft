@@ -15,6 +15,9 @@ import { CHAIR_EN } from "./player/chair.en";
 import { DESK_EN } from "./player/home.en";
 import { DAY_EN } from "./player/day.en";
 import { EARLY_EN } from "./player/early.en";
+import { CHAT_EN } from "./player/chat.en";
+import { SHOW_EN } from "./player/show.en";
+import { SOCIAL_EN } from "./player/social.en";
 import { MAIL_EN, TALK_EN } from "./player/mail.en";
 import { ARENA_EN, CLUB_EN, DEBRIEF_EN } from "./player/compete.en";
 import { GOLDEN_EN } from "./player/golden.en";
@@ -43,6 +46,9 @@ export const PLAYER_EN = {
   EARLY: EARLY_EN,
   MAIL: MAIL_EN,
   TALK: TALK_EN,
+  CHAT: CHAT_EN,
+  SHOW: SHOW_EN,
+  SOCIAL: SOCIAL_EN,
   ARENA: ARENA_EN,
   GOLDEN: GOLDEN_EN,
   CLUB: CLUB_EN,
@@ -53,7 +59,7 @@ export const PLAYER_EN = {
   NUM: { locale: "en-US" },
 
   NAV: {
-    page: { home: "Home", mail: "Inbox", news: "News", profile: "Profile", training: "Training", career: "History", ranked: "Ranked", calendar: "Calendar", rlcs: "RLCS", team: "Team", clubs: "Clubs", house: "House", people: "People", money: "Money", garage: "Garage" },
+    page: { home: "Home", chat: "Chats", social: "Social", mail: "Inbox", news: "News", profile: "Profile", training: "Training", career: "History", ranked: "Ranked", calendar: "Calendar", rlcs: "RLCS", team: "Team", clubs: "Clubs", house: "House", people: "People", money: "Money", garage: "Garage" },
     group: { player: "Player", compete: "Competition", life: "Life" },
     more: "More",
     unread: (x: number) => (x === 1 ? "1 new story" : `${x} new stories`),
@@ -162,6 +168,7 @@ export const PLAYER_EN = {
 
   EVENT: {
     duel: "Community 1v1",
+    duo: "Community 2v2",
     local: "Local Cup",
     community: "Community Cup",
     open: "National Open",
@@ -176,7 +183,8 @@ export const PLAYER_EN = {
   },
 
   EVENT_DESC: {
-    duel: "Eight players from the server, one against one, every other week",
+    duel: "Eight players from the server, one against one",
+    duo: "Eight pairs from the server, you and your friend",
     local: "Eight teams from around town",
     community: "Eight teams with a name in the scene",
     open: "Sixteen teams, open to anyone",
@@ -432,6 +440,10 @@ export const PLAYER_EN = {
     free: "No event",
     stay: "Stay home",
     enter: "Play",
+    sideD: (friend: string) => (friend ? `Wednesday night, with ${friend}. It takes one day of the week and leaves the weekend alone.` : "Wednesday night. It takes one day of the week and leaves the weekend alone."),
+    sideNo: "Not this week",
+    own: "Plan it for me",
+    ownD: "Every Monday the week is planned around your team and what is ahead.",
     play: (e: string) => `Play the ${e}`,
     bench: "You are on the bench for this one.",
     benchGo: "See the weekend",
@@ -453,7 +465,7 @@ export const PLAYER_EN = {
   },
 
   DONE: {
-    title: { ranked: "Ranked night", train: "Training", team: "Team practice", scrim: "Scrims", content: "Content", rest: "Rested", camp: "Bootcamp", tryout: "Tryout", friend: "Your first 2v2", trial: "The trial" },
+    title: { ranked: "Ranked night", train: "Training", team: "Team practice", scrim: "Scrims", content: "Content", rest: "Rested", camp: "Bootcamp", tryout: "Tryout", friend: "Your first 2v2", trial: "The trial", story: "The game" },
     record: (w: number, l: number) => `${w} won, ${l} lost`,
     mmr: (v: number) => `${v >= 0 ? "+" : ""}${v} MMR`,
     grade: (g: string) => `Grade ${g}`,
@@ -497,7 +509,7 @@ export const PLAYER_EN = {
   },
   STATS: { title: "Stats", series: "Series" },
   SESSION: {
-    title: { ranked: "Ranked", scrim: "Scrims", tryout: "Tryout", friend: "Your first 2v2", trial: "The trial" },
+    title: { ranked: "Ranked", scrim: "Scrims", tryout: "Tryout", friend: "Your first 2v2", trial: "The trial", story: "The game" },
     plan: "Your plan",
     planNote: "Pressure has the edge on Balanced, Balanced on Counter, Counter on Pressure. Demolitions have the edge on Passing, Passing on Solo plays, Solo plays on Demolitions.",
     planNext: "Plan for the next game",
@@ -790,6 +802,7 @@ export const PLAYER_EN = {
     goal: (p: P) => `Done: ${low(p.goalName)}.`,
     chapter: (p: P) => `Chapter ${p.n}: ${p.chapterName}.`,
     season: (p: P) => `${p.seasonName} begins.`,
+    mateSwap: (p: P) => `${p.name} takes the seat of ${p.by} at ${p.team}.`,
     matePoached: (p: P) => `${p.name} gets signed by a club. ${p.by} takes the seat.`,
     burnout: () => "You ran on empty. A week off, doctor's orders.",
     card: (p: P) => `A new career card: ${p.cardName}.`,
@@ -819,6 +832,9 @@ export const PLAYER_EN = {
     good: "It went well.",
     bad: "It went wrong.",
     fx: { energy: "energy", form: "form", chem: "chemistry", trust: "trust", fans: "fans", money: "", mood: "mood", mech: "The next mechanics training counts double" },
+    game: (bo: number, q: string) => (bo > 1 ? `You play it: ${q}, best of ${bo}` : `You play it: ${q}`),
+    gameWon: "You won.",
+    gameLost: "You lost.",
     formUp: "Form up",
     formDown: "Form down",
     s: {
@@ -835,6 +851,14 @@ export const PLAYER_EN = {
       schoolOrPro: { t: "School by day, scrims by night", d: () => "The club wants more hours of practice, and the school year is not over.", c: ["Finish school remotely", "Put the team first"] },
       friendTip: { t: "A tip from a friend", d: () => "I watched one of your replays. You jump for every ball! Shall we fix that?", c: ["Train it together tonight", "Watch the replay with them"] },
       friendTeam: { t: "Your friend has a team", d: (p: P) => `I joined a team! I play for ${p.crew} now. When you make yours, we can meet in a cup.`, c: ["Celebrate together", "Train to catch up"] },
+      friendDuel: { t: "Your friend is in the lobby", d: () => "Quick 1v1? Loser buys the snacks.", c: ["Play", "Another day"] },
+      cousin: { t: "Your cousin says it's easy", d: () => "They have played for two weeks and told the whole table they can beat you.", c: ["Hand over the second controller", "Let them believe it"] },
+      schoolCup: { t: "The school is running a 2v2", d: (p: P) => `The final is in the gym, on the big screen. ${p.friend} has already put both your names down.`, c: ["Play it", "Skip it and rest"] },
+      rematch: { t: "Third time in the same queue", d: () => "You keep running into the same opponent in ranked. A private lobby invite has just arrived.", c: ["Settle it, best of three", "Go back to the queue"] },
+      mateDuel: { t: "Who goes for kickoff?", d: (p: P) => `${p.mate || "Your team mate"} wants to decide it with a 1v1.`, c: ["Play for it", "Take turns"] },
+      kingOfHill: { t: "King of the hill, live", d: () => "A creator of your region runs a 1v1 where the winner stays on. They saved you a spot.", c: ["Take the spot", "Watch and learn"] },
+      rivalDuo: { t: "On the same side as your rival", d: (p: P) => `A community night drew the pairs by lot, and you got ${p.rival}.`, c: ["Play together", "Ask for another draw"] },
+      proDuel: { t: "A pro in your 1v1 queue", d: (p: P) => (p.pro ? `The lobby loads, and the name on the other side is ${p.pro}${p.club ? `, of ${p.club}` : ""}.` : "The lobby loads, and you know the name on the other side."), c: ["Play as if it were the final", "Play safe and study"] },
       friendAgain: { t: "Your friend wants a rematch", d: () => "Now that we have played each other, there is only one way to settle it: a 1v1.", c: ["Play it", "Leave it for the next cup"] },
       pcFreeze: { t: "Your PC froze in overtime", d: () => "The family PC heats up and stops in the middle of a game. It is full of dust.", c: ["Have it cleaned", "Open it and clean it yourself"] },
       firstClip: { t: "Your best goal so far", d: () => "You saved the replay of a goal you did not know you could score.", c: ["Post the clip", "Practise it until it is no accident"] },
@@ -873,7 +897,7 @@ export const PLAYER_EN = {
       jetLag: { t: "Nine hours of jet lag", d: () => "You landed yesterday for the Major and woke up at three in the morning.", c: ["Switch to local time at once", "Sleep whenever you can"] },
       veteran: { t: "Ten minutes with someone who played Worlds", d: () => "The club's analyst was a pro for six seasons and likes your game.", c: ["Ask about pressure", "Ask about rotation", "Ask about defending"] },
       rivalPost: { t: "Your rival had a go at you", d: (p: P) => `${p.rival} posted a clip of one of your whiffs.`, c: ["Answer on the pitch", "Answer the post", "Mute it"] },
-      rivalMessage: { t: "Your rival wants a 1v1", d: (p: P) => `${p.rival} offers a best of seven, no stream and no clips.`, c: ["Accept", "Leave it for the tournament"] },
+      rivalMessage: { t: "Your rival wants a 1v1", d: (p: P) => `${p.rival} offers a best of three, no stream and no clips.`, c: ["Accept", "Leave it for the tournament"] },
       familyDinner: { t: "Your first wage came in", d: () => "Your family wants to celebrate, and this time you can pay.", c: ["Take everyone out to dinner", "Celebrate at home"] },
       tryoutDay: { t: "The club is holding tryouts", d: () => "Thirty kids aged 13 to 15 signed up, and the coach asked for your help.", c: ["Spend the day judging", "Sit it out"] },
       howLong: { t: "They asked how long you will play", d: () => "It came up in a press conference. The scene gets younger every year.", c: ["As long as I win titles", "As long as I enjoy the game", "As long as I have fans"] },

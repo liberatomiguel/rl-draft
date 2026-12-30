@@ -3,6 +3,21 @@
 import type { LAB_EN } from "./drills.en";
 
 export const LAB_PT: typeof LAB_EN = {
+  /** The variations of each game, in the order they open (PC136). */
+  variant: {
+    rings: ["De anel em anel", "Túnel estreito", "Sobe e desce"],
+    aim: ["Gol aberto", "Bola lenta, canto pequeno", "Bola correndo"],
+    reflex: ["Chutes de todo lado", "Rebote na parede", "Bombas retas"],
+    combo: ["Bola no teto", "Barreiras desiguais", "Terreno irregular"],
+    dash: ["Rampas", "Rampas altas", "Baixo e rápido"],
+    beat: ["Parede no ritmo", "Devagar e exato", "Ritmo dobrado"],
+    cover: ["1º, 2º e 3º homem", "Rotação rápida", "Ninguém avisa"],
+    pass: ["Ache o parceiro livre", "Marcação colada", "Um só momento"],
+    nerve: ["Relógio zerado", "Bola pesada", "Marcação em cima"],
+    spot: ["Ache o erro", "Replay acelerado", "Menos tempo para responder"],
+  },
+  today: (n) => `Hoje: ${n}`,
+  newVariant: (n) => `Nova variação deste treino: ${n}`,
   how: {
     combo: { n: "Bola no teto", d: "Segure a bola no teto e dê um flick por cima de cada placa", keys: [["←→", "Equilibrar"], ["Espaço", "Flick"]], touch: "Setas para equilibrar, Flick antes de cada placa" },
     aim: { n: "Tiro ao alvo", d: "Alinhe o carro com a bola e acerte o alvo", keys: [["←→", "Alinhar"], ["Espaço", "Chutar"]], touch: "Arraste para alinhar, solte para chutar" },

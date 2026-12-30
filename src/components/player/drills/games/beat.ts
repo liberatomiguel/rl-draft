@@ -1,12 +1,11 @@
 /** Consistency, from the side: the ball comes back off the wall on the beat, and every touch leaves its mark on the target. */
 
-import { DRILLS, byLevel } from "@/config/playerDrills";
+import { byLevel, varied } from "@/config/playerDrills";
 import type { Game, Input, Make } from "../game";
 import { RL, STEP, ballAt, clamp, flyBall, loft } from "../physics";
 import { share } from "../score";
 import { INK, track, type Stage } from "../stage";
 
-const D = DRILLS.beat;
 const G = 900;
 /** Where the car meets the ball, and the wall; the target's middle on it. */
 const MEET = { x: 0, y: 128 };
@@ -14,7 +13,8 @@ const WALL = 1500;
 const MARK = 760;
 const FACE = WALL - RL.ballR;
 
-export const beat: Make = ({ level, fx, w }): Game => {
+export const beat: Make = ({ level, fx, w, v }): Game => {
+  const D = varied("beat", v);
   const guide = byLevel(D.guide, level);
   const touches = byLevel(D.touches, level);
   let pace = byLevel(D.pace, level);

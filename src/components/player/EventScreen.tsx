@@ -15,9 +15,12 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
 import { Modal } from "@/components/ui/Modal";
+import { TrophyIcon } from "@/components/ui/icons";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
+import { Opening, isBigEvent } from "./event/BigStage";
+import { Knockout, Swiss, drawnOf } from "./event/Bracket";
 import { FaceOff } from "./match/FaceOff";
 import { BoxTable, GameChips } from "./match/Numbers";
 import { MatchRun } from "./MatchRun";
@@ -28,8 +31,7 @@ const currentRound = (ev: EventState) => ev.rounds[ev.rounds.length - 1];
 
 function EventSide({ C, s, ev }: { C: PlayerCopy; s: PlayerSave; ev: EventState }) {
   const swiss = currentRound(ev)?.k === "swiss";
-  // The round being played first, the earlier ones under it.
-  const ko = ev.rounds.filter((r) => r.k !== "swiss").reverse();
+  const d = drawnOf(s, ev);
   return (
     <div className="space-y-4">
       {s.seriesLog.length ? (
@@ -48,42 +50,7 @@ function EventSide({ C, s, ev }: { C: PlayerCopy; s: PlayerSave; ev: EventState 
       ) : null}
       <section className="panel p-4">
         <h2 className="card-title">{swiss ? C.ROUND.swiss : C.MATCH.bracket}</h2>
-        {swiss ? (
-          <ul className="mt-2">
-            {ev.teams
-              .map((t, i) => ({ t, i, w: ev.rec[i]?.[0] ?? 0, l: ev.rec[i]?.[1] ?? 0 }))
-              .sort((a, b) => b.w - a.w || a.l - b.l || a.i - b.i)
-              .map(({ t, i, w, l }) => (
-                <li key={t.id} className={cx("flex items-center gap-2.5 rounded-md px-1.5 py-1 text-[15px]", i === ev.mine && "bg-picked")}>
-                  <TeamMark id={t.id} name={t.n} size="xs" />
-                  <span className={cx("min-w-0 flex-1 truncate", i === ev.mine ? "font-semibold text-ink" : "text-sub")}>{t.n}</span>
-                  <span className={cx("font-semibold tabular-nums", w >= 3 ? "text-good" : l >= 3 ? "text-bad" : "text-ink")}>{`${w}:${l}`}</span>
-                </li>
-              ))}
-          </ul>
-        ) : (
-          ko.map((r) => (
-            <div key={r.k} className="mt-3">
-              <h3 className="text-[13px] text-sub">{C.ROUND[r.k]}</h3>
-              <ul className="divide-y divide-line">
-                {r.pairs.map((p) => (
-                  <li key={`${p.a}-${p.b}`} className="py-1.5">
-                    {[p.a, p.b].map((t, k) => {
-                      const won = p.w ? p.w[k] > p.w[1 - k] : null;
-                      return (
-                        <div key={t} className={cx("flex items-center gap-2.5 rounded-md px-1.5 py-0.5 text-[15px]", t === ev.mine && "bg-picked")}>
-                          <TeamMark id={ev.teams[t].id} name={ev.teams[t].n} size="xs" />
-                          <span className={cx("min-w-0 flex-1 truncate", t === ev.mine ? "font-semibold text-ink" : won === false ? "text-faint" : "text-sub")}>{ev.teams[t].n}</span>
-                          <span className={cx("font-semibold tabular-nums", won ? "text-ink" : "text-faint")}>{p.w ? p.w[k] : ""}</span>
-                        </div>
-                      );
-                    })}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))
-        )}
+        <div className="mt-3">{swiss ? <Swiss d={d} /> : <Knockout C={C} d={d} />}</div>
       </section>
     </div>
   );
@@ -204,17 +171,19 @@ function After({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: SeriesState }) {
 
 function Series({ C, s, ev, x }: { C: PlayerCopy; s: PlayerSave; ev: EventState; x: SeriesState }) {
   const over = seriesOver(x);
+  const big = isBigEvent(ev.kind);
   // Left halfway, the series goes on; settled before he looked, only its result is left.
   const [stage, setStage] = useState<"before" | "live" | "after">(over ? "after" : x.games.length ? "live" : "before");
   const at = stage === "before" && over ? "after" : stage;
   const phone = usePhoneView(["match", "field"] as const);
   return (
     <div>
-      <div className="mb-4 flex min-h-9 flex-wrap max-sm:mb-2 items-baseline justify-between gap-x-4 gap-y-1">
-        <h1 className="page-title">
-          <span className="title-slab">{eventName(C, ev.kind, ev.split)}</span>
+      <div className={cx("mb-4 flex min-h-9 flex-wrap max-sm:mb-2 items-baseline justify-between gap-x-4 gap-y-1", big && "stage !items-center px-4 py-3 sm:px-6 sm:py-4")}>
+        <h1 className={big ? "display flex items-center gap-3 text-[1.75rem] font-bold uppercase leading-none sm:text-[2.5rem]" : "page-title"}>
+          {big ? <TrophyIcon className="size-8 shrink-0 sm:size-10" /> : null}
+          <span className={big ? undefined : "title-slab"}>{eventName(C, ev.kind, ev.split)}</span>
         </h1>
-        <span className="text-[15px] text-sub">{`${C.roundName(x.round, x.roundNo, C.ROUND[x.round])}${ev.lan ? ", LAN" : ""}`}</span>
+        <span className={big ? "text-[15px] font-semibold sm:text-[17px]" : "text-[15px] text-sub"}>{`${C.roundName(x.round, x.roundNo, C.ROUND[x.round])}${ev.lan ? ", LAN" : ""}`}</span>
       </div>
       {at === "live" ? (
         <MatchRun
@@ -249,7 +218,7 @@ function Series({ C, s, ev, x }: { C: PlayerCopy; s: PlayerSave; ev: EventState;
       ) : (
         <>
         <PhoneTabs label={eventName(C, ev.kind, ev.split)} value={phone.view} onChange={phone.setView} items={[{ value: "match", label: C.PHONE.match }, { value: "field", label: C.PHONE.field }]} />
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
           <div className={cx("min-w-0", phone.only("match"))}>{at === "after" ? <After C={C} s={s} x={x} /> : <Before C={C} s={s} ev={ev} x={x} onStart={() => setStage("live")} />}</div>
           <div className={cx("min-w-0", phone.only("field"))}><EventSide C={C} s={s} ev={ev} /></div>
         </div>
@@ -260,7 +229,10 @@ function Series({ C, s, ev, x }: { C: PlayerCopy; s: PlayerSave; ev: EventState;
 }
 
 export function EventScreen({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
+  const [entered, setEntered] = useState<string | null>(null);
   if (!s.event || !s.series) return null;
+  // A Major and a Worlds open on their own stage, once.
+  if (isBigEvent(s.event.kind) && s.event.mine >= 0 && !s.seriesLog.length && !s.series.games.length && entered !== s.event.key) return <Opening C={C} s={s} ev={s.event} onGo={() => setEntered(s.event!.key)} />;
   return (
     <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
       <Series key={s.series.key} C={C} s={s} ev={s.event} x={s.series} />

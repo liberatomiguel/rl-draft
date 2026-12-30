@@ -214,3 +214,29 @@ export const DRILLS = {
 
 /** The level's figure (a programme he has never run is played at the first). */
 export const byLevel = <T>(list: readonly T[], level: number): T => list[Math.min(list.length, Math.max(1, level)) - 1];
+
+/**
+ * The variations of each game (PC136): the base one and two more, opened by the programme's levels in `VARIANT_AT`. He
+ * runs those he has in turn. A number multiplies the figure (every level of it); a list replaces it.
+ */
+export const VARIANT_AT = [1, 2, 3] as const;
+type Twist = Record<string, number | ByLevel>;
+export const VARIANTS: Record<keyof typeof DRILLS, readonly [Twist, Twist, Twist]> = {
+  rings: [{}, { step: 0.55, radius: 0.84 }, { step: 1.18, radius: 1.1 }],
+  aim: [{}, { ball: 0.4, target: 0.76 }, { ball: 1.6, target: 1.12, keeper: 0.8 }],
+  reflex: [{}, { turned: [0.6, 0.6, 0.65, 0.7, 0.75], flight: 1.08 }, { flight: 0.9, bend: 0.25, turned: 0 }],
+  combo: [{}, { uneven: [34, 34, 36, 38, 40], top: 0.93 }, { bump: 1.6, slip: 0.85, top: 0.95 }],
+  dash: [{}, { top: 1.25 }, { top: 0.72 }],
+  beat: [{}, { pace: 1.16, touches: 0.88 }, { pace: 0.88, touches: 1.16 }],
+  cover: [{}, { time: 0.88, plays: 1.13 }, { call: 0, show: 0.4, time: 1.1, plays: 0.9 }],
+  pass: [{}, { press: 1.2, open: 1.12 }, { open: 0.86, press: 0.85 }],
+  nerve: [{}, { gravity: 1.08, man: 0.7 }, { man: 1.2, rest: 0.88, gravity: 0.95 }],
+  spot: [{}, { run: 0.86 }, { think: 0.84, run: 1.08 }],
+};
+const WHOLE = ["touches", "plays"];
+/** A game's figures in that variation. */
+export function varied<K extends keyof typeof DRILLS>(id: K, v = 0): (typeof DRILLS)[K] {
+  const out: Record<string, unknown> = { ...DRILLS[id] };
+  for (const [k, x] of Object.entries(VARIANTS[id][v] ?? {})) out[k] = typeof x === "number" ? (out[k] as readonly number[]).map((n) => (WHOLE.includes(k) ? Math.round(n * x) : n * x)) : x;
+  return out as (typeof DRILLS)[K];
+}

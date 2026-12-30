@@ -50,7 +50,7 @@ export interface WeekView {
   weekend: WeekendView;
 }
 
-const crestOf = (s: PlayerSave, t: Side): FieldTeam => ({ id: t.real || t.id.startsWith("duel:") ? t.id : null, n: t.n, ...(isMine(s, t.id) ? { me: true as const } : {}) });
+const crestOf = (s: PlayerSave, t: Side): FieldTeam => ({ id: t.real || /^(duel|duo):/.test(t.id) ? t.id : null, n: t.n, ...(isMine(s, t.id) ? { me: true as const } : {}) });
 
 export function weekDays(s: PlayerSave): WeekView {
   const { s: season, w, step } = s.clock;

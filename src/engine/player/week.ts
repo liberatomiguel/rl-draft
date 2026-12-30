@@ -2,26 +2,29 @@
 
 import {
   PC_ENERGY as E,
+  PC_FORM as F,
   PC_GROWTH as G,
   PC_MOOD as M,
   PC_RANKED,
   PC_TEAM as T,
+  PC_TIME,
   PC_TRAIN,
+  RHYTHM,
   STAFF_FX,
   STATS,
   TEAM_FOCUS,
   TRAIT_FX,
   type ActivityId,
-  type TeamFocus,
-} from "@/config/playerCareer";
-import type { Block, BlockDone, BlockLog, PlayerSave } from "./types";
-import { ageAt, weekNo } from "./calendar";
+  type TeamFocus, PC_CONTENT, type ContentKind } from "@/config/playerCareer";
+import type { Block, BlockDone, BlockLog, PlayerSave, ScenePlayer } from "./types";
+import { ageAt, weekInfo, weekNo } from "./calendar";
 import { learn } from "./growth";
 import { addMood, comfortOf, count, gearLevel, gearStep, makeContent, pay, structure } from "./life";
 import { news } from "./news";
 import { coachProgram, programKnown, programOpen, runProgram, withMentor } from "./programs";
 import { clampN, rngOf, round2 } from "./rand";
 import { nightQueue, peakRank, teamRating } from "./ranked";
+import { matesOf, moveForm } from "./team";
 import { addChem, addPrep, mmrNow, newSession, noteGames, playOut, settleSession } from "./session";
 
 export type ActLock = "team" | "chapter" | "studio" | "money" | "gap";
@@ -58,6 +61,28 @@ export function blockCost(s: PlayerSave, b: Block, games: number = PC_RANKED.ful
   return Math.round(base * share * (1 - gearStep(s, "chair")) * (s.me.traits.includes("ironSchedule") ? 1 - TRAIT_FX.ironSchedule : 1) * 10) / 10;
 }
 
+/** The week nobody planned, by where he is: alone, with a team, or in the week of something big (PC125). */
+export function rhythmOf(s: PlayerSave): readonly [Block, Block, Block] {
+  const n = weekNo(s.clock.s, s.clock.w);
+  if (!s.team) return RHYTHM.solo[n % RHYTHM.solo.length];
+  const { official, special } = weekInfo(s.clock.w, s.clock.s);
+  const big = s.team.kind === "org" || ageAt(s.clock.s) >= PC_TIME.rlcsAge ? official ?? special : special;
+  return big ? RHYTHM.big : RHYTHM.team[n % RHYTHM.team.length];
+}
+/** Monday, or a new team: the week ahead, unless he plans his own. */
+export function planWeek(s: PlayerSave): void {
+  if (s.plan.own) return;
+  const mates = matesOf(s);
+  const n = weekNo(s.clock.s, s.clock.w);
+  // The team day that closes a week is with one of them alone, in turn.
+  s.plan.blocks = rhythmOf(s).map((b, i) => ({ ...b, ...(b.a === "team" && i === 2 && mates.length ? { m: mates[(n >> 2) % Math.min(2, mates.length)].id } : {}) })) as unknown as PlayerSave["plan"]["blocks"];
+  // With a studio, one training of the week is a day to record (PC139); never in the week of something big.
+  const every = PC_CONTENT.every[gearLevel(s, "studio")];
+  const at = s.plan.blocks.findIndex((b) => b.a === "train");
+  if (every && n % every === 0 && at >= 0) s.plan.blocks[at] = { a: "content", c: CONTENT_KINDS[Math.floor(n / every) % CONTENT_KINDS.length] };
+}
+export const CONTENT_KINDS = Object.keys(PC_CONTENT.kinds) as ContentKind[];
+
 /** What the routine will really do with a block: tired, he rests; closed or never tried, the closest thing he knows. */
 export function settledBlock(s: PlayerSave, b: Block): { b: Block; auto: boolean } {
   if (s.plan.autoRest && b.a !== "rest" && s.me.energy < E.autoRest) return { b: { a: "rest" }, auto: true };
@@ -70,6 +95,23 @@ export function settledBlock(s: PlayerSave, b: Block): { b: Block; auto: boolean
 
 /** The part of the game the team works on: his pick, or what the last scrims asked for. */
 export const teamFocusOf = (s: PlayerSave): TeamFocus => (s.plan.focus !== "auto" ? s.plan.focus : s.team?.report && !s.team.report.used ? s.team.report.worst : [...TEAM_FOCUS].sort((a, b) => (s.team?.prep[a] ?? 0) - (s.team?.prep[b] ?? 0))[0]);
+
+/** An afternoon with one mate: he grows, and the two of them play better together. The rest of the board gets a little. */
+function runDuo(s: PlayerSave, log: BlockLog, mate: ScenePlayer): void {
+  const t = s.team!;
+  log.mate = mate.n;
+  // A club's player grows with his club: what he gets here is chemistry.
+  if (t.kind !== "org") mate.o = round2(Math.max(mate.o, Math.min(mate.p, mate.o + T.duo.grow)));
+  log.prep = {};
+  for (const k of TEAM_FOCUS) log.prep[k] = addPrep(s, k, T.prep.focus * T.duo.prep * (1 / 3));
+  log.chem = addChem(s, T.duo.chem);
+  const x = structure(s);
+  for (const k of STATS) learn(s, k, G.team.spread * x * withMentor(s, k), log.g);
+  learn(s, "experience", G.team.experience * x * withMentor(s, "experience"), log.g);
+  learn(s, "consistency", G.team.consistency * x * withMentor(s, "consistency"), log.g);
+  teamRating(s);
+  count(s, "team");
+}
 
 function runTeam(s: PlayerSave, log: BlockLog, focus: TeamFocus, camp: boolean): void {
   const t = s.team!;
@@ -108,17 +150,24 @@ export function runBlock(s: PlayerSave, b: Block, perf?: number): BlockLog {
     const p = b.p && programOpen(s, b.p) ? b.p : coachProgram(s, perf === undefined);
     runProgram(s, p, log, perf);
     b = { a: "train", p };
-  } else if (b.a === "team") runTeam(s, log, teamFocusOf(s), false);
+    if (log.grade !== undefined && log.grade >= 2) moveForm(s, F.drill);
+  } else if (b.a === "team") {
+    const mate = b.m ? matesOf(s).find((p) => p.id === b.m) : undefined;
+    if (mate) runDuo(s, log, mate);
+    else runTeam(s, log, teamFocusOf(s), false);
+  }
   else if (b.a === "camp") {
     pay(s, "trip", -campPrice(s), "camp");
     s.campAt = weekNo(s.clock.s, s.clock.w);
     runTeam(s, log, teamFocusOf(s), true);
   } else if (b.a === "content") {
-    const got = makeContent(s);
+    const got = makeContent(s, b.c);
+    if (b.c) log.c = b.c;
     log.money = got.money;
     log.fans = got.fans;
     count(s, "content");
   }
+  if (b.a === "rest" && s.me.energy < G.tiredFrom) moveForm(s, F.rest);
   closeBlock(s, b, log);
   return log;
 }
@@ -129,7 +178,7 @@ export function autoBlock(s: PlayerSave, planned: Block): BlockLog {
   const { b, auto } = settledBlock(s, planned);
   let log: BlockLog;
   if (b.a === "ranked" || b.a === "scrim") {
-    const x = newSession(s, b.a, { q: b.q });
+    const x = newSession(s, b.a, { q: b.q, up: b.up });
     const peak = peakRank(s);
     const mmr = mmrNow(s);
     playOut(s, x);
@@ -156,6 +205,7 @@ export function restWeek(s: PlayerSave): void {
     news(s, "burnout", {});
   }
   s.me.energy = round2(clampN(s.me.energy + E.weekly, 0, E.max));
+  s.me.form = round2(s.me.form * F.week);
   s.me.mood = round2(s.me.mood + (M.base + comfortOf(s) - s.me.mood) * M.pull);
   const t = s.team;
   if (!t) return;

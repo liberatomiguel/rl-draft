@@ -7,7 +7,8 @@
 import { PC_SCENE as W, PC_SEASONS, PC_TIME, REGIONS_PC, STYLES, type StyleId } from "@/config/playerCareer";
 import { careerLineups, orgById, playerById, playerCardById } from "@/data";
 import { finalOverall } from "@/engine/cardOverall";
-import { orgNamePoolFor, playerNamePoolFor, gamertagVariant } from "@/engine/career/names";
+import { playerNamePoolFor, gamertagVariant } from "@/engine/career/names";
+import { clubNames } from "./names";
 import { deriveSeed } from "@/engine/career/seeds";
 import type { Lineup } from "@/engine/types";
 import type { Rng } from "@/lib/rng";
@@ -94,7 +95,7 @@ function fillRegion(scene: Scene, seed: number, region: Region, s: number): void
   if (missing <= 0) return;
   const rng = rngOf(seed, `fill:${region}:${s}`);
   const [hi, lo] = W.fill[region];
-  const names = orgNamePoolFor(region, seed, "pro", 4);
+  const names = clubNames(region, seed);
   const taken = new Set(Object.values(scene.orgs).map((o) => nameKey(o.n)));
   const free = names.filter((n) => !taken.has(nameKey(n)));
   for (let i = 0; i < missing; i++) {
@@ -184,8 +185,24 @@ export function buildScene(seed: number): Scene {
  * season near it and none in it. `full` is the level that card shows, what they
  * grow into. The closest season first, then the best.
  */
-export function freeReals(scene: Scene, region: Region, s: number, avoid: readonly string[]): { id: string; name: string; country?: string; born?: number; full: number }[] {
-  const seated = new Set([...Object.keys(scene.players), ...avoid]);
+export function freeReals(scene: Scene, region: Region, s: number, avoid: readonly string[]): FreeReal[] {
+  const out = new Set(avoid);
+  return realsWithout(region, s).filter((p) => !out.has(p.id) && !scene.players[p.id]);
+}
+
+export interface FreeReal {
+  id: string;
+  name: string;
+  country?: string;
+  born?: number;
+  full: number;
+}
+const freeMemo = new Map<string, FreeReal[]>();
+/** The same before anybody of this world is taken off it: it is the calendar's, so it is worked out once. */
+function realsWithout(region: Region, s: number): FreeReal[] {
+  const key = `${region}:${s}`;
+  const had = freeMemo.get(key);
+  if (had) return had;
   const out = new Map<string, { id: string; name: string; country?: string; born?: number; full: number; far: number }>();
   for (let i = 0; i < PC_SEASONS.length; i++) {
     const far = Math.abs(i - s);
@@ -194,7 +211,7 @@ export function freeReals(scene: Scene, region: Region, s: number, avoid: readon
       if (l.region !== region) continue;
       for (const cardId of l.playerCardIds) {
         const card = playerCardById.get(cardId);
-        if (!card || seated.has(realId(card.playerId))) continue;
+        if (!card) continue;
         const known = out.get(card.playerId);
         if (known && known.far <= far) continue;
         const who = playerById.get(card.playerId);
@@ -203,7 +220,9 @@ export function freeReals(scene: Scene, region: Region, s: number, avoid: readon
     }
   }
   const now = new Set(lineupsOf(s).flatMap((l) => l.playerCardIds.map((c) => playerCardById.get(c)?.playerId)));
-  return [...out.entries()].filter(([p]) => !now.has(p)).map(([, x]) => x).sort((a, b) => a.far - b.far || b.full - a.full || a.id.localeCompare(b.id));
+  const list = [...out.entries()].filter(([p]) => !now.has(p)).map(([, x]) => x).sort((a, b) => a.far - b.far || b.full - a.full || a.id.localeCompare(b.id));
+  freeMemo.set(key, list);
+  return list;
 }
 
 const growthAt = (age: number) => stepTable(W.grow, age);

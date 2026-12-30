@@ -6,10 +6,11 @@ import { useMemo } from "react";
 import { LookStage, LookStill } from "@/components/garage/Car";
 import { strangerLook } from "@/lib/garage/look";
 
-const useLook = (name: string) => useMemo(() => strangerLook(name, "blue"), [name]);
+type Side = "blue" | "orange";
+const useLook = (name: string, side: Side = "blue") => useMemo(() => strangerLook(name, side), [name, side]);
 
-export function FriendCar({ name, className }: { name: string; className?: string }) {
-  return <LookStill look={useLook(name)} className={className} />;
+export function FriendCar({ name, side, className }: { name: string; side?: Side; className?: string }) {
+  return <LookStill look={useLook(name, side)} className={className} />;
 }
 
 export function FriendStage({ name, className }: { name: string; className?: string }) {

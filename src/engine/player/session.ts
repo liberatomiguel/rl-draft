@@ -4,39 +4,48 @@
  * at once when the routine plays them, on the same seeds (PC29). Pure.
  */
 
-import { PC_FRIEND, PC_GROWTH as G, PC_RANKED as R, PC_SCOUT, PC_TEAM as T, PC_TRIAL, QUEUES, QUEUE_SIZE, STATS, TEAM_FOCUS, TRAIT_FX, type QueueId, type TeamFocus } from "@/config/playerCareer";
-import { orgNamePoolFor, playerNamePoolFor } from "@/engine/career/names";
-import type { BlockDone, BlockLog, BoxRow, MatchSide, PlayerSave, SessionState } from "./types";
+import { PC_FORM, PC_FRIEND, PC_GROWTH as G, PC_RANKED as R, PC_SCOUT, PC_STORY_GAME as SG, PC_TEAM as T, PC_TRIAL, QUEUES, QUEUE_SIZE, STATS, TEAM_FOCUS, TRAIT_FX, type QueueId, type TeamFocus } from "@/config/playerCareer";
+import { looseNames } from "./names";
+import type { BlockDone, BlockLog, BoxRow, MatchPlayer, MatchSide, PlayerSave, SessionState } from "./types";
 import { ageAt, seasonYearOf } from "./calendar";
 import { friendOf, trialStyle } from "./early";
 import { learn, overallOf } from "./growth";
 import { addFans, addRep, count, gearStep, structure } from "./life";
-import { BOX, ctxOf, meAsPlayer, npc, ourSide, playGame, sidePlayers, strangers } from "./match";
+import { BOX, amateurs, crowd, ctxOf, lineups, meAsPlayer, npc, ourSide, playGame, sidePlayers, strangers } from "./match";
 import { news } from "./news";
 import { withMentor } from "./programs";
 import { clampN, rngOf, round2 } from "./rand";
 import { addTrail, afterGame, bookRanked, ladderEdge, levelAt, lobbyMmr, lobbyOf, queueShare, rankedXp, peakRank, rankIndexOf, teamRating } from "./ranked";
 import { note } from "./records";
-import { orgStrength } from "./scene";
-import { mix } from "./team";
+import { freeReals, orgStrength } from "./scene";
+import { matesOf, mix, moveForm } from "./team";
 
 const mean = (l: readonly number[]) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0);
 const slot = (s: PlayerSave) => `${s.clock.s}:${s.clock.w}:${s.clock.step}`;
 
+export interface SessionOpts {
+  q?: QueueId;
+  also?: readonly QueueId[];
+  up?: boolean;
+  org?: string;
+  story?: SessionState["story"];
+}
+
 /** An empty night: its key is its seed. */
-export function newSession(s: PlayerSave, kind: SessionState["kind"], opts: { q?: QueueId; also?: readonly QueueId[]; up?: boolean; org?: string } = {}): SessionState {
-  const q = kind === "ranked" ? (opts.q ?? "3v3") : kind === "friend" ? "2v2" : "3v3";
+export function newSession(s: PlayerSave, kind: SessionState["kind"], opts: SessionOpts = {}): SessionState {
+  const q = kind === "story" ? opts.story!.g.q : kind === "ranked" ? (opts.q ?? "3v3") : kind === "friend" ? "2v2" : "3v3";
   const also = kind === "ranked" ? (opts.also ?? []).filter((x) => x !== q) : [];
   const x: SessionState = {
     kind,
     key: `${kind}:${slot(s)}`,
     q,
     ...(also.length ? { also } : {}),
-    total: kind === "ranked" ? R.full : kind === "tryout" ? PC_SCOUT.games : kind === "friend" ? 1 : kind === "trial" ? PC_TRIAL.games : T.scrims,
+    total: kind === "ranked" ? R.full : kind === "tryout" ? PC_SCOUT.games : kind === "friend" ? 1 : kind === "story" ? opts.story!.g.bo : kind === "trial" ? PC_TRIAL.games : T.scrims,
     plan: { ...s.plan.call },
     games: [],
     ...(opts.up ? { up: true as const } : {}),
     ...(opts.org ? { org: opts.org } : {}),
+    ...(opts.story ? { story: opts.story } : {}),
   };
   if (kind === "friend") x.key = goodOpening(s, x);
   return x;
@@ -80,9 +89,9 @@ export function nextSides(s: PlayerSave, x: SessionState): [MatchSide, MatchSide
     const level = levelAt(q, s.me.q[q].mmr);
     // Around his rank, not always on it.
     const theirs = levelAt(q, lobbyMmr(q, s.me.q[q].mmr, lobbyOf(s, x.key, no)));
-    const mates = strangers(s, `mates:${x.key}${x.also ? `:${q}` : ""}`, s.me.region, level, size - 1);
+    const mates = crowd(s, `mates:${x.key}${x.also ? `:${q}` : ""}`, s.me.region, level, size - 1);
     const names = mates.map((m) => m.n);
-    const opp = strangers(s, `opp:${x.key}:${no}`, s.me.region, theirs, size, names);
+    const opp = crowd(s, `opp:${x.key}:${no}`, s.me.region, theirs, size, names);
     const first = s.known.act.includes("ranked") ? 0 : R.firstNight;
     return [side("", level + ladderEdge(s, q) + first, [meAsPlayer(s), ...mates]), side("", theirs, opp, style)];
   }
@@ -93,6 +102,7 @@ export function nextSides(s: PlayerSave, x: SessionState): [MatchSide, MatchSide
     const str = mix(us.map((p) => p.o));
     return [side("", str, us), side("", str, strangers(s, `opp:${x.key}`, s.me.region, str, 2, us.map((p) => p.n)), style)];
   }
+  if (x.kind === "story" && x.story) return storySides(s, x, x.story, style);
   if (x.kind === "trial" && s.invite) {
     const { team, mates } = s.invite;
     const us = [meAsPlayer(s), ...mates.map((p) => npc(p.n, p.o, p.k))];
@@ -112,7 +122,6 @@ export function nextSides(s: PlayerSave, x: SessionState): [MatchSide, MatchSide
   }
   const us = ourSide(s);
   const gap = T.scrimGap[x.up ? "up" : "even"] + rng.range(-1.5, 1.5);
-  const names = playerNamePoolFor(s.team!.region, s.seed, "local", 4);
   const near = Object.values(s.scene.orgs)
     .filter((o) => o.r === s.team!.region && o.ref !== s.team!.org)
     .map((o) => ({ o, d: Math.abs(orgStrength(s.scene, o) - (us.s + gap)) }))
@@ -123,11 +132,51 @@ export function nextSides(s: PlayerSave, x: SessionState): [MatchSide, MatchSide
     const str = us.s + gap;
     return [us, { id: org.ref, n: org.n, s: round2(str), st: org.st, ...(org.real ? { real: 1 as const } : {}), players: sidePlayers(s, { id: org.ref, n: org.n, r: org.r, s: str, st: org.st }) }];
   }
-  const foes = strangers(s, `scrim:${x.key}:${no}`, s.team!.region, us.s + gap, 3);
-  return [us, side(`${names[rng.int(0, names.length - 1)]}`, us.s + gap, foes, style)];
+  // The lineups of the scene, the same ones he meets at the cups.
+  const name = lineups(s, s.team!.region, rng, (n) => n === s.team!.name || n === s.friend?.team)[0];
+  return [us, side(name, us.s + gap, amateurs(s, name, s.team!.region, us.s + gap), style)];
 }
 
-const playerTeams = (s: PlayerSave, not: string) => orgNamePoolFor(s.me.region, s.seed, "local", 4).filter((n) => n !== not && n !== s.friend?.team);
+/** The two sides of a game inside an event (PC134). The people he knows play at their level; the rest are around his. */
+function storySides(s: PlayerSave, x: SessionState, { g, p }: NonNullable<SessionState["story"]>, style: MatchSide["st"]): [MatchSide, MatchSide] {
+  const me = meAsPlayer(s);
+  const size = QUEUE_SIZE[g.q];
+  const known = (who: string): MatchPlayer | null => {
+    const at = who === "friend" ? friendOf(s) : who === "rival" ? s.scene.players[s.rival.id] : who === "mate" ? (matesOf(s).find((m) => m.n === p.mate) ?? null) : who === "pro" ? Object.values(s.scene.players).find((m) => m.n === p.pro) : null;
+    if (!at) return null;
+    return { ...npc(at.n, who === "pro" ? Math.min(at.o, me.o + SG.proMost) : at.o, at.k), ...(at.id.startsWith("r:") ? { real: at.id } : {}) };
+  };
+  const club = Object.values(s.scene.orgs).find((o) => o.n === p.club);
+  const clubSide = (o: NonNullable<typeof club>, str: number) => sidePlayers(s, { id: o.ref, n: o.n, r: o.r, s: str, st: o.st });
+  const named = (n: string, str: number, players: MatchPlayer[], st?: MatchSide["st"]): MatchSide => side(size === 1 ? players[0].n : n, str, players, st);
+
+  // His own side.
+  let us: MatchPlayer[] = [me];
+  if (g.with === "club" && club) us = [me, ...clubSide(club, orgStrength(s.scene, club)).slice(0, size - 1)];
+  else if (g.with && known(g.with)) us.push(known(g.with)!);
+  if (us.length < size) us.push(...strangers(s, `mates:${x.key}`, s.me.region, me.o, size - us.length, us.map((m) => m.n)));
+  const ours = mix(us.map((m) => m.o));
+
+  // The other one.
+  const him = known(g.vs);
+  if (him) return [named("", ours, us), named("", him.o, [him, ...strangers(s, `opp:${x.key}`, s.me.region, him.o, size - 1, us.map((m) => m.n))], style)];
+  if (g.vs === "club") {
+    const other = Object.values(s.scene.orgs)
+      .filter((o) => o !== club && o.r === (club?.r ?? s.me.region))
+      .sort((a, b) => Math.abs(orgStrength(s.scene, a) - ours) - Math.abs(orgStrength(s.scene, b) - ours) || a.ref.localeCompare(b.ref))[0];
+    if (other) {
+      const str = orgStrength(s.scene, other);
+      return [{ ...named(club?.n ?? "", ours, us), ...(club ? { id: club.ref, ...(club.real ? { real: 1 as const } : {}) } : {}) }, { ...named(other.n, str, clubSide(other, str), other.st), id: other.ref, ...(other.real ? { real: 1 as const } : {}) }];
+    }
+  }
+  const off = SG[g.vs as keyof typeof SG] ?? 0;
+  const str = Math.max(35, ours + off);
+  const them = strangers(s, `opp:${x.key}`, s.me.region, str, size, us.map((m) => m.n));
+  if (g.vs === "bot") them[0].n = "Bot";
+  return [named("", ours, us), named("", str, them, style)];
+}
+
+const playerTeams = (s: PlayerSave, not: string) => looseNames(s.me.region, s.seed).filter((n) => n !== not && n !== s.friend?.team);
 
 /** The next game of the night, when a win takes him to a rank he has never had: once a night it is worth the stage (PC84). */
 export function bigGame(s: PlayerSave): { q: QueueId; rank: number } | null {
@@ -146,6 +195,12 @@ export function playNext(s: PlayerSave, x: SessionState, alone = false): void {
   const no = x.games.length + 1;
   const line = playGame(sides, { ...ctxOf(s), wins: [0, 0], need: 99 }, x.plan, x.key, no);
   const won = line.score[0] > line.score[1];
+  if (x.kind === "story") {
+    // A best of three ends when somebody has two.
+    const wins = x.games.filter((g) => g.line.score[0] > g.line.score[1]).length + (won ? 1 : 0);
+    const need = Math.ceil((x.story?.g.bo ?? 1) / 2);
+    if (wins >= need || no - wins >= need) x.total = no;
+  }
   x.games.push({ sides, line, ...(x.kind === "ranked" ? { mmr: bookRanked(s, queueAt(s, x, no), won, lobbyOf(s, x.key, no), alone), ...(x.also ? { q: queueAt(s, x, no) } : {}) } : {}) });
 }
 
@@ -198,6 +253,7 @@ export function settleSession(s: PlayerSave, x: SessionState, peakBefore: number
       log.q = x.q;
       if (qs[0]?.rank) log.rank = qs[0].rank;
     }
+    if (n >= R.full / 2) moveForm(s, wins * 3 >= n * 2 ? PC_FORM.night.good : wins * 3 <= n ? PC_FORM.night.bad : 0);
     const met = meetSomebody(s, x, wins / Math.max(1, n));
     if (met) log.met = met;
     return { log, done };
@@ -206,7 +262,7 @@ export function settleSession(s: PlayerSave, x: SessionState, peakBefore: number
   if (x.kind === "tryout") return { log: { ...log, a: "ranked" }, done: { ...done, org: x.org } };
   // A trial teaches as so many games of threes; the first game with his friend is for fun.
   if (x.kind === "trial") learnRanked(s, "3v3", n / R.full, log.g);
-  if (x.kind === "trial" || x.kind === "friend") return { log, done };
+  if (x.kind === "trial" || x.kind === "friend" || x.kind === "story") return { log, done };
 
   // Scrims: the team learns, and the report says what to correct.
   const t = s.team!;
@@ -227,6 +283,7 @@ export function settleSession(s: PlayerSave, x: SessionState, peakBefore: number
   };
   for (const k of TEAM_FOCUS) v[k] = Math.round(clampN(v[k], 5, 95));
   t.report = { v, worst: [...TEAM_FOCUS].sort((a, b) => v[a] - v[b])[0] };
+  if (wins * 2 > n) moveForm(s, PC_FORM.scrim);
   teamRating(s);
   count(s, "team");
   return { log, done };
@@ -246,17 +303,20 @@ export function addChem(s: PlayerSave, n: number): number {
   return round2(t.chem - before);
 }
 
+const realCeiling = (s: PlayerSave, id: string): number => freeReals(s.scene, s.me.region, s.clock.s, []).find((p) => p.id === id)?.full ?? T.trioCeiling;
+
 /** A good night leaves a name in his list: somebody who may call later. */
 export function meetSomebody(s: PlayerSave, x: SessionState, share: number): string | null {
   const rng = rngOf(s.seed, `met:${x.key}`);
   if (share < R.contact.wins || !rng.chance(R.contact.chance)) return null;
   const g = x.games.find((k) => (k.q ?? x.q) !== "1v1") ?? x.games[x.games.length - 1];
   const q = g.q ?? x.q;
+  // A signed pro is nobody's future mate.
   const who = q === "1v1" ? g.sides[1].players[0] : g.sides[0].players[1];
-  if (!who || s.contacts.some((c) => c.p.n === who.n)) return null;
+  if (!who || (who.real && s.scene.players[who.real]) || s.contacts.some((c) => c.p.n === who.n)) return null;
   const age = clampN(ageAt(s.clock.s) + rng.int(-1, 2), 13, 26);
   const o = round2(clampN(overallOf(s.me.attrs) + rng.range(-1.5, 2.5), 45, 95));
-  s.contacts.unshift({ q, p: { id: `g:${s.scene.next++}`, n: who.n, r: s.me.region, b: seasonYearOf(s.clock.s) - age, o, k: npc(who.n, o, who.k).k, p: round2(clampN(o + rng.range(6, 20), 50, T.trioCeiling)) } });
+  s.contacts.unshift({ q, p: { id: who.real ?? `g:${s.scene.next++}`, n: who.n, r: s.me.region, b: seasonYearOf(s.clock.s) - age, o, k: npc(who.n, o, who.k).k, p: round2(who.real ? Math.max(o + 1, realCeiling(s, who.real)) : clampN(o + rng.range(6, 20), 50, T.trioCeiling)) } });
   if (s.contacts.length > R.contact.keep) s.contacts.length = R.contact.keep;
   return who.n;
 }

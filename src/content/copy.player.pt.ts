@@ -11,6 +11,9 @@ import { CHAIR_PT } from "./player/chair.pt";
 import { DESK_PT } from "./player/home.pt";
 import { DAY_PT } from "./player/day.pt";
 import { EARLY_PT } from "./player/early.pt";
+import { CHAT_PT } from "./player/chat.pt";
+import { SHOW_PT } from "./player/show.pt";
+import { SOCIAL_PT } from "./player/social.pt";
 import { MAIL_PT, TALK_PT } from "./player/mail.pt";
 import { ARENA_PT, CLUB_PT, DEBRIEF_PT } from "./player/compete.pt";
 import { GOLDEN_PT } from "./player/golden.pt";
@@ -37,6 +40,9 @@ export const PLAYER_PT: PlayerCopy = {
   EARLY: EARLY_PT,
   MAIL: MAIL_PT,
   TALK: TALK_PT,
+  CHAT: CHAT_PT,
+  SHOW: SHOW_PT,
+  SOCIAL: SOCIAL_PT,
   ARENA: ARENA_PT,
   GOLDEN: GOLDEN_PT,
   CLUB: CLUB_PT,
@@ -47,7 +53,7 @@ export const PLAYER_PT: PlayerCopy = {
   NUM: { locale: "pt-BR" },
 
   NAV: {
-    page: { home: "Início", mail: "Email", news: "Notícias", profile: "Perfil", training: "Treino", career: "Histórico", ranked: "Ranked", calendar: "Calendário", rlcs: "RLCS", team: "Time", clubs: "Clubes", house: "Casa", people: "Pessoas", money: "Dinheiro", garage: "Garagem" },
+    page: { home: "Início", chat: "Conversas", social: "Rede social", mail: "Email", news: "Notícias", profile: "Perfil", training: "Treino", career: "Histórico", ranked: "Ranked", calendar: "Calendário", rlcs: "RLCS", team: "Time", clubs: "Clubes", house: "Casa", people: "Pessoas", money: "Dinheiro", garage: "Garagem" },
     group: { player: "Jogador", compete: "Competição", life: "Vida" },
     more: "Mais",
     unread: (x) => (x === 1 ? "1 notícia nova" : `${x} notícias novas`),
@@ -156,6 +162,7 @@ export const PLAYER_PT: PlayerCopy = {
 
   EVENT: {
     duel: "1v1 da Comunidade",
+    duo: "2v2 da Comunidade",
     local: "Copa Local",
     community: "Copa da Comunidade",
     open: "Aberto Nacional",
@@ -170,7 +177,8 @@ export const PLAYER_PT: PlayerCopy = {
   },
 
   EVENT_DESC: {
-    duel: "Oito jogadores do servidor, um contra um, a cada duas semanas",
+    duel: "Oito jogadores do servidor, um contra um",
+    duo: "Oito duplas do servidor, você e o seu amigo",
     local: "Oito times da região da sua cidade",
     community: "Oito times com nome na cena",
     open: "Dezesseis times, aberto a todos",
@@ -426,6 +434,10 @@ export const PLAYER_PT: PlayerCopy = {
     free: "Sem evento",
     stay: "Ficar em casa",
     enter: "Jogar",
+    sideD: (friend) => (friend ? `Quarta à noite, com ${friend}. Ocupa um dia da semana e não mexe no fim de semana.` : "Quarta à noite. Ocupa um dia da semana e não mexe no fim de semana."),
+    sideNo: "Essa semana não",
+    own: "Planejar para mim",
+    ownD: "Toda segunda a semana é montada de acordo com o seu time e o que vem pela frente.",
     play: (e) => `Jogar: ${e}`,
     bench: "Você está no banco neste evento.",
     benchGo: "Ver o fim de semana",
@@ -447,7 +459,7 @@ export const PLAYER_PT: PlayerCopy = {
   },
 
   DONE: {
-    title: { ranked: "Noite de ranked", train: "Treino", team: "Treino do time", scrim: "Scrims", content: "Conteúdo", rest: "Descansou", camp: "Bootcamp", tryout: "Teste no clube", friend: "Seu primeiro 2v2", trial: "O teste" },
+    title: { ranked: "Noite de ranked", train: "Treino", team: "Treino do time", scrim: "Scrims", content: "Conteúdo", rest: "Descansou", camp: "Bootcamp", tryout: "Teste no clube", friend: "Seu primeiro 2v2", trial: "O teste", story: "O jogo" },
     record: (w, l) => `${s(w, "vitória", "vitórias")}, ${s(l, "derrota", "derrotas")}`,
     mmr: (v) => `${v >= 0 ? "+" : ""}${v} de MMR`,
     grade: (g) => `Nota ${g}`,
@@ -491,7 +503,7 @@ export const PLAYER_PT: PlayerCopy = {
   },
   STATS: { title: "Estatísticas", series: "Série" },
   SESSION: {
-    title: { ranked: "Ranked", scrim: "Scrims", tryout: "Teste no clube", friend: "Seu primeiro 2v2", trial: "O teste" },
+    title: { ranked: "Ranked", scrim: "Scrims", tryout: "Teste no clube", friend: "Seu primeiro 2v2", trial: "O teste", story: "O jogo" },
     plan: "Seu plano",
     planNote: "Pressão leva vantagem sobre Equilibrado, Equilibrado sobre Contra-ataque, Contra-ataque sobre Pressão. Demolições levam vantagem sobre Passes, Passes sobre Individuais, Individuais sobre Demolições.",
     planNext: "Plano para o próximo jogo",
@@ -783,6 +795,7 @@ export const PLAYER_PT: PlayerCopy = {
     goal: (p) => `Feito: ${low(p.goalName)}.`,
     chapter: (p) => `Capítulo ${p.n}: ${p.chapterName}.`,
     season: (p) => `Começa a ${p.seasonName}.`,
+    mateSwap: (p) => `${p.name} entra no lugar de ${p.by} no ${p.team}.`,
     matePoached: (p) => `${p.name} assina com um clube. ${p.by} fica com a vaga.`,
     burnout: () => "Você zerou a bateria. Uma semana de pausa, por ordem médica.",
     card: (p) => `Nova carta da carreira: ${p.cardName}.`,
@@ -812,6 +825,9 @@ export const PLAYER_PT: PlayerCopy = {
     good: "Deu certo.",
     bad: "Deu errado.",
     fx: { energy: "de energia", form: "de fase", chem: "de entrosamento", trust: "de confiança", fans: "fãs", money: "", mood: "de humor", mech: "O próximo treino de mecânica vale o dobro" },
+    game: (bo, q) => (bo > 1 ? `Você joga: ${q}, melhor de ${bo}` : `Você joga: ${q}`),
+    gameWon: "Você ganhou.",
+    gameLost: "Você perdeu.",
     formUp: "Fase melhor",
     formDown: "Fase pior",
     s: {
@@ -828,6 +844,14 @@ export const PLAYER_PT: PlayerCopy = {
       schoolOrPro: { t: "Escola de manhã, scrim à noite", d: () => "O clube quer mais horas de treino, e o ano ainda não acabou.", c: ["Terminar a escola a distância", "Dar prioridade ao time"] },
       friendTip: { t: "Uma dica do seu amigo", d: () => "Vi um replay seu. Você pula em toda bola! Vamos arrumar isso?", c: ["Treinar isso com ele hoje", "Rever o replay com ele"] },
       friendTeam: { t: "Seu amigo entrou em um time", d: (p) => `Entrei em um time! Agora jogo por ${p.crew}. Quando você montar o seu, a gente se enfrenta em uma copa.`, c: ["Comemorar com ele", "Treinar para alcançar"] },
+      friendDuel: { t: "Seu amigo abriu o lobby", d: () => "Um 1v1 rápido? Quem perder paga o lanche.", c: ["Jogar", "Outro dia"] },
+      cousin: { t: "Quem disse que é fácil?", d: () => "Alguém da família joga há duas semanas e contou na mesa do almoço que ganha de você.", c: ["Entregar o segundo controle", "Deixar acreditar"] },
+      schoolCup: { t: "A escola vai fazer um 2v2", d: (p) => `A final é na quadra, no telão. ${p.friend} já colocou o nome de vocês dois.`, c: ["Jogar", "Ficar de fora e descansar"] },
+      rematch: { t: "Terceira vez na mesma fila", d: () => "Você vive caindo contra a mesma pessoa na ranked. Acabou de chegar um convite para um lobby privado.", c: ["Resolver em uma melhor de três", "Voltar para a fila"] },
+      mateDuel: { t: "Quem vai no kickoff?", d: (p) => `${p.mate || "Seu parceiro"} quer decidir no 1v1.`, c: ["Jogar valendo", "Revezar"] },
+      kingOfHill: { t: "Rei da mesa, ao vivo", d: () => "Um canal da sua região faz um 1v1 em que quem ganha continua. Guardaram uma vaga para você.", c: ["Pegar a vaga", "Assistir e aprender"] },
+      rivalDuo: { t: "Do mesmo lado que o seu rival", d: (p) => `Uma noite da comunidade sorteou as duplas, e a sua caiu com ${p.rival}.`, c: ["Jogar juntos", "Pedir outro sorteio"] },
+      proDuel: { t: "Um pro na sua fila de 1v1", d: (p) => (p.pro ? `O lobby carrega, e o nome do outro lado é ${p.pro}${p.club ? `, de ${p.club}` : ""}.` : "O lobby carrega, e você conhece o nome do outro lado."), c: ["Jogar como se fosse a final", "Jogar com calma e estudar"] },
       friendAgain: { t: "Seu amigo quer tirar a prova", d: () => "Agora que a gente já se enfrentou, falta tirar a prova no 1v1.", c: ["Jogar", "Deixar para a próxima copa"] },
       pcFreeze: { t: "Seu PC travou na prorrogação", d: () => "O PC da família esquenta e para no meio do jogo. Está cheio de poeira.", c: ["Pagar uma limpeza", "Abrir e limpar por conta própria"] },
       firstClip: { t: "Seu gol mais bonito até hoje", d: () => "Você salvou o replay de um gol que nem sabia que conseguia fazer.", c: ["Postar o clipe", "Treinar até não ser sorte"] },
@@ -866,7 +890,7 @@ export const PLAYER_PT: PlayerCopy = {
       jetLag: { t: "Nove horas de fuso", d: () => "Você chegou ontem para o Major e acordou às três da manhã.", c: ["Entrar no horário local de uma vez", "Dormir quando der"] },
       veteran: { t: "Dez minutos com quem já jogou um Mundial", d: () => "O analista do clube foi pro por seis temporadas e gosta do seu jogo.", c: ["Perguntar sobre pressão", "Perguntar sobre rotação", "Perguntar sobre defesa"] },
       rivalPost: { t: "Seu rival provocou você", d: (p) => `${p.rival} postou o clipe de uma furada sua.`, c: ["Responder em campo", "Responder o post", "Silenciar"] },
-      rivalMessage: { t: "Seu rival quer um 1v1", d: (p) => `${p.rival} propõe uma melhor de sete, sem live e sem clipe.`, c: ["Aceitar", "Deixar para o campeonato"] },
+      rivalMessage: { t: "Seu rival quer um 1v1", d: (p) => `${p.rival} propõe uma melhor de três, sem live e sem clipe.`, c: ["Aceitar", "Deixar para o campeonato"] },
       familyDinner: { t: "Seu primeiro salário caiu", d: () => "Sua família quer comemorar, e desta vez você pode pagar.", c: ["Levar todo mundo para jantar", "Comemorar em casa"] },
       tryoutDay: { t: "O clube vai fazer uma peneira", d: () => "São trinta inscritos de 13 a 15 anos, e o coach pediu a sua ajuda.", c: ["Passar o dia avaliando", "Ficar de fora"] },
       howLong: { t: "Perguntaram até quando você joga", d: () => "Foi em uma coletiva. A cena está cada vez mais jovem.", c: ["Enquanto ganhar títulos", "Enquanto gostar do jogo", "Enquanto tiver torcida"] },

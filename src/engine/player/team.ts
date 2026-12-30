@@ -92,10 +92,22 @@ export function clubTier(s: PlayerSave): number {
 /** What the club's structure adds to everything he trains. */
 export const teamFacility = (s: PlayerSave): number => PC_ORG.facility[clubTier(s) - 1] ?? 0;
 
+export function moveForm(s: PlayerSave, by: number): void {
+  s.me.form = round2(clampN(s.me.form + by, -PC_FORM.max, PC_FORM.max));
+}
+
+/** The rating a player of his level has in these games: `size` a side, his side `gap` points stronger (PC129). */
+export const expectedRating = (size: number, gap: number): number => PC_FORM.even[size] + clampN(gap, -PC_FORM.gapMax, PC_FORM.gapMax) * PC_FORM.perGap;
+
+/** After an event: his form, against what those games asked of him. */
+export function moveFormBy(s: PlayerSave, rating: number, expected: number, over: number): void {
+  s.me.form = round2(s.me.form * PC_FORM.decay);
+  moveForm(s, (rating - expected) * PC_FORM.perRating + clampN(over, -2, 3) * PC_FORM.over);
+}
+
 /** After an event: how the coach and the group see him. */
-export function moveTrust(s: PlayerSave, rating: number, over: number): void {
-  s.me.form = round2(clampN(s.me.form * PC_FORM.decay + (rating - PC_FORM.expected) * PC_FORM.perRating, -PC_FORM.max, PC_FORM.max));
+export function moveTrust(s: PlayerSave, rating: number, over: number, even: number): void {
   if (!s.team) return;
-  s.team.trust = clampN(s.team.trust + (rating - PC_FORM.expected) * 5 + clampN(over, -3, 3) * 1.6, 0, 100);
+  s.team.trust = clampN(s.team.trust + (rating - even) * 5 + clampN(over, -3, 3) * 1.6, 0, 100);
   s.team.chem = clampN(s.team.chem + (T.chemEvent + clampN(over, -2, 3)) * (over > 0 ? clampN((T.chemTop - s.team.chem) / T.chemPer, 0, 1) : 1), 0, 100);
 }

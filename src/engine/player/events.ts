@@ -12,6 +12,7 @@ import {
   PC_DIFFICULTY,
   PC_ENERGY,
   PC_FANS,
+  PC_FORM,
   PC_GROWTH as G,
   PC_MATCH,
   PC_MECH,
@@ -19,6 +20,7 @@ import {
   PC_OFFERS,
   PC_ORG,
   PC_OFFICIAL as O,
+  PC_REAL,
   PC_REP,
   PC_TEAM,
   PC_TIME,
@@ -28,23 +30,25 @@ import {
   type CupId,
   type OfficialId,
 } from "@/config/playerCareer";
-import { orgNamePoolFor, playerNamePoolFor } from "@/engine/career/names";
+import { playerNamePoolFor } from "@/engine/career/names";
+import { looseNames } from "./names";
 import { deriveSeed } from "@/engine/career/seeds";
 import type { Rng } from "@/lib/rng";
 import type { Attrs, BoxRow, EventKind, EventReport, EventState, MvpRow, PlayerSave, Region, SeriesLine, Side, StatKey, WireRef } from "./types";
 import { ME, MY_TEAM } from "./types";
 import { mvpRace } from "./awards";
 import { createEvent, currentRound, myPair, placeOf, runToMe, setMyResult, standing } from "./bracket";
-import { ageAt, weekInfo } from "./calendar";
+import { ageAt, weekInfo, weekNo } from "./calendar";
 import { learn, overallOf } from "./growth";
 import { addFans, addMood, addRep, count, pay } from "./life";
-import { BOX, gameMvp, nextFocus, npc, playSeriesAuto, ratingOf, seriesOver, startSeries } from "./match";
+import { BOX, gameMvp, lineups, nextFocus, npc, pairName, playSeriesAuto, ratingOf, seriesOver, startSeries } from "./match";
+import { keepShow } from "./show";
 import { news, wireNote } from "./news";
-import { orgStrength, styleOf } from "./scene";
+import { freeReals, orgStrength, styleOf } from "./scene";
 import { clampN, rngOf, round2 } from "./rand";
 import { mmrOfLevel, rankIndexOf, teamRating } from "./ranked";
 import { FRIEND_TEAM, friendOf, friendSide, isFriendSide } from "./early";
-import { knownNames, liveOverall, moveTrust, mySide, myTeamStrength, rivalOn, teamId } from "./team";
+import { expectedRating, knownNames, liveOverall, mix, moveFormBy, moveTrust, mySide, myTeamStrength, rivalOn, teamId } from "./team";
 import { checkClubGoal } from "./offers";
 import { mechOpen, practise } from "./programs";
 import { note } from "./records";
@@ -59,7 +63,7 @@ export const isCup = (k: EventKind): k is CupId => (CUP_LIST as string[]).includ
 export function amateurSide(s: PlayerSave, id: string): Side {
   const [, region, n] = id.split(":") as [string, Region, string];
   const rng = rngOf(s.seed, `${id}:${s.clock.s}`);
-  const names = orgNamePoolFor(region, s.seed, "local", 4);
+  const names = looseNames(region, s.seed);
   const h = deriveSeed(s.seed, `pc:am:${region}:${s.clock.s}`);
   const lvl = O.amateur.level + PC_CUPS.regionShift[region] + PC_DIFFICULTY[s.diff].pros + rng.range(-1, 1) * O.amateur.spread;
   return { id, n: names[(h + Number(n) * 13) % names.length], r: region, s: round2(lvl), st: STYLES[deriveSeed(s.seed, `pc:st:${id}`) % STYLES.length] };
@@ -134,20 +138,45 @@ export function slotsOf(s: PlayerSave, by: "split" | "season"): Record<Region, s
 
 // ---- cups ------------------------------------------------------------------
 
-/** A cup of one against one: every side is a person, and none of it goes in a team's numbers. */
+/** A cup of one against one: every side is a person. */
 export const isSolo = (k: EventKind): boolean => k === "duel";
-const duelId = (n: number | "me", mmr: number) => `duel:${n}:${rankIndexOf("1v1", mmr)}`;
-/** Himself as a side; the id carries his rank in 1v1, the one of his ladder and not the one his overall would hold (PC118). It stands for a crest. */
-export function soloSide(s: PlayerSave): Side {
+/** The cups without a team, alone or beside his friend: none of it goes in a team's numbers (PC126). */
+export type SmallCup = "duel" | "duo";
+export const isSmall = (k: EventKind): k is SmallCup => k === "duel" || k === "duo";
+const QUEUE_OF = { duel: "1v1", duo: "2v2" } as const;
+const smallId = (k: SmallCup, n: number | "me", mmr: number) => `${k}:${n}:${rankIndexOf(QUEUE_OF[k], mmr)}`;
+/** Himself as a side, or himself and his friend; the id carries his rank in that queue, the one of his ladder and not the one his overall would hold (PC118). It stands for a crest. */
+export function smallSide(s: PlayerSave, k: SmallCup): Side {
   const o = liveOverall(s);
-  return { id: duelId("me", s.me.q["1v1"].mmr), n: s.me.name, r: s.me.region, s: o, st: styleOf(s.seed, `solo:${s.me.name}`) };
+  const friend = k === "duo" ? friendOf(s) : null;
+  const n = friend ? pairName(s.me.name, friend.n) : s.me.name;
+  return { id: smallId(k, "me", s.me.q[QUEUE_OF[k]].mmr), n, r: s.me.region, s: friend ? round2(mix([o, friend.o])) : o, st: styleOf(s.seed, `solo:${s.me.name}`) };
 }
+export const soloSide = (s: PlayerSave): Side => smallSide(s, "duel");
 /** Whether a side of a field is his. */
-export const isMine = (s: PlayerSave, id: string): boolean => id.startsWith("duel:me") || (s.team !== null && id === teamId(s));
+export const isMine = (s: PlayerSave, id: string): boolean => /^(duel|duo):me:/.test(id) || (s.team !== null && id === teamId(s));
+
+/** He plays the 2v2 beside his friend, once they have played their first game. */
+const duoOpen = (s: PlayerSave): boolean => friendOf(s) !== null && weekNo(s.clock.s, s.clock.w) > PC_DUEL.first;
+
+/** The cup on a weeknight of a player with a team, beside whatever the weekend holds: 1v1 and 2v2 in turn (PC127). */
+export function sideCup(s: PlayerSave, w = s.clock.w): SmallCup | null {
+  if (!s.team) return null;
+  const { side } = PC_DUEL;
+  const every = s.team.kind === "org" ? side.pro : side.every;
+  const n = weekNo(s.clock.s, w);
+  // Not in the week of the RLCS, nor of a cup worth more than all of these.
+  const { official, special } = weekInfo(w, s.clock.s);
+  if (n % every !== 0 || (official && rlcsReady(s)) || special === "finals" || special === "invite") return null;
+  return (n / every) % 2 === 0 && duoOpen(s) ? "duo" : "duel";
+}
+/** It is on tonight: his to enter, or to let go. */
+export const sideNow = (s: PlayerSave): SmallCup | null =>
+  s.phase === "week" && s.clock.step === PC_DUEL.side.step && s.me.out <= 0 && s.sideOff !== weekNo(s.clock.s, s.clock.w) ? sideCup(s) : null;
 
 /** The cups the user can enter this weekend, the lowest first. */
 export function cupsOpen(s: PlayerSave, w = s.clock.w): CupId[] {
-  if (!s.team) return s.path.ch <= PC_DUEL.until && w >= PC_DUEL.first && (w - PC_DUEL.first) % PC_DUEL.every === 0 ? ["duel"] : [];
+  if (!s.team) return w < PC_DUEL.first ? [] : (w - PC_DUEL.first) % PC_DUEL.every === 0 ? ["duel"] : duoOpen(s) ? ["duo"] : [];
   const { special, cup } = weekInfo(w, s.clock.s);
   if (s.team.kind === "org") return special === "invite" && s.team.role === "starter" ? ["invite"] : [];
   const list: CupId[] = cup ? (["local", "community", "contender"] as CupId[]).filter((id) => s.prospect >= PC_CUPS.need[id]) : [];
@@ -159,19 +188,29 @@ export function cupsOpen(s: PlayerSave, w = s.clock.w): CupId[] {
 }
 
 export function cupLevel(s: PlayerSave, id: CupId): number {
-  const region = s.team?.region ?? s.me.region;
-  // The organiser moves whoever wins it up a group.
-  const up = isSolo(id) ? Math.min(PC_DUEL.most, s.titles.filter((t) => t.kind === id).length * PC_DUEL.perTitle) : 0;
-  return round2(CUPS[id].level + up + PC_CUPS.regionShift[region] + PC_DIFFICULTY[s.diff].rivals);
+  const region = isSmall(id) ? s.me.region : (s.team?.region ?? s.me.region);
+  const base = CUPS[id].level + PC_CUPS.regionShift[region] + PC_DIFFICULTY[s.diff].rivals;
+  if (!isSmall(id)) return round2(base);
+  // The organiser moves whoever wins it up a group, and nobody is far above the group he is in.
+  const up = Math.min(PC_DUEL.most, s.titles.filter((t) => t.kind === id).length * PC_DUEL.perTitle);
+  return round2(Math.max(base + up, smallSide(s, id).s - PC_DUEL.under));
 }
+/** What the winner of a cup gets: a harder group of the small ones plays for more. */
+export const cupPrize = (s: PlayerSave, id: CupId): number =>
+  Math.round(CUPS[id].prize * (isSmall(id) ? clampN(1 + (cupLevel(s, id) - CUPS[id].level) * PC_DUEL.prizeLevel, 1, PC_DUEL.prizeMax) : 1));
 
 /** The cup his team should play: the biggest it is not out of its depth in. */
 export function bestCup(s: PlayerSave, w = s.clock.w): CupId | null {
   const open = cupsOpen(s, w);
   if (!open.length) return null;
   const mine = myTeamStrength(s);
-  for (const big of ["finals", "invite", "rising", "open"] as const) if (open.includes(big) && (big !== "open" || mine >= cupLevel(s, big) - 9)) return big;
-  const fits = open.filter((id) => mine >= cupLevel(s, id) - 3.5);
+  const near = (id: CupId, by: number) => open.includes(id) && mine >= cupLevel(s, id) - by;
+  const { reach } = PC_CUPS;
+  if (open.includes("finals")) return "finals";
+  if (open.includes("invite")) return "invite";
+  if (near("rising", reach.rising)) return "rising";
+  if (near("open", reach.open)) return "open";
+  const fits = open.filter((id) => near(id, reach.weekly));
   return fits[fits.length - 1] ?? open[0];
 }
 
@@ -199,22 +238,26 @@ export function isIn(s: PlayerSave, kind: OfficialId): boolean {
 /** One against one there is nobody to pass to: he presses, or he waits. */
 const SOLO_STYLES = ["pressure", "solo"] as const;
 
-function duelField(s: PlayerSave, rng: Rng): Side[] {
-  const { teams, spread } = CUPS.duel;
-  const level = cupLevel(s, "duel");
+function smallField(s: PlayerSave, id: SmallCup, rng: Rng): Side[] {
+  const { teams, spread } = CUPS[id];
+  const level = cupLevel(s, id);
   const known = knownNames(s);
   const names = playerNamePoolFor(s.me.region, s.seed, "local", 4).filter((n) => !known.has(n));
   const draw = rng.shuffle(names);
+  // Real players of the region who are nobody yet are at these too (PC131).
+  const real = rng.shuffle(freeReals(s.scene, s.me.region, s.clock.s, []).filter((p) => p.full >= level + PC_REAL.room && !known.has(p.name)).map((p) => p.name));
+  for (let i = 0; i < draw.length && real.length; i++) if (rng.chance(PC_REAL.small)) draw[i] = real.pop()!;
   const list = Array.from({ length: teams - 1 }, (_, i): Side => {
     const o = round2(level + ((rng.next() + rng.next() + rng.next() - 1.5) / 0.75) * spread);
-    return { id: duelId(i, mmrOfLevel("1v1", o)), n: draw[i % draw.length], r: s.me.region, s: o, st: rng.pick(SOLO_STYLES) };
+    const n = id === "duo" ? pairName(draw[(i * 2) % draw.length], draw[(i * 2 + 1) % draw.length]) : draw[i % draw.length];
+    return { id: smallId(id, i, mmrOfLevel(QUEUE_OF[id], o)), n, r: s.me.region, s: o, st: rng.pick(id === "duo" ? STYLES : SOLO_STYLES) };
   });
-  return [...list, soloSide(s)].sort(byStrength);
+  return [...list, smallSide(s, id)].sort(byStrength);
 }
 
 function cupField(s: PlayerSave, id: CupId, rng: Rng): Side[] {
   const def = CUPS[id];
-  if (isSolo(id)) return duelField(s, rng);
+  if (isSmall(id)) return smallField(s, id, rng);
   const region = s.team!.region;
   const me = mySide(s);
   if (id === "invite") {
@@ -224,10 +267,10 @@ function cupField(s: PlayerSave, id: CupId, rng: Rng): Side[] {
       .map((x) => sideOf(s, x));
     return [...list, me].sort(byStrength);
   }
-  const names = orgNamePoolFor(region, s.seed, "local", 4).filter((n) => n !== me.n && n !== s.rival.name && n !== s.friend?.team);
+  const names = looseNames(region, s.seed).filter((n) => n !== me.n && n !== s.rival.name && n !== s.friend?.team);
   const theirs = names[deriveSeed(s.seed, "pc:rivalTrio") % names.length];
   // Nobody is at a cup twice.
-  const draw = rng.shuffle(names.filter((n) => n !== theirs));
+  const draw = lineups(s, region, rng, (n) => n === theirs || !names.includes(n));
   const level = cupLevel(s, id);
   const list: Side[] = [me];
   const rival = s.scene.players[s.rival.id];
@@ -255,7 +298,7 @@ function cupField(s: PlayerSave, id: CupId, rng: Rng): Side[] {
 
 /** Who plays an event this week, best seed first: the user's own region for the ones that have one. */
 export function fieldOf(s: PlayerSave, kind: EventKind): Side[] {
-  if (isCup(kind)) return s.team || isSolo(kind) ? cupField(s, kind, rngOf(s.seed, `cup:${s.clock.s}-${s.clock.w}-${kind}`)) : [];
+  if (isCup(kind)) return s.team || isSmall(kind) ? cupField(s, kind, rngOf(s.seed, `cup:${s.clock.s}-${s.clock.w}-${kind}`)) : [];
   return officialField(s, kind, s.team?.region ?? s.me.region);
 }
 
@@ -331,6 +374,7 @@ function bookOfficial(s: PlayerSave, ev: EventState, region: Region | null, race
       s.table.split[t.id] = (s.table.split[t.id] ?? 0) + p;
       s.table.season[t.id] = (s.table.season[t.id] ?? 0) + p;
     });
+  if (kind !== "regional" || home) keepShow(s, ev, region, (race ?? mvpRace(s, ev))[0]);
   const won = standing(ev)[0];
   s.champions.push({ k: kind, split: ev.split, r: region, n: won.n, ref: won.id });
   if (kind === "worlds") s.worldsWinners.unshift({ s: s.clock.s, n: won.n, ref: won.id });
@@ -391,23 +435,44 @@ export function openWeekend(s: PlayerSave): boolean {
       return false;
     }
   } else {
-    const def = CUPS[kind as CupId];
-    const key = `${s.clock.s}-${s.clock.w}-${kind}`;
-    s.event = createEvent({
-      key,
-      kind,
-      split: weekInfo(s.clock.w, s.clock.s).split ?? 0,
-      lan: kind === "finals",
-      format: "single",
-      bo: [def.bo, def.bo],
-      teams: fieldOf(s, kind),
-      meId: isSolo(kind) ? soloSide(s).id : teamId(s),
-    });
+    s.event = cupEvent(s, kind as CupId);
     runToMe(s.event, s.seed);
   }
   s.phase = "event";
   openSeries(s);
   return s.series !== null;
+}
+
+function cupEvent(s: PlayerSave, kind: CupId): EventState {
+  const { bo } = CUPS[kind];
+  return createEvent({
+    key: `${s.clock.s}-${s.clock.w}-${kind}`,
+    kind,
+    split: weekInfo(s.clock.w, s.clock.s).split ?? 0,
+    lan: kind === "finals",
+    format: "single",
+    bo: [bo, bo],
+    teams: fieldOf(s, kind),
+    meId: isSmall(kind) ? smallSide(s, kind).id : teamId(s),
+  });
+}
+
+/** In for tonight's 1v1 or 2v2: the week goes on after it. */
+export function openSide(s: PlayerSave): boolean {
+  const kind = sideNow(s);
+  if (!kind) return false;
+  s.seriesLog = [];
+  s.report = null;
+  s.done = null;
+  s.event = { ...cupEvent(s, kind), side: true };
+  runToMe(s.event, s.seed);
+  s.phase = "event";
+  openSeries(s);
+  return true;
+}
+/** Not tonight. */
+export function passSide(s: PlayerSave): void {
+  if (sideNow(s)) s.sideOff = weekNo(s.clock.s, s.clock.w);
 }
 
 /**
@@ -437,7 +502,7 @@ export function openSeries(s: PlayerSave): void {
   }
   const r = currentRound(ev);
   const opp = ev.teams[m.opp];
-  s.series = startSeries(s, { ...opp, s: round2(opp.s + studied(s, ev.kind, opp.s)) }, `${ev.key}:${r.n}`, r.bo, r.k, r.n, isSolo(ev.kind) ? ev.teams[ev.mine] : undefined);
+  s.series = startSeries(s, { ...opp, s: round2(opp.s + studied(s, ev.kind, opp.s)) }, `${ev.key}:${r.n}`, r.bo, r.k, r.n, isSmall(ev.kind) ? ev.teams[ev.mine] : undefined);
   if (opp.id === RIVAL_TEAM) {
     const rival = s.scene.players[s.rival.id];
     if (rival) s.series.sides[1].players[0] = { ...s.series.sides[1].players[0], n: rival.n, o: rival.o };
@@ -458,12 +523,12 @@ export function bookSeries(s: PlayerSave): void {
   const mates: [number[], number[]] = [[], []];
   const n = x.sides[0].players.length;
   let mvps = 0;
-  const solo = isSolo(ev.kind);
+  const small = isSmall(ev.kind);
   for (const g of x.games) {
     g.box[0][0].forEach((v, i) => (box[i] += v));
     const w = g.score[0] > g.score[1];
     for (let i = 1; i < n; i++) mates[i - 1].push(ratingOf(g.box[0][i], g.score[1], w));
-    if (!solo) {
+    if (!small) {
       note(s, "goals", g.box[0][0][BOX.goals], ev.kind);
       note(s, "saves", g.box[0][0][BOX.saves], ev.kind);
       note(s, "rating", g.rating, ev.kind);
@@ -487,7 +552,7 @@ export function bookSeries(s: PlayerSave): void {
     ...(rivalry ? { rival: true as const } : {}),
   };
   // His numbers are the ones he makes in a team.
-  if (!solo) {
+  if (!small) {
     count(s, "series");
     if (won) count(s, "seriesWon");
     count(s, "games", x.games.length);
@@ -508,7 +573,7 @@ export function bookSeries(s: PlayerSave): void {
     s.friend[won ? "w" : "l"] += 1;
     news(s, "friend", { won: won ? 1 : 0, name: s.friend.name, team: x.sides[1].n, a: x.wins[0], b: x.wins[1], w: s.friend.w, l: s.friend.l });
   }
-  for (const t of solo ? [] : [s.season, s.career]) {
+  for (const t of small ? [] : [s.season, s.career]) {
     t.series += 1;
     t.seriesWon += won ? 1 : 0;
     t.games += x.games.length;
@@ -563,12 +628,14 @@ function finishEvent(s: PlayerSave, at: number): void {
   const rating = round2(mean(log.map((l) => l.rating)));
   const race = mvpRace(s, ev, log);
   const mvp = race[0]?.me ?? false;
-  if (!cup) bookOfficial(s, ev, ev.kind === "major" || ev.kind === "worlds" ? null : s.team!.region, race);
+  if (cup) keepShow(s, ev, null, race[0]);
+  else bookOfficial(s, ev, ev.kind === "major" || ev.kind === "worlds" ? null : s.team!.region, race);
 
   const table = cup ? null : O.prize[ev.kind as OfficialId];
-  const purse = cup ? CUPS[ev.kind as CupId].prize * (PC_FANS.prize[place] ?? 0) : (table![place] ?? 0);
-  const name = isSolo(ev.kind) ? s.me.name : s.team!.name;
-  const share = isSolo(ev.kind) ? 1 : s.team!.kind === "org" ? PC_OFFERS.prizeShare * (played ? 1 : 0.5) : 1 / 3;
+  const purse = cup ? cupPrize(s, ev.kind as CupId) * (PC_FANS.prize[place] ?? 0) : (table![place] ?? 0);
+  const small = isSmall(ev.kind);
+  const name = small ? ev.teams[at].n : s.team!.name;
+  const share = isSmall(ev.kind) ? (ev.kind === "duo" ? 1 / 2 : 1) : s.team!.kind === "org" ? PC_OFFERS.prizeShare * (played ? 1 : 0.5) : 1 / 3;
   const prize = purse > 0 ? pay(s, "prize", purse * share * PC_DIFFICULTY[s.diff].money, ev.kind) : 0;
 
   let points = 0;
@@ -587,16 +654,21 @@ function finishEvent(s: PlayerSave, at: number): void {
     // Better or worse than the bracket expected of the team.
     const seed = ev.mine + 1;
     const over = (Math.log2(Math.max(1, seed)) - Math.log2(Math.max(1, place))) * 1.2 + (won ? 0.3 : -0.6);
-    moveTrust(s, rating || 6, over);
-    s.me.energy = round2(clampN(s.me.energy - (isSolo(ev.kind) ? PC_ENERGY.duel : cup ? PC_ENERGY.cup : PC_ENERGY.official), 0, PC_ENERGY.max));
+    // What a player of his level makes of those opponents: anything over it is good form.
+    const mine = ev.teams[at].s;
+    const expected = mean(log.map((l) => expectedRating(ev.kind === "duel" ? 1 : ev.kind === "duo" ? 2 : 3, mine - l.oppStrength)));
+    if (log.length) moveFormBy(s, rating, expected, over);
+    // A coach looks at the rating; mates at what the opponents allowed.
+    if (!small) moveTrust(s, rating || 6, over, s.team!.kind === "org" ? PC_FORM.trust : expected || PC_FORM.trust);
+    s.me.energy = round2(clampN(s.me.energy - (isSmall(ev.kind) ? PC_ENERGY[ev.kind] : cup ? PC_ENERGY.cup : PC_ENERGY.official), 0, PC_ENERGY.max));
     addMood(s, place === 1 ? PC_MOOD.title : place <= ev.teams.length / 4 ? PC_MOOD.through : PC_MOOD.out);
-    if (!isSolo(ev.kind)) count(s, cup ? "cups" : "officials");
+    if (!small) count(s, cup ? "cups" : "officials");
     if (!cup && s.team!.kind === "org" && ev.kind !== "qualifier") s.proRegional = true;
   } else if (s.team) s.team.trust = clampN(s.team.trust + 1.5, 0, 100);
   if (!cup) checkClubGoal(s, ev.kind, place);
 
   const qualified = ev.kind === "qualifier" ? place <= 8 && place > 0 : undefined;
-  (s.runs ??= []).push({ k: ev.kind, split: ev.split, w: s.clock.w, team: name, place, rating: played ? rating : 0, ...(qualified === undefined ? {} : { through: qualified }) });
+  (s.runs ??= []).push({ k: ev.kind, split: ev.split, w: s.clock.w, team: name, place, rating: played ? rating : 0, ...(ev.side ? { side: true as const } : {}), ...(qualified === undefined ? {} : { through: qualified }) });
   const report: EventReport = {
     key: ev.key,
     kind: ev.kind,
@@ -636,7 +708,7 @@ function finishEvent(s: PlayerSave, at: number): void {
 
 const sumBox = (log: readonly SeriesLine[]): BoxRow => log.reduce((a, l) => a.map((v, i) => v + l.box[i]) as BoxRow, [0, 0, 0, 0, 0, 0, 0] as BoxRow);
 
-const TIER: Record<EventKind, number> = { duel: 0, local: 1, community: 2, open: 4, contender: 4, rising: 5, finals: 6, invite: 7, qualifier: 5, regional: 9, major: 13, worlds: 17 };
+const TIER: Record<EventKind, number> = { duel: 0, duo: 0, local: 1, community: 2, open: 4, contender: 4, rising: 5, finals: 6, invite: 7, qualifier: 5, regional: 9, major: 13, worlds: 17 };
 /** To compare two results: a deep run in a bigger event beats a win in a small one. */
 export const weightOf = (kind: EventKind, place: number): number => TIER[kind] * 10 - Math.log2(Math.max(1, place)) * 9;
 

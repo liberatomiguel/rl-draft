@@ -3,15 +3,17 @@
  * calendar turning. Every function takes a draft save and changes it. Pure.
  */
 
-import { PC_AGING, PC_CALENDAR, PC_ENERGY, PC_TIME, type Gameplan, type QueueId } from "@/config/playerCareer";
-import type { Block, BlockLog, SessionKind, SkipStop, PlayerSave } from "./types";
+import { PC_AGING, PC_CALENDAR, PC_ENERGY, PC_TIME, type CupId, type Gameplan } from "@/config/playerCareer";
+import type { Block, BlockLog, EventState, SessionKind, SkipStop, PlayerSave } from "./types";
 import { checkAmbition } from "./ambitions";
 import { checkAsks } from "./asks";
 import { ageAt, weekInfo, weekNo } from "./calendar";
 import { checkPath } from "./chapters";
+import { rollChat, rollGuide } from "./chat";
+import { settlePosts } from "./social";
 import { answerTrials, callTrial, closeTrial } from "./early";
 import { topPlace } from "./board";
-import { bookSeries, openWeekend, playEventAuto, starts, weekendOf } from "./events";
+import { bookSeries, openWeekend, playEventAuto, starts, weekendOf, type SmallCup } from "./events";
 import { overallOf } from "./growth";
 import { checkCards, retire } from "./legacy";
 import { payWeek, rollDeals } from "./life";
@@ -24,10 +26,10 @@ import { peakRank, rankFrom } from "./ranked";
 import { note } from "./records";
 import { closeTryout, radar, tryoutLock } from "./scouts";
 import { endSeason } from "./season";
-import { mmrNow, newSession, noteGames, playNext, settleSession } from "./session";
+import { mmrNow, newSession, noteGames, playNext, settleSession, type SessionOpts } from "./session";
 import { press } from "./press";
-import { rollStory } from "./story";
-import { activityOpen, autoBlock, beforeOf, closeBlock, outBlock, restWeek, runBlock } from "./week";
+import { rollStory, settleStoryGame, storyOf } from "./story";
+import { activityOpen, autoBlock, beforeOf, closeBlock, outBlock, planWeek, restWeek, runBlock } from "./week";
 
 const LAST = PC_TIME.steps - 1;
 
@@ -37,6 +39,7 @@ function afterBlock(s: PlayerSave, log: BlockLog): void {
   callPartner(s);
   checkAsks(s);
   checkPath(s);
+  rollGuide(s);
 }
 
 /** A weekend with nothing on it is not a step of the player's. */
@@ -99,7 +102,7 @@ export function playBlock(s: PlayerSave, b: Block, perf: number | null = 0): boo
 export const canPlayFriend = (s: PlayerSave): boolean => s.friend?.talk === "hello" && s.clock.s === 0 && s.clock.w === 1 && s.clock.step === 0 && s.log.length === 0 && s.done === null && !s.known.act.length;
 
 /** Sit down for a ranked night, the team's scrims or a day with a club. */
-export function openSession(s: PlayerSave, kind: SessionKind, opts: { q?: QueueId; also?: readonly QueueId[]; up?: boolean; org?: string } = {}): boolean {
+export function openSession(s: PlayerSave, kind: SessionKind, opts: SessionOpts = {}): boolean {
   if (s.phase !== "week" || s.clock.step >= LAST || s.me.out > 0) return false;
   if (kind === "scrim" && !s.team) return false;
   if ((kind === "friend" && !canPlayFriend(s)) || (kind === "trial" && !s.invite)) return false;
@@ -113,6 +116,13 @@ export function openSession(s: PlayerSave, kind: SessionKind, opts: { q?: QueueI
   s.sessionFrom = { peak: peakRank(s), mmr: s.me.q[s.session.q].mmr, all: mmrNow(s), ...beforeOf(s, overallOf(s.me.attrs)) };
   s.phase = "session";
   return true;
+}
+
+/** An answer that is a game: it opens on the stage, and the event waits for how it ends (PC134). */
+export function playStory(s: PlayerSave, choice: number): boolean {
+  const now = s.story.pending;
+  const g = now ? storyOf(now.id)?.choices[choice]?.game : undefined;
+  return now && g ? openSession(s, "story", { story: { id: now.id, choice, g, p: { ...now.p } } }) : false;
 }
 
 /** His plan for the next game: the ones already played stand. */
@@ -156,6 +166,14 @@ export function endSession(s: PlayerSave): void {
     if (s.friend) s.friend.talk = "after";
     return;
   }
+  // A game inside an event: what it costs and brings is the event's.
+  if (x.kind === "story") {
+    while (x.games.length < x.total) playNext(s, x);
+    const won = x.games.filter((g) => g.line.score[0] > g.line.score[1]).length * 2 > x.games.length;
+    s.done = { kind: x.kind, log, before: { ovr: from.ovr, attrs: from.attrs }, ...done, won, story: x.story!.id };
+    settleStoryGame(s, x.story!.choice, won);
+    return;
+  }
   if (x.kind === "tryout" || x.kind === "trial") {
     const cost = PC_ENERGY[x.kind];
     s.me.energy = round2(Math.max(0, s.me.energy - cost));
@@ -182,6 +200,7 @@ export function simSession(s: PlayerSave): void {
 
 /** Sunday night. */
 export function closeWeek(s: PlayerSave): void {
+  settlePosts(s);
   payWeek(s);
   restWeek(s);
   checkCards(s);
@@ -205,9 +224,12 @@ export function closeWeek(s: PlayerSave): void {
   press(s);
   arrive(s);
   rollStory(s);
+  rollChat(s);
+  planWeek(s);
   if (s.path.ch >= 4) rollDeals(s);
   checkAsks(s);
   checkPath(s);
+  rollGuide(s);
 }
 
 /** Monday: the market and the phone. */
@@ -263,10 +285,17 @@ export function skipAhead(s: PlayerSave, max: number): { weeks: number; stop: Sk
 
 // ---- the event --------------------------------------------------------------
 
+/** A cup on a weeknight took the place of that block: the week goes on. */
+function closeSide(s: PlayerSave, ev: EventState): void {
+  afterBlock(s, { a: "ranked", cup: ev.kind as CupId, place: s.report?.place, g: {}, energy: -PC_ENERGY[ev.kind as SmallCup], mood: 0 });
+}
+
 /** After anything that may have ended the event: on to the next week. The report stays up. */
 function afterEvent(s: PlayerSave): void {
   checkPath(s);
-  if (s.phase === "week" && s.event?.done) closeWeek(s);
+  if (s.phase !== "week" || !s.event?.done) return;
+  if (s.event.side) closeSide(s, s.event);
+  else closeWeek(s);
 }
 
 /** The next game of the series, on the plan he has set. */
@@ -313,6 +342,7 @@ export function quitTeam(s: PlayerSave): void {
   if (!s.team || s.team.kind === "org" || s.phase !== "week") return;
   news(s, "left", { team: s.team.name });
   leaveTeam(s);
+  planWeek(s);
 }
 
 export const canRetire = (s: PlayerSave): boolean => s.phase === "review" && ageAt(s.clock.s) >= PC_AGING.retireFrom;

@@ -3,13 +3,12 @@
  * flick takes the ball over it, back onto the roof on the other side. The last flick is a goal.
  */
 
-import { DRILLS, byLevel } from "@/config/playerDrills";
+import { byLevel, varied } from "@/config/playerDrills";
 import type { Game, Input, Make } from "../game";
 import { RL, STEP, ballAt, clamp, flyBall, floorBounce, mix, toward } from "../physics";
 import { share } from "../score";
 import { INK, track, type Stage } from "../stage";
 
-const D = DRILLS.combo;
 const ROOF = 66;
 const RIDE = ROOF + RL.ballR;
 /** Half of the roof the ball can stand on. */
@@ -30,7 +29,8 @@ interface Board {
   hit: number;
 }
 
-export const combo: Make = ({ rng, level, fx, w }): Game => {
+export const combo: Make = ({ rng, level, fx, w, v }): Game => {
+  const D = varied("combo", v);
   const slip = byLevel(D.slip, level);
   const feel = byLevel(D.feel, level);
   const guide = byLevel(D.guide, level);

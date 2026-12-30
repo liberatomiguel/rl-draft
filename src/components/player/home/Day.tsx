@@ -8,12 +8,16 @@
 
 import { useState, type ReactNode } from "react";
 import { PC_TEAM, PROGRAMS, QUEUES, TEAM_FOCUS, type ActivityId, type ProgramId, type QueueId, type TeamFocus } from "@/config/playerCareer";
+import { contentYield } from "@/engine/player/life";
+import { CONTENT_KINDS } from "@/engine/player/week";
+import type { ContentKind } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { deriveSeed } from "@/engine/career/seeds";
 import { boardPlace } from "@/engine/player/board";
 import type { Move, MoveWhy } from "@/engine/player/guide";
-import { coachProgram, mechTarget, programKnown, programLevel, programOpen } from "@/engine/player/programs";
+import { coachProgram, mechTarget, programKnown, programLevel, programOpen, programDef, variantNow, variantsOf } from "@/engine/player/programs";
 import type { Block, PlayerSave } from "@/engine/player/types";
+import { matesOf } from "@/engine/player/team";
 import { activityLock, blockCost, campPrice, teamFocusOf } from "@/engine/player/week";
 import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
@@ -30,7 +34,7 @@ import { DrillArt } from "../profile/DrillArt";
 import { Field } from "../profile/Field";
 import { TreeStrip } from "../profile/TreeStrip";
 import { Result, blockName } from "../Result";
-import { ActIcon, colorOf, nextStep, num, RankBar, rankFull, rankOf, rankText, Tick } from "../shared";
+import { ActIcon, colorOf, compact, nextStep, num, RankBar, rankFull, rankOf, rankText, Tick } from "../shared";
 import { useHandsOn } from "./hands";
 import { StoryResult } from "./Ask";
 import { Days } from "./Lead";
@@ -153,10 +157,25 @@ function Programme({ C, s, p, tone, onPlay }: { C: PlayerCopy; s: PlayerSave; p:
             <span className="shrink-0 text-[13px] font-semibold leading-tight text-blue-bright">{C.DAY.first}</span>
           )}
         </span>
-        <span className="mt-1 block truncate text-[13px] leading-tight text-sub">{teaches(C, p)}</span>
+        <span className="mt-1 block truncate text-[13px] leading-tight text-sub">{programKnown(s, p) && variantsOf(s, p) > 1 ? C.LAB.variant[def.drill][variantNow(s, p)] : teaches(C, p)}</span>
       </span>
     </button>
   );
+}
+
+/** The three kinds of a day of recording, with what each brings. */
+export function Recording({ C, s, onPlay }: { C: PlayerCopy; s: PlayerSave; onPlay: (c: ContentKind) => void }) {
+  return (
+    <div className="grid gap-2 max-sm:gap-1.5 sm:grid-cols-3">
+      {CONTENT_KINDS.map((k) => (
+        <Simple key={k} a="content" t={C.SOCIAL.record[k]} d={contentText(C, s, k)} onPlay={() => onPlay(k)} />
+      ))}
+    </div>
+  );
+}
+export function contentText(C: PlayerCopy, s: PlayerSave, k?: ContentKind): string {
+  const x = contentYield(s, k);
+  return C.SOCIAL.brings(formatMoney(Math.round(x.money)), compact(C, Math.round(x.fans)), x.rep > 0);
 }
 
 function Simple({ a, t, d, bar, onPlay }: { a: ActivityId; t: string; d: string; /** How far along it is, of 100. */ bar?: number; onPlay: () => void }) {
@@ -210,7 +229,7 @@ function Hands({ children }: { children: ReactNode }) {
 const canSim = (s: PlayerSave): boolean => s.known.act.includes("train");
 
 /** The kinds of thing a day can be spent on. */
-type Kind = "ranked" | "train" | "team" | "other";
+type Kind = "ranked" | "train" | "team" | "content" | "other";
 
 export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** The way to the next event, once his routine can take the week. */ skip: Skip | null; move: Extract<Move, { k: "block" }> | null }) {
   const D = C.DAY;
@@ -233,7 +252,10 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
       <Field c={c} className="p-3 sm:p-4">
         <Hands>
           <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-2">
-            <h1 className="display text-[1.75rem] font-bold uppercase leading-none">{C.PROGRAM[drill.p].n}</h1>
+            <h1 className="display text-[1.75rem] font-bold uppercase leading-none">
+              {C.PROGRAM[drill.p].n}
+              <span className="mt-1.5 block font-sans text-[15px] font-normal normal-case leading-tight">{C.LAB.variant[programDef(drill.p).drill][variantNow(s, drill.p)]}</span>
+            </h1>
             {canSim(s) ? (
               <button type="button" onClick={() => (playerActions.play({ a: "train", p: drill.p }, null), setDrill(null))} className="club-button club-button-quiet">
                 {D.auto}
@@ -260,7 +282,7 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
   const out = s.me.out > 0;
   const cost = (b: Block) => D.cost(-Math.round(blockCost(s, b)));
 
-  const sit = (kind: "scrim", opts: { up: boolean }) => {
+  const sit = (kind: "scrim", opts: { up?: boolean }) => {
     sfx.start();
     playerActions.sit(kind, opts);
     if (auto) playerActions.simSession();
@@ -295,7 +317,8 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
   const beside: "train" | "ranked" | null = s.path.ch > 1 ? null : b.a === "ranked" ? "train" : training ? "ranked" : null;
   const run = () => {
     if (b.a === "ranked") searchRanked(s, queues);
-    else if (b.a === "scrim") sit("scrim", { up: false });
+    else if (b.a === "scrim") sit("scrim", { up: b.up });
+    else if (b.a === "team" && b.m) does(b);
     else if (b.a === "train") train(b.p ?? "freeplay");
     else if (b.a === "team") work(teamFocusOf(s));
     else does(b);
@@ -310,6 +333,8 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
       playerActions.play({ a: "train", p: b.p }, null);
     }
   };
+  const mates = matesOf(s);
+  const mate = b.m ? mates.find((p) => p.id === b.m) : undefined;
   const reason: Record<MoveWhy, string | null> = {
     out: D.out,
     tired: D.tired,
@@ -319,7 +344,13 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
     teamFirst: D.why.teamFirst,
     scrimFirst: D.why.scrimFirst,
     report: D.why.report,
+    teamDay: D.why.teamDay,
+    duoDay: D.why.duoDay(mate?.n ?? ""),
+    scrims: D.why.scrims,
+    scrimUp: D.why.scrimUp,
     newProgram: D.why.newProgram,
+    firstContent: D.why.firstContent,
+    content: D.why.content,
     plan: null,
   };
   // The other things he may do, one kind at a time.
@@ -327,12 +358,13 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
     ...(b.a === "ranked" ? [] : [{ value: "ranked" as const, label: D.ranked, cost: cost({ a: "ranked", q: "3v3" }) }]),
     ...(training && programmes(s).length <= offered.length ? [] : [{ value: "train" as const, label: D.train, cost: cost({ a: "train", p: "freeplay" }) }]),
     ...(s.team ? [{ value: "team" as const, label: D.team, cost: cost({ a: "team" }) }] : []),
-    ...(open("content") || open("camp") ? [{ value: "other" as const, label: D.other }] : []),
+    ...(open("content") ? [{ value: "content" as const, label: C.ACT.content.n, cost: cost({ a: "content" }) }] : []),
+    ...(open("camp") ? [{ value: "other" as const, label: D.other }] : []),
   ];
   const at = kinds.find((x) => x.value === kind) ?? kinds[0];
   /** Ranked and training: something to pick on the lead, then its buttons in a row. */
   const wide = ranked || training;
-  const facts = b.a === "team" ? C.TEAM.focus[teamFocusOf(s)] : null;
+  const facts = b.a === "team" && !mate ? C.TEAM.focus[teamFocusOf(s)] : b.a === "scrim" ? (b.up ? D.up : D.even) : b.a === "content" ? contentText(C, s, b.c) : null;
   const list = at?.value === "train" ? programmes(s).filter((p) => !training || !offered.includes(p)) : [];
   const shown = all ? list : list.slice(0, 4);
   const quiet = "club-button club-button-quiet !justify-between !px-4";
@@ -397,7 +429,7 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
         ) : (
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-4 pb-4 pt-1 sm:px-5 sm:pb-5">
             <div className="min-w-0 flex-1 basis-72">
-              <h1 className="display text-balance text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[2.75rem]">{blockName(C, b)}</h1>
+              <h1 className="display text-balance text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[2.75rem]">{mate ? D.withMate(mate.n) : blockName(C, b)}</h1>
               {facts ? <p className="mt-2 text-[15px] font-semibold leading-tight">{facts}</p> : null}
               {reason[why] ? <p className="mt-1.5 text-[15px] leading-snug">{reason[why]}</p> : null}
             </div>
@@ -451,6 +483,8 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
                 <LeaveAt C={C} s={s} train className="max-sm:flex-1 max-sm:!px-2" />
               </div>
             </>
+          ) : at.value === "content" ? (
+            <Recording C={C} s={s} onPlay={(c) => does({ a: "content", c })} />
           ) : at.value === "team" ? (
             <div className="grid grid-cols-2 gap-2 max-sm:gap-1.5 sm:grid-cols-3">
               {TEAM_FOCUS.map((k) => (
@@ -458,10 +492,12 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
               ))}
               <Simple a="scrim" t={C.ACT.scrim.n} d={D.even} onPlay={() => sit("scrim", { up: false })} />
               <Simple a="scrim" t={C.ACT.scrim.n} d={D.up} onPlay={() => sit("scrim", { up: true })} />
+              {mates.slice(0, 3).map((p) => (
+                <Simple key={p.id} a="team" t={D.withMate(p.n)} d={D.withMateD} onPlay={() => does({ a: "team", m: p.id })} />
+              ))}
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2 max-sm:gap-1.5 sm:grid-cols-3">
-              {open("content") ? <Simple a="content" t={C.ACT.content.n} d={cost({ a: "content" })} onPlay={() => does({ a: "content" })} /> : null}
               {open("camp") ? <Simple a="camp" t={C.ACT.camp.n} d={formatMoney(campPrice(s))} onPlay={() => does({ a: "camp" })} /> : null}
             </div>
           )}

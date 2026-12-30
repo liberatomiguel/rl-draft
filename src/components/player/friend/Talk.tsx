@@ -58,7 +58,7 @@ function useScript(C: PlayerCopy, s: PlayerSave): (said: Record<string, number>)
         { id: "watch", ask: [T.watch.ask], list: T.watch.list },
       ],
       last: T.last,
-      ends: [{ t: T.go, on: (x) => (sfx.click(), go("home"), playerActions.endLesson(x.watch === 1 ? "full" : "quick")) }],
+      ends: [{ t: T.go, on: (x) => (sfx.click(), go("home"), playerActions.endLesson(x.watch === 1 ? "full" : "quick", x.first === 1)) }],
     });
   }
   const T = C.TALK.hello;
