@@ -10,6 +10,19 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.22] - 2026-12-30 - Player Career: a feed that looks like one
+
+Decision PC149. Saves: two optional fields (`clip`, and `clip` on a post); old posts stay as they are.
+
+### Added
+- **The box to post in** opens the feed. An idea fills it with its words and its picture, with what it may bring, and "Post" sends it.
+- **Clips show a goal of his:** the best of the last games he scored in, with the real score, clock, mechanic and opponent. Press to play it.
+- **Pictures** in the posts: the trophy, the club, the rival, his setup, a training session. Others' posts show the crest of the team they talk about.
+- Each post has a handle, how long ago it was, replies, shares and likes; well-known players have the mark.
+
+### Fixed
+- The player's car was blurred on covers and posts. Root cause: a small live car (the profile, the home) left its small picture as the one every other place reuses, at any size. A small one is no longer kept: the car is drawn once at full size.
+
 ## [2.4.21] - 2026-12-30 - Player Career: simpler, first of all on a phone
 
 Decision PC148. No change to saves or balance.

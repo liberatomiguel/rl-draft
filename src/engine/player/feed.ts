@@ -19,6 +19,8 @@ export interface FeedPost {
   /** Which of its ways to be said, and who says it. */
   v: number;
   who: number;
+  /** The team it is about, for its picture. */
+  ref?: { id: string | null; n: string };
   likes: number;
 }
 
@@ -32,7 +34,7 @@ export function feedOf(s: PlayerSave): FeedPost[] {
   const start = rngOf(s.seed, "feed").int(0, 999);
   for (let w = now; w > Math.max(-1, now - K.weeks); w--) {
     const rng = rngOf(s.seed, `feed:${w}`);
-    const add = (k: FeedKind, p: FeedPost["p"], v: number, likes: readonly [number, number]) => out.push({ id: `${w}:${k}:${out.length}`, w, k, p, v, who: start + w * 7 + out.length * 5, likes: Math.round(likes[0] * Math.pow(likes[1] / likes[0], rng.next())) });
+    const add = (k: FeedKind, p: FeedPost["p"], v: number, likes: readonly [number, number], ref?: FeedPost["ref"]) => out.push({ ...(ref ? { ref } : {}), id: `${w}:${k}:${out.length}`, w, k, p, v, who: start + w * 7 + out.length * 5, likes: Math.round(likes[0] * Math.pow(likes[1] / likes[0], rng.next())) });
     const about = news
       .filter((x) => weekNo(x.s, x.w) === w)
       .flatMap((x) => {
@@ -41,7 +43,7 @@ export function feedOf(s: PlayerSave): FeedPost[] {
       })
       .sort((a, b) => b.x.weight - a.x.weight)
       .slice(0, K.news);
-    for (const { k, x } of about) add(k, { ...x.p, me: s.me.name }, rng.int(0, 9), x.me ? [20 + s.me.fans * 0.01, 80 + s.me.fans * 0.08] : K.likes.news);
+    for (const { k, x } of about) add(k, { ...x.p, me: s.me.name }, rng.int(0, 9), x.me ? [20 + s.me.fans * 0.01, 80 + s.me.fans * 0.08] : K.likes.news, x.refs[0]);
     // Two weeks in a row never have the same ones.
     for (let i = 0; i < K.fun; i++) add("fun", {}, start + w * K.fun + i, K.likes.fun);
   }

@@ -68,6 +68,8 @@ export const drawsNow = (id: symbol): boolean => stages[stages.length - 1] === i
 /** The bare car's own shape (`BARE_VIEW` of the engine): a picture this wide shows it exactly as the stage does. */
 const ASPECT = 2.9 / 1.68;
 const WIDTH = 960;
+/** The narrowest picture worth keeping: the other places show it larger. */
+const SHARP = 480;
 const STORE = "rocket-draft:car-pictures";
 /** Pictures kept for the next page load. */
 const KEPT = 3;
@@ -109,7 +111,7 @@ function keep(look: CarLook, from: HTMLCanvasElement): void {
 }
 
 // The next visits find the picture on the device: the home shows the car without starting the 3D.
-const DISK = "rocket-draft-cars";
+const DISK = "rocket-draft-cars-2"; // 2: the first one kept small pictures (v2.4.22)
 const diskUrl = (key: string) => `/garage/picture?look=${encodeURIComponent(key)}`;
 async function store(key: string, url: string): Promise<void> {
   try {
@@ -141,7 +143,11 @@ async function restore(key: string): Promise<boolean> {
 /** A live stage gives the picture of what it shows. */
 export async function takePicture(handle: GarageHandle, look: CarLook): Promise<void> {
   if (pictureOf(look)) return;
-  keep(look, await handle.still(look));
+  const still = await handle.still(look);
+  if (still.width >= SHARP) return keep(look, still);
+  // A small stage gives a small picture, and a cover would show it blurred: it is drawn once at its full size.
+  wanted.set(pictureKey(look), look);
+  void makePictures(true);
 }
 
 /** Looks somebody shows and nobody has drawn. */

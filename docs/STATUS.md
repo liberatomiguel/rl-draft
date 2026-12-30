@@ -23,7 +23,7 @@ in PostHog (dashboard 1226778).
 
 **Player Career** (`/player`), a new mode: live since 2.4.0 (on in every build but the
 playtest). Latest pass:
-**v2.4.21, on its branch and not published** (PC125 to PC148: chats and guide, goals that close chapters, week's
+**v2.4.22, on its branch and not published** (PC125 to PC149: chats and guide, goals that close chapters, week's
 rhythm, brackets, Majors and Worlds, feed, studio). To try by hand: the training games on a phone, the pace of chapters 2 and 3. `PLAYER-CAREER.md`.
 
 **Career: game plan and training week** (R470 to R472, BALANCE_VERSION 83): live
