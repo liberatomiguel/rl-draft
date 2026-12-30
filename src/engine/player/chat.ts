@@ -47,14 +47,14 @@ const yes = (b: boolean, p: Params = {}): Params | null => (b ? p : null);
 
 // ---- the guide --------------------------------------------------------------
 
-/** The pages of the later chapters, which he brings as news; those of the first are open from the start (PC148). */
+/** The pages of the later chapters, which he brings as news; those of the first are open from the start (PC151). */
 const GUIDED: readonly GuidePage[] = ["rlcs", "career", "house", "clubs", "money", "people", "content"];
 /** The part of a page's opening that its chapter decides is `pages.ts`; here only whether he has been shown it. */
 export const pageShown = (s: PlayerSave, page: string): boolean => !s.guide || !(GUIDED as readonly string[]).includes(page) || s.guide.open.includes(page as GuidePage) || (page === "content" && s.gear.studio > 0);
 
 /** Every one of them is a talk: he answers, and the rest comes with the reply (PC141). */
 const TALKS: readonly ChatFx[] = [{ mood: 2 }, { mood: 2 }];
-/** Told once and no more (PC148): a save may still have it in a chat, waiting for his answer. */
+/** Told once and no more (PC151): a save may still have it in a chat, waiting for his answer. */
 const never = () => null;
 /** In the order he tells them: the first one whose moment has come. */
 export const LESSONS: readonly Lesson[] = (
@@ -84,7 +84,7 @@ export const LESSONS: readonly Lesson[] = (
   ] as Lesson[]
 ).map((l) => ({ picks: TALKS, ...l }));
 
-/** All he says in the first chapter, and each opens by itself (PC148). */
+/** All he says in the first chapter, and each opens by itself (PC151). */
 const FIRST: readonly string[] = ["gRanked", "gTrain", "gGarage"];
 
 export const newGuide = (): NonNullable<PlayerSave["guide"]> => ({ open: [], done: [], fresh: [], at: -99 });
@@ -251,7 +251,7 @@ export function waiting(t: ChatThread): ChatLine | null {
 export const unreadChats = (s: PlayerSave): number => (s.chats ?? []).filter((t) => t.read < t.lines.length || waiting(t)).length;
 /**
  * The one that opens by itself: written this week and not seen yet. His friend's first three do; of everything else,
- * whoever says it, one every few weeks. The rest is a number on his messages (PC148).
+ * whoever says it, one every few weeks. The rest is a number on his messages (PC151).
  */
 export function freshChat(s: PlayerSave): ChatThread | null {
   const room = now(s) - (s.chatPop ?? -99) >= K.pops;

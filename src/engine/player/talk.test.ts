@@ -107,7 +107,7 @@ describe("the guide", () => {
   });
 });
 
-describe("how often he is interrupted (PC148)", () => {
+describe("how often he is interrupted (PC151)", () => {
   it("starts with training, ranked, the calendar and the garage open, and the friend sends him to ranked first", () => {
     const s = make();
     s.guide = newGuide();
