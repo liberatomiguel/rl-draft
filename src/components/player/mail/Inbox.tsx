@@ -26,7 +26,7 @@ import { Answer as OfferAnswer, offerLeft } from "../team/Offers";
 const FIRST = 12;
 /** Of those, the ones a phone opens with. */
 const PHONE_FIRST = 7;
-const SHOW = ["all", "unread", "reply"] as const;
+const SHOW = ["all", "reply"] as const;
 type Show = (typeof SHOW)[number];
 const beside = (): boolean => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
 
@@ -107,7 +107,7 @@ function Row({ C, s, m, on, late, onOpen }: { C: PlayerCopy; s: PlayerSave; m: M
         <Sender m={m} name={w.from} />
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2 text-[13px]">
-            {fresh ? <span role="img" aria-label={C.MAIL.filter.unread} className="size-2 shrink-0 rounded-full bg-orange" /> : null}
+            {fresh ? <span role="img" aria-label={C.MAIL.fresh} className="size-2 shrink-0 rounded-full bg-orange" /> : null}
             <span className={cx("min-w-0 flex-1 truncate", fresh ? "font-semibold text-ink" : "text-sub")}>{w.from}</span>
             <span className="shrink-0 tabular-nums text-sub">{stamp(C, s, m)}</span>
           </span>
@@ -204,7 +204,7 @@ export function Inbox({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   }, [unread]);
   if (!list.length) return <section className="panel p-5 text-[15px] text-sub">{M.empty}</section>;
   // The open letter stays in the list it was opened from.
-  const items = list.filter((m) => show === "all" || m.id === picked || (show === "unread" ? !m.read : mailWaits(s, m)));
+  const items = list.filter((m) => show === "all" || m.id === picked || mailWaits(s, m));
   const shown = more ? items : items.slice(0, FIRST);
   const none: ReactNode = show === "all" || items.length ? null : <p className="px-3 py-8 text-center text-[15px] text-sub">{M.none[show]}</p>;
   return (

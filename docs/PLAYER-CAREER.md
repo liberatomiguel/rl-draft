@@ -3,7 +3,7 @@
 Written from scratch on 2026-12-22, redesigned on 2026-12-23 after Miguel's
 second design document (GDD v2: chapters, flow, calendar, training, matches,
 economy), every screen made again on 2026-12-24, and the days,
-ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC146 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
+ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC151 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
 discarded. This file is the design and the map; numbers live in
 `src/config/playerCareer.ts`.
 
@@ -243,6 +243,11 @@ presses: they do move the calendar and stop for whatever needs an answer.
 - **PC145 The studio's page** (`studio.ts`, `social/Content`): three subjects a week from what is going on, a format, and the forecast of each (`forecastOf`, the same numbers the result is rolled with). A hot subject brings more, a repeated one less, and each has its own risk (`PC_CONTENT.topics`). **It comes out two blocks later** (`settleReels`, Miguel: "depois de uns dias você recebe o resultado"), pays then, and Home shows how it went (`home/ReelOut`). The covers are `social/Thumb` (PC146).
 - **PC146 A cover is a video's cover** (Miguel: "thumbnails mais legais"): a loud ground, one big thing and a few words over it, a composition for each subject, sized in the cover's own width so the big one and the one in a list are the same picture. What it shows is his: the trophy and the place of the event it was about (kept in the recording, `Reel.run`), his club and mates, what his desk cost. The rays and the outlined words live only inside a cover: it is a picture of something of another site, not a surface of the game, so DESIGN.md's rules for boards do not change.
 - **PC147 Every division has its emblem** (Miguel, 30/12). Bronze to Diamond: one, two or three crystals standing on the frame, upright but in Diamond, where they lean with the side of the stone, which goes from plain to the one of the game. Champion: side blocks, star, wings. Grand Champion II is the emblem of the game, I only its wings, III broader ones. `rankEmblem` gives the art id; `build-rank-svgs.mjs` draws them, never edit the files.
+- **PC148 The whole mode is in French** (Miguel: "todo o modo carreira deve ter a tradução em francês"): `src/content/fr/player.*.ts`, a lazy chunk, and complete by test, unlike the rest of the French. His friend, his mates, his rival and the feed say "tu" and write loosely, as in the other two languages; the screens, the clubs, the brands and the league say "vous".
+- **PC149 One place for each thing** (Miguel: "acho que complicamos demais"): nothing is chosen, listed or explained twice on a screen. The home keeps the day and shuts "something else" behind its kinds. Ranked has one row of queues and a switch for all of them. A mate is one card with what can be done with him; the coach is a line. The studio is one card: covers, format, forecast, record. A chat pops up with the new lines only, and a mate who left takes his chat with him. The count on Messages is what waits for an answer; a letter to read only has its dot. Skipping the play of something is always "Simulate". It redoes parts of PC68, PC126, PC141, PC142, PC145.
+- **PC150 The feed is a social network** (Miguel: "deve parecer mais um feed de rede social, inclusive com o lugar de postar"): the box to post in is the top of the feed and previews the post itself (`draftOf`), so what goes out is what he saw. A clip is a goal of his: `noteClip` (`engine/player/clip.ts`) keeps the best one of the last games he scored in, from the game's own story, and the post takes a copy. The scene is drawn (`social/Goal.tsx`), not a replay of the 3D match: the facts are real, the movement is not. A picture is the cover of its subject without the words (`Thumb plain`). Still one post a week.
+- **PC151 The friend and the others interrupt less, and chapter 1 has every page open** (Miguel, 30/12). Training, Ranked, the calendar, the garage, the news and the feed are there from the first day. In chapter 1 the friend sends him to search for a ranked first, then speaks of training and of the garage; the other small lessons are never said again. The pages of the later chapters open when their moment comes, and he may bring them as news, about two weeks apart. Somebody writes in 35% of the weeks (was 60%), and a chat opens by itself at most once in four weeks; the rest waits in Messages. All of it in `PC_CHAT`. Until he is fifteen and has a team, the calendar shows the RLCS with a lock and leads with the next community cup he can enter.
+- **One 3D engine** (`lib/garage/engine.ts`, `lendEngine`): the small cars share one, moved from screen to screen. Building one held the page for up to 1.2 s on each screen, and a press seemed not to work.
 - **PC112 The amateur year (Miguel, 29/12: "a ideia é sentir uma progressão mesmo, começando de baixo").** The RLCS stays at fifteen, its real age limit. Until then there is a cup every other weekend, each split closes with the Rising Cup and the year with the Season Finals. Prizes go up by the size of the cup and start very low, over the raise of PC105's version.
 
 ## Loop
@@ -368,7 +373,7 @@ patch `rocket-draft-garage` still needs is in `docs/viewer-patches/`.
 and changes it; `store/playerStore.ts` clones, runs and persists. `bot.ts` plays
 whole careers for the simulations and tests. Text: `content/copy.player.en.ts`
 and `.pt.ts` with a fragment per screen in `content/player/`, read with
-`usePlayerCopy()` (French reads English). `PlayerApp`
+`usePlayerCopy()` (French is a lazy chunk, `copy.player.fr.ts`). `PlayerApp`
 picks the screen from the save's phase; the area and tab live in the URL's hash.
 
 **Analytics:** `store/playerAnalytics.ts` (pure) reads the events off the save before and
@@ -383,4 +388,4 @@ after each write; `playerStore.ts` sends them. A new action that he takes needs 
 - Wheels, boost and goal explosion of his car inside a match (PC46).
 - No cloud copy of the save, no profile XP, missions or achievements from it.
 - Seasons keep the 2026 format after 2027 (no Club Championship).
-- French reads English.
+- French is complete (PC148): a new string needs EN, PT and FR, or `playerCopy.test.ts` fails.

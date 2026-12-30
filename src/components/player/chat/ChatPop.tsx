@@ -16,8 +16,6 @@ import { TalkBox } from "../friend/TalkBox";
 import { colorOf, go } from "../shared";
 import { answersOf, bubblesOf, isLesson, placeOf, type Bubble } from "./words";
 
-/** Lines of the earlier talk above the new one. */
-const BEFORE = 4;
 const said = (b: Bubble) => ({ t: b.t, ...(b.by === "me" ? { mine: true as const } : {}) });
 
 function Pop({ C, s, id, no, onClose }: { C: PlayerCopy; s: PlayerSave; id: string; no: number; onClose: () => void }) {
@@ -37,7 +35,6 @@ function Pop({ C, s, id, no, onClose }: { C: PlayerCopy; s: PlayerSave; id: stri
   }, []);
   if (!t || at < 0) return null;
   const x = t.lines[at];
-  const old = t.lines.slice(0, at).flatMap((l) => bubblesOf(C, s, l)).slice(-BEFORE).map(said);
   const asks = waiting(t);
   const place = placeOf(C, x.k);
   const who = t.who === "friend" ? K.who.friend : K.who[t.who];
@@ -52,8 +49,7 @@ function Pop({ C, s, id, no, onClose }: { C: PlayerCopy; s: PlayerSave; id: stri
           label={C.TALK.label(t.n)}
           typing={C.TALK.typing(t.n)}
           you={C.TALK.you}
-          log={[...old, ...bubblesOf(C, s, x).map(said)]}
-          had={old.length}
+          log={bubblesOf(C, s, x).map(said)}
           picks={asks ? answersOf(C, asks).map((a, i) => ({ t: a, on: () => (sfx.pick(), playerActions.answerChat(id, i)) })) : undefined}
           ends={[
             ...(place ? [{ t: K.open(place.name), on: () => (sfx.click(), close(), go(place.area, place.view)) }] : []),
@@ -67,7 +63,7 @@ function Pop({ C, s, id, no, onClose }: { C: PlayerCopy; s: PlayerSave; id: stri
               </button>
             ) : undefined
           }
-          className="h-[min(36rem,calc(100svh-2rem))]"
+          className="h-[min(27rem,calc(100svh-2rem))]"
         />
       </div>
     </div>,

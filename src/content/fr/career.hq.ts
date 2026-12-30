@@ -1,6 +1,6 @@
 import type { CareerCopy } from "../copy.career.en";
 import type { DeepPartial } from "../i18n/fallback";
-import { de, plural } from "./helpers";
+import { de, ordinalFr, plural } from "./helpers";
 
 /**
  * French, T2, HQ and matchday: hub, toolbox, sunday, inserts, ceremonies, follow, org sheet, goals, event, series desk, box score, standings, event stats.
@@ -134,6 +134,11 @@ export const FR_CAREER_HQ: DeepPartial<CareerCopy> = {
     cardFinalSeason: "Dernière saison",
     nextRegional: (ordinal: number, week: number) => `Prochain régional (R${ordinal}, semaine ${week})`,
     financeDebtBacker: (owed: string) => `Prêt d'urgence ${owed}`,
+    openEvent: "Ouvrir le tournoi",
+    prizeFact: (amount: string) => `Dotation de ${amount}`,
+    openReview: "Ouvrir le bilan",
+    signReserve: "Signer un remplaçant",
+    hireCoach: "Engager un coach",
   },
 
   toolbox: {
@@ -185,6 +190,9 @@ export const FR_CAREER_HQ: DeepPartial<CareerCopy> = {
     ptsShort: "pts",
     regionLabel: "Région",
     worldsField: "Plateau des Worlds",
+    openSeat: "Place libre",
+    ownPlace: "Votre place",
+    titlesTab: "Titres",
   },
 
   inserts: {
@@ -298,6 +306,9 @@ export const FR_CAREER_HQ: DeepPartial<CareerCopy> = {
         hybrid12: "tableau hybride du top 12",
         single12: "top 12 en élimination directe",
         double16: "les huit derniers le dimanche",
+        double24: "les huit derniers le dimanche",
+        round: "une série de ligue",
+        single4: "top 4 en élimination directe",
       },
       bracketSub: {
         double8: "Top 8 en double élimination",
@@ -306,6 +317,9 @@ export const FR_CAREER_HQ: DeepPartial<CareerCopy> = {
         hybrid12: "Tableau hybride du top 12",
         single12: "Top 12 en élimination directe",
         double16: "Les huit derniers de la double élimination",
+        double24: "Les huit derniers de la double élimination",
+        round: "Une série de ligue",
+        single4: "Top 4 en élimination directe",
       },
       stageRule: {
         swiss: "Trois victoires pour se qualifier, trois défaites pour sortir.",
@@ -320,6 +334,9 @@ export const FR_CAREER_HQ: DeepPartial<CareerCopy> = {
         hybrid12: "Les vainqueurs de groupe commencent dans le tableau supérieur. Les deuxièmes et troisièmes jouent le tableau inférieur, avec un tour à élimination directe de plus.",
         single12: "Les vainqueurs de groupe vont directement en quarts de finale. Les deuxièmes et troisièmes jouent le premier tour.",
         double16: "La grande finale se joue en une série.",
+        double24: "Les têtes de série 1 à 8 commencent au deuxième tour. Deux défaites et c'est fini. La grande finale se joue en une série.",
+        round: "Une série contre l'adversaire de la semaine. Le résultat compte au classement de la ligue.",
+        single4: "Les quatre premiers du classement. Une défaite et c'est fini.",
       },
       hybridEntry: {
         swiss: "Les quatre premiers de la phase suisse commencent dans le tableau supérieur, les quatre autres dans le tableau inférieur.",
@@ -336,6 +353,11 @@ export const FR_CAREER_HQ: DeepPartial<CareerCopy> = {
       side: { upper: "Tableau supérieur", lower: "Tableau inférieur", bye: "Direct en quarts de finale", round1: "Premier tour" },
       group: (letter: string) => `Groupe ${letter}`,
       groupStandings: "Classement du groupe",
+      openDouble: (teams: number) => `Double élimination à ${teams} équipes`,
+      stageRuleDouble24: "Les têtes de série 1 à 8 attendent au deuxième tour, les seize autres jouent le premier. Deux défaites et c'est fini.",
+      openingKnockout: "8 équipes, élimination directe. Une défaite et c'est fini, trois victoires donnent le titre.",
+      eightTeams: (rule: string) => `8 équipes. ${rule}`,
+      bracketRuleCup: "Un duel, une série. Le vainqueur passe au tour suivant, le perdant sort de la Cup.",
     },
     yourSeed: (n: number) => `Tête de série #${n}`,
     watch: "Suivre en direct",
@@ -425,6 +447,7 @@ export const FR_CAREER_HQ: DeepPartial<CareerCopy> = {
     onToSunday: "Cap sur dimanche",
     seeResults: "Voir les résultats",
     seeSwissResult: "Voir le résultat de la phase suisse",
+    otherResults: "Autres résultats",
   },
 
   sunday: {
@@ -497,6 +520,13 @@ export const FR_CAREER_HQ: DeepPartial<CareerCopy> = {
     infiniteDesc: "L'histoire est désormais générée.",
     infiniteExplainer: "À partir de 2027, le monde est généré : de jeunes joueurs arrivent, les vétérans prennent leur retraite.",
     defendTitle: "Défendre le titre",
+    seasonTab: "La saison",
+    nextTab: "La saison prochaine",
+    seasonResults: "Résultats",
+    inRegion: (n: number, region: string) => `${ordinalFr(n)} en ${region}`,
+    place: (n: number) => ordinalFr(n),
+    startSeason: (season: string) => `Commencer ${season}`,
+    growthSince: "Cette saison",
   },
 
   goals: {
@@ -587,6 +617,15 @@ export const FR_CAREER_HQ: DeepPartial<CareerCopy> = {
       majorFinal: "Dernière chance : le Major du Split 3",
       worldsField: "Tranché quand le plateau des Worlds est connu",
       worldsFinal: "Dernière chance : les Worlds",
+      leagueSeats: "Tranché quand les places en ligue sont attribuées",
+      leagueEnd: "Dernière chance : la dernière journée de ligue",
+      london: "Dernière chance : Londres",
+      finaleField: "Tranché quand le plateau de la Club Finale est connu",
+      finaleFinal: "Dernière chance : la Club Finale",
+      pyrCup: "Dernière chance : la finale de la Regional Cup",
+      pyrSeries: "Dernière chance : la dernière étape des Regional Series",
+      pyrSeriesFinals: "Tranché quand le plateau des Finales des Series est connu",
+      chalPlayoffs: "Dernière chance : les playoffs de la Challenger",
     },
     status: { done: "Accompli", open: "En jeu", out: "Hors de portée", met: "Atteint", missed: "Manqué" },
     left: (n: number, kind: string): string => {
@@ -603,6 +642,40 @@ export const FR_CAREER_HQ: DeepPartial<CareerCopy> = {
       stage: { founding: "Saison fondatrice", rising: "Structure en progression", established: "Structure établie" },
       money: { tight: "Budget serré : objectif allégé", flush: "Budget confortable : objectif relevé" },
       last: { met: "Dernier objectif atteint : relevé", missed: "Dernier objectif manqué : allégé" },
+    },
+    club: (kind: string, count: number, place: number, matchday = false): string => {
+      if (matchday && kind === "regionalReach") return count === 1 ? "Jouer une journée de ligue" : `Jouer ${count} journées de ligue`;
+      if (matchday && kind === "regionalFinish") return count === 1 ? "Gagner une journée de ligue" : `Gagner ${count} journées de ligue`;
+      switch (kind) {
+        case "cupFinal": return count === 1 ? "Atteindre une finale de Community Cup" : `Atteindre ${count} finales de Community Cup`;
+        case "cupWin": return count === 1 ? "Remporter une Community Cup" : `Remporter ${count} Community Cups`;
+        case "regionalReach": return "Avoir une place en ligue";
+        case "regionalFinish": return place <= 1 ? "Remporter la ligue" : `Finir la ligue dans le top ${place}`;
+        case "majorQualify": return count >= 2 ? "Atteindre Londres et finir la ligue dans le top 6" : "Atteindre Londres ou finir la ligue dans le top 6";
+        case "majorFinish": return place <= 1 ? "Remporter Londres" : `Un top ${place} à Londres`;
+        case "worldsQualify": return "Se qualifier pour la Club Finale";
+        case "worldsFinish": return place <= 1 ? "Remporter la Club Finale" : `Un top ${place} à la Club Finale`;
+        case "clubCup":
+          if (place <= 1) return "Remporter la Regional Cup";
+          if (place === 2) return "Atteindre la finale de la Regional Cup";
+          if (place === 4) return "Atteindre les demi-finales de la Regional Cup";
+          if (place === 8) return "Atteindre les quarts de finale de la Regional Cup";
+          return `Atteindre les ${place} derniers de la Regional Cup`;
+        case "clubSeries": return place > 1 ? "Atteindre les Finales des Regional Series" : count === 1 ? "Gagner une étape des Regional Series" : `Gagner ${count} étapes des Regional Series`;
+        case "clubChal": return place <= 1 ? "Remporter la Challenger League ou obtenir une place en ligue" : `Un top ${place} en Challenger League ou une place en ligue`;
+        default: return "";
+      }
+    },
+    leftClub: (n: number, kind: string, matchday = false): string => {
+      if (matchday) return plural(n, `${n} journée restante`, `${n} journées restantes`);
+      if (kind === "cupFinal" || kind === "cupWin") return plural(n, `${n} coupe restante`, `${n} coupes restantes`);
+      if (kind === "majorQualify") return plural(n, `${n} place encore libre`, `${n} places encore libres`);
+      if (kind === "majorFinish") return "Londres reste à jouer";
+      if (kind === "worldsQualify" || kind === "worldsFinish") return "Club Finale encore en jeu";
+      if (kind === "clubCup") return "La Cup continue";
+      if (kind === "clubSeries") return n > 1 ? `${n} étapes restantes` : "Regional Series encore en jeu";
+      if (kind === "clubChal") return "Challenger League encore en jeu";
+      return "Ligue encore en jeu";
     },
   },
 
@@ -733,5 +806,8 @@ export const FR_CAREER_HQ: DeepPartial<CareerCopy> = {
     seasonTitle: "Stats de la saison",
     gamesPlayed: (n: number) => plural(n, `${n} manche`, `${n} manches`),
     seasonEmpty: "Aucune série jouée cette saison.",
+    perGame: "Par manche",
+    formerPlayer: "Ancien joueur",
+    cols: { games: "Manches", goals: "Buts", assists: "Passes décisives", saves: "Arrêts", shots: "Tirs", score: "Score", rating: "Note" },
   },
 };

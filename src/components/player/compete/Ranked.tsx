@@ -19,7 +19,7 @@ import { cx } from "@/lib/util";
 import { colorOf, go, nextStep, num, RankBar, rankFull, rankOf, rankText, TeamMark, Tick, turn } from "../shared";
 import { Ground, InkBar } from "./bits";
 import { LeaveAt } from "../home/LiveDock";
-import { lookAt, queuesOf, queuesText, searchRanked, toggleQueue } from "../home/queues";
+import { lookAt, queuesOf, queuesText, searchRanked, switchAll } from "../home/queues";
 import { Nights } from "./Nights";
 
 /** The night is played on the home, where the scoreboard is. */
@@ -108,28 +108,24 @@ function QueueLead({ C, s, q, only }: { C: PlayerCopy; s: PlayerSave; q: QueueId
           </div>
         </div>
         <div className="flex flex-col justify-center gap-3">
-          <div role="group" aria-label={C.DAY.pickQueues}>
-            <p className="mb-1.5 text-[13px]">{C.DAY.pickQueues}</p>
-            <div className="grid grid-cols-3 gap-1.5">
-              {QUEUES.map((x) => (
-                <button key={x} type="button" role="checkbox" aria-checked={list.includes(x)} onClick={() => toggleQueue(s, x)} className={cx("club-day flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 text-[15px] font-semibold", list.includes(x) && "club-picked")}>
-                  <Tick on={list.includes(x)} ink />
-                  {C.QUEUE[x]}
-                </button>
-              ))}
-            </div>
-          </div>
           {lock === "weekend" ? (
             <button type="button" className="club-button w-full" onClick={() => go("home")}>
               {A.toWeekend}
             </button>
           ) : (
-            <button type="button" className="club-button w-full" disabled={lock !== null} onClick={() => sit(s, list)}>
+            <button type="button" className="club-button w-full !justify-between" disabled={lock !== null} onClick={() => sit(s, list)}>
               {A.play(queuesText(C, list))}
+              <span className="font-sans text-[13px] font-semibold tabular-nums">{C.DAY.cost(-Math.round(blockCost(s, { a: "ranked", q: list[0] })))}</span>
             </button>
           )}
           <LeaveAt C={C} s={s} qs={list} onField className="w-full" />
-          <p className="text-center text-[13px] leading-snug sm:max-xl:shrink-0">{lock ? A.lock[lock] : A.cost(Math.round(blockCost(s, { a: "ranked", q: list[0] })))}</p>
+          {lock === "out" ? <p className="text-center text-[13px] leading-snug">{A.lock.out}</p> : null}
+          {lock ? null : (
+            <button type="button" role="checkbox" aria-checked={list.length === QUEUES.length} onClick={() => switchAll(s, q)} className="flex min-h-11 items-center gap-2.5 self-start px-1 text-[15px] font-semibold">
+              <Tick on={list.length === QUEUES.length} ink />
+              {C.DAY.allQueues}
+            </button>
+          )}
         </div>
         <div className="min-w-0 xl:col-span-2">
           <div className="flex items-center gap-3">

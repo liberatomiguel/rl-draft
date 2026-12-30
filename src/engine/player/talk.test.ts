@@ -4,7 +4,7 @@ import { PC_CONTENT, PC_SOCIAL, PC_TRAIN } from "@/config/playerCareer";
 import { DRILLS, VARIANTS, varied } from "@/config/playerDrills";
 import { PLAYER_EN } from "@/content/copy.player.en";
 import { PLAYER_PT } from "@/content/copy.player.pt";
-import { answerChat, canWrite, endGuide, freshChat, LESSONS, readChat, newGuide, pageShown, picksOf, rollGuide, TOPIC_IDS, waiting, writeTo } from "./chat";
+import { answerChat, canWrite, chatsNow, endGuide, freshChat, LESSONS, newGuide, pageShown, picksOf, readChat, rollGuide, TOPIC_IDS, unreadChats, waiting, writeTo } from "./chat";
 import { createSave, type CreateInput } from "./create";
 import { advance, closeWeek, dismissReport, endSession, finishAuto, playBlock, playStory, sessionGame, skipAhead } from "./flow";
 import { nextMove } from "./guide";
@@ -152,6 +152,12 @@ describe("the chats", () => {
     }
     // A real rival never speaks, nor is a real mate given a life of his own (PC141).
     for (const x of s.chats!) if (x.id.startsWith("r:")) expect(x.lines.every((l) => l.mine || (x.who === "mate" && l.k !== "mSchool"))).toBe(true);
+  });
+  it("a mate who left takes his chat with him (PC149)", () => {
+    const s = withTrio(3);
+    s.chats = [{ id: "gone", who: "mate", n: "Old", lines: [{ no: 1, k: "mHello", w: 1 }], read: 0 }];
+    expect(chatsNow(s)).toEqual([]);
+    expect(unreadChats(s)).toBe(0);
   });
   it("one message to each mate a week", () => {
     const s = withTrio();

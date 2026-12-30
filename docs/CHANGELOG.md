@@ -10,6 +10,53 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.22] - 2026-12-30 - Player Career: no more freezes, fewer chats, a real feed, simpler screens, and French
+
+Decisions PC148 to PC151. Saves: optional fields only (`clip`, `chatPop`); careers go on as they are. No balance change.
+
+### No freezes, fewer chats, chapter 1 open (PC151)
+**Changed**
+- Training, Ranked, the calendar, the garage, the news and the feed are open from the first day. The friend sends him to search for a ranked first, and speaks of training and of the garage later. The other small lessons are gone.
+- Somebody writes in 35% of the weeks (was 60%), and a chat opens by itself at most once in four weeks. The rest waits in Messages.
+- Until he is fifteen and has a team, the calendar shows the RLCS with a lock, and leads with the next community cup he can enter.
+
+**Fixed**
+- Changing screens could hold the page for up to 1.2 s (more on a phone), and a press seemed not to work. Root cause: every screen with a car built a 3D engine of its own and threw it away. There is one now, moved from screen to screen.
+- A training could stay at "loading" for ever. Root cause: a canvas refused by the device, or an error while the game was being set up, was not treated as a failure. It now offers to try again or to train without the game.
+- The page could be locked behind a chat that was no longer there. Root cause: the pop-up kept its lock when the save was replaced by another tab or by the account.
+
+### The feed (PC150)
+**Added**
+- **The box to post in** opens the feed. An idea fills it with its words and its picture, with what it may bring, and "Post" sends it.
+- **Clips show a goal of his:** the best of the last games he scored in, with the real score, clock, mechanic and opponent. Press to play it.
+- **Pictures** in the posts: the trophy, the club, the rival, his setup, a training session. Others' posts show the crest of the team they talk about.
+- Each post has a handle, how long ago it was, replies, shares and likes; well-known players have the mark.
+
+**Fixed**
+- The player's car was blurred on covers and posts. Root cause: a small live car (the profile, the home) left its small picture as the one every other place reuses, at any size. A small one is no longer kept: the car is drawn once at full size.
+
+### Simpler screens, first of all on a phone (PC149)
+**Changed**
+- **Home:** what else he may do is a row of buttons that opens when pressed. The secondary buttons of the day go two by two on a phone.
+- **Ranked:** one row of queues instead of two, and a switch to search all of them.
+- **Team:** each teammate shows once, with his two buttons. The coach is a line under the club's name.
+- **Content:** the page is one card. The three covers, the three formats and one forecast that follows the pick, instead of six cards with the same numbers.
+- **Messages:** the count is what waits for an answer. Chats with teammates who left are gone, and the first hello has three versions.
+- **The chat pop-up** is smaller and shows only what was just said.
+- **"Simulate" is the one name** for skipping the play of a day.
+- Posts show their effects on one line; the training page no longer repeats what the list says.
+
+### French (PC148)
+**Added**
+- **The Player Career is in French**, all of it: screens, chats, letters, news, decisions, the social feed and the video covers. It loads only for who plays in French, and a test keeps it complete.
+- **The rest of the manager career is in French**: 827 texts, among them the club era of 2027, the match view, the decisions in HQ and the transfer offers.
+- Countries in French when creating a player.
+
+**Fixed**
+- **French and Portuguese sentences ending in a date had two full stops** ("7 janv.."). Root cause: the short month already ends with one, and the sentence added its own. The French loader keeps one, and the Portuguese date drops its own.
+
+---
+
 ## [2.4.21] - 2026-12-30 - An emblem for every division
 
 Decision PC147. No save, key or database changes.

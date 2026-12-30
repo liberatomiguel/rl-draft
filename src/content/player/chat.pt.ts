@@ -78,7 +78,7 @@ export const CHAT_PT: typeof CHAT_EN = {
     fWorlds: { m: () => ["mundial", "MUNDIAL", "lembra que a gente comemorou Diamante?"], c: ["Lembro de tudo", "Vou ganhar por nós dois"], r: ["eu também. agora vai lá", "então metade da taça é minha"] },
 
     // The mates
-    mHello: { m: (p) => [`e aí ${p.me}`, "você prefere atacar ou cobrir?"], c: ["Atacar", "Cobrir"], r: ["fechado, eu fico na segunda bola", "então vou pra cima sem olhar pra trás"] },
+    mHello: { m: (p) => one(p, [`e aí ${p.me}`, "você prefere atacar ou cobrir?"], ["então você que é o novo", "você sobe ou fica atrás?"], ["pelo jeito a gente joga junto agora", "quem vai primeiro, eu ou você?"]), c: ["Atacar", "Cobrir"], r: ["fechado, eu fico na segunda bola", "então vou pra cima sem olhar pra trás"] },
     mTitle: { m: (p) => one(p, ["a gente ganhou", "ainda não caiu a ficha"], [`${p.eventName} é nosso`, "minha voz foi embora"]), c: ["Hoje é dia de comemorar", "Segunda tem scrim"], r: ["já pedi comida pra três", "eu sabia que você ia falar isso"] },
     mOut: { m: (p) => one(p, ["aquele último gol foi culpa minha"], ["revi o jogo três vezes", "piora a cada vez"]), c: ["Foi dos três", "Então vamos corrigir"], r: ["valeu. precisava ouvir", "tá. amanhã, antes da scrim"] },
     mBig: { m: (p) => one(p, [`${p.eventName} no fim de semana`, "tô com frio na barriga"], [`dormiu pensando no ${p.eventName}?`, "eu nem dormi"]), c: ["Joga solto", "Segue o que a gente treinou"], r: ["solto eu sei jogar", "então revisa comigo o kickoff"] },

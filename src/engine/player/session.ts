@@ -4,6 +4,7 @@
  * at once when the routine plays them, on the same seeds (PC29). Pure.
  */
 
+import { noteClip } from "./clip";
 import { PC_FORM, PC_FRIEND, PC_GROWTH as G, PC_RANKED as R, PC_SCOUT, PC_STORY_GAME as SG, PC_TEAM as T, PC_TRIAL, QUEUES, QUEUE_SIZE, STATS, TEAM_FOCUS, TRAIT_FX, type QueueId, type TeamFocus } from "@/config/playerCareer";
 import { looseNames } from "./names";
 import type { BlockDone, BlockLog, BoxRow, MatchPlayer, MatchSide, PlayerSave, SessionState } from "./types";
@@ -229,6 +230,7 @@ export function settleSession(s: PlayerSave, x: SessionState, peakBefore: number
   const rating = round2(mean(x.games.map((g) => g.line.rating)));
   const box = [0, 0, 0, 0, 0, 0, 0] as BoxRow;
   for (const g of x.games) g.line.box[0][0].forEach((v, i) => (box[i] += v));
+  noteClip(s, x.games.map((g) => ({ line: g.line, at: x.kind === "ranked" ? { q: g.q ?? x.q } : { ...(g.sides[0].n ? { us: g.sides[0].n } : {}), ...(g.sides[1].n ? { foe: g.sides[1].n } : {}) } })));
   const log: BlockLog = { a: x.kind === "scrim" ? "scrim" : "ranked", g: {}, energy: 0, mood: 0, games: n, wins };
   const done = { games: x.games.map((g) => ({ score: g.line.score, rating: g.line.rating, ot: g.line.ot, ...(g.mmr === undefined ? {} : { mmr: g.mmr }), ...(g.q ? { q: g.q } : {}) })), rating, box };
 

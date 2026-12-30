@@ -24,10 +24,15 @@ export function pickAllQueues(): void {
   sfx.click();
   playerActions.setView({ queues: [...QUEUES] });
 }
+/** One switch: all of them, or only the one on screen. */
+export function switchAll(s: PlayerSave, q: QueueId): void {
+  sfx.click();
+  playerActions.setView({ queues: queuesOf(s).length === QUEUES.length ? [q] : [...QUEUES] });
+}
 
-/** Another ladder on screen: one queue picked follows it, more than one stay as they are. */
+/** Another ladder on screen: the search follows it, unless he searches all of them. */
 export function lookAt(s: PlayerSave, q: QueueId): void {
-  if (queuesOf(s).length === 1) playerActions.setView({ queues: [q] });
+  if (queuesOf(s).length < QUEUES.length) playerActions.setView({ queues: [q] });
 }
 
 export const queuesText = (C: PlayerCopy, list: readonly QueueId[]): string => (list.length === QUEUES.length ? C.DAY.allQueues : list.map((q) => C.QUEUE[q]).join(" + "));

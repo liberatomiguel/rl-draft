@@ -1156,6 +1156,9 @@ export const PC_MAIL = { keep: 40 } as const;
  */
 export const PC_CHAT = { keep: 30, threads: 7, chance: 0.35, again: 14, soon: 2, space: 8, pops: 4, guideTill: 4, lead: 5, late: 3, tired: 45, form: 2.5 } as const;
 
+/** What makes one of his goals the one to post (PC150): a mechanic, an overtime, a winner near the end. */
+export const PC_CLIP = { mech: 2, overtime: 3, winner: 2, lastSeconds: 45 } as const;
+
 /**
  * His posts (PC137), one a week at most, `shown` to pick from. `fans` + `pct` of the followers, times the `tier` it lands
  * on (quiet, usual, viral); `later`: settled on the pitch with `end`. `patience`: weeks a word about the rival waits for him.

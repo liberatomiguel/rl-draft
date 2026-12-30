@@ -248,7 +248,12 @@ export function waiting(t: ChatThread): ChatLine | null {
   const x = t.lines.at(-1);
   return x && !x.mine && x.pick === undefined && picksOf(x.k) > 0 ? x : null;
 }
-export const unreadChats = (s: PlayerSave): number => (s.chats ?? []).filter((t) => t.read < t.lines.length || waiting(t)).length;
+/** The chats of the people around him now: a mate who left takes his with him (PC149). */
+export function chatsNow(s: PlayerSave): ChatThread[] {
+  const here = new Set(matesOf(s).map((m) => m.id));
+  return (s.chats ?? []).filter((t) => t.who !== "mate" || here.has(t.id));
+}
+export const unreadChats = (s: PlayerSave): number => chatsNow(s).filter((t) => t.read < t.lines.length || waiting(t)).length;
 /**
  * The one that opens by itself: written this week and not seen yet. His friend's first three do; of everything else,
  * whoever says it, one every few weeks. The rest is a number on his messages (PC151).
@@ -260,7 +265,7 @@ export function freshChat(s: PlayerSave): ChatThread | null {
     if (!x || x.mine || x.w !== now(s) || t.read >= t.lines.length) return false;
     return room || FIRST.includes(x.k);
   };
-  return (s.chats ?? []).filter(opens).sort((a, b) => b.lines.at(-1)!.no - a.lines.at(-1)!.no)[0] ?? null;
+  return chatsNow(s).filter(opens).sort((a, b) => b.lines.at(-1)!.no - a.lines.at(-1)!.no)[0] ?? null;
 }
 /** One was read or answered: the next does not open by itself for a while. */
 const seen = (s: PlayerSave, t: ChatThread): void => {

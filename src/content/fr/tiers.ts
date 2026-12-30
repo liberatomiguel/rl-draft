@@ -11,9 +11,12 @@ export const FR_CORE_TIERS = {
 } as const;
 
 export const FR_CAREER_TIERS = {
-  T2: ["meta", "nav", "dates", "wizard", "calendar", "takeover", "launch", "tour", "common", "saves", "savesNotice", "update22", "club", "player", "ladder", "race", "moments", "hub", "toolbox", "sunday", "inserts", "ceremonies", "follow", "orgSheet", "goals", "event", "gamePlan", "seriesDesk", "boxScore", "standings", "eventStats", "squad", "market", "training", "scrim", "research", "mail", "orgmode", "board", "finances", "moneyNotice", "news", "locker", "media", "rc4Decisions", "rc4Offers"], // rc4 F3: the HQ decision card is first-session text; rc4 F4: the market's fee offers (English until translated)
-  // rc4 F1: "rc4Flows" (the club era's event days) sits with the club era, in English until a batch.
-  // rc4 F6: "rc4Ages" (the honours hint of a career that starts after 2026) too.
+  T2: ["meta", "nav", "dates", "wizard", "calendar", "takeover", "launch", "tour", "common", "saves", "savesNotice", "update22", "club", "player", "ladder", "race", "moments", "hub", "toolbox", "sunday", "inserts", "ceremonies", "follow", "orgSheet", "goals", "event", "gamePlan", "seriesDesk", "boxScore", "standings", "eventStats", "squad", "market", "training", "scrim", "research", "mail", "orgmode", "board", "finances", "moneyNotice", "news", "locker", "media", "rc4Decisions", "rc4Offers"],
   T3: ["feed", "achievements", "share", "cloud", "endless", "clubEra", "clubPrep", "rc4Flows", "rc4Ages", "matchView"],
   enOnly: ["proWeek", "proMoments", "proCard", "pro", "proWorld"],
+} as const;
+
+/** The Player Career is complete in French, and `playerCopy.test.ts` keeps it so. */
+export const FR_PLAYER_TIERS = {
+  T2: ["META", "LIVE", "LAB", "ROOM", "GARAGE", "AWAY", "WIRE", "CHAIR", "DESK", "DAY", "EARLY", "MAIL", "TALK", "CHAT", "SHOW", "SOCIAL", "STUDIO", "ARENA", "GOLDEN", "CLUB", "DEBRIEF", "SELF", "PHONE", "NUM", "NAV", "UI", "ATTR", "ATTR_DESC", "ARCH", "ORIGIN", "DIFF", "ACT", "ACT_LOCK", "ROUTINE", "QUEUE", "division", "divisionShort", "rankName", "EVENT", "EVENT_DESC", "eventName", "ROUND", "roundName", "place", "qualPlace", "STYLE", "STANCE", "PRIO", "MECH_LEVEL", "MECH_KIND", "PROGRAM", "DRILL", "MECH", "MECH_USE", "MECH_AFTER", "MECH_AUTO", "GEAR", "LUX", "SETUP_TIER", "STAFF", "TRIP", "TRAIT", "CHAPTER", "GOAL", "ASK", "MOVE", "HOME", "DONE", "COMPETE", "STATS", "SESSION", "SCOUT", "TEAM", "OBJECTIVE", "PLAYER", "LIFE", "BIZ", "MATCH", "FEED", "REPORT", "REVIEW", "AWARD", "CARD", "CREATE", "NEWS", "STORY"],
 } as const;

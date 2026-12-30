@@ -926,9 +926,23 @@ export interface Post {
   rep: number;
   likes: number;
   p: Record<string, string | number>;
+  /** The goal in the clip he posted. */
+  clip?: Clip;
   /** Not settled yet: "week", or the count with his rival when he posted. */
   open?: string;
   end?: { won: boolean; fans: number; rep: number };
+}
+/** A goal of his, kept to be posted (PC150): when it was, how, and the score it made. */
+export interface Clip {
+  /** Seconds played, as in the game's own story. */
+  t: number;
+  score: [number, number];
+  m?: MechId;
+  /** Where it was: a queue, or an event with who was on the other side. */
+  q?: QueueId;
+  k?: EventKind;
+  us?: string;
+  foe?: string;
 }
 export type { PostId, ContentKind, ContentTopic };
 /** Something he recorded. */
@@ -1060,6 +1074,8 @@ export interface PlayerSave {
   /** What he recorded, newest first (PC145). */
   reels?: Reel[];
   social?: { at: number; posts: Post[]; fresh?: true };
+  /** The best goal of the last time he scored. */
+  clip?: Clip;
   chats?: ChatThread[];
   /** The last line's number. */
   chatNo?: number;

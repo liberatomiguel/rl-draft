@@ -57,13 +57,15 @@ const NNBSP = " ";
  * French spacing, applied to the French leaves only (translators type normal
  * spaces): a no-break space before ":" and a narrow no-break space before
  * "; ! ? %" and inside « ». Only a space that is already there changes, so
- * times (18:00), ratios (3:1) and URLs are untouched.
+ * times (18:00), ratios (3:1) and URLs are untouched. A sentence that ends in
+ * an abbreviation ("le 7 janv.") keeps one full stop.
  */
 export function frenchTypography(text: string): string {
   return text
     .replace(/ :/g, `${NBSP}:`)
     .replace(/ ([;!?%»])/g, `${NNBSP}$1`)
-    .replace(/« /g, `«${NNBSP}`);
+    .replace(/« /g, `«${NNBSP}`)
+    .replace(/(?<!\.)\.\.(?!\.)/g, ".");
 }
 
 /** French typography for whatever a French leaf is or returns. */

@@ -4,7 +4,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { WRITES, canWrite, waiting } from "@/engine/player/chat";
+import { WRITES, canWrite, chatsNow, waiting } from "@/engine/player/chat";
 import { matesOf } from "@/engine/player/team";
 import type { ChatThread, PlayerSave } from "@/engine/player/types";
 import { NewDot } from "@/components/ui/NewDot";
@@ -17,7 +17,7 @@ import { bubblesOf } from "./words";
 
 /** Everybody he can talk to: the ones who wrote, then the mates he has not written to yet. */
 function people(s: PlayerSave): ChatThread[] {
-  const list = s.chats ?? [];
+  const list = chatsNow(s);
   const mates = matesOf(s).filter((p) => p.id !== s.rival.id && !list.some((t) => t.id === p.id));
   return [...list, ...mates.map((p): ChatThread => ({ id: p.id, who: "mate", n: p.n, lines: [], read: 0 }))];
 }

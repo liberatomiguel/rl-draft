@@ -56,6 +56,18 @@ export function postFx(s: PlayerSave, k: PostId) {
   return { fans: [Math.round(base * K.tier[0]), Math.round(base * K.tier[2])] as const, rep: d.rep, mood: d.mood, chem: s.team ? d.chem : 0, trust: hasCoach(s) ? d.trust : 0, later: d.later };
 }
 
+/** What it says and shows, as he sees it before it goes out. */
+export function draftOf(s: PlayerSave, k: PostId): Pick<Post, "w" | "k" | "p" | "clip"> {
+  const run = lastRun(s);
+  const about = k === "call" ? weekendOf(s).kind : k === "win" || k === "learn" ? (run?.k ?? null) : null;
+  return {
+    w: now(s),
+    k,
+    p: { ...(about ? { event: about } : {}), ...(k === "win" && run ? { place: run.place } : {}), ...(k === "rival" ? { rival: s.rival.name } : {}), ...(k === "team" && s.team ? { team: s.team.name } : {}), v: rngOf(s.seed, `words:${now(s)}:${k}`).int(0, 2) },
+    ...(k === "clip" && s.clip ? { clip: { ...s.clip } } : {}),
+  };
+}
+
 export function post(s: PlayerSave, k: PostId): Post | null {
   if (!postsNow(s).includes(k)) return null;
   const d = K.posts[k];
@@ -70,16 +82,12 @@ export function post(s: PlayerSave, k: PostId): Post | null {
   if (s.team) s.team.chem = clampN(s.team.chem + d.chem, 0, 100);
   if (s.team && hasCoach(s)) s.team.trust = clampN(s.team.trust + d.trust, 0, 100);
   const social = (s.social ??= { at: -1, posts: [] });
-  const run = lastRun(s);
-  const about = k === "call" ? weekendOf(s).kind : k === "win" || k === "learn" ? (run?.k ?? null) : null;
   const x: Post = {
-    w: now(s),
-    k,
+    ...draftOf(s, k),
     tier,
     fans,
     rep: round2(rep),
     likes: Math.max(3, Math.round((s.me.fans * K.likes + 4) * [0.5, 1, 4][tier] * rng.range(0.8, 1.2))),
-    p: { ...(about ? { event: about } : {}), ...(k === "rival" ? { rival: s.rival.name } : {}), ...(k === "team" && s.team ? { team: s.team.name } : {}), v: rng.int(0, 2) },
     ...(d.later ? { open: k === "rival" ? `${s.rival.w}-${s.rival.l}` : "week" } : {}),
   };
   social.at = now(s);

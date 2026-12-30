@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import { GEAR, PC_CONTENT, PC_TIME, type ContentKind } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { dateOfWeek } from "@/engine/player/calendar";
-import { blockNo, forecastOf, freshReels, reelDate, reelWaits, topicsNow, type Forecast } from "@/engine/player/studio";
+import { blockNo, forecastOf, freshReels, reelDate, reelWaits, topicsNow } from "@/engine/player/studio";
 import type { ContentTopic, PlayerSave, Reel } from "@/engine/player/types";
 import { activityLock, blockCost } from "@/engine/player/week";
 import { Button } from "@/components/ui/Button";
@@ -38,28 +38,6 @@ export const reelDay = (C: PlayerCopy, due: number): string => reelDate(due).toL
 
 const money = (v: number): string => formatMoney(v);
 const rangeOf = (C: PlayerCopy, [a, b]: readonly [number, number], f: (v: number) => string): string => C.STUDIO.range(f(a), f(b));
-
-/** The forecast as three lines, on a card. */
-function Brings({ C, f, on }: { C: PlayerCopy; f: Forecast; on: boolean }) {
-  const K = C.STUDIO;
-  const row = (k: string, v: string) => (
-    <span key={k} className="flex min-w-0 items-baseline justify-between gap-3 max-sm:flex-col-reverse max-sm:gap-0.5">
-      <span className={cx("text-[13px] leading-tight", on ? "text-ink" : "text-sub")}>{k}</span>
-      <span className="text-[15px] font-semibold tabular-nums leading-tight text-ink">{v}</span>
-    </span>
-  );
-  return (
-    <span className="mt-3 grid gap-1.5 border-t border-line pt-3 max-sm:grid-cols-3 max-sm:gap-x-3">
-      {row(cap(K.f.views), rangeOf(C, f.views, (v) => compact(C, v)))}
-      {row(cap(K.f.money), rangeOf(C, f.money, money))}
-      {row(cap(K.f.fans), rangeOf(C, f.fans, (v) => compact(C, v)))}
-      {f.rep > 0 ? row(cap(K.f.rep), `+${f.rep.toLocaleString(C.NUM.locale)}`) : null}
-    </span>
-  );
-}
-const cap = (x: string): string => x.charAt(0).toUpperCase() + x.slice(1);
-
-const CARD = "flex min-w-0 flex-col rounded-xl text-left transition-colors";
 
 function Recorded({ C, s, x, fresh }: { C: PlayerCopy; s: PlayerSave; x: Reel; fresh: boolean }) {
   const K = C.STUDIO;
@@ -123,9 +101,23 @@ export function ContentView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
       <Ground c={colorOf(s)} className="rise-in">
         <div className="grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center">
           <div className="p-4 sm:p-6">
-            <p className="text-[15px] font-semibold">{[C.SOCIAL.record[kind], t.again ? K.again : t.hot ? K.hot : ""].filter(Boolean).join(". ")}</p>
+            <p className="text-[15px] font-semibold">{t.again ? K.again : t.hot ? K.hot : K.pickTopic}</p>
             <h2 className="display mt-1.5 text-balance text-[1.75rem] font-bold uppercase leading-[0.95] sm:text-[2.5rem]">{topicText(C, s, t.id)}</h2>
-            <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3.5" aria-label={K.forecast}>
+            <div role="radiogroup" aria-label={K.pickKind} className="mt-4 grid grid-cols-3 gap-1.5">
+              {KINDS.map((x) => {
+                const Art = KIND_ART[x];
+                return (
+                  <button key={x} type="button" role="radio" aria-checked={x === kind} aria-label={`${C.SOCIAL.record[x]}. ${K.good[x]}`} onClick={() => (sfx.click(), setKind(x))} className={cx("club-day flex min-h-[4.5rem] min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-center", x === kind && "club-picked")}>
+                    <span className="flex items-center gap-1.5 text-[15px] font-semibold leading-tight">
+                      <Art className="size-4 shrink-0" />
+                      {K.noun[x]}
+                    </span>
+                    <span className="text-xs leading-tight">{K.good[x]}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3.5" aria-label={K.forecast}>
               {facts.map(([k, v]) => (
                 <div key={k}>
                   <dd className="display text-[1.375rem] font-bold tabular-nums leading-none sm:text-2xl">{v}</dd>
@@ -150,43 +142,17 @@ export function ContentView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           </div>
           <div className="p-3 max-lg:order-first max-lg:pb-0 sm:p-4 lg:pl-0">
             <Thumb key={t.id} C={C} s={s} t={t.id} c={kind} className="w-full rounded-xl" />
+            <div role="radiogroup" aria-label={K.pickTopic} className="mt-2 grid grid-cols-3 gap-2">
+              {topics.map((x) => (
+                <button key={x.id} type="button" role="radio" aria-checked={x.id === t.id} aria-label={topicText(C, s, x.id)} onClick={() => (sfx.click(), setTopic(x.id))} className="min-w-0 rounded-lg text-left">
+                  <Thumb C={C} s={s} t={x.id} c={kind} className={cx("w-full rounded-lg", x.id === t.id ? "outline-[3px] outline-offset-[-1px] outline-[var(--club-ink)] outline" : undefined)} />
+                  <span className="mt-1.5 block text-xs font-semibold tabular-nums leading-tight">{K.views(rangeOf(C, forecastOf(s, kind, x.id).views, (v) => compact(C, v)))}</span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </Ground>
-      <section className="panel p-4 sm:p-5">
-        <h2 className="card-title">{K.pickTopic}</h2>
-        <div role="radiogroup" aria-label={K.pickTopic} className="mt-3 grid gap-2.5 sm:grid-cols-3 sm:gap-3">
-          {topics.map((x) => (
-            <button key={x.id} type="button" role="radio" aria-checked={x.id === t.id} onClick={() => (sfx.click(), setTopic(x.id))} className={cx(CARD, "p-2.5 max-sm:grid max-sm:grid-cols-[8.5rem_minmax(0,1fr)] max-sm:gap-x-3", x.id === t.id ? "picked" : "bg-white/[0.05] hover:bg-white/[0.09]")}>
-              <Thumb C={C} s={s} t={x.id} c={kind} className="w-full" />
-              <span className="block w-full flex-1 self-center px-1.5 sm:self-auto sm:pt-3">
-                <span className="display block text-balance text-xl font-bold leading-tight text-ink max-sm:text-lg">{topicText(C, s, x.id)}</span>
-                {x.hot || x.again ? <span className={cx("mt-1 block text-[13px] font-semibold leading-tight", x.again ? "text-sub" : "text-good")}>{x.again ? K.again : K.hot}</span> : null}
-              </span>
-              <span className="block w-full px-1.5 pb-1.5 max-sm:col-span-2">
-                <Brings C={C} f={forecastOf(s, kind, x.id)} on={x.id === t.id} />
-              </span>
-            </button>
-          ))}
-        </div>
-        <h2 className="card-title mt-6">{K.pickKind}</h2>
-        <div role="radiogroup" aria-label={K.pickKind} className="mt-3 grid gap-2.5 sm:grid-cols-3 sm:gap-3">
-          {KINDS.map((x) => {
-            const Art = KIND_ART[x];
-            return (
-              <button key={x} type="button" role="radio" aria-checked={x === kind} onClick={() => (sfx.click(), setKind(x))} className={cx(CARD, "p-4", x === kind ? "picked" : "bg-white/[0.05] hover:bg-white/[0.09]")}>
-                <span className="flex items-center gap-3">
-                  <span className={cx("grid size-11 shrink-0 place-items-center rounded-lg", x === kind ? "bg-ink text-bg" : "bg-white/[0.08] text-ink")}>
-                    <Art className="size-6" />
-                  </span>
-                  <span className="display text-xl font-bold leading-tight text-ink">{C.SOCIAL.record[x]}</span>
-                </span>
-                <Brings C={C} f={forecastOf(s, x, t.id)} on={x === kind} />
-              </button>
-            );
-          })}
-        </div>
-      </section>
       {reels.length ? (
         <section className="panel p-4 sm:p-5">
           <div className="card-head">

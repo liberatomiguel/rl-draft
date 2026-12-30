@@ -48,7 +48,7 @@ const WIDE = 132;
 /** The words of a cover, tilted, with an edge that reads on anything. */
 function Hook({ children, at, tone = "white", size = 13, tilt = -4 }: { children: string; at: string; tone?: Tone; /** Of the cover's width. */ size?: number; tilt?: number }) {
   return (
-    <span className={cx("display absolute whitespace-nowrap font-bold uppercase leading-[0.92]", at)} style={{ fontSize: `${Math.min(size, WIDE / children.length)}cqw`, transform: `rotate(${tilt}deg)`, paintOrder: "stroke fill", ...INK[tone] }}>
+    <span className={cx("cover-hook display absolute whitespace-nowrap font-bold uppercase leading-[0.92]", at)} style={{ fontSize: `${Math.min(size, WIDE / children.length)}cqw`, transform: `rotate(${tilt}deg)`, paintOrder: "stroke fill", ...INK[tone] }}>
       {children}
     </span>
   );
@@ -236,9 +236,9 @@ function art(C: PlayerCopy, s: PlayerSave, t: ContentTopic, run: Reel["run"]): R
   }
 }
 
-export function Thumb({ C, s, t, c, run, className }: { C: PlayerCopy; s: PlayerSave; t: ContentTopic; /** A live says so in the corner; the rest have their length. */ c?: ContentKind; /** The event it was about, when it was recorded. */ run?: Reel["run"]; className?: string }) {
+export function Thumb({ C, s, t, c, run, plain, className }: { C: PlayerCopy; s: PlayerSave; t: ContentTopic; /** A live says so in the corner; the rest have their length. */ c?: ContentKind; /** The event it was about, when it was recorded. */ run?: Reel["run"]; /** The picture alone, without its words. */ plain?: boolean; className?: string }) {
   return (
-    <span aria-hidden className={cx("@container relative isolate block aspect-video overflow-hidden rounded-lg", className)}>
+    <span aria-hidden className={cx("@container relative isolate block aspect-video overflow-hidden rounded-lg", plain && "[&_.cover-hook]:hidden", className)}>
       {art(C, s, t, run)}
       {c ? <span className={cx("absolute bottom-2 right-2 rounded px-1.5 py-0.5 text-[13px] font-semibold tabular-nums leading-tight text-white @max-[11rem]:hidden", c === "live" ? "bg-[#c8102e]" : "bg-black/85")}>{c === "live" ? C.STUDIO.live : LONG[t]}</span> : null}
     </span>

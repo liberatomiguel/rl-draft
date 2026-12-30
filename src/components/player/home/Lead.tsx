@@ -68,12 +68,12 @@ export function Days({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
               </span>
               <span className={cx("mt-1.5 flex min-w-0 items-center gap-2 text-[15px] font-semibold leading-tight max-sm:mt-1 max-sm:gap-1 max-sm:text-xs", c.state === "next" && "opacity-80")}>
                 {act ? <ActIcon a={act} className="size-4 shrink-0 max-sm:hidden" /> : null}
-                <span className="truncate">{name}</span>
+                <span className="truncate max-sm:line-clamp-2 max-sm:whitespace-normal max-sm:[overflow-wrap:anywhere]">{name}</span>
               </span>
               {step === 3 && weekend.kind && weekend.field.length ? (
                 <FieldRow teams={weekend.field} max={5} className="mt-1.5 max-sm:hidden" />
               ) : (
-                <span className="mt-0.5 block min-h-[1.2rem] truncate text-[13px] max-sm:min-h-0 max-sm:text-xs font-semibold leading-tight tabular-nums">{fig?.t ?? (!now && !locked && c.plan?.tired ? D.rests : "")}</span>
+                <span className="mt-0.5 block min-h-[1.2rem] truncate text-[13px] max-sm:hidden font-semibold leading-tight tabular-nums">{fig?.t ?? (!now && !locked && c.plan?.tired ? D.rests : "")}</span>
               )}
             </li>
           );

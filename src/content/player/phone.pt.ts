@@ -48,7 +48,5 @@ export const PHONE_PT: typeof PHONE_EN = {
   mechs: "Habilidades",
   setup: "Setup",
   more: "Ver mais",
-  orPick: "Ou escolha",
-  auto: "Só o resultado",
   played: "Como jogou",
 };

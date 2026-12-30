@@ -3,6 +3,7 @@
  * who plays what, and what an event leaves behind. Pure (a draft save is changed).
  */
 
+import { noteClip } from "./clip";
 import {
   CUPS,
   PC_CALENDAR,
@@ -536,6 +537,7 @@ export function bookSeries(s: PlayerSave): void {
     const best = gameMvp(g);
     if (best.side === 0 && best.p === 0) mvps += 1;
   }
+  noteClip(s, x.games.map((g) => ({ line: g, at: { k: ev.kind, us: x.sides[0].n || s.me.name, foe: x.sides[1].n } })));
   const rivalry = isRivalSide(s, x.sides[1].id);
   const line: SeriesLine = {
     key: x.key,

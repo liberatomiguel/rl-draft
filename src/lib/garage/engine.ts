@@ -68,7 +68,7 @@ export const drawsNow = (id: symbol): boolean => stages[stages.length - 1] === i
 /**
  * The bare car's engine is built once and moved to the screen that shows a car. Building one compiles its shaders and
  * reads its models on the page's own thread: up to a second and more, and every screen with a car used to pay it, so
- * the next press waited (v2.4.21). Out of a screen it sleeps out of sight, and goes away when no car comes for a while.
+ * the next press waited (v2.4.22). Out of a screen it sleeps out of sight, and goes away when no car comes for a while.
  */
 interface Shared {
   host: HTMLDivElement;
@@ -122,6 +122,16 @@ export async function lendEngine(el: HTMLElement, o: { look: () => CarLook; spin
     if (!stages.length) rest(it);
     return null;
   }
+  const first = o.look();
+  if (it.host.parentElement === document.body && !pictureOf(first)) {
+    // While it is still parked at its full size: a small stage gives a small picture, blurred on a cover.
+    const still = await it.handle.still(first);
+    if (still.width >= SHARP) keep(first, still);
+  }
+  if (gone()) {
+    if (!stages.length) rest(it);
+    return null;
+  }
   it.host.style.cssText = "position:absolute;inset:0";
   el.append(it.host);
   it.handle.setReducedMotion(o.reducedMotion);
@@ -141,7 +151,11 @@ export async function lendEngine(el: HTMLElement, o: { look: () => CarLook; spin
     giveBack();
     return null;
   }
-  if (!pictureOf(look)) keep(look, drawn);
+  if (!pictureOf(look)) {
+    if (drawn.width >= SHARP) keep(look, drawn);
+    // Too small to keep: drawn once at its full size when the engine is free.
+    else wanted.set(pictureKey(look), look);
+  }
   return { handle: it.handle, giveBack };
 }
 
@@ -150,6 +164,8 @@ export async function lendEngine(el: HTMLElement, o: { look: () => CarLook; spin
 /** The bare car's own shape (`BARE_VIEW` of the engine): a picture this wide shows it exactly as the stage does. */
 const ASPECT = 2.9 / 1.68;
 const WIDTH = 960;
+/** The narrowest picture worth keeping: the other places show it larger. */
+const SHARP = 480;
 const STORE = "rocket-draft:car-pictures";
 /** Pictures kept for the next page load. */
 const KEPT = 3;
@@ -191,7 +207,7 @@ function keep(look: CarLook, from: HTMLCanvasElement): void {
 }
 
 // The next visits find the picture on the device: the home shows the car without starting the 3D.
-const DISK = "rocket-draft-cars";
+const DISK = "rocket-draft-cars-2"; // 2: the first one kept small pictures (v2.4.22)
 const diskUrl = (key: string) => `/garage/picture?look=${encodeURIComponent(key)}`;
 async function store(key: string, url: string): Promise<void> {
   try {
@@ -273,7 +289,7 @@ async function makePictures(beside = false): Promise<void> {
           const drawn = await it.handle.still(look);
           // A screen took it meanwhile, with a car of its own: this one waits.
           if (stages.length) break;
-          keep(look, drawn);
+          if (it.host.parentElement === document.body) keep(look, drawn);
           rest(it);
         }
       }

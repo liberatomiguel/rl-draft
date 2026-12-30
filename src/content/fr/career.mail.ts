@@ -335,6 +335,12 @@ export const FR_CAREER_MAIL: DeepPartial<CareerCopy> = {
       coachLeft: (p: Params) =>
         `Le contrat ${de(p.coach ?? "")} s'est terminé sans prolongation. Aucune indemnité de rupture n'est due. L'effectif s'entraîne sans coach jusqu'à ce que vous en recrutiez un.`,
     },
+    tab: "Messages",
+    transfersTab: "Transferts",
+    allCategories: "Toutes les catégories",
+    openScreen: { market: "Ouvrir le mercato", squad: "Ouvrir l'effectif", training: "Ouvrir l'entraînement", finances: "Ouvrir les finances", club: "Ouvrir le club", board: "Ouvrir la direction", calendar: "Ouvrir le calendrier", standings: "Ouvrir le classement", event: "Ouvrir le tournoi", season: "Ouvrir le bilan de saison" },
+    read: "Lire le message",
+    replyNow: "Répondre",
   },
 
   orgmode: {
@@ -377,6 +383,7 @@ export const FR_CAREER_MAIL: DeepPartial<CareerCopy> = {
       next: "Prochaine amélioration",
       open: "Voir les opérations",
       weekly: "par semaine",
+      available: "Amélioration disponible",
     },
     club: {
       promotes: (pct: number, cap: number) =>

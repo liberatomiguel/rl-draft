@@ -181,6 +181,9 @@ export const FR_CAREER_START: DeepPartial<CareerCopy> = {
       `${{ auto: "Le staff prépare la semaine d'entraînement", recommend: "Une semaine est suggérée, à vous de choisir", manual: "Vous planifiez l'entraînement, sans indication" }[mode]}. ${autoCups ? "Inscription automatique aux coupes" : "Vous choisissez chaque coupe"}`,
     found: (org: string) => `Fonder ${org}`,
     founded: "Depuis 2020",
+    manager: "Manager",
+    crestColors: "Couleurs",
+    startBudget: "Budget de départ",
   },
 
   calendar: {
@@ -230,6 +233,14 @@ export const FR_CAREER_START: DeepPartial<CareerCopy> = {
     windowUntil: (date: string) => `Mercato, jusqu'au ${date}`,
     sundayAhead: "Lancer le dimanche au QG",
     follow: "Suivre",
+    clubOpen: "Week-end d'Open",
+    london: "Londres",
+    league: "Journée de ligue",
+    clubPlayoffs: "Playoffs de la Challenger",
+    finale: "Club Finale",
+    officialEvents: "Tournois RLCS officiels",
+    smallerEvents: "Petits tournois",
+    shortName: { kopen: "Kick-Off", london: "Londres", lopen: "League Open", league: "Ligue", chal: "Challenger", chalpo: "Playoffs", finale: "Finale", cup: "Cup", series: "Series", seriesfin: "Finales des Series" },
   },
 
   player: {
@@ -272,6 +283,7 @@ export const FR_CAREER_START: DeepPartial<CareerCopy> = {
       allround: "Aucune faille dans son jeu.",
     },
     fictionalTag: "Joueur fictif",
+    seasonGain: (n: number) => `+${n} cette saison`,
   },
 
   ladder: {
@@ -416,6 +428,8 @@ export const FR_CAREER_START: DeepPartial<CareerCopy> = {
         manage: "Avant chaque série, vous choisissez le plan, puis elle se joue en direct.",
       },
     },
+    car: { title: "Voiture de l'équipe", on: "Vos joueurs la conduisent dans les matchs en 3D", off: "Gagnez un titre ou jouez un Major pour la conduire dans les matchs en 3D" },
+    honorsPast: "Les champions du monde des années où vous jouiez et les Majors que vous avez gagnés, plus les résultats de cette carrière.",
   },
 
   saves: {
@@ -535,6 +549,7 @@ export const FR_CAREER_START: DeepPartial<CareerCopy> = {
       worlds: "Worlds",
     },
     actionFailed: "L'action n'a pas abouti et rien n'a changé dans votre sauvegarde. Réessayez ; si le problème persiste, dites-le-nous sur Discord.",
+    showMore: "Afficher plus",
   },
 
   launch: {
@@ -604,6 +619,7 @@ export const FR_CAREER_START: DeepPartial<CareerCopy> = {
           { label: "Trésorerie", text: "Les salaires partent chaque lundi" },
           { label: "Points de saison", text: "Ils mènent aux Majors et aux Worlds" },
         ],
+        clubPoint: { label: "Club League", text: "Son classement vous mène à la Club Finale" },
       },
       tabs: {
         title: "Un onglet par secteur du club",
@@ -746,6 +762,11 @@ export const FR_CAREER_START: DeepPartial<CareerCopy> = {
         underdog: "La direction attend des progrès dans les régionaux",
       },
       squadLabel: "Effectif",
+      choose: (org: string) => `Choisir ${org}`,
+      showMore: "Afficher plus",
+      goals: "Objectifs de la saison",
+      toFix: "À corriger",
+      starts: { title: "Trois façons de commencer", label: { favourite: "Favori", rebuild: "Reconstruction", underdog: "Outsider" }, body: { favourite: "Le meilleur effectif de la région. La direction attend des titres tout de suite.", rebuild: "Une équipe de milieu de tableau, avec de la marge et une direction patiente.", underdog: "Un petit budget et peu d'attentes. Chaque victoire est un exploit." }, problem: (p: string) => `Premier jour : ${p}` },
     },
     dossier: {
       nationality: "Nationalité du manager",
