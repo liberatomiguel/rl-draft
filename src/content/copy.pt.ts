@@ -2849,6 +2849,25 @@ export const PT: Copy = {
   },
 
   /** T1 (v2.0): títulos da aba das páginas de URL única (sem espelho /pt). */
+  // v2.4.16: the match stage's full screen and the videos of a game's goals.
+  STAGE_UI: {
+    fullscreen: "Tela cheia",
+    exitFullscreen: "Sair da tela cheia",
+    shareGoal: "Compartilhar gol",
+    recording: "Gravando o gol",
+    recordingHint: "Leva o tempo do gol e do replay. Deixe esta aba aberta.",
+    cancel: "Cancelar",
+    failed: "Este navegador não conseguiu gravar o vídeo.",
+    retry: "Tentar de novo",
+    otherGoal: "Outro gol",
+    videoLabel: "O gol em vídeo",
+    shareVideo: "Compartilhar vídeo",
+    downloadVideo: "Baixar vídeo",
+    saved: "Vídeo salvo.",
+    attachHint: "Baixe o vídeo e anexe ao seu post.",
+    assist: (name: string) => `Assistência: ${name}`,
+    clipText: (scorer: string, team: string) => `Gol de ${scorer} pelo ${team} no Rocket Draft.`,
+  },
   PAGE_TITLES: {
     "/play": "Jogue o Draft da RLCS Online Grátis · Rocket Draft",
     "/garage": "Garagem · Rocket Draft",

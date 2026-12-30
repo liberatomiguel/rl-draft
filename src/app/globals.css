@@ -1697,6 +1697,55 @@ html[data-career] .card-frame:not(.card-metal)::before { display: none; }
   animation: stage-load 1.1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
+/* v2.4.16 the match stage in full screen: the picture keeps its shape in the middle of a black screen
+   (`useStageFullscreen`; the data attribute also covers a browser that can only lay it over the page). */
+/* The page under it gives its reserved scrollbar gutter back, or a strip of it stays beside the picture. */
+html:has(.stage-frame[data-full]) {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+.stage-frame[data-full] {
+  display: grid;
+  place-items: center;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #000;
+}
+.stage-frame[data-full] > .stage {
+  width: min(100vw, 100dvh * 16 / 9);
+  border: 0;
+  border-radius: 0;
+}
+@media (max-width: 639px) {
+  .stage-frame[data-full] > .stage {
+    width: min(100vw, 100dvh * 4 / 5);
+  }
+}
+/* The page's things on the picture, and the viewer's timeline: away while the pointer rests. */
+.stage-frame .stage-ui,
+.stage-frame .mv-tl {
+  transition: opacity 0.25s;
+}
+.stage-frame[data-idle] .stage-ui,
+.stage-frame[data-idle] .mv-tl {
+  opacity: 0;
+  pointer-events: none;
+}
+.stage-frame[data-idle],
+.stage-frame[data-idle] * {
+  cursor: none;
+}
+/* Over the viewer's timeline when it is out. */
+.stage .mv-tl-on ~ .stage-full-button {
+  bottom: 3.75rem;
+}
+
 .pulse-soft {
   animation: pulse-soft 1.6s ease-in-out infinite;
 }

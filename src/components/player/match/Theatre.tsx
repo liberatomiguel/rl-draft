@@ -6,7 +6,7 @@
  * It stays mounted through a night; `script` and `arena` change with the game.
  */
 
-import { useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useMemo, useRef, useState, type ComponentProps, type ReactNode, type RefObject } from "react";
 import { MATCH_VIEWER } from "@/config/balance";
 import type { PlayerCopy } from "@/content/playerCopy";
 import type { ViewerScript, ViewerTheme } from "@/engine/career/viewerScript";
@@ -79,6 +79,7 @@ export function Theatre({
   onBox,
   onEnd,
   onFail,
+  onClipSource,
 }: {
   C: PlayerCopy;
   script: ViewerScript | null;
@@ -107,6 +108,7 @@ export function Theatre({
   onBox: (lines: readonly RlLine[]) => void;
   onEnd: () => void;
   onFail: () => void;
+  onClipSource?: ComponentProps<typeof MatchStage>["onClipSource"];
 }) {
   const L = C.LIVE;
   const [now, setNow] = useState<Now>({ script: null, vs: null, cars: NO_CARS, marks: NO_MARKS, last: REGULATION });
@@ -162,7 +164,8 @@ export function Theatre({
     <div>
       <MatchStage
         // The arena's colours are read when the viewer is made.
-        key={field.join()}
+        stageKey={field.join()}
+        onClipSource={onClipSource}
         script={script}
         skins={skins}
         mode={mode}

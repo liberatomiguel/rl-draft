@@ -111,6 +111,40 @@ export interface ViewerCar {
   absent?: boolean;
 }
 
+/** One goal of a finished game, for its video (bundles from 0.21). */
+export interface ViewerClipGoal {
+  /** Recording seconds. */
+  t: number;
+  team: 0 | 1;
+  teamName: string;
+  car: number;
+  scorer: string;
+  assist: string;
+  /** Regulation seconds left, or overtime seconds played. */
+  clock: number;
+  overtime: boolean;
+  /** [blue side, orange side], after the goal. */
+  score: [number, number];
+}
+
+/** A finished game held for its videos; it stays good after the stage moves on. The rest is the bundle's own. */
+export interface ViewerClipSource {
+  goals: ViewerClipGoal[];
+}
+
+export interface ViewerClipOptions {
+  /** The address written on the video. */
+  brand?: string;
+  canvas?: HTMLCanvasElement;
+  onProgress?: (share: number) => void;
+  signal?: AbortSignal;
+}
+
+export interface ViewerClip {
+  blob: Blob;
+  ext: "mp4" | "webm";
+}
+
 /** A car that wears a livery of its own, in place of its team's. */
 export interface ViewerSkin {
   /** 0..2 blue's roster, 3..5 orange's. */
@@ -160,6 +194,8 @@ export interface MatchViewerInstance {
   setSkins?(skins: readonly ViewerSkin[]): void;
   /** The picture to a moment of the recording. */
   seek?(t: number): void;
+  /** The game on the stage, for videos of its goals: null until it is all simulated (bundles from 0.21). */
+  clipSource?(): ViewerClipSource | null;
   dispose(): void;
 }
 
@@ -187,6 +223,14 @@ export interface ViewerModule {
   ARENA_THEMES: readonly string[];
   /** Simulates a game before a stage asks for it (absent from bundles before 0.5). */
   preloadMatch?: (script: ViewerScript, workerUrl: string) => void;
+  /** The goal at recording second `at` as a video (bundles from 0.21). */
+  recordClip?: (source: ViewerClipSource, at: number, opts?: ViewerClipOptions) => Promise<ViewerClip>;
+}
+
+/** Can this browser write a video of the stage (the bundle's own check, without fetching it)? */
+export function clipsSupported(): boolean {
+  if (typeof MediaRecorder === "undefined" || typeof HTMLCanvasElement === "undefined") return false;
+  return "captureStream" in HTMLCanvasElement.prototype;
 }
 
 let pending: Promise<ViewerModule> | null = null;

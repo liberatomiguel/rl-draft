@@ -17,6 +17,7 @@ import { cx } from "@/lib/util";
 import {
   loadMatchViewer,
   VIEWER_WORKER_URL,
+  type ViewerClipSource,
   type MatchViewerInstance,
   type RlBox,
   type ViewerCar,
@@ -28,6 +29,8 @@ import {
   type ViewerStyle,
 } from "./viewerApi";
 import type { PlayTrack } from "@/engine/league/leaguePlayhead";
+import { useCopy } from "@/content/copy";
+import { useStageFullscreen, type StageFullscreen } from "./useStageFullscreen";
 
 export interface MatchStageApi {
   box(until?: number): RlBox | null;
@@ -84,7 +87,23 @@ function pageFonts(): { text: string; display: string } {
   return { text, display };
 }
 
-export function MatchStage({
+/**
+ * The stage in its frame. The frame is what goes full screen and it outlives the stage: a screen that needs a
+ * new viewer for each game says so with `stageKey`, and the full screen holds.
+ */
+export function MatchStage({ stageKey, ...props }: Omit<Parameters<typeof Stage>[0], "screen"> & { stageKey?: string }) {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const screen = useStageFullscreen(frameRef);
+  return (
+    <div ref={frameRef} className="stage-frame" data-full={screen.full || undefined} data-idle={screen.idle || undefined}>
+      <Stage key={stageKey} screen={screen} {...props} />
+    </div>
+  );
+}
+
+function Stage({
+  screen,
+  onClipSource,
   script,
   mode,
   speed,
@@ -107,6 +126,10 @@ export function MatchStage({
   skins,
   className,
 }: {
+  /** The frame's full screen. */
+  screen: StageFullscreen;
+  /** The game on the stage once it can give videos of its goals (and again, as it looks, at the whistle). */
+  onClipSource?: (source: ViewerClipSource) => void;
   /** The game to play; a new object loads a new game. Null: nothing yet. */
   script: ViewerScript | null;
   mode: ViewerMode;
@@ -155,10 +178,12 @@ export function MatchStage({
   const wide = useWideStage();
 
   // The page's callbacks change every render; the viewer keeps one listener each.
-  const cb = useRef({ onState, onEnd, onFail });
+  const cb = useRef({ onState, onEnd, onFail, onClipSource });
   useEffect(() => {
-    cb.current = { onState, onEnd, onFail };
+    cb.current = { onState, onEnd, onFail, onClipSource };
   });
+  // What has been handed over of the game on the stage: nothing, the game, the game at its whistle.
+  const given = useRef<0 | 1 | 2>(0);
 
   // The viewer: created once the bundle is in, freed with the stage.
   useEffect(() => {
@@ -186,6 +211,14 @@ export function MatchStage({
           setWhole(s.ready);
           setBuffering(s.buffering && s.started && !s.over);
           cb.current.onState?.(s);
+          const due = !s.ready ? 0 : s.over ? 2 : 1;
+          if (due > given.current && cb.current.onClipSource) {
+            const source = v.clipSource?.();
+            if (source) {
+              given.current = due;
+              cb.current.onClipSource(source);
+            }
+          }
         });
         v.onEnd(() => cb.current.onEnd?.());
         v.onError((m) => cb.current.onFail?.(m));
@@ -256,6 +289,7 @@ export function MatchStage({
     if (!alive || !script) return;
     // The load reports a game not started yet through onState, so the loading cover comes back.
     loadedMode.current = modeRef.current;
+    given.current = 0;
     viewerRef.current?.load(script, modeRef.current, arena);
     // A new script is a new game; the mode and the arena hold for the room.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -288,11 +322,14 @@ export function MatchStage({
     if (alive) viewerRef.current?.setSkipReplays?.(skipReplays);
   }, [alive, skipReplays]);
 
+  const { STAGE_UI } = useCopy();
   return (
     <div
       className={cx(
-        "@container relative isolate overflow-hidden rounded-[10px] border border-line bg-[#070a11]",
+        "stage @container relative isolate overflow-hidden rounded-[10px] border border-line bg-[#070a11]",
         "aspect-[4/5] sm:aspect-video",
+        // The bundle's replay tag sits beside the full screen button.
+        screen.supported && "[--mv-page-left:3.5rem]",
         // The bundle's replay tag and 0:30 notice sit under the page's scoreboard (v2.2.4).
         hud !== undefined && "[--mv-page-top:3.5rem] sm:[--mv-page-top:clamp(3rem,6cqw,6rem)]",
         className,
@@ -314,8 +351,25 @@ export function MatchStage({
           {bufferingLabel}
         </p>
       ) : null}
-      {started && hud ? hud : null}
+      {started && hud ? <div className="stage-ui">{hud}</div> : null}
       {overlay}
+      {screen.supported && (started || screen.full) ? (
+        <button
+          type="button"
+          onClick={screen.toggle}
+          aria-label={screen.full ? STAGE_UI.exitFullscreen : STAGE_UI.fullscreen}
+          title={screen.full ? STAGE_UI.exitFullscreen : STAGE_UI.fullscreen}
+          // Under the page's cards, so none is covered; over them in full screen, where it is the way out on touch.
+          className={cx(
+            "stage-ui stage-full-button absolute bottom-2 left-2 grid h-10 w-10 place-items-center rounded-[6px] border border-line bg-[#070a11]/75 text-sub hover:text-ink",
+            screen.full ? "z-30" : "z-[6]",
+          )}
+        >
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            {screen.full ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}
+          </svg>
+        </button>
+      ) : null}
     </div>
   );
 }

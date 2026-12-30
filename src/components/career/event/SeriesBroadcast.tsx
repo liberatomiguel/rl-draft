@@ -22,6 +22,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { MATCH_VIEWER } from "@/config/balance";
 import { useCareerCopy } from "@/content/careerCopy";
+import { useCopy } from "@/content/copy";
 import { viewerArenaOf, viewerFieldColors, viewerThemeOf } from "@/engine/career/viewerScript";
 import { useCareerStore } from "@/store/careerStore";
 import { useSettings, viewerCameraOf, type ViewerCamera } from "@/store/settingsStore";
@@ -34,6 +35,7 @@ import { cx } from "@/lib/util";
 import { formatLiveClock } from "@/components/match/liveModel";
 import { useMatchReducedMotion } from "@/components/match/useMatchReducedMotion";
 import { MatchStage, type MatchStageApi } from "@/components/match/viewer/MatchStage";
+import { ClipSheet, useClipShare } from "@/components/match/viewer/ClipShare";
 import { type RlBox, type RlLine, type ViewerCar, type ViewerMark, type ViewerState, type ViewerStyle } from "@/components/match/viewer/viewerApi";
 import { CAMERAS, choiceRow, ViewerControls, type ChoiceRow } from "@/components/match/viewer/ViewerControls";
 import { Button } from "@/components/ui/Button";
@@ -144,6 +146,7 @@ export function SeriesBroadcast({
   const marks = fresh ? live.marks : NO_MARKS;
   const cars = fresh ? live.cars : NO_CARS;
   const apiRef = useRef<MatchStageApi | null>(null);
+  const clips = useClipShare();
   const lastStats = useRef(0);
   const lastBoard = useRef(0);
   const endedRef = useRef(-1);
@@ -333,7 +336,8 @@ export function SeriesBroadcast({
         <div ref={stageRef} className="mx-auto min-w-0 scroll-mt-14 sm:scroll-mt-32 lg:max-w-[calc((100svh-17.5rem)*16/9)]">
           <MatchStage
             // The arena's colours are read when the viewer is made: a change of them makes a new stage.
-            key={field.join()}
+            stageKey={field.join()}
+            onClipSource={(source) => clips.keep(gameIdx, source)}
             hud={hud}
             teams={field}
             skipReplays={skipReplays}
@@ -365,7 +369,8 @@ export function SeriesBroadcast({
                   me={{ name: me.name, players: me.playerNames, lines: myLines }}
                   opp={{ name: opp.name, players: opp.playerNames, lines: oppLines }}
                   last={seen[0] + (myScore > oppScore ? 1 : 0) >= target || seen[1] + (oppScore > myScore ? 1 : 0) >= target}
-                  paused={paused}
+                  paused={paused || clips.open}
+                  onShare={clips.has(gameIdx) ? () => clips.share(gameIdx) : undefined}
                   onNext={() => finishGame(true)}
                   onReplay={
                     canReplay
@@ -427,6 +432,7 @@ export function SeriesBroadcast({
           opp={{ name: opp.name, players: opp.playerNames, lines: oppLines }}
         />
       </div>
+      <ClipSheet clips={clips} surface="career" gameMode="career" />
     </Panel>
   );
 }
@@ -683,6 +689,7 @@ function EndCard({
   paused,
   onNext,
   onReplay,
+  onShare,
 }: {
   V: ViewCopy;
   game: number;
@@ -696,7 +703,10 @@ function EndCard({
   onNext: () => void;
   /** The game again with the stage's timeline (absent when the bundle cannot). */
   onReplay?: () => void;
+  /** A goal of this game as a video (absent when there is none to make). */
+  onShare?: () => void;
 }) {
+  const { STAGE_UI } = useCopy();
   const [elapsed, setElapsed] = useState(0);
   const next = useRef(onNext);
   useEffect(() => {
@@ -759,10 +769,15 @@ function EndCard({
             />
           </div>
         ) : null}
-        <div className="mt-3 flex items-center gap-3 sm:mt-4">
-          <span className="h-0.5 grow overflow-hidden rounded-[1px] bg-white/15" aria-hidden>
+        <div className="mt-3 flex flex-wrap items-center justify-end gap-2 sm:mt-4 sm:gap-3">
+          <span className="h-0.5 grow overflow-hidden rounded-[1px] bg-white/15 max-sm:basis-full" aria-hidden>
             <span className="block h-full bg-ink" style={{ width: `${Math.min(1, elapsed / END_CARD_MS) * 100}%` }} />
           </span>
+          {onShare ? (
+            <Button size="sm" onClick={onShare}>
+              {STAGE_UI.shareGoal}
+            </Button>
+          ) : null}
           {onReplay ? (
             <Button size="sm" onClick={onReplay}>
               {V.endReplay}

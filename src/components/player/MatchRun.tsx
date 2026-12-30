@@ -16,6 +16,7 @@ import { momentCtx, worthWatching, type MomentId } from "@/engine/player/moments
 import { previewGames, type Watched } from "@/engine/player/preview";
 import type { GameLine, MatchSide, PaceId, PlayerSave } from "@/engine/player/types";
 import type { MatchStageApi } from "@/components/match/viewer/MatchStage";
+import { ClipSheet, useClipShare } from "@/components/match/viewer/ClipShare";
 import { choiceRow, ViewerControls, type ChoiceRow } from "@/components/match/viewer/ViewerControls";
 import { useMatchReducedMotion } from "@/components/match/useMatchReducedMotion";
 import { preloadViewerGame, viewerSupported } from "@/components/match/viewer/viewerApi";
@@ -132,6 +133,7 @@ export function MatchRun({
   const camera = v.camera ?? "player";
   const [flat, setFlat] = useState(() => !FEATURES.matchViewer || !viewerSupported());
   const api = useRef<MatchStageApi | null>(null);
+  const clips = useClipShare();
   const mine = sideOf(runKey);
   const live = games[seen] ?? null;
   const no = seen + 1;
@@ -252,7 +254,8 @@ export function MatchRun({
         w={live}
         no={no}
         holdMs={HOLD.watched}
-        paused={paused}
+        paused={paused || clips.open}
+        onShare={clips.has(no) ? () => clips.share(no) : undefined}
         last={last}
         crest={crest}
         onNext={next}
@@ -275,6 +278,7 @@ export function MatchRun({
 
   return (
     <div className="space-y-4">
+      <ClipSheet clips={clips} surface="career" gameMode="career" />
       <section className="panel overflow-clip">
         <div className="mx-auto p-2 sm:p-3 lg:max-w-[calc((100svh-16.5rem)*16/9)]">
           {flat || pace === "none" ? (
@@ -303,6 +307,7 @@ export function MatchRun({
               loading={title}
               overlay={card}
               apiRef={api}
+              onClipSource={(source) => (onStage ? clips.keep(onStage.no, source) : undefined)}
               onBox={(lines) => (live ? setCounted({ no, box: stageBox(live, lines, mine) }) : undefined)}
               onEnd={() => whistle()}
               onFail={() => setFlat(true)}

@@ -4,7 +4,7 @@ import { de, plural } from "./helpers";
 
 /**
  * French, T1, the draft game around the run: collection, settings, profile, achievements, missions, season recap, quiz, nationals, daily, research, duel, share.
- * Owns: COLLECTION_UI, SETTINGS_UI, PROFILE_UI, GARAGE_UI, ACH_UI, MISSIONS_UI, SEASON_RECAP, QUIZ_UI, NATIONAL_UI, DAILY_TEXT, DAILY_INSIGHT_UI, RESEARCH_UI, DUEL_MATCH_UI, SHARE_UI. Read GLOSSARY.md first.
+ * Owns: COLLECTION_UI, SETTINGS_UI, PROFILE_UI, GARAGE_UI, ACH_UI, MISSIONS_UI, SEASON_RECAP, QUIZ_UI, NATIONAL_UI, DAILY_TEXT, DAILY_INSIGHT_UI, RESEARCH_UI, DUEL_MATCH_UI, SHARE_UI, STAGE_UI. Read GLOSSARY.md first.
  *
  * Mode names used here: Daily Challenge = "Défi du jour", Daily Quiz = "Quiz du
  * jour", Classic / Quick Draft = "draft classique" / "draft rapide"; Legacy and
@@ -698,6 +698,25 @@ export const FR_CORE_META: DeepPartial<Copy> = {
     errorWhat: "Demandez à votre ami de le renvoyer, ou lancez votre propre duel.",
     startOwn: "Lancer un duel",
     backHome: "Retour au menu",
+  },
+
+  STAGE_UI: {
+    fullscreen: "Plein écran",
+    exitFullscreen: "Quitter le plein écran",
+    shareGoal: "Partager un but",
+    recording: "Enregistrement du but",
+    recordingHint: "Cela prend le temps du but et de son ralenti. Gardez cet onglet ouvert.",
+    cancel: "Annuler",
+    failed: "Ce navigateur n'a pas pu enregistrer la vidéo.",
+    retry: "Réessayer",
+    otherGoal: "Un autre but",
+    videoLabel: "Le but en vidéo",
+    shareVideo: "Partager la vidéo",
+    downloadVideo: "Télécharger la vidéo",
+    saved: "Vidéo enregistrée.",
+    attachHint: "Téléchargez la vidéo et joignez-la à votre publication.",
+    assist: (name: string) => `Passe décisive : ${name}`,
+    clipText: (scorer: string, team: string) => `${scorer} marque pour ${team} dans Rocket Draft.`,
   },
 
   SHARE_UI: {

@@ -2890,6 +2890,26 @@ export const SHARE_UI = {
  *  title, and the shell only overrides the tab title when an entry exists. */
 export const PAGE_TITLES = {} as Record<string, string>;
 
+/** v2.4.16: the match stage's full screen and the videos of a game's goals. */
+export const STAGE_UI = {
+  fullscreen: "Full screen",
+  exitFullscreen: "Exit full screen",
+  shareGoal: "Share a goal",
+  recording: "Recording the goal",
+  recordingHint: "It takes as long as the goal and its replay. Keep this tab open.",
+  cancel: "Cancel",
+  failed: "This browser couldn't record the video.",
+  retry: "Try again",
+  otherGoal: "Another goal",
+  videoLabel: "The goal as a video",
+  shareVideo: "Share video",
+  downloadVideo: "Download video",
+  saved: "Video saved.",
+  attachHint: "Download the video and attach it to your post.",
+  assist: (name: string) => `Assist: ${name}`,
+  clipText: (scorer: string, team: string) => `${scorer} scores for ${team} in Rocket Draft.`,
+};
+
 export const EN = {
   APP,
   NAV,
@@ -2934,6 +2954,7 @@ export const EN = {
   DUEL_MATCH_UI,
   LEAGUE_UI,
   SHARE_UI,
+  STAGE_UI,
   PAGE_TITLES,
 };
 

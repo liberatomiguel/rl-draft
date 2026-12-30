@@ -41,6 +41,7 @@ import { cx } from "@/lib/util";
 import { formatLiveClock } from "@/components/match/liveModel";
 import { useSeatSkins } from "@/components/garage/useCarSkins";
 import { MatchStage, type MatchStageApi } from "@/components/match/viewer/MatchStage";
+import { ClipSheet, useClipShare } from "@/components/match/viewer/ClipShare";
 import { CAMERAS, choiceRow, ViewerChoice, ViewerControls } from "@/components/match/viewer/ViewerControls";
 import { useMatchReducedMotion } from "@/components/match/useMatchReducedMotion";
 import { useSettings, viewerCameraOf } from "@/store/settingsStore";
@@ -132,7 +133,7 @@ export function LeagueMatch({
   /** v2.3.4: the game this screen plays after the series (the next round's first), simulated ahead. */
   after?: ViewerScript | null;
 }) {
-  const { LEAGUE_UI: L } = useCopy();
+  const { LEAGUE_UI: L, STAGE_UI } = useCopy();
   const total = match.series.games.length;
   const bc = broadcast ?? null;
   const broadcasting = bc !== null;
@@ -196,6 +197,7 @@ export function LeagueMatch({
   // The game's numbers as the viewer counts them (the last box of each game).
   const [boxes, setBoxes] = useState<Record<number, RlBox>>({});
   const apiRef = useRef<MatchStageApi | null>(null);
+  const clips = useClipShare();
   const lastBoard = useRef(0);
   const lastStats = useRef(0);
   const actionId = useRef(0);
@@ -471,6 +473,11 @@ export function LeagueMatch({
         <p className="kicker">{L.gameTab(g + 1)}</p>
         <p className="display text-5xl font-bold tabular-nums text-ink sm:text-6xl">{`${x}-${y}`}</p>
         {below}
+        {clips.has(`${match.id}:${g}`) ? (
+          <Button size="sm" onClick={() => clips.share(`${match.id}:${g}`)}>
+            {STAGE_UI.shareGoal}
+          </Button>
+        ) : null}
       </div>
     );
   };
@@ -773,7 +780,8 @@ export function LeagueMatch({
           <div ref={stageRef} className="mx-auto min-w-0 scroll-mt-16 lg:max-w-[calc((100svh-14.5rem)*16/9)]">
             {!failed && viewer ? (
               <MatchStage
-                key={`${match.id}:${gameIdx}`}
+                stageKey={`${match.id}:${gameIdx}`}
+                onClipSource={(source) => clips.keep(`${match.id}:${gameIdx}`, source)}
                 hud={hudNode}
                 teams={theme.teams}
                 script={viewer.script}
@@ -846,6 +854,7 @@ export function LeagueMatch({
           </div>
         </div>
       </Panel>
+      <ClipSheet clips={clips} surface="league" gameMode="draft" />
     </div>
   );
 }

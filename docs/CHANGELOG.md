@@ -10,6 +10,19 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.16] - 2026-12-30 - The match in full screen, and a goal as a video
+
+The match viewer goes to 0.21.0. No save changes, no balance change.
+
+### Added
+- **Full screen on the match stage**, with a button in its bottom left corner, on the manager's series, the Player Career and the Friends League. The scoreboard, the player panels, the button and the pointer hide after 2.5 s and come back when the pointer moves or the screen is touched. A phone turns to landscape where the browser lets the page ask; an iPhone, which has no full screen for a page, gets the stage laid over the whole page.
+- **Share a goal**, on the card at the end of a game: pick a goal and the device records it (from the build-up through its replay, with the score, the scorer and the site's address), then sends the video by the system share sheet or saves it, with X, Reddit, WhatsApp and Telegram for the words and the link. The video is made on request and never leaves the device by itself. `content_shared` with `format` "clip".
+
+### Fixed
+- **The Octane's boost came out of two places** (the flame high on the engine, the trail low on the floor line). It is one beam from the middle of its back now. Root cause: the model's two exhaust pipes sit high, and the trail started at a set height that was not theirs.
+
+---
+
 ## [2.4.15] - 2026-12-29 - Player Career: the first team comes whole, every arena in the matches
 
 Decisions PC123, PC124. Saves only gain `meet.calls`.

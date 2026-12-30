@@ -6,6 +6,7 @@
  */
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCopy } from "@/content/copy";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { BOX, gameMvp } from "@/engine/player/match";
 import type { Watched } from "@/engine/player/preview";
@@ -47,8 +48,9 @@ export function Marks({ w, crest }: { w: Watched; crest: (side: 0 | 1, big?: boo
   );
 }
 
-export function ResultCard({ C, w, no, holdMs, paused, brief, last, crest, onNext, onAgain }: { C: PlayerCopy; w: Watched; no: number; holdMs: number; paused: boolean; /** A game that goes by: no table, nothing to press. */ brief?: boolean; last: boolean; crest: (side: 0 | 1, big?: boolean) => ReactNode; onNext: () => void; onAgain?: () => void }) {
+export function ResultCard({ C, w, no, holdMs, paused, brief, last, crest, onNext, onAgain, onShare }: { C: PlayerCopy; w: Watched; no: number; holdMs: number; paused: boolean; /** A game that goes by: no table, nothing to press. */ brief?: boolean; last: boolean; crest: (side: 0 | 1, big?: boolean) => ReactNode; onNext: () => void; onAgain?: () => void; /** A goal of this game as a video. */ onShare?: () => void }) {
   const L = C.LIVE;
+  const { STAGE_UI } = useCopy();
   const [ms, setMs] = useState(0);
   const next = useRef(onNext);
   useEffect(() => {
@@ -106,10 +108,15 @@ export function ResultCard({ C, w, no, holdMs, paused, brief, last, crest, onNex
           </div>
         )}
         {brief ? null : (
-          <div className="flex w-full items-center gap-3">
-            <span className="h-0.5 grow overflow-hidden rounded-[1px] bg-white/15" aria-hidden>
+          <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:gap-3">
+            <span className="h-0.5 grow overflow-hidden rounded-[1px] bg-white/15 max-sm:basis-full" aria-hidden>
               <span className="block h-full origin-left bg-ink" style={{ transform: `scaleX(${Math.min(1, ms / holdMs)})` }} />
             </span>
+            {onShare ? (
+              <Button size="sm" onClick={onShare}>
+                {STAGE_UI.shareGoal}
+              </Button>
+            ) : null}
             {onAgain ? (
               <Button size="sm" onClick={onAgain}>
                 {L.again}
