@@ -13,7 +13,7 @@ import {
   CLUB_DECAL_IDS, DECAL_IDS, ORG_DECALS_NOW, ORG_DECALS_PAST, PAINTS,
   type CarLook, type DecalId, type GarageHandle, type Thumb, type ViewId,
 } from "@/lib/garage/config";
-import { drawsNow, drawThumb, dropEngine, enterStage, garageOptions, garageSupported, loadGarage, watchGarage } from "@/lib/garage/engine";
+import { drawsNow, drawThumb, makeRoom, enterStage, garageOptions, garageSupported, loadGarage, watchGarage } from "@/lib/garage/engine";
 import { rarityOf, type Rarity } from "@/lib/garage/rarity";
 import { cx } from "@/lib/util";
 import { CheckIcon, LockIcon } from "@/components/ui/icons";
@@ -75,8 +75,7 @@ export function Turntable({ G, look, view, onHandle, className }: { G: GarageCop
     (garageSupported() ? loadGarage() : Promise.reject(new Error("no WebGL")))
       .then((create) => {
         if (gone) return;
-        // The whole garage is an engine of its own: the parked one gives its memory.
-        dropEngine();
+        makeRoom();
         h = create(el, {
           ...garageOptions(),
           look: latest.current.look,
