@@ -278,7 +278,7 @@ export const FR_PLAYER_LIFE: DeepPartial<PlayerCopy> = {
     bestOvr: (v) => `Record en carrière : ${v}`,
     needs: (attr) => `Ce dont votre jeu a le plus besoin : ${attr}.`,
     ovrLine: "OVR au fil de la carrière",
-    lock: { weekend: "C'est le week-end. L'entraînement reprend lundi.", out: "Vous êtes à l'arrêt cette semaine. L'entraînement attendra." },
+    lock: { weekend: "C'est le week-end. L'entraînement reprend lundi.", out: "Vous êtes à l'arrêt cette semaine. L'entraînement attendra.", session: "Terminez d'abord les parties en cours." },
     attrs: "Attributs",
     cols: { now: "Actuel", season: "Saison", by: "Se travaille avec" },
     fast: "Votre style l'apprend plus vite",

@@ -27,7 +27,7 @@ export interface Train {
 
 export function useTrain(C: PlayerCopy, s: PlayerSave): Train {
   const [p, setP] = useState<ProgramId | null>(null);
-  const lock = s.me.out > 0 ? C.SELF.lock.out : s.clock.step >= PC_TIME.steps - 1 ? C.SELF.lock.weekend : null;
+  const lock = s.me.out > 0 ? C.SELF.lock.out : s.phase === "session" ? C.SELF.lock.session : s.clock.step >= PC_TIME.steps - 1 ? C.SELF.lock.weekend : null;
   const run = (perf: number | null) => {
     if (!p) return;
     playerActions.play({ a: "train", p }, perf);

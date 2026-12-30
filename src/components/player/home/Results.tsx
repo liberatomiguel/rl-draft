@@ -6,11 +6,11 @@
  */
 
 import type { ReactNode } from "react";
-import { PC_MECH, PC_TIME, STATS, type QueueId } from "@/config/playerCareer";
+import { PC_TIME, STATS, type QueueId } from "@/config/playerCareer";
 import { VARIANT_AT } from "@/config/playerDrills";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { BOX } from "@/engine/player/match";
-import { mechDef, programDef, programLevel, programNext, programPart } from "@/engine/player/programs";
+import { mechDef, mechPart, programDef, programLevel, programNext, programPart } from "@/engine/player/programs";
 import type { BlockDone, PlayerSave } from "@/engine/player/types";
 import { RankBadge } from "@/components/ui/RankBadge";
 import { sfx } from "@/lib/sfx";
@@ -103,7 +103,6 @@ export function Results({ C, s, d }: { C: PlayerCopy; s: PlayerSave; d: BlockDon
   const org = d.org ? (s.scene.orgs[d.org]?.n ?? "") : "";
   const report = d.kind === "scrim" ? s.team?.report : null;
   const def = log.mech ? mechDef(log.mech) : null;
-  const pts = log.mech ? (s.me.mechs[log.mech] ?? 0) : 0;
   const lines = [
     ...(log.prog ? [C.DONE.level(log.prog)] : []),
     ...(log.prog && log.p && (VARIANT_AT as readonly number[]).includes(log.prog) && log.prog > 1 ? [C.LAB.newVariant(C.LAB.variant[programDef(log.p).drill][log.prog - 1])] : []),
@@ -173,7 +172,7 @@ export function Results({ C, s, d }: { C: PlayerCopy; s: PlayerSave; d: BlockDon
                 <span className="truncate">{C.MECH[log.mech].n}</span>
                 {log.level ? <span className="shrink-0">{C.MECH_LEVEL[log.level]}</span> : null}
               </p>
-              <InkBar value={pts >= def.cost * PC_MECH.levels ? 1 : (pts % def.cost) / def.cost} label={C.MECH[log.mech].n} className="mt-2" />
+              <InkBar value={mechPart(s, log.mech)} label={C.MECH[log.mech].n} className="mt-2" />
             </div>
           ) : null}
           {log.p ? (

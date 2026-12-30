@@ -12,7 +12,7 @@ export const SELF_PT: typeof SELF_EN = {
   bestOvr: (v) => `Melhor da carreira: ${v}`,
   needs: (attr) => `O que mais falta no seu jogo: ${attr}.`,
   ovrLine: "Overall ao longo da carreira",
-  lock: { weekend: "É fim de semana. Os treinos voltam na segunda.", out: "Você está fora esta semana. O treino espera." },
+  lock: { weekend: "É fim de semana. Os treinos voltam na segunda.", out: "Você está fora esta semana. O treino espera.", session: "Termine primeiro os jogos que você começou." },
 
   attrs: "Atributos",
   cols: { now: "Hoje", season: "Temporada", by: "Treine em" },

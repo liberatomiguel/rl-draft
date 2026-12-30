@@ -24,8 +24,8 @@ in PostHog (dashboard 1226778).
 
 **Player Career** (`/player`), a new mode: live since 2.4.0 (on in every build but the
 playtest). Latest pass:
-**v2.4.23, on its branch, not published yet** (PC152 to PC155: offers on the home, chat
-in the corner, social network, late chapters). To try by hand: the training games on a phone, the pace of chapters 2 and 3. `PLAYER-CAREER.md`.
+**v2.4.24, on its branch, not published yet, with v2.4.23** (PC152 to PC158: offers on
+the home, chat, social network, late chapters, ranks). To try by hand: the training games on a phone, the pace of chapters 2 and 3. `PLAYER-CAREER.md`.
 
 **Career: game plan and training week** (R470 to R472, BALANCE_VERSION 83): live
 since 2.4.0. Not seen on screen yet:

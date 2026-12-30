@@ -10,7 +10,7 @@ export const SELF_EN = {
   bestOvr: (v: string) => `Career best ${v}`,
   needs: (attr: string) => `What your game needs most: ${attr}.`,
   ovrLine: "Overall across the career",
-  lock: { weekend: "It is the weekend. Training is back on Monday.", out: "You are out this week. Training waits." },
+  lock: { weekend: "It is the weekend. Training is back on Monday.", out: "You are out this week. Training waits.", session: "Finish the games you are in first." },
 
   attrs: "Attributes",
   cols: { now: "Now", season: "Season", by: "Trained in" },
