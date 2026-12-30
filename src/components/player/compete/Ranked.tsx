@@ -186,7 +186,7 @@ export function Contacts({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           const r = rankOf(q, mmrOfLevel(q, p.o));
           return (
             <li key={p.id} className="flex min-h-14 items-center gap-3">
-              <RankBadge rank={{ id: r.art, label: rankText(C, r.index) }} variant="menu" size="sm" />
+              <RankBadge rank={{ id: r.badge.id, label: rankText(C, r.index) }} variant="menu" size="sm" />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2 text-[15px] font-semibold text-ink">
                   <span className="truncate">{p.n}</span>

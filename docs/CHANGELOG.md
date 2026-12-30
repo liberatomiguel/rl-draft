@@ -10,6 +10,15 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.21] - 2026-12-30 - An emblem for every division
+
+Decision PC147. No save, key or database changes.
+
+### Added
+- An emblem for each division, I to III, from Bronze to Grand Champion (21, made from the emblems of the game by `npm run build:ranks`; the vectors are in `data-sources/ranks`). The Player Career and its card on the Home show the one of the exact rank. The Draft's own rank has no divisions and keeps its emblems, and so does Supersonic Legend.
+
+---
+
 ## [2.4.20] - 2026-12-30 - Continue is the career played last, on every device
 
 Decisions #459. No save, key or database changes.

@@ -4,6 +4,8 @@
  * Rank emblem with two art sets (drop images into public/ranks/):
  *   menu variant    → /ranks/menu/<rankId>.png     (home screen)
  *   profile variant → /ranks/profile/<rankId>.png  (profile screen)
+ * The menu set also has an emblem for each division (<rankId>-1 to -3, made by
+ * `npm run build:ranks`), which the Player Career shows.
  * Falls back to a styled CSS emblem until the images exist. URLs come from the
  * asset manifest (src/lib/assets.ts → rankSrc): WebP in production, and a
  * missing emblem renders the CSS fallback with no request. onError stays as a
@@ -70,13 +72,17 @@ export function RankBadge({
   className?: string;
 }) {
   const src = rankSrc(variant, rank.id);
+  // A division ("diamond-2") is sized and tinted as its rank.
+  const base = rank.id.replace(/-[123]$/, "");
   // The URL that failed to load. Derived reset: when the rank changes (e.g. rank
   // up while mounted) the src changes, so the new emblem is tried again.
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   // Normalise the menu art's wildly-varying canvas fill so no rank looks oversized
   // next to another (v1.4.4). Reserved layout box is unchanged (transform doesn't
   // reflow), so there's no layout shift — only the painted glyph shrinks.
-  const glyphScale = variant === "menu" ? MENU_GLYPH_SCALE[rank.id] ?? 1 : 1;
+  const weight = variant === "menu" ? MENU_GLYPH_SCALE[base] ?? 1 : 1;
+  // The art of a division already grows from I to III: half the correction, or a I is too small to read.
+  const glyphScale = base === rank.id ? weight : Math.round(Math.sqrt(weight) * 100) / 100;
 
   if (!src || src === failedSrc) {
     return (
@@ -85,7 +91,7 @@ export function RankBadge({
         title={rank.label}
         className={cx(
           "flex shrink-0 items-center justify-center rounded-full border-2 bg-gradient-to-br",
-          RANK_TINT[rank.id] ?? RANK_TINT.unranked,
+          RANK_TINT[base] ?? RANK_TINT.unranked,
           SIZES[size],
           className,
         )}

@@ -309,6 +309,9 @@ export const PC_RANKS = [
   { id: "ssl", art: "supersonic-legend", div: 0 },
 ] as const;
 
+/** The emblem of a rank, one for each division (`public/ranks/menu/<art>-<div>.png`); the last rank has only one. */
+export const rankEmblem = (r: { art: string; div: number }): string => (r.div ? `${r.art}-${r.div}` : r.art);
+
 /** The MMR each rank starts at, queue by queue (Miguel's table from Diamond I up; the ones under it go on at the same step). */
 export const PC_RANK_MIN: Record<QueueId, readonly number[]> = {
   "1v1": [0, 635, 695, 755, 815, 875, 934, 994, 1048, 1107, 1166, 1226, 1288, 1341],
