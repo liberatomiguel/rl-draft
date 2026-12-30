@@ -76,7 +76,7 @@ interface Shared {
 }
 let shared: Promise<Shared> | null = null;
 let resting: ReturnType<typeof setTimeout> | undefined;
-const REST_MS = { full: 60_000, lite: 20_000 };
+const REST_MS = { full: 300_000, lite: 20_000 };
 const PARKED = (w: number, h: number) => `position:fixed;left:-9999px;top:0;width:${w}px;height:${h}px;pointer-events:none`;
 
 function sharedEngine(look: CarLook): Promise<Shared> {
@@ -100,8 +100,12 @@ function rest(it: Shared): void {
   clearTimeout(resting);
   resting = setTimeout(dropEngine, small() ? REST_MS.lite : REST_MS.full);
 }
-/** Let the parked engine go: its time is up, or a bigger stage needs the memory. */
-export function dropEngine(): void {
+/** The whole garage comes with an engine of its own: a small device has no memory for both. */
+export function makeRoom(): void {
+  if (small()) dropEngine();
+}
+/** Let the parked engine go. */
+function dropEngine(): void {
   clearTimeout(resting);
   const it = shared;
   shared = null;
