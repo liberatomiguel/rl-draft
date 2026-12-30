@@ -10,6 +10,18 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.20] - 2026-12-30 - Career in French
+
+Decision PC147. Text only: no change to saves or balance.
+
+### Added
+- **The Player Career is in French**, all of it: screens, chats, letters, news, decisions, the social feed and the video covers. It loads only for who plays in French, and a test keeps it complete.
+- **The rest of the manager career is in French**: 827 texts, among them the club era of 2027, the match view, the decisions in HQ and the transfer offers.
+- Countries in French when creating a player.
+
+### Fixed
+- **French and Portuguese sentences ending in a date had two full stops** ("7 janv.."). Root cause: the short month already ends with one, and the sentence added its own. The French loader keeps one, and the Portuguese date drops its own.
+
 ## [2.4.19] - 2026-12-30 - Player Career: real coaches and real covers
 
 Decisions PC144 (redone) and PC146. Recordings gain one optional field. No change to the manager career.

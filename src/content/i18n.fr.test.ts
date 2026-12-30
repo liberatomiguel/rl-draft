@@ -15,10 +15,12 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { BEATS_FR } from "./fr/career.news";
 import { SPONSOR_FLAVOR_FR } from "./fr/career.money";
-import { FR_CAREER_TIERS, FR_CORE_TIERS } from "./fr/tiers";
+import { FR_CAREER_TIERS, FR_CORE_TIERS, FR_PLAYER_TIERS } from "./fr/tiers";
 import { CAREER_EN } from "./copy.career.en";
 import { CAREER_FR, CAREER_FR_PARTIAL, FR_CAREER_FRAGMENTS } from "./copy.career.fr";
 import { EN } from "./copy.en";
+import { PLAYER_EN } from "./copy.player.en";
+import { FR_PLAYER_FRAGMENTS, PLAYER_FR, PLAYER_FR_PARTIAL } from "./copy.player.fr";
 import { FR, FR_CORE_FRAGMENTS, FR_PARTIAL } from "./copy.fr";
 import { frenchTypography, frenchValue, isPlainObject, withFallback } from "./i18n/fallback";
 import { lazyDictionaries } from "./i18n/lazyDictionaries";
@@ -104,6 +106,14 @@ function tokenArg(name: string): unknown {
 /** French that prints a value differently on purpose (the probe reads it as missing). */
 const PROBE_ALLOWED: Record<string, string> = {
   "career:finances.loanRule": "the breach count is a French ordinal word (ordinalWordFr), English prints it with a suffix",
+  "career:news.tpl.clubTableFinal": "a rank is an ordinal in French (12e), which glues an e to the probe",
+  "career:news.tpl.clubLeaderboard": "a rank is an ordinal in French (12e), which glues an e to the probe",
+  "career:news.body.clubTableFinal": "a rank is an ordinal in French (12e), which glues an e to the probe",
+  "player:CLUB.strength": "a rank reads with the region's \"of\" form (5e force d'Europe), English with \"in\"",
+  "player:WIRE.k.eve.t": "after a colon the event stands without its article (evName for ev)",
+  "player:WIRE.k.soon.t": "evName for ev, and the region with its article",
+  "player:WIRE.k.cupEve.t": "evName for ev",
+  "player:WIRE.k.meResult.b": "evName for ev",
   "career:board.mail.body.boardMandateReport": "the confidence change is printed through Number() with gagne / perd",
 };
 
@@ -132,6 +142,11 @@ describe("withFallback and the French typography", () => {
     expect(frenchTypography("« Bien joué »")).toBe("« Bien joué »");
     // Only an existing space changes: times, ratios and URLs stay.
     expect(frenchTypography("18:00, 3:1, https://rocketdraft.app/?a=1")).toBe("18:00, 3:1, https://rocketdraft.app/?a=1");
+  });
+
+  it("one full stop after an abbreviated month, and an ellipsis stays", () => {
+    expect(frenchTypography("Il commence le 7 janv..")).toBe("Il commence le 7 janv.");
+    expect(frenchTypography("Si près...")).toBe("Si près...");
   });
 
   it("frenchValue reaches strings returned by functions, arrays and nested objects", () => {
@@ -171,6 +186,7 @@ describe("the French dictionaries", () => {
   const sets = [
     { name: "core", base: EN as unknown, partial: FR_PARTIAL as unknown, full: FR as unknown, fragments: FR_CORE_FRAGMENTS as Record<string, unknown> },
     { name: "career", base: CAREER_EN as unknown, partial: CAREER_FR_PARTIAL as unknown, full: CAREER_FR as unknown, fragments: FR_CAREER_FRAGMENTS as Record<string, unknown> },
+    { name: "player", base: PLAYER_EN as unknown, partial: PLAYER_FR_PARTIAL as unknown, full: PLAYER_FR as unknown, fragments: FR_PLAYER_FRAGMENTS as Record<string, unknown> },
   ];
 
   for (const s of sets) {
@@ -277,6 +293,7 @@ describe("the French dictionaries", () => {
     };
     expect(tierOf(FR_CORE_TIERS, EN)).toEqual({ dupes: [], unplaced: [], unknown: [] });
     expect(tierOf(FR_CAREER_TIERS, CAREER_EN)).toEqual({ dupes: [], unplaced: [], unknown: [] });
+    expect(tierOf(FR_PLAYER_TIERS, PLAYER_EN)).toEqual({ dupes: [], unplaced: [], unknown: [] });
   });
 
   it("news beats and sponsor flavours are keyed by real ids", () => {
@@ -338,6 +355,7 @@ describe("the French dictionaries", () => {
     };
     report("draft", EN as unknown as Record<string, unknown>, FR_PARTIAL as Record<string, unknown>, FR_CORE_TIERS, "core");
     report("career", CAREER_EN as unknown as Record<string, unknown>, CAREER_FR_PARTIAL as Record<string, unknown>, FR_CAREER_TIERS, "career");
+    report("player", PLAYER_EN as unknown as Record<string, unknown>, PLAYER_FR_PARTIAL as Record<string, unknown>, FR_PLAYER_TIERS, "player");
     const beats = CAREER_BEATS.filter((b) => BEATS_FR[b.id]).length;
     const brands = SPONSOR_BRANDS.filter((b) => SPONSOR_FLAVOR_FR[b.id]).length;
     lines.push(`beats ${beats}/${CAREER_BEATS.length}, sponsor flavours ${brands}/${SPONSOR_BRANDS.length}`);

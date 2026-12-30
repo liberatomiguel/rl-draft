@@ -459,5 +459,9 @@ export const FR_CAREER_BOARD: DeepPartial<CareerCopy> = {
         orgTierDown: (p: Record<string, string | number>) => `${p.org} recule d'un palier sur la scène après sa saison.`,
       },
     },
+    goalsTitle: "Objectifs de la saison",
+    warning: "Avertissement",
+    budgetChange: (pct: number) => `Budget de la saison prochaine : ${pct > 0 ? "+" : "−"}${Math.abs(pct)} %`,
+    past: { title: "Comme joueur", years: (from: string, to: string) => `${from} à ${to}`, peak: "Meilleur OVR", worlds: "Worlds", majors: "Majors", regionals: "Régionaux", clubs: "Clubs" },
   },
 };

@@ -18,6 +18,8 @@ import { FR_CAREER_MONEY, SPONSOR_FLAVOR_FR } from "./fr/career.money";
 import { FR_CAREER_NEWS, BEATS_FR } from "./fr/career.news";
 import { FR_CAREER_FEED } from "./fr/career.feed";
 import { FR_CAREER_LOCKER } from "./fr/career.locker";
+import { FR_CAREER_CLUBERA } from "./fr/career.clubera";
+import { FR_CAREER_DECISIONS } from "./fr/career.decisions";
 import { FR_CAREER_MISC } from "./fr/career.misc";
 
 /** Every fragment; they never share a top-level key (i18n.fr.test.ts). */
@@ -31,6 +33,8 @@ export const FR_CAREER_FRAGMENTS: Readonly<Record<string, DeepPartial<CareerCopy
   "career.news": FR_CAREER_NEWS,
   "career.feed": FR_CAREER_FEED,
   "career.locker": FR_CAREER_LOCKER,
+  "career.clubera": FR_CAREER_CLUBERA,
+  "career.decisions": FR_CAREER_DECISIONS,
   "career.misc": FR_CAREER_MISC,
 };
 

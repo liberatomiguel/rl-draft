@@ -8,5 +8,5 @@ import { useSettings } from "@/store/settingsStore";
 
 export function useCountryNames(): (code: string) => string {
   const lang = useSettings((s) => s.lang);
-  return useMemo(() => countryNames(lang === "pt" ? "pt-BR" : "en"), [lang]);
+  return useMemo(() => countryNames(lang === "pt" ? "pt-BR" : lang), [lang]);
 }

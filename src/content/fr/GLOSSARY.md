@@ -9,6 +9,9 @@ groups and never half a screen.
 - **Vous**, everywhere: the broadcast desk / Football Manager register. Never
   "tu", never a forced meme. The tone is the English one: a clean esports
   desk, short, factual, warm when something big happens.
+- **One exception, the Player Career (PC147):** friends talk like friends. The chats,
+  the first call, the friend's letters and the social feed use "tu", lower case and
+  spoken French ("t'as", "faut que"). Everything else there keeps "vous".
 - Say what happened or what the button does. Buttons are verbs ("Lancer la
   saison", "Recruter"), short.
 - Address the manager without gendered agreement where possible ("Bienvenue",

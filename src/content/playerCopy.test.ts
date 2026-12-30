@@ -4,6 +4,7 @@ import { ACTIVITIES, BIZ_IDS, CUPS, GEAR, GEAR_IDS, LUX_IDS, MECHS, OBJECTIVES, 
 import { CHAPTERS } from "@/engine/player/chapters";
 import { STORIES } from "@/engine/player/story";
 import { PLAYER_EN } from "./copy.player.en";
+import { PLAYER_FR, PLAYER_FR_PARTIAL } from "./copy.player.fr";
 import { PLAYER_PT } from "./copy.player.pt";
 
 const shape = (v: unknown): unknown =>
@@ -12,10 +13,12 @@ const texts = (v: unknown): string[] => (typeof v === "string" ? [v] : v && type
 
 describe("player career copy", () => {
   it("PT has the shape of EN", () => expect(shape(PLAYER_PT)).toEqual(shape(PLAYER_EN)));
+  it("FR is complete: nothing in this mode falls back to English", () => expect(shape(PLAYER_FR_PARTIAL)).toEqual(shape(PLAYER_EN)));
 
   it.each([
     ["en", PLAYER_EN],
     ["pt", PLAYER_PT],
+    ["fr", PLAYER_FR],
   ])("%s: names everything the engine can show", (_, c) => {
     for (const a of ACTIVITIES) expect(c.ACT[a].n && c.MOVE.go[a] && c.DONE.title[a]).toBeTruthy();
     for (const r of ROUTINE_IDS) expect(c.ROUTINE[r].n).toBeTruthy();

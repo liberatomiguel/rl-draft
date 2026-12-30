@@ -3,7 +3,7 @@
 Written from scratch on 2026-12-22, redesigned on 2026-12-23 after Miguel's
 second design document (GDD v2: chapters, flow, calendar, training, matches,
 economy), every screen made again on 2026-12-24, and the days,
-ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC146 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
+ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC147 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
 discarded. This file is the design and the map; numbers live in
 `src/config/playerCareer.ts`.
 
@@ -242,6 +242,7 @@ presses: they do move the calendar and stop for whatever needs an answer.
 - **PC144 The club's coach is a real one** (`coachOf`, `coaches.ts`; invented in v2.4.18, Miguel 30/12: "devemos usar os coaches reais do time"). The coach the dataset has beside the roster the career plays with, season by season. A club with none that season takes the one it had in the nearest season; one that never had any, and the clubs the game makes up, a real coach of the region who is at no club then. Nobody who plays in the world coaches in it. After the last season of the dataset he stays. He signs what the coach asks, and never writes in the chat.
 - **PC145 The studio's page** (`studio.ts`, `social/Content`): three subjects a week from what is going on, a format, and the forecast of each (`forecastOf`, the same numbers the result is rolled with). A hot subject brings more, a repeated one less, and each has its own risk (`PC_CONTENT.topics`). **It comes out two blocks later** (`settleReels`, Miguel: "depois de uns dias você recebe o resultado"), pays then, and Home shows how it went (`home/ReelOut`). The covers are `social/Thumb` (PC146).
 - **PC146 A cover is a video's cover** (Miguel: "thumbnails mais legais"): a loud ground, one big thing and a few words over it, a composition for each subject, sized in the cover's own width so the big one and the one in a list are the same picture. What it shows is his: the trophy and the place of the event it was about (kept in the recording, `Reel.run`), his club and mates, what his desk cost. The rays and the outlined words live only inside a cover: it is a picture of something of another site, not a surface of the game, so DESIGN.md's rules for boards do not change.
+- **PC147 The whole mode is in French** (Miguel: "todo o modo carreira deve ter a tradução em francês"): `src/content/fr/player.*.ts`, a lazy chunk, and complete by test, unlike the rest of the French. His friend, his mates, his rival and the feed say "tu" and write loosely, as in the other two languages; the screens, the clubs, the brands and the league say "vous".
 - **PC112 The amateur year (Miguel, 29/12: "a ideia é sentir uma progressão mesmo, começando de baixo").** The RLCS stays at fifteen, its real age limit. Until then there is a cup every other weekend, each split closes with the Rising Cup and the year with the Season Finals. Prizes go up by the size of the cup and start very low, over the raise of PC105's version.
 
 ## Loop
@@ -367,7 +368,7 @@ patch `rocket-draft-garage` still needs is in `docs/viewer-patches/`.
 and changes it; `store/playerStore.ts` clones, runs and persists. `bot.ts` plays
 whole careers for the simulations and tests. Text: `content/copy.player.en.ts`
 and `.pt.ts` with a fragment per screen in `content/player/`, read with
-`usePlayerCopy()` (French reads English). `PlayerApp`
+`usePlayerCopy()` (French is a lazy chunk, `copy.player.fr.ts`). `PlayerApp`
 picks the screen from the save's phase; the area and tab live in the URL's hash.
 
 **Analytics:** `store/playerAnalytics.ts` (pure) reads the events off the save before and
@@ -382,4 +383,4 @@ after each write; `playerStore.ts` sends them. A new action that he takes needs 
 - Wheels, boost and goal explosion of his car inside a match (PC46).
 - No cloud copy of the save, no profile XP, missions or achievements from it.
 - Seasons keep the 2026 format after 2027 (no Club Championship).
-- French reads English.
+- French is complete (PC147): a new string needs EN, PT and FR, or `playerCopy.test.ts` fails.

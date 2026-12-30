@@ -1,7 +1,7 @@
 import type { CareerCopy } from "../copy.career.en";
 import type { DeepPartial } from "../i18n/fallback";
 import { hostFr, kitFr } from "./endless";
-import { de, joinFr, plural } from "./helpers";
+import { de, joinFr, plural, ordinalFr } from "./helpers";
 
 /**
  * French, T3, the newsroom (plus the news beats below).
@@ -80,6 +80,12 @@ export const FR_CAREER_NEWS: DeepPartial<CareerCopy> = {
         calendar: "Calendrier",
       },
       moved: (player: string, org: string) => `${player} → ${org}`,
+      more: "Plus d'actus",
+      results: "Résultats",
+      won: "Victoire",
+      lost: "Défaite",
+      read: "Lire l'article",
+      biggest: "Plus grosses indemnités",
     },
     brand: {
       wire: { name: "Le Fil info", kicker: "FIL INFO", credit: "" },
@@ -230,6 +236,30 @@ export const FR_CAREER_NEWS: DeepPartial<CareerCopy> = {
           `Mercato fermé en Amérique du Sud : ${p.player} chez ${p.to}, le transfert phare`,
           `${p.to} signe ${p.player} à la fermeture du mercato sud-américain`,
         ][Number(p.v ?? 0) % 3],
+      clubMatchdayWon: (p: P) => `${p.event} : ${p.org} bat ${p.opp ?? "son adversaire"}`,
+      clubMatchdayLost: (p: P) => `${p.event} : ${p.org} s'incline contre ${p.opp ?? "son adversaire"}`,
+      clubRecap2026: () => "Worlds 2026 : Team Falcons est champion du monde",
+      clubAnnounce: () => "Flash : la RLCS 2027 devient un championnat de clubs",
+      clubInvited: (p: P) => `${p.org} est club partenaire pour ${p.season}`,
+      clubNotInvited: (p: P) => `${p.org} n'est pas parmi les clubs partenaires pour ${p.season}`,
+      clubGatePassed: (p: P) => `${p.event} : phase ouverte franchie (${p.wins}-${p.losses})`,
+      clubGateFailed: (p: P) => `${p.event} : élimination en phase ouverte (${p.wins}-${p.losses})`,
+      clubLeagueSeat: (p: P) => `${p.event} : ${p.org} obtient sa place`,
+      clubChallengerSeat: (p: P) => `${p.event} : ${p.org} y jouera cette saison`,
+      clubNoSeat: (p: P) => `Pas de place en ligue pour ${p.org} cette saison`,
+      clubTableFinal: (p: P) => `${p.event} : ${p.org} termine ${ordinalFr(p.rank)} sur ${p.size}`,
+      clubFinaleQualified: () => "Qualification pour la Club Finale",
+      clubFinaleMissed: () => "La Club Finale se fera sans vous",
+      clubPromoted: (p: P) => `${p.org} gagne la Challenger League : une place en ligue la saison prochaine`,
+      clubLeaderboard: (p: P) => `Points de club : ${p.org} est ${ordinalFr(p.rank)} avec ${p.points}`,
+      clubSeriesInvite: (p: P) => `${p.event} : une invitation pour ${p.org}`,
+      clubCupDraw: (p: P) => (p.opp ? `${p.event} : ${p.org} tombe sur ${p.opp}` : `${p.event} : le tirage est connu`),
+      clubCupUpset: (p: P) => `${p.event} : ${p.winner} élimine ${p.loser}`,
+      clubCupWon: (p: P) => `${p.event} : le trophée est pour ${p.org}`,
+      clubSeriesStopWon: (p: P) => `${p.event} : ${p.org} gagne l'étape`,
+      clubSeriesFinals: (p: P) => `${p.event} : le titre est pour ${p.org}`,
+      clubSeriesSeeded: (p: P) => `${p.event} : ${p.org} va directement en phase suisse`,
+      clubSeriesFinalsField: (p: P) => `${p.event} : ${p.org} y sera`,
     },
     body: {
       userReleased: (p: P) =>
@@ -341,6 +371,27 @@ export const FR_CAREER_NEWS: DeepPartial<CareerCopy> = {
           `Le mercato est fermé en Amérique du Sud. L'arrivée ${de(p.player)} chez ${p.to}${Number(p.paid) ? ` pour ${p.fee}` : " sans indemnité"} a été le transfert phare, sur ${moves(p.n)}.`,
           `Les rosters sont figés jusqu'au prochain mercato. ${p.to} a signé le plus gros coup de la région avec ${p.player}${Number(p.paid) ? ` (${p.fee})` : ""}, sur ${moves(p.n)}.`,
         ][Number(p.v ?? 0) % 3],
+      clubRecap2026: () => "Fort Worth, du 15 au 20 septembre : Team Falcons a balayé Spacestation Gaming 4-0 en grande finale. En demi-finales, Spacestation a battu FUT 4-2 et Falcons a battu Karmine Corp 4-2.",
+      clubAnnounce: () => "À partir de 2027, la RLCS se joue entre clubs. Vingt clubs partenaires sont invités. Les Kick-Off Opens en envoient quatre de plus à Londres en décembre, et les League Opens remplissent sept ligues régionales en janvier. Les classements des ligues décident de la Club Finale. Les points de saison disparaissent : les points de club classent les partenaires.",
+      clubInvited: (p: P) => `${p.org} est invité à Londres${p.seed ? ` comme tête de série ${p.seed}` : ""} et a une place directe en ${p.event ?? "Club League"}. Les points de club gagnés dans l'année décident du classement des partenaires.`,
+      clubNotInvited: (p: P) => (p.event && p.date ? `Le chemin passe par les Opens. Prochain rendez-vous pour ${p.org} : ${p.event}, à partir du ${p.date}. Une place en ligue ou en Challenger League s'obtient au League Open.` : "Le chemin passe par les Opens : le Kick-Off Open pour Londres si la région en a un, puis le League Open pour une place en ligue ou en Challenger League."),
+      clubGatePassed: (p: P) => `La phase ouverte est terminée. ${p.org} sera en phase suisse ce samedi : ${p.event}.`,
+      clubGateFailed: (p: P) => `Deux défaites en phase ouverte. ${p.org} n'atteint pas la phase suisse : ${p.event}.`,
+      clubLeagueSeat: () => "Une série par semaine contre chaque équipe de la ligue. Le classement décide des places à la Club Finale, et finir dans la première moitié garde la place pour la saison suivante sans passer par le League Open.",
+      clubChallengerSeat: () => "La Challenger League est la deuxième division propre au jeu : une série par semaine, puis des playoffs à quatre. Son champion obtient une place en ligue la saison suivante.",
+      clubNoSeat: (p: P) => `Les Opens n'ont pas donné de place en ligue à ${p.org}. Des coupes non officielles remplissent les semaines jusqu'aux prochains Opens.`,
+      clubTableFinal: (p: P) => `Le classement est définitif : ${p.org} termine ${ordinalFr(p.rank)} sur ${p.size}. Les gains sont versés aujourd'hui.`,
+      clubFinaleQualified: () => "Le classement de la ligue a suffi. Seize clubs se retrouvent à la Club Finale.",
+      clubFinaleMissed: () => "Le classement de la ligue n'a pas suffi. La structure regardera la Club Finale de chez elle.",
+      clubLeaderboard: (p: P) => `Le classement des points de club verse ${p.prize} à la structure.`,
+      clubSeriesInvite: (p: P) => `Les clubs partenaires sont invités à quelques étapes des Regional Series comme têtes de série : des gains et du rythme, sans points ni place. Vous avez jusqu'à vendredi pour répondre${p.date ? `, et l'étape se joue le ${p.date}` : ""}.`,
+      clubCupDraw: (p: P) => (p.opp ? (Number(p.final) ? `La finale est un BO7${p.date ? ` le ${p.date}` : ""}. ${p.org} contre ${p.opp}, avec le trophée et les gains du champion en jeu.` : `Un duel, en BO5${p.date ? ` le ${p.date}` : ""} : ${p.org} contre ${p.opp}. Le vainqueur va au tirage du tour suivant et touche les gains du tour.`) : `Le plateau est fixé sans ${p.org}. Les clubs partenaires, les équipes de ligue de la saison passée et les premiers aux points des Regional Series ont pris les places.`),
+      clubCupUpset: (p: P) => `${p.winner} n'a pas de place en ligue et élimine ${p.loser} en un seul duel.`,
+      clubCupWon: (p: P) => `${p.org} soulève la Regional Cup après une finale en BO7. Elle compte comme un titre régional.`,
+      clubSeriesStopWon: (p: P) => `Seize clubs, un dimanche : une phase suisse, puis les playoffs. ${p.org} touche les gains, et les points comptent pour les Finales des Series.`,
+      clubSeriesFinals: (p: P) => `Les huit premiers aux points ont joué le titre sur un dimanche. ${p.org} l'emporte, avec une place en Challenger League la saison prochaine en l'absence de place en ligue.`,
+      clubSeriesSeeded: (p: P) => `${ordinalFr(p.rank)} des clubs sans place à l'arrêté des Regional Series : ${p.org} évite la phase ouverte et commence en phase suisse.`,
+      clubSeriesFinalsField: (p: P) => `${p.org} termine les étapes ${ordinalFr(p.rank)} aux points. Les Finales des Series, c'est huit clubs et un dimanche.`,
     },
   },
 };

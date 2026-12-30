@@ -84,6 +84,13 @@ export const FR_CAREER_FEED: DeepPartial<CareerCopy> = {
       afterPost: (n: string) => `${n} après cette publication`,
       pick: "Choisissez le ton de la publication, ou restez silencieux. Chaque ton fait bouger les abonnés différemment.",
       quiet: "Rester silencieux",
+      mostLiked: "Les plus aimés",
+      yourPosts: "vos posts cette saison",
+      receipts: "rappels cette saison",
+      postsLabel: "posts",
+      notPublished: "Pas encore publié",
+      seePost: "Voir le post",
+      quietHint: "Aucun post. Rien ne bouge.",
     },
     text: {
       "seriesWon.1": "{score} contre {opponent}. Série propre, rien à redire.",

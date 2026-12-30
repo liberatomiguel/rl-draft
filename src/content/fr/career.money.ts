@@ -343,6 +343,13 @@ export const FR_CAREER_MONEY: DeepPartial<CareerCopy> = {
     },
     sponsorPerks: "Avantages sponsor",
     bootcampUntil: (date: string) => `Actif jusqu'au ${date}`,
+    desk: {
+      staffUpkeep: "Staff et installations", week: "Chaque lundi", lasts: (w: number) => `Tient ${w} ${plural(w, "semaine", "semaines")} à ce rythme`, grows: "Les revenus couvrent les coûts", ahead: (balance: string, date: string) => `${balance} le ${date}, hors gains`, share: "Prochaine part de partenaire", reputation: (n: number) => `Réputation ${n}`, owned: "Acquis", dismiss: "Se séparer", run: "Lancer", aWeek: (s: string) => `${s} par semaine`, upkeep: (s: string) => `Entretien : ${s} par semaine`,
+      campEffect: (n: string | number) => `+${n} de note d'équipe et un meilleur collectif ce split`, noSponsor: (rep: number) => `Les offres commencent à ${rep} de réputation`, sponsorBonus: "Prime d'objectif", sponsorFine: "Pénalité en cas d'échec", goalBy: "Date limite de l'objectif", paidFirstGoal: "Payé au premier objectif", left: "Reste", loans: "Prêts", upTo: (s: string) => `Jusqu'à ${s}`, borrow: (s: string) => `Emprunter ${s}`, repay: "Rembourser", repayAmount: (s: string) => `Rembourser ${s}`, repayAll: "Tout rembourser", instalment: "Prochaine échéance", instalmentsLeft: "Échéances restantes", balanceAfter: "Solde ensuite",
+      emergencyOwed: (prize: number, sale: number) => `${prize} % des gains et ${sale} % des ventes de joueurs le remboursent tout seuls.`,
+      emergencyHint: (floor: string, back: string, weeks: number | null) => `Si un lundi se termine sous ${floor}, la banque prête de quoi remonter le solde à ${back}.${weeks !== null ? ` Remboursez-le en ${weeks} ${plural(weeks, "semaine", "semaines")}, sinon la carrière s'arrête.` : ""}`,
+      points: "Points", seriesWon: "Séries gagnées", seriesLost: "Séries perdues", unlocks: "Prochains déblocages", discount: (pct: number) => `${pct} % de remise sur les améliorations`, budget: "Budget de la direction", wages: "Salaires par semaine",
+    },
   },
 
   moneyNotice: {
