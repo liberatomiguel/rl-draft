@@ -42,3 +42,4 @@ Replace the design file and re-run the script to update the art.
 | `supporter.svg` | Supporter |
 | `early-supporter.svg` | Early Supporter |
 | `50-50-staff.svg` | 5050 |
+| `season-champion-s1.svg` | Season Champion (Season 1) |

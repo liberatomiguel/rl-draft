@@ -85,14 +85,25 @@ carro), então ainda não dá para dizer o que agrada.
   alcança.
 - Nomes em inglês, como os atuais. Milagre, Calçadão e Bloco são de propósito.
 
-**Tema sugerido: On the Road.** Cada banner da trilha é um lugar, com um carro em cena, do
-campinho ao espaço. Cor da season: o magenta, que já é a cor da faixa S2 no arquivo de
-badges.
+**Tema: em teste.** A seção 5 usa On the Road como exemplo; os outros três estão na seção
+5.1. Trocar de tema muda só os 7 banners e os 3 itens de carro da trilha. Cor da season: o
+magenta, que já é a cor da faixa S2 no arquivo de badges.
 
 ## 4. Fechamento da Season 1
 
+**Os 9 boards da Season 1 pagam** (Miguel, 31/12): rating, títulos, Legacy, SAM, NA, EU,
+OCE, MENA e Worlds. Cada conta recebe uma badge, pela melhor colocação entre os nove. Pelos
+boards de 31/12 seriam 163 contas: 6 em 1º, 4 em 2º, 3 em 3º, 28 do 4º ao 10º e 122 do 11º
+ao 50º. Na pre-season, com três boards, foram 77. Os boards regionais são menores: o 50º da
+OCE tem 3 títulos, o da SAM 4 e o da MENA 5. Se o Top 50 deles valer só até o 10º, o total
+cai para 113.
+
+O 1º lugar ganha também um title com o nome do board que venceu. A mesma conta pode levar
+mais de um (hoje, até três).
+
 As badges já saem do arquivo de design com a faixa dourada "S1": basta listar no
-`build-badges.mjs`. Só a do primeiro lugar tem o "PS" fixo no desenho e pede um retoque.
+`build-badges.mjs`. A do primeiro lugar, que tinha o "PS" fixo no desenho, já foi gerada:
+`public/badges/season-champion-s1.svg`.
 
 | Item | Tipo | Raridade | Como desbloquear | Regra | Onda |
 |---|---|---|---|---|---|
@@ -115,7 +126,15 @@ As badges já saem do arquivo de design com a faixa dourada "S1": basta listar n
 | S1 Leaderboard Elite | Title | Epic | 4º a 10º | Marca | 1 |
 | S1 Leaderboard #3 | Title | Legendary | 3º, em ouro | Marca | 1 |
 | S1 Leaderboard #2 | Title | Legendary | 2º, em ouro | Marca | 1 |
-| S1 Leaderboard Champion | Title | Legendary | 1º, em ouro branco | Marca | 1 |
+| S1 Rating Champion | Title | Legendary | 1º no board de rating, em ouro branco | Marca | 1 |
+| S1 Titles Champion | Title | Legendary | 1º no board de títulos, em ouro branco | Marca | 1 |
+| S1 Legacy Champion | Title | Legendary | 1º no board de títulos no Legacy, em ouro branco | Marca | 1 |
+| S1 SAM Champion | Title | Legendary | 1º no board de títulos com a SAM, em ouro branco | Marca | 1 |
+| S1 NA Champion | Title | Legendary | 1º no board de títulos com a NA, em ouro branco | Marca | 1 |
+| S1 EU Champion | Title | Legendary | 1º no board de títulos com a EU, em ouro branco | Marca | 1 |
+| S1 OCE Champion | Title | Legendary | 1º no board de títulos com a OCE, em ouro branco | Marca | 1 |
+| S1 MENA Champion | Title | Legendary | 1º no board de títulos com a MENA, em ouro branco | Marca | 1 |
+| S1 Worlds Champion | Title | Legendary | 1º no board de Worlds no Road to Worlds, em ouro branco | Marca | 1 |
 
 Sem um title para cada rank: a trilha da Season 1 já deu titles, e os de rank baixo da
 pre-season quase não são usados.
@@ -143,9 +162,32 @@ A novidade é o carro: os ranks altos dão também um item de garagem.
 | Zero Gravity | Banner | Legendary | Supersonic Legend. Cena: carro em órbita, bola como lua | Pronta | 1 |
 | Liftoff | Explosão | Legendary | Supersonic Legend. O gol vira plataforma de lançamento | Pronta | 2 |
 
+### 5.1 Quatro temas para testar
+
+Os titles são mecânicas do jogo e servem a qualquer tema. Mudam os banners e os itens de
+carro. Recomendo Host Cities: é o único que conta a história do esport, que é o assunto do
+jogo.
+
+| Degrau | Host Cities | On the Road | Under the Hood | Insert Coin |
+|---|---|---|---|---|
+| Bronze | Hollywood Nights | Backyard Pitch | Cold Start | Press Start |
+| Gold | Amsterdam Canals | Harbor Lights | Tire Stack | Bonus Stage |
+| Platinum | London Calling | Desert Highway | Spark Gap | High Score |
+| Diamond | Madrid Sunset | Neon Downtown | Dyno Day | Secret Level |
+| Champion | Vegas Lights | Above the Clouds | Twin Turbo | Boss Room |
+| Grand Champion | Lyon Roars | Red Zone | Into the Red | Final Round |
+| Supersonic Legend | Fort Worth Forever | Zero Gravity | Heart of the Machine | Kill Screen |
+| Decal (Champion) | Passport | Roadmap | Cutaway | Scanline |
+| Boost (Grand Champion) | Confetti Cannon | Afterburner | Blue Flame | Power-Up |
+| Explosão (Supersonic Legend) | Closing Ceremony | Liftoff | Blown Gasket | Game Over |
+
+Host Cities usa cidades que receberam o Worlds. Fort Worth fecha a trilha porque recebeu
+três (2022, 2024 e 2026). Lyon, Madrid, Amsterdã, Londres e Hollywood conferem com fontes
+públicas; **Las Vegas ainda precisa de conferência**.
+
 ## 6. Presença na season
 
-Dias jogados na Season 2, sem precisar ser seguidos. Teto em Epic: presença não é
+**Decidido em 31/12: contam dias jogados na Season 2**, sem precisar ser seguidos. Teto em Epic: presença não é
 habilidade. Como banner de login quase não é usado, aqui há mais itens de carro.
 
 | Item | Tipo | Raridade | Como desbloquear | Regra | Onda |
@@ -248,7 +290,7 @@ já venceram a primeira copa nele, e a raridade foi pensada sobre esse grupo.
 |---|---|---|---|---|---|
 | Signed | Title | Uncommon | Assinar com um clube | Pronta | 1 |
 | Under the Lights | Banner | Uncommon | Jogar um Major ou Worlds. Cena: entrada no palco, visto de trás | Pronta | 1 |
-| Major Winner | Title | Rare | Vencer um Major como jogador | Pronta | 1 |
+| Major Champion | Title | Rare | Vencer um Major como jogador | Pronta | 1 |
 | Ninety Club | Badge | Rare | Chegar a 90 de overall. O número em uma placa de metal | Pronta | 1 |
 | World's Best | Title | Epic | Vencer o Worlds como jogador, em ouro | Pronta | 1 |
 | Golden Boost | Badge | Epic | Ganhar o Golden Boost ou ser MVP de Major ou Worlds. Frasco de boost dourado | Pronta | 1 |
@@ -349,26 +391,33 @@ Em ordem do que eu faria primeiro.
 
 Fora da lista de propósito: avatares e molduras de perfil, que o Miguel tirou na rc.3.
 
-## 17. Se só couber uma semana
+## 17. O que sai em 05/01
+
+Faltam cinco dias. O mínimo do dia da virada são 74 itens, e só 8 pedem arte nova:
 
 1. Corrigir os três problemas da seção 1 e testar a virada com save local e com conta.
-2. Fechar a trilha da Season 1 e entregar as recompensas dela (seção 4).
-3. Trilha da Season 2: 7 banners e 6 titles. É a arte que não pode faltar.
-4. Os titles da onda 1. Não precisam de arte e enchem os três modos vazios.
-5. As badges da onda 1 que couberem, na ordem: Golden Boost, Five Stars, Brick Wall,
-   Legacy Master I a III.
+2. Fechar a trilha da Season 1 e congelar os 9 boards no banco.
+3. As 13 badges da Season 1. A arte já existe.
+4. Os 53 titles da onda 1. Não precisam de arte.
+5. Os 7 banners da trilha e o Green Light. **É a única arte que trava a data.**
 
-O resto da onda 1 pode sair na semana seguinte sem prejuízo: nada nele depende do dia da
-virada. A exceção é o presente de abertura (Season Opener e Green Light).
+As outras 11 badges e 7 banners da onda 1 podem sair depois sem prejuízo: nada neles
+depende do dia da virada. Primeiro Golden Boost, Five Stars, Brick Wall e Legacy Master I
+a III.
 
 Quem já cumpriu vários feitos receberia muitos avisos de desbloqueio de uma vez. Vale
 juntar todos em uma tela só, com um botão para equipar.
 
 ## 18. Decisões do Miguel
 
-- A data da virada. `season.ts` tem 13/01 como marcador.
-- Quais boards da Season 1 pagam prêmio. Na virada passada foram três: rating, títulos e
-  títulos no Legacy.
-- Login por dias na season, no lugar de dias seguidos, para os itens novos.
+Tomadas em 31/12:
+- Virada provavelmente em 05/01/2027. `season.ts` ainda tem 13/01, um marcador que nenhuma
+  tela mostra.
+- Os 9 boards da Season 1 pagam prêmio, e o 1º lugar tem badge própria.
+- Login: dias jogados na season, no lugar de dias seguidos (Miguel deixou para o Claude).
+
+Em aberto:
+- O tema da trilha (seção 5.1).
+- Se os boards regionais pagam até o 50º, como os outros, ou só até o 10º.
 - A carta da Player Career como tipo novo de cosmético, ainda na Season 2.
-- O tema On the Road.
+- Cortes e trocas na lista.

@@ -27,6 +27,10 @@ const OUT = "public/badges";
 const KEY_ALIAS = { "5050": "50-50-staff" };
 /** Season rank badges to export: [rank key in the file, season key] (none yet). */
 const SEASON_RANK_BADGES = [];
+/** Seasons whose first-place badge is exported. The file draws that badge once,
+ *  with the pre-season ribbon baked in (`REFERENCE_SVGS`); `seasonChampion`
+ *  swaps the ribbon for the season's own. */
+const SEASON_CHAMPIONS = ["s1"];
 
 const html = readFileSync(SRC, "utf8");
 const open = html.lastIndexOf("<script>");
@@ -37,8 +41,8 @@ const domStart = script.search(/^document\./m);
 const generator = domStart > 0 ? script.slice(0, domStart) : script;
 
 const sandbox = vm.createContext({});
-vm.runInContext(`${generator}\n;globalThis.__out = { SERIES, badgeSVG, rankBadge };`, sandbox, { timeout: 10_000 });
-const { SERIES, badgeSVG, rankBadge } = sandbox.__out;
+vm.runInContext(`${generator}\n;globalThis.__out = { SERIES, SEASONS, badgeSVG, rankBadge };`, sandbox, { timeout: 10_000 });
+const { SERIES, SEASONS, badgeSVG, rankBadge } = sandbox.__out;
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
@@ -55,6 +59,45 @@ for (const serie of SERIES) for (const b of serie.badges) write(KEY_ALIAS[b.key]
 for (const [rank, season] of SEASON_RANK_BADGES) {
   const b = rankBadge(rank, season);
   write(b.key, b);
+}
+
+/** The ribbon layer of a badge drawn by the generator: its letters, its edge
+ *  colour and the stops of its two gradients (front band, folded tails). */
+function ribbonOf(svg, key) {
+  const from = svg.indexOf('data-camada="temporada"');
+  const layer = svg.slice(from, svg.indexOf('data-camada="brilhos"', from));
+  const band = layer.match(/url\(#([^")]+-sea)\)" stroke="(#[0-9a-f]{6})"/);
+  const tail = layer.match(/url\(#([^")]+-g\d+)\)" stroke="#/);
+  const letters = layer.match(/<g transform="translate\(128 ([\d.]+)\) skewX[\s\S]*?<\/g>/);
+  if (from < 0 || !band || !tail || !letters) throw new Error(`${key}: season ribbon not found in the art`);
+  const stops = (id) => svg.match(new RegExp(`<linearGradient id="${id}"[^>]*>([\\s\\S]*?)</linearGradient>`))[1];
+  return { layer, edge: band[2], band: stops(band[1]), tail: stops(tail[1]), letters: letters[0], y: Number(letters[1]) };
+}
+
+/** First place of a season: the approved pre-season drawing with the ribbon of
+ *  `season`, taken from that season's runner-up badge (same ribbon shape). */
+function seasonChampion(season) {
+  const specs = SERIES.flatMap((s) => s.badges);
+  const key = `season-champion-${season}`;
+  const base = specs.find((b) => b.key === "season-champion-ps");
+  const runnerUp = specs.find((b) => b.key === "season-runner-up-ps");
+  const art = String(badgeSVG({ ...base, id: "season-champion-ps", size: 256 }));
+  const own = ribbonOf(art, key);
+  const next = ribbonOf(String(badgeSVG({ ...runnerUp, season: { ...SEASONS[season], style: "ribbon" }, id: "ribbon", size: 256 })), key);
+  const layer = own.layer
+    .replaceAll(own.edge, next.edge)
+    .replace(own.letters, `<g transform="translate(0 ${(own.y - next.y).toFixed(2)})">${next.letters}</g>`);
+  return art
+    .replace(own.layer, layer)
+    .replace(own.band, next.band)
+    .replace(own.tail, next.tail)
+    .replaceAll("season-champion-ps", key);
+}
+for (const season of SEASON_CHAMPIONS) {
+  const key = `season-champion-${season}`;
+  const svg = seasonChampion(season);
+  writeFileSync(join(OUT, `${key}.svg`), `${svg}\n`);
+  written.push([key, `Season Champion (${SEASONS[season].name})`, svg.length]);
 }
 
 // Every art key the catalog references must exist.
