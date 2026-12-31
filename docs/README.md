@@ -12,6 +12,7 @@
 | `SEASON-FREEZE.md` · `sql/` | Database: the season freeze, every migration and grant |
 | `*-CONTRACT.md` · `MATCHDAY-SPEC.md` · `MUNDO-VIVO-*.md` · `PRO-SPEC.md` · `club-era/` · `handoff-2.2/` · `handoff-rc9/MATCHDAY.md` | Career rules the code cites |
 | `PENDING-COSMETICS.md` · `COSMETICS-CATALOG.md` | Cosmetics: missing art and the catalogue |
+| `SEASON-2-COSMETICS.md` | Proposal for Season 2: the review, the new items and their unlocks, what breaks at the switch (working file) |
 
 Grep, never read whole: `CHANGELOG.md` (2.2.0 on), `CHANGELOG-ARCHIVE.md`,
 `DESIGN-DECISIONS.md`, `ROAD-TO-WORLDS-DECISIONS.md`, `ROAD-TO-WORLDS-DESIGN.md`,
